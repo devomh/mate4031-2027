@@ -1,0 +1,538 @@
+---
+title: "Centrado, covarianza y correlación: ejercicios"
+unit: "I"
+lesson: 4
+type: exercises
+tags: [centrado, estandarización, covarianza, correlación, demostraciones]
+difficulty: introductory
+---
+
+# Centrado, covarianza y correlación: ejercicios
+
+> **Página de conceptos:** [Centrado, estandarización, covarianza y correlación](l04_concept_centrado_covarianza.qmd). Léela primero.
+
+Una variable centrada (*centered*) es $\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$; la
+covarianza (*covariance*) es $\mathbf{x}_c \cdot \mathbf{y}_c / (n - 1)$ y la correlación
+(*correlation*), el coseno $r = \mathbf{x}_c \cdot \mathbf{y}_c / (\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|)$.
+Intenta cada ejercicio antes de abrir la solución. Tres ejercicios tienen un recuadro
+**Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**, que te lleva por la
+solución un paso a la vez.
+
+## Centrar
+
+#### Ejercicio 1 (Básico)
+
+Centra $\mathbf{x} = (1, 4, 6, 9)$ y calcula su desviación estándar (*standard deviation*), con
+dos decimales. ¿Qué vector le quitas a $\mathbf{x}$ al centrarlo, y de qué es proyección?
+
+::: {.guiado}
+La desviación estándar: $s \approx$ [$s \approx 3.37$]{.casilla decimales="2"}
+
+::: {.paso}
+La media: $\bar{x} =$ [$5$]{.casilla}
+:::
+
+::: {.paso}
+El vector centrado $\mathbf{x}_c$ es
+
+- [$(-4, -1, 1, 4)$]{.correcta}
+- $(4, 1, -1, -4)$
+
+  Restaste al revés, $\bar{x} - x_i$. Centrar es $x_i - \bar{x}$: la primera observación, $1$, está 4 por **debajo** de la media.
+- $(1, 4, 6, 9)$
+
+  Ese es $\mathbf{x}$ sin centrar: falta restarle la media a cada componente.
+:::
+
+::: {.paso}
+La norma al cuadrado: $\|\mathbf{x}_c\|^2 =$ [$34$]{.casilla}
+:::
+
+::: {.paso}
+La desviación estándar, $\sqrt{\|\mathbf{x}_c\|^2 / (n - 1)}$: $s \approx$ [$s \approx 3.37$]{.casilla decimales="2"}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\mathbf{x}_c = (-4, -1, 1, 4)$ y $s \approx 3.37$; se le quita $\bar{x}\,\mathbf{1} = (5, 5, 5, 5)$, la proyección de $\mathbf{x}$ sobre la dirección de $\mathbf{1}$
+
+$$
+\begin{aligned}
+\bar{x} &= \frac{1 + 4 + 6 + 9}{4} \\
+&= 5
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\mathbf{x}_c &= (1 - 5, 4 - 5, 6 - 5, 9 - 5) \\
+&= (-4, -1, 1, 4)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\|\mathbf{x}_c\|^2 &= (-4)^{2} + (-1)^{2} + 1^{2} + 4^{2} \\
+&= 34
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+s &= \sqrt{\frac{34}{3}} \\
+&\approx 3.37
+\end{aligned}
+$$
+
+Las componentes de $\mathbf{x}_c$ suman 0, como deben. El vector que se le quita a $\mathbf{x}$ es
+$\bar{x}\,\mathbf{1} = (5, 5, 5, 5)$: la proyección de $\mathbf{x}$ sobre la dirección de
+$\mathbf{1}$.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Centra la matriz de datos de tres observaciones y dos variables
+
+$$
+X = \begin{pmatrix} 2 & 10 \\ 4 & 14 \\ 9 & 12 \end{pmatrix}
+$$
+
+y comprueba que cada columna centrada suma 0.
+
+::: {.solucion}
+**Respuesta:** las filas centradas son $(-3, -2)$, $(-1, 2)$ y $(4, 0)$.
+
+El vector media tiene la media de cada columna (L01):
+
+$$
+\begin{aligned}
+\bar{\mathbf{x}} &= \left(\frac{2 + 4 + 9}{3}, \frac{10 + 14 + 12}{3}\right) \\
+&= (5, 12)
+\end{aligned}
+$$
+
+Se resta de cada fila: $(2, 10) - (5, 12) = (-3, -2)$, $(4, 14) - (5, 12) = (-1, 2)$ y
+$(9, 12) - (5, 12) = (4, 0)$. La primera columna centrada es $(-3, -1, 4)$ y suma 0; la segunda
+es $(-2, 2, 0)$ y también suma 0.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Las notas de cuatro pruebas cortas tienen media $7$. Tres de ellas son $5$, $8$ y $9$. ¿Cuál es
+la cuarta? Escribe el vector centrado de las cuatro notas.
+
+::: {.solucion}
+**Respuesta:** la cuarta nota es $6$, y $\mathbf{x}_c = (-2, 1, 2, -1)$.
+
+La suma de las cuatro notas es $4 \cdot 7 = 28$, así que la cuarta es $28 - (5 + 8 + 9) = 6$.
+Centradas: $(5 - 7, 8 - 7, 9 - 7, 6 - 7) = (-2, 1, 2, -1)$, que suma 0. Otra forma de verlo:
+las componentes centradas siempre suman 0, así que la que falta es $-(-2 + 1 + 2) = -1$, es
+decir, $7 - 1 = 6$.
+:::
+
+#### Ejercicio 4 (Avanzado)
+
+Sin usar componentes, demuestra que $\mathbf{1} \cdot \mathbf{x}_c = 0$ para cualquier
+$\mathbf{x} \in \mathbb{R}^n$. Después demuestra que sumarle la misma constante $b$ a todas las
+observaciones no cambia el vector centrado: $(\mathbf{x} + b\,\mathbf{1})_c = \mathbf{x}_c$.
+
+::: {.solucion title="Pista"}
+Usa $\bar{x} = (\mathbf{1} \cdot \mathbf{x})/n$ y $\mathbf{1} \cdot \mathbf{1} = n$. Para la
+segunda parte, calcula primero la media de $\mathbf{x} + b\,\mathbf{1}$.
+:::
+
+::: {.solucion}
+**Respuesta:** las dos igualdades salen de la distributividad del producto punto.
+
+Por la distributividad (L02),
+$\mathbf{1} \cdot \mathbf{x}_c = \mathbf{1} \cdot \mathbf{x} - \bar{x}\,(\mathbf{1} \cdot \mathbf{1}) = n\,\bar{x} - \bar{x}\,n = 0$.
+
+La media de $\mathbf{x} + b\,\mathbf{1}$ es
+$\mathbf{1} \cdot (\mathbf{x} + b\,\mathbf{1})/n = (n\,\bar{x} + b\,n)/n = \bar{x} + b$. Al
+centrar:
+$(\mathbf{x} + b\,\mathbf{1}) - (\bar{x} + b)\,\mathbf{1} = \mathbf{x} - \bar{x}\,\mathbf{1} = \mathbf{x}_c$.
+Mover todos los datos la misma cantidad no cambia cuánto se aparta cada uno de la media; por eso
+tampoco cambian la desviación estándar, la covarianza ni la correlación.
+:::
+
+## Covarianza y correlación
+
+#### Ejercicio 5 (Básico)
+
+Calcula la covarianza y la correlación de $\mathbf{x} = (1, 2, 4, 5)$ y $\mathbf{y} = (1, 4, 2, 5)$.
+
+::: {.guiado}
+La correlación: $r =$ [$r = 0.6$]{.casilla decimales="1"}
+
+::: {.paso}
+Las medias son $\bar{x} = \bar{y} = 3$. El producto punto de las columnas centradas: $\mathbf{x}_c \cdot \mathbf{y}_c =$ [$6$]{.casilla}
+:::
+
+::: {.paso}
+La covarianza, entre $n - 1 = 3$: $\operatorname{cov}(\mathbf{x}, \mathbf{y}) =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Las normas al cuadrado: $\|\mathbf{x}_c\|^2 =$ [$10$]{.casilla} y $\|\mathbf{y}_c\|^2 =$ [$10$]{.casilla}
+:::
+
+::: {.paso}
+La correlación: $r =$ [$r = 0.6$]{.casilla decimales="1"}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = 2$ y $r = 0.6$
+
+Las dos medias valen 3, así que $\mathbf{x}_c = (-2, -1, 1, 2)$ y $\mathbf{y}_c = (-2, 1, -1, 2)$.
+
+$$
+\begin{aligned}
+\mathbf{x}_c \cdot \mathbf{y}_c &= (-2)(-2) + (-1)(1) + (1)(-1) + (2)(2) \\
+&= 6
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\operatorname{cov}(\mathbf{x}, \mathbf{y}) &= \frac{6}{3} \\
+&= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\|\mathbf{x}_c\|^2 &= (-2)^{2} + (-1)^{2} + 1^{2} + 2^{2} \\
+&= 10
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\|\mathbf{y}_c\|^2 &= (-2)^{2} + 1^{2} + (-1)^{2} + 2^{2} \\
+&= 10
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+r &= \frac{6}{\sqrt{10}\,\sqrt{10}} \\
+&= 0.6
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+Cuatro observaciones, ya centradas, tienen desviaciones $(x_{c,i}, y_{c,i})$ iguales a
+$(-3, 2)$, $(-1, 1)$, $(1, -1)$ y $(3, -2)$. Sin hacer ninguna cuenta, ¿qué signo tiene la
+covarianza? Explica por qué. Después calcula la correlación.
+
+::: {.solucion}
+**Respuesta:** negativa; $r \approx -0.990$.
+
+Los cuatro puntos están en el segundo o en el cuarto cuadrante: en cada observación una variable
+está por encima de su media y la otra por debajo. Cada producto $x_{c,i}\,y_{c,i}$ es negativo,
+y la suma también.
+
+$$
+\begin{aligned}
+\mathbf{x}_c \cdot \mathbf{y}_c &= (-3)(2) + (-1)(1) + (1)(-1) + (3)(-2) \\
+&= -14
+\end{aligned}
+$$
+
+Con $\|\mathbf{x}_c\|^2 = 9 + 1 + 1 + 9 = 20$ y $\|\mathbf{y}_c\|^2 = 4 + 1 + 1 + 4 = 10$:
+
+$$
+\begin{aligned}
+r &= \frac{-14}{\sqrt{20}\,\sqrt{10}} \\
+&\approx -0.990
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 7 (Avanzado)
+
+Sea $\mathbf{x} = (1, 2, 3, 4)$ y $\mathbf{y} = -2\,\mathbf{x} + 3\,\mathbf{1}$. Calcula
+$\mathbf{y}$ y la correlación $r$. Después explica, sin cuentas, por qué sale ese valor.
+
+::: {.solucion title="Pista"}
+Compara $\mathbf{y}_c$ con $\mathbf{x}_c$: ¿qué le hace el $+3\,\mathbf{1}$ al centrar
+(Ejercicio 4)?
+:::
+
+::: {.solucion}
+**Respuesta:** $\mathbf{y} = (1, -1, -3, -5)$ y $r = -1$.
+
+Con $\bar{x} = 2.5$ y $\bar{y} = -2$: $\mathbf{x}_c = (-1.5, -0.5, 0.5, 1.5)$ y
+$\mathbf{y}_c = (3, 1, -1, -3) = -2\,\mathbf{x}_c$. Entonces
+$\mathbf{x}_c \cdot \mathbf{y}_c = -2\,\|\mathbf{x}_c\|^2 = -10$, $\|\mathbf{x}_c\| = \sqrt{5}$ y
+$\|\mathbf{y}_c\| = 2\sqrt{5}$, y $r = -10/(\sqrt{5} \cdot 2\sqrt{5}) = -1$. Sin cuentas: el
+$+3\,\mathbf{1}$ desaparece al centrar (Ejercicio 4), así que $\mathbf{y}_c = -2\,\mathbf{x}_c$.
+Las columnas centradas apuntan en sentidos opuestos, el ángulo entre ellas es $180^\circ$ y su
+coseno es $-1$. Una correlación de $\pm 1$ es exactamente una relación lineal.
+:::
+
+## Estandarizar
+
+#### Ejercicio 8 (Básico)
+
+Estandariza (*standardize*) $\mathbf{x} = (1, 4, 6, 9)$ del Ejercicio 1, con dos decimales, y comprueba que
+$\|\mathbf{z}\|^2 = n - 1$.
+
+::: {.solucion}
+**Respuesta:** $\mathbf{z} \approx (-1.19, -0.30, 0.30, 1.19)$, con $\|\mathbf{z}\|^2 = 3$.
+
+Del Ejercicio 1, $\mathbf{x}_c = (-4, -1, 1, 4)$ y $s = \sqrt{34/3} \approx 3.37$. Cada
+componente de $\mathbf{x}_c$ se divide entre $s$: $-4/3.37 \approx -1.19$ y
+$-1/3.37 \approx -0.30$, y las otras dos son las mismas con signo $+$. La norma:
+$\|\mathbf{z}\|^2 = \|\mathbf{x}_c\|^2 / s^2 = 34 / (34/3) = 3 = n - 1$.
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+Demuestra que toda variable estandarizada $\mathbf{z} = \mathbf{x}_c / s$ (con $s > 0$) tiene
+media 0 y $\|\mathbf{z}\|^2 = n - 1$.
+
+::: {.solucion}
+**Respuesta:** la media sale de $\mathbf{1} \cdot \mathbf{x}_c = 0$, y la norma, de la
+definición de $s$.
+
+Media: $\mathbf{1} \cdot \mathbf{z} = (\mathbf{1} \cdot \mathbf{x}_c)/s = 0/s = 0$, por el
+Ejercicio 4, así que $\bar{z} = 0$. Norma: por la homogeneidad (L02),
+$\|\mathbf{z}\|^2 = \|\mathbf{x}_c\|^2 / s^2$, y $s^2 = \|\mathbf{x}_c\|^2/(n - 1)$, así que
+$\|\mathbf{z}\|^2 = n - 1$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 10 (Intermedio)
+
+Demuestra que $-1 \le r \le 1$ para dos variables que no son constantes. En el recuadro, escoge
+la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$r = \dfrac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|}$ es el coseno del ángulo entre $\mathbf{x}_c$ y $\mathbf{y}_c$ porque
+
+- [es la fórmula del coseno (L03)]{.correcta}
+- es la covarianza de las dos variables
+
+  La covarianza divide entre $n - 1$, no entre el producto de las normas; tiene unidades y no está acotada.
+:::
+
+::: {.paso}
+$|\mathbf{x}_c \cdot \mathbf{y}_c| \le \|\mathbf{x}_c\|\,\|\mathbf{y}_c\|$ porque
+
+- las columnas centradas suman 0
+
+  Eso dice que cada una es ortogonal a $\mathbf{1}$, no compara su producto punto con sus normas.
+- es la desigualdad triangular
+
+  La desigualdad triangular acota la norma de una suma, $\|\mathbf{u} + \mathbf{v}\|$, no un producto punto.
+- [es Cauchy-Schwarz]{.correcta}
+:::
+
+::: {.paso}
+Se puede dividir entre $\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|$ y obtener $|r| \le 1$ porque
+
+- [$\mathbf{x}_c \neq \mathbf{0}$ y $\mathbf{y}_c \neq \mathbf{0}$: no son constantes]{.correcta}
+- la norma de un vector nunca es cero, así que se puede dividir
+
+  La norma de $\mathbf{0}$ es cero: si una variable es constante, su columna centrada es $\mathbf{0}$ y no hay correlación.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $|r| \le 1$, es decir, $-1 \le r \le 1$.
+
+$r$ es el coseno del ángulo entre $\mathbf{x}_c$ y $\mathbf{y}_c$. Por la desigualdad de
+Cauchy-Schwarz (L03), $|\mathbf{x}_c \cdot \mathbf{y}_c| \le \|\mathbf{x}_c\|\,\|\mathbf{y}_c\|$.
+Como las variables no son constantes, $\mathbf{x}_c$ y $\mathbf{y}_c$ no son el vector cero, el
+producto de sus normas es positivo, y dividir entre él da $|r| \le 1$.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+Una variable se pasa a otra unidad multiplicándola por $c > 0$ (de docenas a unidades, $c = 12$;
+de gramos a kilogramos, $c = 0.001$). Demuestra que
+$\operatorname{cov}(c\,\mathbf{x}, \mathbf{y}) = c \operatorname{cov}(\mathbf{x}, \mathbf{y})$ y
+que $r(c\,\mathbf{x}, \mathbf{y}) = r(\mathbf{x}, \mathbf{y})$. ¿Qué pasa con $r$ si $c < 0$?
+
+::: {.solucion}
+**Respuesta:** la covarianza se multiplica por $c$; la correlación no cambia con $c > 0$ y
+cambia de signo con $c < 0$.
+
+La media de $c\,\mathbf{x}$ es $c\,\bar{x}$, así que $(c\,\mathbf{x})_c = c\,\mathbf{x}_c$. Por la
+homogeneidad del producto punto,
+$\operatorname{cov}(c\,\mathbf{x}, \mathbf{y}) = c\,(\mathbf{x}_c \cdot \mathbf{y}_c)/(n - 1) = c \operatorname{cov}(\mathbf{x}, \mathbf{y})$.
+Para la correlación, la norma da $\|c\,\mathbf{x}_c\| = |c|\,\|\mathbf{x}_c\|$, y
+
+$$
+r(c\,\mathbf{x}, \mathbf{y}) = \frac{c\,(\mathbf{x}_c \cdot \mathbf{y}_c)}{|c|\,\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|} = \frac{c}{|c|}\, r(\mathbf{x}, \mathbf{y}) .
+$$
+
+Con $c > 0$, $c/|c| = 1$ y $r$ no cambia; con $c < 0$, $c/|c| = -1$ y $r$ cambia de signo.
+:::
+
+#### Ejercicio 12 (Avanzado)
+
+Sean $a \neq 0$ y $b$ dos números. Demuestra que
+$r(a\,\mathbf{x} + b\,\mathbf{1}, \mathbf{y}) = r(\mathbf{x}, \mathbf{y})$ si $a > 0$, y
+$-r(\mathbf{x}, \mathbf{y})$ si $a < 0$. Un ejemplo: pasar temperaturas de grados Celsius a
+Fahrenheit, $F = 1.8\,C + 32$, no cambia su correlación con nada.
+
+::: {.solucion title="Pista"}
+Por el Ejercicio 4, $(a\,\mathbf{x} + b\,\mathbf{1})_c = (a\,\mathbf{x})_c$. Termina con el
+Ejercicio 11.
+:::
+
+::: {.solucion}
+**Respuesta:** $r(a\,\mathbf{x} + b\,\mathbf{1}, \mathbf{y}) = \frac{a}{|a|}\, r(\mathbf{x}, \mathbf{y})$.
+
+Sumar $b\,\mathbf{1}$ no cambia el vector centrado (Ejercicio 4), así que
+$(a\,\mathbf{x} + b\,\mathbf{1})_c = a\,\mathbf{x}_c$, y el Ejercicio 11 da el factor
+$a/|a|$: $1$ si $a > 0$ y $-1$ si $a < 0$. Con Celsius y Fahrenheit, $a = 1.8 > 0$.
+:::
+
+## ¿Estandarizar? ¿Qué dice $r$?
+
+#### Ejercicio 13 (Avanzado)
+
+Cuatro personas anotaron cuántos minutos por semana corren y cuántos nadan:
+
+| Persona | A | B | C | D |
+|---|---:|---:|---:|---:|
+| Correr (minutos) | 60 | 90 | 150 | 180 |
+| Nadar (minutos) | 20 | 60 | 20 | 20 |
+
+(a) ¿Quién es la persona más cercana a A con la distancia euclidiana sin estandarizar? (b) ¿Y
+después de estandarizar las dos variables? Las varianzas son $s^2 = 3000$ para correr y
+$s^2 = 400$ para nadar. (c) Un entrenador arma grupos que compartan horario: le importan los
+minutos, y un minuto de carrera ocupa el mismo tiempo que uno de natación. Una investigadora, en
+cambio, compara hábitos: quiere saber quién se parece a A en lo que es típico de cada deporte. ¿Qué
+distancia le sirve a cada uno, y a quién pondrían junto a A?
+
+::: {.solucion}
+**Respuesta:** (a) B; (b) C; (c) al entrenador, la distancia sin estandarizar (B); a la
+investigadora, la estandarizada (C).
+
+**(a)** Las dos variables están en la misma unidad, minutos. Las distancias a A son
+$\sqrt{30^2 + 40^2} = 50$ (B), $90$ (C) y $120$ (D): el más cercano es B.
+
+**(b)** Estandarizadas, cada diferencia se divide entre su desviación estándar: al cuadrado,
+$30^2/3000 = 0.3$ y $40^2/400 = 4$ para B, y $90^2/3000 = 2.7$ para C.
+
+$$
+\begin{aligned}
+d(A, B) &= \sqrt{0.3 + 4} \\
+&\approx 2.07
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+d(A, C) &= \sqrt{2.7 + 0} \\
+&\approx 1.64
+\end{aligned}
+$$
+
+y $d(A, D) = \sqrt{120^2/3000} = \sqrt{4.8} \approx 2.19$. El más cercano es C.
+
+**(c)** Para el entrenador, los minutos tienen sentido tal como están, en la misma unidad: la
+distancia sin estandarizar mide cuánto difieren los horarios, y B, que nada 40 minutos más y corre
+30 más, es quien menos difiere en total. Para la investigadora, 40 minutos más de natación es
+mucho, porque nadar varía poco entre estas personas ($s = 20$), mientras que 90 minutos más de
+carrera es algo común ($s \approx 54.8$): estandarizar mide cada diferencia contra lo típico de
+su deporte, y C, que nada lo mismo que A, es la más parecida. Las mismas personas, dos preguntas,
+dos respuestas. Si las variables estuvieran en unidades distintas, como gramos y milímetros, la
+distancia sin estandarizar no tendría ese sentido: dependería de la unidad escogida.
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Dos grupos de tres observaciones:
+
+| Grupo | A | A | A | B | B | B |
+|---|---:|---:|---:|---:|---:|---:|
+| $x$ | 1 | 2 | 3 | 5 | 6 | 7 |
+| $y$ | 4 | 6 | 5 | 1 | 3 | 2 |
+
+(a) Calcula la correlación dentro del grupo A. (Dentro del grupo B sale lo mismo.) (b) Calcula
+la correlación de las seis juntas, con tres decimales. (c) ¿Cuál número responde "dentro de un
+grupo, ¿un $x$ mayor va con un $y$ mayor?", y cuál "entre las seis observaciones, ¿las de $x$
+grande tienen $y$ pequeño?"?
+
+::: {.solucion}
+**Respuesta:** (a) $r = 0.5$; (b) $r \approx -0.723$; (c) la primera pregunta, la correlación dentro de cada grupo
+($0.5$: sí); la segunda, la de todas juntas ($-0.723$: sí).
+
+**(a)** En el grupo A, $\bar{x} = 2$ y $\bar{y} = 5$, así que $\mathbf{x}_c = (-1, 0, 1)$ y
+$\mathbf{y}_c = (-1, 1, 0)$.
+
+$$
+\begin{aligned}
+r &= \frac{1}{\sqrt{2}\,\sqrt{2}} \\
+&= 0.5
+\end{aligned}
+$$
+
+**(b)** Juntas, $\bar{x} = 4$ y $\bar{y} = 3.5$, así que $\mathbf{x}_c = (-3, -2, -1, 1, 2, 3)$ y
+$\mathbf{y}_c = (0.5, 2.5, 1.5, -2.5, -0.5, -1.5)$, con $\mathbf{x}_c \cdot \mathbf{y}_c = -16$,
+$\|\mathbf{x}_c\|^2 = 28$ y $\|\mathbf{y}_c\|^2 = 17.5$.
+
+$$
+\begin{aligned}
+r &= \frac{-16}{\sqrt{28}\,\sqrt{17.5}} \\
+&\approx -0.723
+\end{aligned}
+$$
+
+**(c)** Dentro de cada grupo, $x$ y $y$ suben juntos ($r = 0.5$). Pero el grupo B tiene los $x$
+grandes y los $y$ pequeños, y al juntar los grupos esa diferencia domina: la correlación de las
+seis es negativa. Es la paradoja de Simpson (*Simpson's paradox*), como con el pico de los
+pingüinos. Ninguno de los dos números es "el correcto": cada uno responde su pregunta.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun title="Dividir entre n en lugar de n - 1"}
+Con $\|\mathbf{x}_c\|^2 = 10$ y $n = 4$, como en la página de conceptos:
+
+$$
+\begin{aligned}
+s &= \sqrt{\frac{10}{4}} && \text{Incorrecto: la desviación estándar divide entre } n - 1 = 3
+\end{aligned}
+$$
+
+La desviación estándar es $\sqrt{10/3} \approx 1.83$, no $\sqrt{10/4} \approx 1.58$. Con pocas
+observaciones la diferencia es grande. `np.std` comete este error si no se le dice `ddof=1`.
+:::
+
+::: {.error-comun title="Usar la norma de la columna sin centrar"}
+Con los helados de la página de conceptos, $\mathbf{x} = (2, 3, 5, 6)$, $\mathbf{y}_c = (-1, -2, 2, 1)$
+y $\mathbf{x} \cdot \mathbf{y}_c = 8$:
+
+$$
+\begin{aligned}
+r &= \frac{8}{\|\mathbf{x}\|\,\|\mathbf{y}_c\|} && \text{Incorrecto: la norma debe ser la de } \mathbf{x}_c
+\end{aligned}
+$$
+
+El producto punto sale igual, $8$, porque $\mathbf{y}_c \perp \mathbf{1}$, pero
+$\|\mathbf{x}\| = \sqrt{74}$ no es $\|\mathbf{x}_c\| = \sqrt{10}$: así saldría $0.294$ en lugar de
+$0.8$. Se centran **las dos** columnas.
+:::
+
+**Una variable constante no tiene correlación.** Si todas las observaciones son iguales,
+$\mathbf{x}_c = \mathbf{0}$ y $s = 0$: no se puede estandarizar, y la fórmula de $r$ divide entre
+cero.
+
+**$r$ no es una pendiente.** $r = 0.6$ no dice que $\mathbf{y}$ suba $0.6$ por cada unidad de
+$\mathbf{x}$; dice qué tan alineadas están las columnas centradas. La pendiente de la recta que
+mejor se ajusta a los datos es tema de la Unidad V.
+
+**$r = 0$ no quiere decir "sin relación".** Quiere decir sin relación **lineal**: con
+$\mathbf{x} = (-2, -1, 0, 1, 2)$ y $\mathbf{y} = (4, 1, 0, 1, 4)$, los cuadrados, $r = 0$, y
+$\mathbf{y}$ depende por completo de $\mathbf{x}$.

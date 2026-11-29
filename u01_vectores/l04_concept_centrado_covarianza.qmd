@@ -1,0 +1,367 @@
+---
+title: "Centrado, estandarización, covarianza y correlación"
+unit: "I"
+lesson: 4
+type: concept
+tags: [centrado, estandarización, covarianza, correlación, producto punto, numpy, pingüinos]
+difficulty: introductory
+duration: "80 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Centrar** una variable y una matriz de datos, $\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$, **leerlo** como quitarle a $\mathbf{x}$ su proyección sobre la dirección de $\mathbf{1}$, y **calcular** la varianza y la desviación estándar desde $\|\mathbf{x}_c\|$. *(Aplicar)*
+- **Calcular** la covarianza y la correlación de dos variables como productos punto de columnas centradas, a mano y con NumPy, e **interpretar** sus signos. *(Aplicar)*
+- **Demostrar** que $\mathbf{x}_c \perp \mathbf{1}$, que $-1 \le r \le 1$ (con $r = \pm 1$ exactamente para una relación lineal), y que un cambio de unidades multiplica la covarianza pero no cambia la correlación. *(Analizar)*
+- **Evaluar** si conviene estandarizar antes de calcular una distancia, y qué dice y qué no dice una correlación de grupos mezclados. *(Evaluar)*
+
+> **Dónde encaja:** la L02 encontró que el vecino más cercano de un pingüino depende de las
+> unidades, y la L03 midió ángulos y proyecciones. Esta lección usa las dos ideas: centrar es
+> quitar una proyección, la correlación es un coseno, y estandarizar resuelve el problema de las
+> unidades. Con ella termina la Unidad I; la Unidad II empieza con matrices y sistemas de
+> ecuaciones.
+
+> **Práctica:** [Lab — Centrado, estandarización, covarianza y correlación](l04_lab_centrado_covarianza.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u01_vectores/l04_lab_centrado_covarianza.ipynb) ·
+> [Ejercicios resueltos](l04_exercises_centrado_covarianza.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+En la L02 buscaste el vecino más cercano del primer pingüino de la tabla. Con la masa en gramos
+era el pingüino 148; con la masa en kilogramos, el 5. Los mismos animales, dos respuestas, y las
+decidió la unidad de una sola columna. En la L03, al final del laboratorio, mediste "cuántas
+estrellas reparte un usuario" como la componente de sus calificaciones en la dirección de
+$\mathbf{1}/\sqrt{20}$, y quedó dicho que quitar esa componente es centrar. Esta lección hace las
+dos cosas. Centrar y estandarizar son operaciones con vectores, una proyección y una
+normalización, y con ellas el vecino deja de depender de las unidades. En CDAT 4001 calculaste
+puntuaciones *z* y la correlación de Pearson; aquí verás por qué la correlación está siempre
+entre $-1$ y $1$ y por qué no tiene unidades.
+
+## 1. Centrar una variable
+
+Una variable medida en $n$ observaciones es un vector $\mathbf{x}$ de $\mathbb{R}^n$: una columna
+de la matriz de datos (L01). El **vector de unos** es $\mathbf{1} = (1, 1, \ldots, 1)$, y con él la
+media de la variable es un producto punto:
+
+$$
+\bar{x} = \frac{x_1 + x_2 + \cdots + x_n}{n} = \frac{\mathbf{1} \cdot \mathbf{x}}{n} .
+$$
+
+**Centrar** (*centering*) es restarle a cada componente la media:
+$\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$. Cada componente de $\mathbf{x}_c$ dice cuánto
+se aparta esa observación de la media, por arriba o por abajo.
+
+**Ejemplo.** En cuatro días, una heladería anotó las horas de sol, $\mathbf{x}$, y las docenas de
+helados vendidos, $\mathbf{y}$:
+
+| Día | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|
+| Horas de sol, $\mathbf{x}$ | 2 | 3 | 5 | 6 |
+| Docenas vendidas, $\mathbf{y}$ | 3 | 2 | 6 | 5 |
+
+$$
+\begin{aligned}
+\bar{x} &= \frac{2 + 3 + 5 + 6}{4} \\
+&= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\mathbf{x}_c &= (2 - 4, 3 - 4, 5 - 4, 6 - 4) \\
+&= (-2, -1, 1, 2)
+\end{aligned}
+$$
+
+De la misma forma, $\bar{y} = 4$ y $\mathbf{y}_c = (-1, -2, 2, 1)$. Las componentes de
+$\mathbf{x}_c$ suman $0$, y no es casualidad: las de cualquier vector centrado suman 0, porque
+
+$$
+\mathbf{1} \cdot \mathbf{x}_c = \mathbf{1} \cdot \mathbf{x} - \bar{x}\,(\mathbf{1} \cdot \mathbf{1}) = n\,\bar{x} - \bar{x}\,n = 0 .
+$$
+
+Un producto punto igual a 0 quiere decir que **$\mathbf{x}_c$ es ortogonal a $\mathbf{1}$** (L03).
+
+**Centrar es quitar una proyección.** El vector $\mathbf{w} = \mathbf{1}/\sqrt{n}$ es unitario,
+porque $\|\mathbf{1}\| = \sqrt{n}$. La proyección de $\mathbf{x}$ sobre su dirección (L03, sección 3)
+es
+
+$$
+(\mathbf{x} \cdot \mathbf{w})\,\mathbf{w} = \frac{\mathbf{1} \cdot \mathbf{x}}{\sqrt{n}} \cdot \frac{\mathbf{1}}{\sqrt{n}} = \frac{\mathbf{1} \cdot \mathbf{x}}{n}\,\mathbf{1} = \bar{x}\,\mathbf{1} .
+$$
+
+Así que $\mathbf{x}_c = \mathbf{x} - (\mathbf{x} \cdot \mathbf{w})\,\mathbf{w}$ es "lo que sobra"
+de la L03: la parte de $\mathbf{x}$ perpendicular a $\mathbf{1}$. El vector $\bar{x}\,\mathbf{1}$ es la parte de
+$\mathbf{x}$ en la dirección "todas las observaciones iguales", y centrar la quita.
+
+![Centrar es quitar la proyección sobre la recta de $\mathbf{1}$.](assets/l04_centrado.svg){#fig-centrado width="55%" fig-alt="En el plano, una franja gris marca la recta que pasa por el origen y por (1, 1). Una flecha azul va del origen al punto (1, 3). Una flecha verde va del origen al punto (2, 2), sobre la franja. Una flecha roja va de (2, 2) a (1, 3), perpendicular a la franja, y una flecha roja discontinua igual sale del origen y llega a (-1, 1)."}
+
+**Cómo leer la figura.** Con dos observaciones, una variable es un vector de $\mathbb{R}^2$, y se
+puede dibujar. Aquí $\mathbf{x} = (1, 3)$, en azul, con media $\bar{x} = 2$. Su proyección sobre
+la recta de $\mathbf{1} = (1, 1)$ es $\bar{x}\,\mathbf{1} = (2, 2)$, en verde. Lo que sobra,
+$\mathbf{x}_c = (-1, 1)$, en rojo, es perpendicular a esa recta. La flecha roja discontinua es
+el mismo $\mathbf{x}_c$ desde el origen. Con $n$ observaciones pasa lo mismo en $\mathbb{R}^n$:
+centrar lleva el vector al conjunto de los vectores perpendiculares a $\mathbf{1}$.
+
+**Centrar la matriz de datos.** Se centra cada columna con su propia media. La L01 calculó todas
+las medias a la vez, el vector media $\bar{\mathbf{x}}$; restarlo de cada fila de $X$ centra todas
+las columnas. Con NumPy es `X - X.mean(axis=0)`, la misma difusión que `X - X[0]` en la L02.
+
+## 2. Varianza y covarianza
+
+Una vez centrada la variable, su tamaño dice cuánto se dispersan los datos. La **varianza**
+(*variance*) y la **desviación estándar** (*standard deviation*) son
+
+$$
+s^2 = \frac{\|\mathbf{x}_c\|^2}{n - 1}, \qquad s = \frac{\|\mathbf{x}_c\|}{\sqrt{n - 1}} .
+$$
+
+Se divide entre $n - 1$ y no entre $n$; la razón está en "Para leer después". En el ejemplo:
+
+$$
+\begin{aligned}
+\|\mathbf{x}_c\|^2 &= (-2)^{2} + (-1)^{2} + 1^{2} + 2^{2} \\
+&= 10
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+s_x &= \sqrt{\frac{10}{3}} \\
+&\approx 1.83
+\end{aligned}
+$$
+
+y lo mismo para $\mathbf{y}$, con $\|\mathbf{y}_c\|^2 = 10$. La **covarianza** (*covariance*) de
+dos variables es el producto punto de sus columnas centradas, entre $n - 1$:
+
+$$
+\operatorname{cov}(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{n - 1} .
+$$
+
+$$
+\begin{aligned}
+\mathbf{x}_c \cdot \mathbf{y}_c &= (-2)(-1) + (-1)(-2) + (1)(2) + (2)(1) \\
+&= 8
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\operatorname{cov}(\mathbf{x}, \mathbf{y}) &= \frac{8}{3} \\
+&\approx 2.67
+\end{aligned}
+$$
+
+Fíjate que $\operatorname{cov}(\mathbf{x}, \mathbf{x}) = s_x^2$: la varianza es la covarianza de
+una variable consigo misma.
+
+![Los cuatro días, centrados: cada producto tiene el signo de su cuadrante.](assets/l04_cuadrantes.svg){#fig-cuadrantes width="55%" fig-alt="Un plano con los ejes x menos su media y y menos su media. Los cuadrantes primero y tercero están sombreados de verde y dicen producto mayor que 0; el segundo y el cuarto, de rojo, dicen producto menor que 0. Cuatro puntos azules: (-2, -1) y (-1, -2) en el tercer cuadrante, (1, 2) y (2, 1) en el primero, cada uno con su producto, que vale 2."}
+
+**Cómo leer la figura.** Cada punto es un día, con sus dos desviaciones de la media. En los
+cuadrantes verdes las dos desviaciones tienen el mismo signo (más sol y más helados que de
+costumbre, o menos y menos), y su producto es positivo; en los rojos, signos opuestos y producto
+negativo. Los cuatro días caen en cuadrantes verdes, cada producto vale 2, y la suma, 8, es
+positiva. Una covarianza **positiva** dice que las dos variables tienden a estar del mismo lado
+de su media; una **negativa**, en lados opuestos.
+
+**Las unidades de la covarianza.** La covarianza del ejemplo está en horas · docenas, un producto de unidades. Si los
+helados se cuentan uno a uno, $\mathbf{y}$ se multiplica por 12, y la covarianza también:
+$\operatorname{cov}(\mathbf{x}, 12\,\mathbf{y}) = 12 \cdot \frac{8}{3} = 32$. El número cambió
+sin que cambiara nada en la heladería. Por eso el tamaño de una covarianza, solo, no dice si la
+relación es fuerte.
+
+## 3. La correlación es un coseno
+
+La **correlación** (*correlation*) de $\mathbf{x}$ y $\mathbf{y}$ es el coseno del ángulo entre
+sus columnas centradas (L03):
+
+$$
+r = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|} .
+$$
+
+En el ejemplo:
+
+$$
+\begin{aligned}
+r &= \frac{8}{\sqrt{10}\,\sqrt{10}} \\
+&= 0.8
+\end{aligned}
+$$
+
+El ángulo entre $\mathbf{x}_c$ y $\mathbf{y}_c$ es $\arccos 0.8 \approx 36.9^\circ$: las dos
+columnas centradas apuntan casi en la misma dirección.
+
+**La correlación está entre $-1$ y $1$.** Es un coseno, y la desigualdad de Cauchy-Schwarz de la
+L03, $|\mathbf{x}_c \cdot \mathbf{y}_c| \le \|\mathbf{x}_c\|\,\|\mathbf{y}_c\|$, dice
+exactamente que $|r| \le 1$. Cerca de $1$, las columnas centradas apuntan casi igual: cuando una
+variable está por encima de su media, la otra también. Cerca de $-1$, apuntan en sentidos
+opuestos. Cerca de $0$, son casi ortogonales: la relación **lineal** entre las variables es débil
+(puede haber otra, como en la sección 5).
+
+**La correlación no tiene unidades.** Con los helados contados uno a uno, la columna centrada de
+$12\,\mathbf{y}$ es $12\,\mathbf{y}_c$, y por la homogeneidad del producto punto y de la norma
+(L02):
+
+$$
+r(\mathbf{x}, 12\,\mathbf{y}) = \frac{12\,(\mathbf{x}_c \cdot \mathbf{y}_c)}{\|\mathbf{x}_c\|\; 12\,\|\mathbf{y}_c\|} = r(\mathbf{x}, \mathbf{y}) = 0.8 .
+$$
+
+El 12 aparece arriba y abajo y se cancela; lo mismo pasa con cualquier factor $c > 0$. La
+covarianza cambia con las unidades; la correlación no.
+
+**Con los pingüinos.** En el laboratorio calculas la covarianza y la correlación del largo de la
+aleta y la masa de los 342 pingüinos. Con la masa en gramos, la covarianza es $9824.42$ (mm ·
+g); en kilogramos, $9.8244$ (mm · kg): mil veces menor. La correlación es $0.8712$ en las dos
+unidades: los pingüinos de aleta larga tienden a pesar más, y eso no depende de cómo se mida la
+masa.
+
+## 4. Estandarizar
+
+**Estandarizar** (*standardization*) una variable es centrarla y dividirla entre su desviación
+estándar:
+
+$$
+\mathbf{z} = \frac{\mathbf{x}_c}{s} .
+$$
+
+Es la puntuación *z* de CDAT 4001. Una columna estandarizada tiene media 0 (es un múltiplo de
+$\mathbf{x}_c$, ortogonal a $\mathbf{1}$) y norma al cuadrado
+$\|\mathbf{z}\|^2 = \|\mathbf{x}_c\|^2 / s^2 = n - 1$, sea cual sea la unidad original: es el
+vector normalizado $\mathbf{x}_c / \|\mathbf{x}_c\|$ de la L02 multiplicado por $\sqrt{n - 1}$.
+En el ejemplo, $\mathbf{z}_x = (-2, -1, 1, 2) / \sqrt{10/3} \approx (-1.10, -0.55, 0.55, 1.10)$, con
+$\|\mathbf{z}_x\|^2 = 3$. Y como $\mathbf{z}_x \cdot \mathbf{z}_y = (\mathbf{x}_c \cdot
+\mathbf{y}_c)/(s_x s_y)$, la correlación también es
+$r = \mathbf{z}_x \cdot \mathbf{z}_y / (n - 1)$.
+
+Si una variable se mide en otra unidad, $c\,\mathbf{x}$ con $c > 0$, su columna centrada es
+$c\,\mathbf{x}_c$ y su desviación estándar $c\,s$: el factor se cancela y $\mathbf{z}$ queda
+igual. **Una columna estandarizada no tiene unidades.**
+
+**El problema de la L02, resuelto.** En el laboratorio estandarizas las cuatro medidas de los
+pingüinos y buscas otra vez el vecino del pingüino 0. Es el 144, un Adelie de medidas
+$(39.0, 18.7, 185, 3650)$, **en gramos y en kilogramos**: después de estandarizar, la unidad de la
+masa ya no importa. Y no es solo este pingüino. Al pasar la masa de gramos a kilogramos, el
+vecino estandarizado no cambia para ninguno de los 342; sin estandarizar cambiaba para 323. Con
+las medidas estandarizadas, el 98.2% de los pingüinos tiene un vecino de su misma especie.
+
+## 5. Lo que esto no dice
+
+**La correlación mide solo relaciones lineales.** Con $\mathbf{x} = (-2, -1, 0, 1, 2)$ y
+$\mathbf{y}$ los cuadrados de sus componentes, $(4, 1, 0, 1, 4)$, la correlación es exactamente
+0, y sin embargo $\mathbf{y}$ depende por completo de $\mathbf{x}$. A la izquierda $\mathbf{y}$
+baja cuando $\mathbf{x}$ sube, a la derecha sube, y en el producto punto las dos mitades se
+cancelan. Una correlación 0 dice "sin relación **lineal**", no "sin relación".
+
+**Mezclar grupos puede cambiar el signo.** El largo y la profundidad del pico de los 342
+pingüinos tienen correlación $-0.235$: parece que un pico más largo va con uno menos profundo.
+Dentro de cada especie es al revés: $0.391$ en los Adelie, $0.654$ en los Chinstrap y $0.643$ en
+los Gentoo.
+
+![El pico de los pingüinos: positivo en cada especie, negativo todos juntos.](assets/l04_simpson.svg){#fig-simpson width="80%" fig-alt="Un diagrama de dispersión del largo del pico (de 32 a 60 mm) contra su profundidad (de 13 a 21.5 mm). Los Adelie, en azul, arriba a la izquierda; los Chinstrap, en naranja, arriba a la derecha; los Gentoo, en verde, abajo a la derecha. Dentro de cada nube los puntos suben hacia la derecha. El título dice todos juntos r = -0.235, y la leyenda da r = 0.391, 0.654 y 0.643 para cada especie."}
+
+**Cómo leer la figura.** Cada nube sube hacia la derecha: dentro de una especie, un pico más
+largo va con uno más profundo. Pero las nubes están en lugares distintos: los Gentoo tienen picos
+largos y poco profundos, abajo a la derecha. Al juntar las tres, la diferencia entre especies
+domina y la correlación sale negativa. Es la **paradoja de Simpson** (*Simpson's paradox*).
+Cuál número usar depende de la pregunta: dentro de una especie, las correlaciones por especie;
+entre todos los pingüinos de la muestra, la de todos juntos.
+
+**Una correlación no es una causa.** Que dos variables suban juntas no dice, por sí solo, que una
+produzca la otra. Las ventas de helados y los ahogamientos en las playas suben juntos en verano, y
+lo que mueve a los dos es el calor, una tercera variable. Una correlación no distingue una causa
+de una tercera variable que mueve a las dos.
+
+**Estandarizar es una decisión.** Después de estandarizar, cada variable pesa lo mismo en una
+distancia. Eso es lo que se quiere cuando las unidades son arbitrarias, como gramos o
+kilogramos. Pero si todas las variables están en la misma unidad y su escala importa (minutos de
+música de cada género, por ejemplo), una diferencia grande en una variable puede ser justo lo
+que la distancia debe ver, y estandarizar la escondería. En los ejercicios hay un caso donde
+cada decisión da otro vecino.
+
+## Para leer después
+
+**Cuándo $r = 1$ o $r = -1$.** Por el caso de igualdad de Cauchy-Schwarz (L03), $|r| = 1$
+exactamente cuando una columna centrada es múltiplo de la otra, $\mathbf{y}_c = c\,\mathbf{x}_c$
+con $c \neq 0$. Eso equivale a $\mathbf{y} = c\,\mathbf{x} + b\,\mathbf{1}$ para algún número $b$:
+los puntos $(x_i, y_i)$ están sobre una recta. Con $c > 0$, $r = 1$; con $c < 0$, $r = -1$.
+
+**¿Por qué $n - 1$?** Los datos suelen ser una muestra de algo más grande, y dividir entre
+$n - 1$ corrige que $\mathbf{x}_c$ se mide desde la media de la muestra, que está más cerca de
+los datos que la media verdadera; por eso se llama varianza **muestral**. Pandas y `np.cov`
+dividen entre $n - 1$; `np.std` divide entre $n$ si no se le dice `ddof=1`. La correlación no
+depende de esa decisión: el mismo factor aparece arriba y abajo y se cancela.
+
+**Centrar, estandarizar y correlacionar con NumPy.**
+
+- `X - X.mean(axis=0)` centra cada columna de `X`.
+- `X.std(axis=0, ddof=1)` da la desviación estándar de cada columna, dividiendo entre $n - 1$.
+- `(X - X.mean(axis=0)) / X.std(axis=0, ddof=1)` estandariza cada columna.
+- `np.corrcoef(a, b)[0, 1]` es la correlación de dos columnas `a` y `b`.
+
+## Errores comunes
+
+- **Dividir entre $n$ en una cuenta y entre $n - 1$ en otra.** La covarianza y las desviaciones
+  estándar deben usar el mismo divisor. Si se usa el mismo en todo, la correlación no depende de
+  cuál sea, porque se cancela; si se mezclan, $r$ sale mal.
+- **Centrar una columna y no la otra.** La covarianza y la correlación usan las **dos** columnas
+  centradas. El coseno de las columnas sin centrar es otro número.
+- **Leer el tamaño de la covarianza como fuerza de la relación.** Depende de las unidades: la de
+  la aleta y la masa es $9824.42$ en gramos y $9.8244$ en kilogramos.
+- **Leer $r$ como una pendiente.** $r = 0.8$ no dice que $\mathbf{y}$ suba 0.8 por cada unidad de
+  $\mathbf{x}$; dice qué tan alineadas están las columnas centradas.
+- **Estandarizar una columna constante.** Si todas las observaciones son iguales,
+  $\mathbf{x}_c = \mathbf{0}$ y $s = 0$: no se puede dividir, y la correlación con esa columna no
+  está definida.
+
+## Pregunta frecuente
+
+**¿Siempre hay que estandarizar antes de calcular distancias?** No siempre. Conviene cuando las
+variables están en unidades distintas o arbitrarias, como las medidas de los pingüinos: si no,
+la variable con las diferencias más grandes decide sola. Si las variables comparten una unidad con
+sentido, la distancia sin estandarizar puede responder mejor la pregunta. Como con el coseno y
+la distancia en la L03, la pregunta decide.
+
+## Ejercicios
+
+- La [página de ejercicios](l04_exercises_centrado_covarianza.qmd) tiene centrados, covarianzas y
+  correlaciones resueltos paso a paso, tres de ellos con un modo guiado, las demostraciones de
+  que $\mathbf{x}_c \perp \mathbf{1}$ y de que $-1 \le r \le 1$, y una sección para decidir cuándo
+  estandarizar y qué número responde una pregunta.
+- En el [laboratorio](l04_lab_centrado_covarianza.md) centras y estandarizas los pingüinos,
+  calculas covarianzas y correlaciones en gramos y en kilogramos, y compruebas que el vecino
+  estandarizado no depende de las unidades.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $\bar{x} = \dfrac{\mathbf{1} \cdot \mathbf{x}}{n}$ | la media de una variable, con el vector de unos | `x.mean()` |
+| $\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$ | la variable centrada: lo que queda al quitar la proyección sobre $\mathbf{1}$; suma 0 | `X - X.mean(axis=0)` |
+| $s = \dfrac{\|\mathbf{x}_c\|}{\sqrt{n - 1}}$ | la desviación estándar; $s^2$ es la varianza | `X.std(axis=0, ddof=1)` |
+| $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = \dfrac{\mathbf{x}_c \cdot \mathbf{y}_c}{n - 1}$ | la covarianza: su signo dice si las variables van del mismo lado de su media; cambia con las unidades | `a_c @ b_c / (n - 1)` |
+| $r = \dfrac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|}$ | la correlación: el coseno de las columnas centradas, entre $-1$ y $1$, sin unidades | `np.corrcoef(a, b)[0, 1]` |
+| $\mathbf{z} = \dfrac{\mathbf{x}_c}{s}$ | la variable estandarizada: media 0, $\|\mathbf{z}\|^2 = n - 1$, sin unidades | `(X - X.mean(axis=0)) / X.std(axis=0, ddof=1)` |
+
+## Ideas clave
+
+- La covarianza y la correlación son productos punto de columnas centradas: $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = \dfrac{\mathbf{x}_c \cdot \mathbf{y}_c}{n - 1}$ y $r = \dfrac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|}$, el coseno del ángulo entre las columnas centradas.
+- Por la desigualdad de Cauchy-Schwarz, la correlación está entre $-1$ y $1$; un cambio de unidades multiplica la covarianza, pero no cambia la correlación.
+- Estandarizar, $\mathbf{z} = \mathbf{x}_c / s$, quita las unidades: después de estandarizar, ninguna variable decide una distancia solo por la escala en que se midió.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Boyd y Vandenberghe, *Introduction to Applied Linear Algebra*, capítulo 3
+  (norma, desviación estándar, ángulo y coeficiente de correlación). Gratis en el sitio de los
+  autores. Ellos dividen entre $n$ en la desviación estándar; aquí, como pandas y `np.cov`, entre
+  $n - 1$. La correlación es la misma.
+- **Datos:** Kristen B. Gorman, Tony D. Williams y William R. Fraser (2014), *Ecological sexual
+  dimorphism and environmental variability within a community of Antarctic penguins (genus
+  Pygoscelis)*, PLoS ONE 9(3). Los datos de los pingüinos de Palmer tienen licencia CC0.
+- **Documentación:** NumPy, `numpy.std` (el argumento `ddof`) y `numpy.corrcoef`.
