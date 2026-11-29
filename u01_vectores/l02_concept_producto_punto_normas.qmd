@@ -227,8 +227,10 @@ pingüino a menor distancia. En el laboratorio lo buscas para el primer pingüin
 Adelie con $(39.1, 18.7, 181, 3750)$. El código usa dos herramientas de NumPy. `X - X[0]` resta
 el vector `X[0]` de **cada fila** de `X`: NumPy repite el vector a lo largo de las filas, una
 regla llamada **difusión** (*broadcasting*). Y con `axis=1`, `np.linalg.norm` calcula la norma
-de cada fila por separado: sale una distancia por pingüino. El arreglo `especie` guarda la especie
-de cada pingüino.
+de cada fila por separado: sale una distancia por pingüino. `np.argsort(d)` da los índices de
+los pingüinos ordenados de menor a mayor distancia: el primero, `[0]`, es el mismo pingüino, a
+distancia 0, y el segundo, `[1]`, es su vecino. El arreglo `especie` guarda la especie de cada
+pingüino.
 
 ```python
 d = np.linalg.norm(X - X[0], axis=1)   # la distancia de cada pinguino al primero
@@ -251,7 +253,8 @@ el vecino es uno con exactamente la misma masa: pasa con 317 de los 342 pingüin
 la decide casi solo la masa.
 
 **El control: la misma pregunta en kilogramos.** Si se multiplica la columna de la masa por
-$0.001$ (gramos a kilogramos), los pingüinos son los mismos, pero el vecino cambia:
+$0.001$ (gramos a kilogramos), los pingüinos son los mismos, pero el vecino cambia. `X.copy()`
+hace una copia de `X`, para cambiar la masa sin tocar la tabla original:
 
 ```python
 X_kg = X.copy()

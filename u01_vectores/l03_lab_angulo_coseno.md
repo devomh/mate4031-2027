@@ -69,12 +69,16 @@ películas son las columnas, `calificaciones.columns`; la primera es `calificaci
 
 El ángulo (*angle*) $\theta$ entre $\mathbf{u}$ y $\mathbf{v}$ cumple
 $\cos\theta = \mathbf{u} \cdot \mathbf{v} / (\|\mathbf{u}\|\,\|\mathbf{v}\|)$. `np.arccos`
-devuelve el ángulo cuyo coseno se le da, **en radianes**; `np.degrees` lo pasa a grados.
+devuelve el ángulo cuyo coseno se le da, **en radianes**; `np.degrees` lo pasa a grados. Por el
+redondeo, el coseno de dos vectores con la misma dirección puede salir `1.0000000000000002`, y
+`np.arccos` de un número mayor que 1 da `nan` ("no es un número"). `np.clip(coseno, -1, 1)`
+devuelve el coseno al intervalo $[-1, 1]$ antes del arcocoseno.
 
 ```python
 def angulo(u, v):
     """El angulo entre u y v, en grados."""
     coseno = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+    coseno = np.clip(coseno, -1, 1)              # el redondeo puede pasarse de 1
     return np.degrees(np.arccos(coseno))
 
 
@@ -175,7 +179,8 @@ dirección.
 ## Paso 3: el usuario más parecido
 
 Tomemos al usuario 308. Su fila es un vector `r`; los otros 412 usuarios son las filas de
-`otros`. La expresión `otros * r` multiplica cada fila por `r`, componente a componente (la
+`otros`, y `O = otros.to_numpy()` las guarda como arreglo. La expresión `O * r` multiplica cada
+fila por `r`, componente a componente (la
 difusión de la L02), y `.sum(axis=1)` suma cada fila: el resultado es el producto punto de
 **cada** usuario con `r`. En el `print`, `otros.index[j]` es el número de usuario de la fila
 `j`, y `(O[j] > 0) & (r > 0)` marca las películas que calificaron los dos: `&` es "y",
@@ -361,8 +366,9 @@ $\mathbf{r} \cdot \mathbf{w}$ es la suma de las estrellas de $\mathbf{r}$ dividi
 $\sqrt{20}$: mide **cuántas** estrellas reparte el usuario en estas 20 películas, no **cuáles**
 le gustan. El 246 reparte el doble que el 308, y el 10 la mitad. Mide el nivel general de
 estrellas del usuario. El coseno **no** descarta esta componente: descarta solo la escala total
-(multiplicar $\mathbf{r}$ por un $c > 0$). Sumar lo mismo a todas las calificaciones sí cambia
-el coseno, como muestra el par 16 y 352 del Ejercicio 1. Quitar esta componente es centrar, el
+(multiplicar $\mathbf{r}$ por un $c > 0$). Sumar lo mismo a todas las calificaciones, en cambio,
+puede cambiar el coseno, porque puede cambiar la dirección: $(5, 1)$ y
+$(5, 1) + (2, 2) = (7, 3)$ tienen coseno $0.9785$, no 1. Quitar esta componente es centrar, el
 tema de la L04.
 </details>
 <!-- #endregion -->

@@ -193,15 +193,18 @@ $$
 
 #### Ejercicio 6 (Avanzado)
 
-Halla el vector de norma $15$ que tiene la misma dirección que $(1, 2, 2)$.
+Halla todos los múltiplos $c\,(1, 2, 2)$ que tienen norma $15$. ¿Cuál de ellos tiene la misma
+dirección que $(1, 2, 2)$?
 
 ::: {.solucion title="Pista"}
-Normaliza $(1, 2, 2)$ para obtener un vector unitario (*unit vector*) en esa dirección, y multiplícalo por $15$:
-por la homogeneidad, su norma queda $15 \cdot 1$.
+No hace falta calcular las componentes: por la homogeneidad,
+$\|c\,\mathbf{v}\| = |c|\,\|\mathbf{v}\|$. Calcula $\|(1, 2, 2)\|$ y despeja $|c|$. Un vector
+unitario (*unit vector*) en esa dirección es $\frac{1}{3}(1, 2, 2)$.
 :::
 
 ::: {.solucion}
-**Respuesta:** $15 \cdot \frac{1}{3}(1, 2, 2) = (5, 10, 10)$
+**Respuesta:** $c = 5$ o $c = -5$: los vectores $(5, 10, 10)$ y $(-5, -10, -10)$. El de la misma
+dirección es $(5, 10, 10)$, con $c = 5 > 0$.
 :::
 
 ## Demostraciones
@@ -301,7 +304,7 @@ movimientos, $\max(4, 2)$. Sin diagonales tiene que recorrer las $4 + 2 = 6$ cas
 separado, como un taxi por calles en cuadrícula.
 :::
 
-#### Ejercicio 11 (Intermedio)
+#### Ejercicio 11 (Avanzado)
 
 Dos estaciones meteorológicas anotaron la temperatura máxima, en grados Celsius, de los mismos siete días:
 
@@ -310,7 +313,8 @@ Dos estaciones meteorológicas anotaron la temperatura máxima, en grados Celsiu
 | Estación A | 31 | 30 | 32 | 29 | 31 | 33 | 30 |
 | Estación B | 30 | 31 | 31 | 29 | 30 | 23 | 30 |
 
-Calcula la diferencia $\mathbf{d} = \mathbf{A} - \mathbf{B}$ y sus normas $\ell_1$, $\ell_2$ y
+Sean $\mathbf{a}$ y $\mathbf{b}$ los vectores de las estaciones A y B. Calcula la diferencia
+$\mathbf{d} = \mathbf{a} - \mathbf{b}$ y sus normas $\ell_1$, $\ell_2$ y
 $\ell_\infty$. Después contesta: (a) ¿qué norma responde "en total, cuántos grados difirieron las
 estaciones"? (b) ¿Y "cuál fue la peor diferencia de un día"? (c) El día 6, con 10 grados de
 diferencia, ¿qué parte de $\|\mathbf{d}\|_2^2$ aporta? (d) Una estación C marca siempre 3 grados menos que
@@ -353,7 +357,8 @@ la norma $\ell_2$ queda decidida casi solo por el día atípico. Por eso $\|\mat
 (10.20) está tan cerca de $\|\mathbf{d}\|_\infty$ (10). Es lo mismo que pasaba con la masa de los
 pingüinos: en $\ell_2$, la componente con la diferencia más grande decide.
 
-**(d)** La diferencia con C es $\mathbf{A} - \mathbf{C} = (3, 3, 3, 3, 3, 3, 3)$. Sus normas:
+**(d)** Con $\mathbf{c}$, el vector de la estación C, la diferencia es
+$\mathbf{a} - \mathbf{c} = (3, 3, 3, 3, 3, 3, 3)$. Sus normas:
 
 $$
 \begin{aligned}
@@ -370,7 +375,7 @@ $$
 
 y la norma $\ell_\infty$ es $3$. Con $\ell_1$, B está más cerca de A ($14 < 21$); con $\ell_2$
 ($10.20 > 7.94$) y con $\ell_\infty$ ($10 > 3$), C está más cerca. Las normas no están de
-acuerdo, así que hay que escoger. Para el pronóstico, un error fijo se corrige restando 3, y un
+acuerdo, así que hay que escoger. Para el pronóstico, un error fijo se corrige sumando 3 a las lecturas de C, y un
 día con 10 grados de error es justo lo que no se puede tolerar: la pregunta es "¿cuál fue la
 peor diferencia?", la norma $\ell_\infty$, y la estación que conviene es C. La norma $\ell_1$
 llevaría a escoger B, porque sus muchos días casi iguales compensan el día malo.
@@ -378,7 +383,7 @@ llevaría a escoger B, porque sus muchos días casi iguales compensan el día ma
 
 ## Las unidades deciden
 
-#### Ejercicio 12 (Intermedio)
+#### Ejercicio 12 (Avanzado)
 
 Un banco describe a cada cliente con un vector: la edad (en años) y el ingreso anual (en
 dólares). Tres clientes:

@@ -17,8 +17,8 @@ Al terminar esta lección podrás:
 - **Demostrar** la desigualdad de Cauchy-Schwarz y la desigualdad triangular para $\ell_2$, y **deducir** que $-1 \le \cos\theta \le 1$. *(Analizar)*
 - **Evaluar** cuándo la similitud coseno y la distancia euclidiana no coinciden sobre cuál vector se parece más, y **escoger** la que responde una pregunta. *(Evaluar)*
 
-> **Dónde encaja:** la L02 midió longitudes y distancias. Esta lección mide ángulos con el mismo
-> producto punto, demuestra la desigualdad triangular que la L02 enunció, y muestra que "el más
+> **Dónde encaja:** la L02 midió longitudes y distancias. Esta lección mide ángulos (*angles*)
+> con el mismo producto punto (*dot product*), demuestra la desigualdad triangular que la L02 enunció, y muestra que "el más
 > parecido" depende de si se compara la longitud o solo la dirección. La L04 aplica el coseno a
 > columnas centradas: eso es la correlación.
 
@@ -36,7 +36,7 @@ En la L01 un texto se volvió un vector de conteos de palabras. Toma un texto y 
 escrito tres veces: dicen lo mismo, pero la distancia entre sus vectores es **mayor** que la
 distancia a un texto sobre otro tema. La distancia ve que un vector es tres veces más largo; no
 ve que los dos apuntan en la misma dirección. El **ángulo** entre los vectores sí lo ve. En CDAT
-4001 calculaste similitudes coseno; esta lección dice de dónde sale la fórmula, por qué su valor
+4001 calculaste similitudes coseno (*cosine similarity*); esta lección dice de dónde sale la fórmula, por qué su valor
 nunca pasa de 1 y cuándo responde mejor que una distancia a la pregunta "¿cuál se parece más?".
 
 ## 1. El ángulo entre dos vectores
@@ -59,7 +59,7 @@ $$
 
 Las dos expresiones son iguales; al quitar lo que tienen en común queda
 $\mathbf{u} \cdot \mathbf{v} = \|\mathbf{u}\|\,\|\mathbf{v}\| \cos\theta$. Así que, para vectores
-no nulos, el **ángulo** (*angle*) entre ellos cumple
+no nulos, el **ángulo** entre ellos cumple
 
 $$
 \cos\theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|},
@@ -93,13 +93,14 @@ eso es lo que garantiza la sección 3.
 
 ## 2. El signo del producto punto
 
-Las normas son positivas, así que $\cos\theta$ tiene el signo de $\mathbf{u} \cdot \mathbf{v}$:
+Para dos vectores no nulos, las normas son positivas, así que $\cos\theta$ tiene el signo de
+$\mathbf{u} \cdot \mathbf{v}$:
 
 | $\mathbf{u} \cdot \mathbf{v}$ | $\cos\theta$ | El ángulo |
 |---|---|---|
-| positivo | positivo | agudo, menor que $90^\circ$ |
+| positivo | positivo | menor que $90^\circ$: agudo, o $0^\circ$ si apuntan en la misma dirección |
 | cero | cero | recto, $90^\circ$ |
-| negativo | negativo | obtuso, mayor que $90^\circ$ |
+| negativo | negativo | mayor que $90^\circ$: obtuso, o $180^\circ$ si apuntan en direcciones opuestas |
 
 Dos vectores con $\mathbf{u} \cdot \mathbf{v} = 0$ son **ortogonales** (*orthogonal*):
 perpendiculares, en el dibujo. Como $\mathbf{0} \cdot \mathbf{v} = 0$, el vector cero es
@@ -112,7 +113,8 @@ falta para saber **cuánto** mide.
 
 ## 3. Proyección y la desigualdad de Cauchy-Schwarz
 
-**La proyección sobre una dirección.** Sea $\mathbf{w}$ un vector unitario (L02). La componente
+**La proyección sobre una dirección.** Imagina una luz que cae perpendicular a una recta: la
+sombra de $\mathbf{u}$ sobre esa recta es su proyección (@fig-proyeccion). Sea $\mathbf{w}$ un vector unitario (L02) en la dirección de la recta. La componente
 de $\mathbf{u}$ en la dirección de $\mathbf{w}$ es el número $\mathbf{u} \cdot \mathbf{w}$, y la
 **proyección** (*projection*) de $\mathbf{u}$ sobre esa dirección es el vector
 
@@ -211,7 +213,7 @@ $\|\mathbf{u}\| + \|\mathbf{v}\| = 5 + \sqrt{5} \approx 7.24$.
 
 ## 5. Similitud coseno
 
-La **similitud coseno** (*cosine similarity*) de dos vectores no nulos es el coseno del ángulo
+La **similitud coseno** de dos vectores no nulos es el coseno del ángulo
 entre ellos, $\mathbf{u} \cdot \mathbf{v} / (\|\mathbf{u}\|\,\|\mathbf{v}\|)$. Mide si apuntan en
 la misma dirección, sin mirar cuánto miden: para un escalar $c > 0$, el vector $c\,\mathbf{u}$
 tiene la misma similitud coseno con $\mathbf{v}$ que $\mathbf{u}$ (lo demuestras en los
@@ -242,7 +244,8 @@ $\mathbf{x}_1$, aunque la distancia entre ellos, $\|2\mathbf{x}_1\| = \sqrt{24} 
 es mayor que la distancia entre $\mathbf{x}_1$ y $\mathbf{x}_2$, $\sqrt{10} \approx 3.16$.
 
 Los conteos no son negativos, así que su producto punto tampoco: la similitud coseno de dos
-textos está entre 0 y 1. Vale 0 exactamente cuando no comparten ninguna palabra del vocabulario,
+textos está entre 0 y 1. Si cada texto tiene al menos una palabra del vocabulario (si no, su
+vector es $\mathbf{0}$ y el coseno no existe), vale 0 exactamente cuando no comparten ninguna,
 porque cada producto $x_i y_i$ es 0. Entre conteos, "ortogonales" quiere decir "sin nada en
 común".
 

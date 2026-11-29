@@ -415,6 +415,9 @@ $f(t) = \|\mathbf{u} - t\,\mathbf{v}\|^2$.
 - **(b)** ¿Por qué $f(t) \ge 0$ para todo $t$?
 - **(c)** Evalúa $f$ en un $t$ bien escogido para obtener
   $(\mathbf{u} \cdot \mathbf{v})^2 \le \|\mathbf{u}\|^2\,\|\mathbf{v}\|^2$.
+- **(d)** Si además $\mathbf{u} \neq \mathbf{0}$, deduce de (c) que
+  $-1 \le \dfrac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|} \le 1$. ¿Por qué
+  hacen falta los dos vectores no nulos?
 
 ::: {.solucion title="Pista"}
 Para (c), prueba $t = \dfrac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{v}\|^2}$, el punto donde la
@@ -423,7 +426,7 @@ la dirección de $\mathbf{v}$.
 :::
 
 ::: {.solucion}
-**Respuesta:** $f(t) = \|\mathbf{u}\|^2 - 2t\,(\mathbf{u} \cdot \mathbf{v}) + t^2\,\|\mathbf{v}\|^2$; con $t = \mathbf{u} \cdot \mathbf{v} / \|\mathbf{v}\|^2$ queda $\|\mathbf{u}\|^2 - (\mathbf{u} \cdot \mathbf{v})^2 / \|\mathbf{v}\|^2 \ge 0$.
+**Respuesta:** $f(t) = \|\mathbf{u}\|^2 - 2t\,(\mathbf{u} \cdot \mathbf{v}) + t^2\,\|\mathbf{v}\|^2$; con $t = \mathbf{u} \cdot \mathbf{v} / \|\mathbf{v}\|^2$ queda $\|\mathbf{u}\|^2 - (\mathbf{u} \cdot \mathbf{v})^2 / \|\mathbf{v}\|^2 \ge 0$; (d) dividiendo entre $\|\mathbf{u}\|\,\|\mathbf{v}\| > 0$, $-1 \le \cos\theta \le 1$.
 
 **(a)** Como $\|\mathbf{x}\|^2 = \mathbf{x} \cdot \mathbf{x}$, con las propiedades del producto
 punto:
@@ -447,6 +450,19 @@ Multiplicando por $\|\mathbf{v}\|^2 > 0$: $(\mathbf{u} \cdot \mathbf{v})^2 \le
 \|\mathbf{u}\|^2\,\|\mathbf{v}\|^2$, y la raíz cuadrada da
 $|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\|\,\|\mathbf{v}\|$. Es la demostración de la
 página de conceptos escrita sin el vector unitario $\mathbf{w}$.
+
+**(d)** Con los dos vectores no nulos, $\|\mathbf{u}\|\,\|\mathbf{v}\| > 0$, y dividir entre un
+número positivo no cambia la desigualdad:
+
+$$
+\frac{|\mathbf{u} \cdot \mathbf{v}|}{\|\mathbf{u}\|\,\|\mathbf{v}\|} \le 1 ,
+\qquad\text{es decir,}\qquad
+-1 \le \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|} \le 1 .
+$$
+
+Ese cociente es $\cos\theta$, así que siempre hay un ángulo $\theta$ entre $0^\circ$ y
+$180^\circ$ con ese coseno. Si uno de los vectores fuera $\mathbf{0}$, el denominador sería 0: el
+cociente no existe, y el ángulo con el vector cero no está definido.
 :::
 
 #### Ejercicio 11 (Avanzado)
@@ -465,8 +481,10 @@ $$
 \|\mathbf{u}\|\,\|c\,\mathbf{u}\| = \|\mathbf{u}\|\,|c|\,\|\mathbf{u}\| = |c|\,\|\mathbf{u}\|^2 .
 $$
 
-Lo contrario también vale (la igualdad solo ocurre con vectores paralelos); la página de
-conceptos da la idea en "Para leer después".
+Lo contrario también vale: si la igualdad se cumple, uno de los dos vectores es múltiplo del
+otro. Con dos vectores no nulos, eso quiere decir que son paralelos ($\theta = 0^\circ$ o
+$180^\circ$); con $\mathbf{u} = \mathbf{0}$ los dos lados valen $0$, pero no hay ángulo. La
+página de conceptos da la idea en "Para leer después".
 :::
 
 ## ¿Coseno o distancia?
