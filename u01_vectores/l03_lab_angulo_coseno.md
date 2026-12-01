@@ -67,7 +67,7 @@ películas son las columnas, `calificaciones.columns`; la primera es `calificaci
 
 ## Paso 1: el ángulo entre dos vectores
 
-El ángulo (*angle*) $\theta$ entre $\mathbf{u}$ y $\mathbf{v}$ cumple
+El ángulo $\theta$ entre $\mathbf{u}$ y $\mathbf{v}$ cumple
 $\cos\theta = \mathbf{u} \cdot \mathbf{v} / (\|\mathbf{u}\|\,\|\mathbf{v}\|)$. `np.arccos`
 devuelve el ángulo cuyo coseno se le da, **en radianes**; `np.degrees` lo pasa a grados. Por el
 redondeo, el coseno de dos vectores con la misma dirección puede salir `1.0000000000000002`, y
@@ -124,8 +124,7 @@ pares = [([1, 0], [1, 1]), ([2, 1], [-1, 2]), ([1, 2], [-3, 1])]
 ~~~
 </details>
 
-Producto punto positivo, ángulo agudo; cero, ángulo recto: los vectores son ortogonales
-(*orthogonal*); negativo, ángulo obtuso. La línea completa es
+Producto punto positivo, ángulo agudo; cero, ángulo recto: los vectores son ortogonales; negativo, ángulo obtuso. La línea completa es
 `round(angulo(a, b), 1)`.
 <!-- #endregion -->
 
@@ -180,8 +179,8 @@ dirección.
 
 Tomemos al usuario 308. Su fila es un vector `r`; los otros 412 usuarios son las filas de
 `otros`, y `O = otros.to_numpy()` las guarda como arreglo. La expresión `O * r` multiplica cada
-fila por `r`, componente a componente (la
-difusión de la L02), y `.sum(axis=1)` suma cada fila: el resultado es el producto punto de
+fila por `r`, componente a componente (el
+*broadcasting* de la L02), y `.sum(axis=1)` suma cada fila: el resultado es el producto punto de
 **cada** usuario con `r`. En el `print`, `otros.index[j]` es el número de usuario de la fila
 `j`, y `(O[j] > 0) & (r > 0)` marca las películas que calificaron los dos: `&` es "y",
 componente a componente, entre dos arreglos de `True` y `False`.
@@ -301,7 +300,7 @@ y más largo solo 8: la distancia prefiere los vectores cortos, el coseno no mir
 
 ### Ejercicio 1: Cauchy-Schwarz en los datos
 
-La desigualdad de Cauchy-Schwarz (*Cauchy-Schwarz inequality*) dice que $|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\|\,
+La desigualdad de Cauchy-Schwarz dice que $|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\|\,
 \|\mathbf{v}\|$, así que ninguna similitud coseno pasa de 1. Compruébalo con todos los pares
 de usuarios distintos: calcula la mayor similitud coseno entre dos usuarios distintos y di quiénes
 son. Después mira sus filas: ¿califican igual?
@@ -345,8 +344,8 @@ la vio", el coseno también premia haber visto las mismas películas.
 ### Ejercicio 3: la componente en la dirección de los unos
 
 El vector $\mathbf{w} = \frac{1}{\sqrt{20}}(1, 1, \ldots, 1)$ es unitario. La componente de un
-vector $\mathbf{r}$ en esa dirección es $\mathbf{r} \cdot \mathbf{w}$ (la proyección,
-*projection*, de la página de conceptos). Calcúlala para los usuarios 308, 246 y 10, redondeada a 2 decimales. ¿Qué
+vector $\mathbf{r}$ en esa dirección es $\mathbf{r} \cdot \mathbf{w}$ (la proyección
+de la página de conceptos). Calcúlala para los usuarios 308, 246 y 10, redondeada a 2 decimales. ¿Qué
 mide?
 
 ```python

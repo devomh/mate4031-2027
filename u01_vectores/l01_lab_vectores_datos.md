@@ -11,7 +11,7 @@ duration: "60 mins"
 # Lab: Los datos como vectores
 
 **Meta:** representar datos como vectores con NumPy, operar con ellos sin ciclos y comprobar que
-el vector media (*mean vector*) es una combinación lineal (*linear combination*) de las
+el vector media es una combinación lineal de las
 observaciones. Acompaña a la página de
 conceptos [Los datos como vectores](l01_concept_vectores_datos.qmd).
 
@@ -61,14 +61,14 @@ matriz X: (342, 4)
 </details>
 
 La tabla original tiene 344 filas y 8 columnas (también la especie, la isla, el sexo y el año).
-`X` es la **matriz de datos** (*data matrix*): 342 pingüinos (filas) por 4 variables numéricas (columnas). Cada
+`X` es la **matriz de datos**: 342 pingüinos (filas) por 4 variables numéricas (columnas). Cada
 fila es un vector de $\mathbb{R}^4$.
 <!-- #endregion -->
 
 ## Paso 1: vectores y tablas como arreglos
 
-Un vector es un arreglo (*array*) de NumPy de una dimensión; una tabla, un arreglo de dos. El
-atributo `shape` da la forma (*shape*). Con una tabla, `tabla[i]` es la fila `i` (una observación) y
+Un vector es un arreglo de NumPy de una dimensión; una tabla, un arreglo de dos. El
+atributo `shape` da la forma. Con una tabla, `tabla[i]` es la fila `i` (una observación) y
 `tabla[:, j]` la columna `j` (una variable). Los índices empiezan en 0.
 
 ```python
@@ -124,7 +124,7 @@ u + v = [1, 4]
 
 ### Mejor: operaciones vectorizadas
 
-NumPy hace ese ciclo por dentro: sus operaciones son vectorizadas (*vectorized*). `u + v` y `2 * u` actúan componente a componente:
+NumPy hace ese ciclo por dentro: sus operaciones son vectorizadas. `u + v` y `2 * u` actúan componente a componente:
 
 ```python
 print("u + v  =", u + v)

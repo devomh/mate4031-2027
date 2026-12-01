@@ -11,9 +11,9 @@ difficulty: introductory
 
 > **Página de conceptos:** [Ángulo, similitud coseno y las desigualdades de Cauchy-Schwarz y triangular](l03_concept_angulo_coseno.qmd). Léela primero.
 
-El ángulo (*angle*) entre dos vectores no nulos cumple
+El ángulo entre dos vectores no nulos cumple
 $\cos\theta = \mathbf{u} \cdot \mathbf{v} / (\|\mathbf{u}\|\,\|\mathbf{v}\|)$; la similitud
-coseno (*cosine similarity*) es ese coseno. Intenta cada ejercicio antes de abrir la solución.
+coseno es ese coseno. Intenta cada ejercicio antes de abrir la solución.
 Tres ejercicios tienen un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el
 **paso a paso**, que te lleva por la solución un paso a la vez.
 
@@ -136,8 +136,7 @@ Cero: recto (los vectores de (a) son ortogonales). Negativo: obtuso. Positivo: a
 
 #### Ejercicio 3 (Intermedio)
 
-Halla los valores de $k$ para los que $(k, -2, 1)$ y $(k, 3, 2)$ son ortogonales
-(*orthogonal*).
+Halla los valores de $k$ para los que $(k, -2, 1)$ y $(k, 3, 2)$ son ortogonales.
 
 ::: {.solucion}
 **Respuesta:** $k = 2$ o $k = -2$
@@ -258,7 +257,7 @@ $2\sqrt{6}$: la similitud sigue siendo $\frac{8}{\sqrt{6} \cdot 2\sqrt{6}} = \fr
 
 #### Ejercicio 6 (Intermedio)
 
-Proyecta (*project*) $\mathbf{u} = (4, 2)$ sobre la dirección de $\mathbf{v} = (3, 4)$: halla el vector
+Proyecta $\mathbf{u} = (4, 2)$ sobre la dirección de $\mathbf{v} = (3, 4)$: halla el vector
 unitario $\mathbf{w}$, la componente $\mathbf{u} \cdot \mathbf{w}$ y la proyección $\mathbf{p}$.
 Comprueba que $\mathbf{u} - \mathbf{p}$ es ortogonal a $\mathbf{v}$.
 
@@ -318,8 +317,8 @@ Como $\cos(180^\circ - \theta) = -\cos\theta$, el ángulo nuevo es $180^\circ - 
 
 #### Ejercicio 8 (Básico)
 
-Comprueba la desigualdad de Cauchy-Schwarz (*Cauchy-Schwarz inequality*) y la desigualdad
-triangular (*triangle inequality*) para los vectores del
+Comprueba la desigualdad de Cauchy-Schwarz y la desigualdad
+triangular para los vectores del
 Ejercicio 1, $\mathbf{u} = (1, 2, 2)$ y $\mathbf{v} = (2, -1, 2)$.
 
 ::: {.solucion}

@@ -11,8 +11,7 @@ difficulty: introductory
 
 > **Página de conceptos:** [Producto punto, normas y distancias](l02_concept_producto_punto_normas.qmd). Léela primero.
 
-El producto punto (*dot product*) multiplica componente a componente y **suma**; una norma
-(*norm*) mide un vector; la distancia (*distance*) entre dos vectores es la norma de su
+El producto punto multiplica componente a componente y **suma**; una norma mide un vector; la distancia entre dos vectores es la norma de su
 diferencia. Intenta cada ejercicio antes de abrir la solución.
 
 ## Producto punto
@@ -151,7 +150,7 @@ $8 \le 10 \le 14$.
 #### Ejercicio 5 (Intermedio)
 
 Sean $\mathbf{p} = (2, -1, 3)$ y $\mathbf{q} = (0, 1, 4)$. Calcula las distancias $\ell_1$,
-$\ell_2$ y $\ell_\infty$ entre $\mathbf{p}$ y $\mathbf{q}$, y normaliza (*normalize*) el
+$\ell_2$ y $\ell_\infty$ entre $\mathbf{p}$ y $\mathbf{q}$, y normaliza el
 vector $\mathbf{p} - \mathbf{q}$.
 
 ::: {.solucion}
@@ -199,7 +198,7 @@ dirección que $(1, 2, 2)$?
 ::: {.solucion title="Pista"}
 No hace falta calcular las componentes: por la homogeneidad,
 $\|c\,\mathbf{v}\| = |c|\,\|\mathbf{v}\|$. Calcula $\|(1, 2, 2)\|$ y despeja $|c|$. Un vector
-unitario (*unit vector*) en esa dirección es $\frac{1}{3}(1, 2, 2)$.
+unitario en esa dirección es $\frac{1}{3}(1, 2, 2)$.
 :::
 
 ::: {.solucion}
@@ -260,7 +259,7 @@ donde en el penúltimo paso se sacó el factor común $|c|$. $\blacksquare$
 
 #### Ejercicio 9 (Avanzado)
 
-Demuestra la desigualdad triangular (*triangle inequality*) para la norma $\ell_1$:
+Demuestra la desigualdad triangular para la norma $\ell_1$:
 $\|\mathbf{u} + \mathbf{v}\|_1 \le \|\mathbf{u}\|_1 + \|\mathbf{v}\|_1$.
 
 ::: {.solucion title="Pista"}

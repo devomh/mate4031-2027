@@ -65,8 +65,8 @@ profundidad del pico (mm), el largo de la aleta (mm) y la masa (g).
 ## Paso 1: centrar la matriz de datos
 
 `X.mean(axis=0)` es el vector media de la L01: la media de cada columna. `X - media` le resta
-ese vector a **cada fila**, por difusión, como `X - X[0]` en la L02. Cada columna de `Xc` queda
-centrada (*centered*): sus componentes suman 0.
+ese vector a **cada fila**, por *broadcasting*, como `X - X[0]` en la L02. Cada columna de `Xc` queda
+centrada: sus componentes suman 0.
 
 ```python
 media = X.mean(axis=0)
@@ -88,7 +88,7 @@ las columnas centradas suman 0: True
 computadora, del orden de $10^{-12}$.
 <!-- #endregion -->
 
-La desviación estándar (*standard deviation*) de una columna es la norma de la columna centrada
+La desviación estándar de una columna es la norma de la columna centrada
 entre $\sqrt{n - 1}$. Con `axis=0`, `np.linalg.norm` calcula la norma de **cada columna**, como
 con `axis=1` calculaba la de cada fila. NumPy tiene la desviación estándar ya hecha, con un
 detalle: por omisión divide entre $n$, no entre $n - 1$. El argumento `ddof=1` le dice que divida
@@ -119,8 +119,8 @@ entre $n - 1$, como pandas y `np.cov`.
 
 ## Paso 2: covarianza y correlación de la aleta y la masa
 
-La covarianza (*covariance*) es el producto punto de las columnas centradas entre $n - 1$, y la
-correlación (*correlation*) es el coseno del ángulo entre ellas. `np.corrcoef(a, b)` devuelve
+La covarianza es el producto punto de las columnas centradas entre $n - 1$, y la
+correlación es el coseno del ángulo entre ellas. `np.corrcoef(a, b)` devuelve
 una tabla de $2 \times 2$ con las correlaciones de `a` y `b` consigo mismas y entre sí; la
 correlación entre las dos está en la posición `[0, 1]`.
 
@@ -175,8 +175,8 @@ aparece arriba y abajo de la fracción y se cancela. La correlación no tiene un
 
 ## Paso 3: estandarizar y el vecino más cercano
 
-Estandarizar (*standardize*) es dividir cada columna centrada entre su desviación estándar: `Xc / s`
-divide cada fila entre el vector `s`, otra vez por difusión. Cada columna de `Z` queda con media
+Estandarizar es dividir cada columna centrada entre su desviación estándar: `Xc / s`
+divide cada fila entre el vector `s`, otra vez por *broadcasting*. Cada columna de `Z` queda con media
 0 y norma al cuadrado $n - 1 = 341$.
 
 ```python
@@ -299,7 +299,7 @@ largo va con un pico más profundo, y las tres correlaciones son positivas. Pero
 están en lugares distintos: los Gentoo tienen picos largos y poco profundos, abajo a la derecha;
 los Adelie, cortos y profundos, arriba a la izquierda. Al juntar las tres nubes, la tendencia
 entre especies gana y la correlación de todos juntos sale negativa, $-0.235$. Es la paradoja de
-Simpson (*Simpson's paradox*).
+Simpson.
 
 ## Tu turno
 

@@ -33,15 +33,15 @@ Al terminar esta lección podrás:
 En CDAT 4001 cargaste la tabla de los pingüinos de Palmer y escribiste `df.mean()`. Salió una
 fila de cuatro números: el largo del pico, la profundidad del pico, el largo de la aleta y la
 masa corporal "promedio". ¿Qué pingüino es ese? Ninguno de los 342 medidos tiene exactamente esas
-medidas. Para decir qué calculó `df.mean()` hay que mirar cada pingüino como un **vector** (*vector*) y
-la media como una **combinación lineal** (*linear combination*) de todos ellos. Esa es la idea de esta lección, y la base
+medidas. Para decir qué calculó `df.mean()` hay que mirar cada pingüino como un **vector** y
+la media como una **combinación lineal** de todos ellos. Esa es la idea de esta lección, y la base
 de todo el curso: las distancias, las proyecciones, la regresión y el PCA son operaciones con
 estos vectores.
 
 ## 1. Vectores: listas ordenadas de números
 
 Un **vector** de $\mathbb{R}^n$ es una lista ordenada de $n$ números reales, sus
-**componentes** (*components* o *entries*). Lo escribimos en negrita:
+**componentes**. Lo escribimos en negrita:
 
 $$
 \mathbf{x} = (x_1, x_2, \ldots, x_n), \qquad x_i \in \mathbb{R}.
@@ -55,7 +55,7 @@ En $\mathbb{R}^2$ un vector tiene dos lecturas, y las usaremos ambas:
 - un **punto** del plano, con coordenadas $(x_1, x_2)$;
 - una **flecha** que sale del origen y termina en ese punto.
 
-Un número real suelto, como $3$ o $-0.5$, se llama **escalar** (*scalar*) para distinguirlo de
+Un número real suelto, como $3$ o $-0.5$, se llama **escalar** para distinguirlo de
 un vector.
 
 ## 2. Los datos como vectores
@@ -70,14 +70,14 @@ Tomemos tres pingüinos de la tabla, uno de cada especie, y dos de sus medidas:
 
 La tabla se lee de dos maneras:
 
-- **Cada fila es una observación** (*observation*): un pingüino es un vector de $\mathbb{R}^2$.
+- **Cada fila es una observación**: un pingüino es un vector de $\mathbb{R}^2$.
   El Adelie es $\mathbf{x}_1 = (39.1, 181)$, el Chinstrap $\mathbf{x}_2 = (51.3, 198)$ y el
   Gentoo $\mathbf{x}_3 = (47.6, 215)$.
-- **Cada columna es una variable** (*variable* o *feature*): el largo del pico de los tres
+- **Cada columna es una variable**: el largo del pico de los tres
   pingüinos es un vector de $\mathbb{R}^3$, $(39.1, 51.3, 47.6)$.
 
-La tabla entera es la **matriz de datos** (*data matrix*) $X$. Con $n$ observaciones y $p$
-variables, $X$ tiene **forma** (*shape*) $(n, p)$: $n$ filas, cada una en $\mathbb{R}^p$, y $p$
+La tabla entera es la **matriz de datos** $X$. Con $n$ observaciones y $p$
+variables, $X$ tiene **forma** $(n, p)$: $n$ filas, cada una en $\mathbb{R}^p$, y $p$
 columnas, cada una en $\mathbb{R}^n$. La tabla de arriba tiene forma $(3, 2)$. La tabla completa
 del laboratorio, con los 342 pingüinos que tienen las cuatro medidas, tiene forma $(342, 4)$:
 cada pingüino es un vector de $\mathbb{R}^4$ y cada variable un vector de $\mathbb{R}^{342}$.
@@ -99,8 +99,8 @@ adyacencia*, que estudiaremos en la Unidad II.
 
 ## 3. Suma y multiplicación por escalar
 
-Las dos operaciones básicas, la **suma de vectores** (*vector addition*) y la **multiplicación
-por escalar** (*scalar multiplication*), se hacen **componente a componente**. Para
+Las dos operaciones básicas, la **suma de vectores** y la **multiplicación
+por escalar**, se hacen **componente a componente**. Para
 $\mathbf{u} = (u_1, \ldots, u_n)$, $\mathbf{v} = (v_1, \ldots, v_n)$ y un escalar $c$:
 
 $$
@@ -208,8 +208,7 @@ sistema de ecuaciones: es el tema de la Unidad II.
 
 ## 5. El vector media es una combinación lineal
 
-La **media** de $n$ observaciones $\mathbf{x}_1, \ldots, \mathbf{x}_n$ es el **vector media**
-(*mean vector*): la media de cada variable, componente a componente. Al escribirla resulta una
+La **media** de $n$ observaciones $\mathbf{x}_1, \ldots, \mathbf{x}_n$ es el **vector media**: la media de cada variable, componente a componente. Al escribirla resulta una
 combinación lineal con todos los coeficientes iguales a $1/n$:
 
 $$
@@ -278,11 +277,11 @@ especie.
 
 ## Para leer después: los vectores en NumPy
 
-En Python, un vector es un **arreglo** (*array*) de NumPy y la matriz de datos un arreglo de dos
+En Python, un vector es un **arreglo** de NumPy y la matriz de datos un arreglo de dos
 dimensiones; su atributo `shape` es la forma $(n, p)$. `X[0]` es la primera fila (una
 observación) y `X[:, 2]` la tercera columna (una variable).
 
-Las operaciones de NumPy son **vectorizadas** (*vectorized*): `u + v` y `2 * u` actúan
+Las operaciones de NumPy son **vectorizadas**: `u + v` y `2 * u` actúan
 componente a componente sin que escribas un ciclo. En el laboratorio comparas las dos formas
 con vectores de un millón de componentes: dan el mismo resultado y la vectorizada es mucho más
 rápida. El tiempo exacto depende de la máquina, así que el laboratorio comprueba la diferencia

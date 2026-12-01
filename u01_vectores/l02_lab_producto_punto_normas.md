@@ -56,7 +56,7 @@ matriz X: (342, 4)
 ~~~
 </details>
 
-Como en la L01, `X` es la matriz de datos (*data matrix*): 342 pingüinos por 4 variables, el
+Como en la L01, `X` es la matriz de datos: 342 pingüinos por 4 variables, el
 largo y la profundidad del pico (mm), el largo de la aleta (mm) y la masa (g).
 <!-- #endregion -->
 
@@ -64,7 +64,7 @@ largo y la profundidad del pico (mm), el largo de la aleta (mm) y la masa (g).
 
 ### Primero, con un ciclo
 
-El producto punto (*dot product*) multiplica las componentes que se corresponden y suma. Con un
+El producto punto multiplica las componentes que se corresponden y suma. Con un
 ciclo, para los vectores de la página de conceptos:
 
 ```python
@@ -117,7 +117,7 @@ producto punto es un número, no un arreglo.
 
 ## Paso 2: tres normas y tres distancias
 
-`np.linalg.norm(v, ord=...)` calcula la norma (*norm*) que se le pida: `ord=1` es $\ell_1$,
+`np.linalg.norm(v, ord=...)` calcula la norma que se le pida: `ord=1` es $\ell_1$,
 `ord=2` (o nada) es $\ell_2$ y `ord=np.inf` es $\ell_\infty$.
 
 ```python
@@ -139,7 +139,7 @@ Son los números de la página de conceptos: $3 + 4 = 7$, $\sqrt{3^2 + 4^2} = 5$
 $\max(3, 4) = 4$.
 <!-- #endregion -->
 
-La distancia (*distance*) entre dos vectores es la norma de su diferencia. Completa la línea
+La distancia entre dos vectores es la norma de su diferencia. Completa la línea
 marcada para calcular las tres distancias entre $\mathbf{a} = (1, 2)$ y $\mathbf{b} = (4, 6)$,
 quita los `#` y ejecuta. Después normaliza $\mathbf{u}$: divídelo entre su norma y comprueba que
 el resultado tiene norma 1.
@@ -167,14 +167,14 @@ su norma: 1.0
 </details>
 
 $\mathbf{b} - \mathbf{a} = (3, 4)$, el mismo vector que $\mathbf{u}$, así que las distancias son
-las normas de antes. El vector unitario (*unit vector*) $(0.6, 0.8)$ apunta en la dirección de
+las normas de antes. El vector unitario $(0.6, 0.8)$ apunta en la dirección de
 $\mathbf{u}$ y mide 1.
 <!-- #endregion -->
 
 ## Paso 3: el pingüino más parecido
 
 `X - X[0]` resta el primer pingüino de **cada fila** de `X`: NumPy repite el vector `X[0]` a lo
-largo de las filas, una regla llamada difusión (*broadcasting*). Con `axis=1`,
+largo de las filas, una regla llamada *broadcasting*. Con `axis=1`,
 `np.linalg.norm` calcula la norma de cada fila, es decir, la distancia de cada pingüino al
 primero.
 
@@ -204,7 +204,7 @@ Ese es el **control**: las distancias con las cuatro variables casi coinciden co
 de masa sola. Las otras tres variables apenas cuentan.
 <!-- #endregion -->
 
-El vecino más cercano (*nearest neighbor*) es el pingüino a menor distancia. `np.argsort(d)`
+El vecino más cercano es el pingüino a menor distancia. `np.argsort(d)`
 ordena los índices de menor a mayor distancia; el primero es el mismo pingüino, a distancia 0,
 así que el vecino es el segundo. La última línea mide qué parte de la suma de los cuadrados de
 todas las diferencias viene de la masa.
@@ -381,7 +381,7 @@ tema de la L04.
 
 ### Ejercicio 3: el pingüino más típico
 
-¿Cuál es el pingüino más cercano al vector media (*mean vector*)? Usa los datos en kilogramos
+¿Cuál es el pingüino más cercano al vector media? Usa los datos en kilogramos
 (`X_kg`), escoge una norma y justifica la elección en una oración. Muestra el índice, la especie
 y las medidas originales del pingüino, `X[i]`. Después repítelo con las otras dos normas: ¿cambia la respuesta?
 
@@ -409,7 +409,7 @@ medido: el pingüino 338 es el que más se le acerca, pero no tiene sus medidas.
 - `u @ v` (o `np.dot(u, v)`) es el producto punto, un número; `u @ u` es $\|\mathbf{u}\|^2$.
 - `np.linalg.norm(v, ord=1)`, `np.linalg.norm(v)` y `np.linalg.norm(v, ord=np.inf)` son las
   normas $\ell_1$, $\ell_2$ y $\ell_\infty$; la distancia es la norma de la diferencia.
-- `X - x0` resta `x0` de cada fila (difusión), y `np.linalg.norm(..., axis=1)` da una distancia
+- `X - x0` resta `x0` de cada fila (*broadcasting*), y `np.linalg.norm(..., axis=1)` da una distancia
   por fila.
 - Con datos en unidades distintas, la variable con los números más grandes decide la distancia:
   el vecino más cercano cambió para 323 de 342 pingüinos al pasar de gramos a kilogramos.

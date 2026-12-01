@@ -30,6 +30,8 @@ ejecuta en el navegador sin instalar nada.
   paso a paso, con la solución a un clic.
 - **Los laboratorios** son cuadernos que abres en Google Colab y ejecutas tú: verifican e
   ilustran con Python (NumPy y Matplotlib) lo que se deriva a mano.
+- **El [glosario](glosario.qmd)** reúne los términos del curso con su equivalente en inglés, el
+  idioma de CDAT 4001 y de la documentación de NumPy.
 
 ## Contenido del curso
 

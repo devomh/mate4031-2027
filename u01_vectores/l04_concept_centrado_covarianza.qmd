@@ -53,7 +53,7 @@ $$
 \bar{x} = \frac{x_1 + x_2 + \cdots + x_n}{n} = \frac{\mathbf{1} \cdot \mathbf{x}}{n} .
 $$
 
-**Centrar** (*centering*) es restarle a cada componente la media:
+**Centrar** es restarle a cada componente la media:
 $\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$. Cada componente de $\mathbf{x}_c$ dice cuánto
 se aparta esa observación de la media, por arriba o por abajo.
 
@@ -111,12 +111,11 @@ centrar lleva el vector al conjunto de los vectores perpendiculares a $\mathbf{1
 
 **Centrar la matriz de datos.** Se centra cada columna con su propia media. La L01 calculó todas
 las medias a la vez, el vector media $\bar{\mathbf{x}}$; restarlo de cada fila de $X$ centra todas
-las columnas. Con NumPy es `X - X.mean(axis=0)`, la misma difusión que `X - X[0]` en la L02.
+las columnas. Con NumPy es `X - X.mean(axis=0)`, el mismo *broadcasting* que `X - X[0]` en la L02.
 
 ## 2. Varianza y covarianza
 
-Una vez centrada la variable, su tamaño dice cuánto se dispersan los datos. La **varianza**
-(*variance*) y la **desviación estándar** (*standard deviation*) son
+Una vez centrada la variable, su tamaño dice cuánto se dispersan los datos. La **varianza** y la **desviación estándar** son
 
 $$
 s^2 = \frac{\|\mathbf{x}_c\|^2}{n - 1}, \qquad s = \frac{\|\mathbf{x}_c\|}{\sqrt{n - 1}} .
@@ -138,7 +137,7 @@ s_x &= \sqrt{\frac{10}{3}} \\
 \end{aligned}
 $$
 
-y lo mismo para $\mathbf{y}$, con $\|\mathbf{y}_c\|^2 = 10$. La **covarianza** (*covariance*) de
+y lo mismo para $\mathbf{y}$, con $\|\mathbf{y}_c\|^2 = 10$. La **covarianza** de
 dos variables es el producto punto de sus columnas centradas, entre $n - 1$:
 
 $$
@@ -179,7 +178,7 @@ relación es fuerte.
 
 ## 3. La correlación es un coseno
 
-La **correlación** (*correlation*) de $\mathbf{x}$ y $\mathbf{y}$ es el coseno del ángulo entre
+La **correlación** de $\mathbf{x}$ y $\mathbf{y}$ es el coseno del ángulo entre
 sus columnas centradas (L03):
 
 $$
@@ -224,7 +223,7 @@ masa.
 
 ## 4. Estandarizar
 
-**Estandarizar** (*standardization*) una variable es centrarla y dividirla entre su desviación
+**Estandarizar** una variable es centrarla y dividirla entre su desviación
 estándar:
 
 $$
@@ -269,7 +268,7 @@ los Gentoo.
 **Cómo leer la figura.** Cada nube sube hacia la derecha: dentro de una especie, un pico más
 largo va con uno más profundo. Pero las nubes están en lugares distintos: los Gentoo tienen picos
 largos y poco profundos, abajo a la derecha. Al juntar las tres, la diferencia entre especies
-domina y la correlación sale negativa. Es la **paradoja de Simpson** (*Simpson's paradox*).
+domina y la correlación sale negativa. Es la **paradoja de Simpson**.
 Cuál número usar depende de la pregunta: dentro de una especie, las correlaciones por especie;
 entre todos los pingüinos de la muestra, la de todos juntos.
 

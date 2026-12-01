@@ -1,0 +1,54 @@
+---
+title: "Glosario"
+toc: false
+---
+
+Los términos del curso, lección por lección, con su equivalente en inglés: el idioma de CDAT 4001,
+de la documentación de NumPy y de buena parte de la literatura. Las páginas del curso usan solo el
+término en español. Un término en inglés aparece en ellas únicamente cuando el español no tiene
+uno técnico propio, como *broadcasting*.
+
+## Unidad I. Vectores, normas y datos
+
+| Término | En inglés | Lección | Nota |
+|---|---|---|---|
+| vector | vector | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| componente | component, entry | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| escalar | scalar | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| suma de vectores | vector addition | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| multiplicación por escalar | scalar multiplication | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| múltiplo escalar | scalar multiple | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| componente a componente | componentwise | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| combinación lineal | linear combination | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| matriz de datos | data matrix | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | Una observación por fila, una variable por columna |
+| observación | observation | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| variable | variable, feature | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | En aprendizaje automático, *feature* |
+| vector media | mean vector | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| arreglo | array | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | En NumPy, `np.ndarray` |
+| forma (de un arreglo) | shape | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | El atributo `shape` |
+| vectorizado | vectorized | [L01](u01_vectores/l01_concept_vectores_datos.qmd) | |
+| producto punto | dot product | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | También *producto escalar*. En NumPy, `np.dot` o `@` |
+| norma | norm | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | En NumPy, `np.linalg.norm` |
+| norma $\ell_1$ | taxicab norm, Manhattan norm | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | La suma de los valores absolutos |
+| norma euclidiana | Euclidean norm | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | La norma $\ell_2$ |
+| norma del máximo | max norm | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | La norma $\ell_\infty$ |
+| bola unitaria | unit ball | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | |
+| distancia | distance | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | |
+| vector unitario | unit vector | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | |
+| normalizar | normalize | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | Dividir un vector no nulo entre su norma |
+| desigualdad triangular | triangle inequality | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | |
+| vecino más cercano | nearest neighbor | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | |
+| *broadcasting* | broadcasting | [L02](u01_vectores/l02_concept_producto_punto_normas.qmd) | Sin término técnico en español: la regla de NumPy para operar arreglos de formas distintas, como `X - X[0]` |
+| ángulo | angle | [L03](u01_vectores/l03_concept_angulo_coseno.qmd) | |
+| ley de los cosenos | law of cosines | [L03](u01_vectores/l03_concept_angulo_coseno.qmd) | |
+| similitud coseno | cosine similarity | [L03](u01_vectores/l03_concept_angulo_coseno.qmd) | |
+| ortogonal | orthogonal | [L03](u01_vectores/l03_concept_angulo_coseno.qmd) | |
+| proyección, proyectar | projection, project | [L03](u01_vectores/l03_concept_angulo_coseno.qmd) | |
+| desigualdad de Cauchy-Schwarz | Cauchy-Schwarz inequality | [L03](u01_vectores/l03_concept_angulo_coseno.qmd) | |
+| centrar | center, centering | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |
+| varianza | variance | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |
+| desviación estándar | standard deviation | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | También *desviación típica*. En NumPy, `np.std(x, ddof=1)` |
+| covarianza | covariance | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |
+| correlación | correlation | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | La de Pearson; en NumPy, `np.corrcoef` |
+| estandarizar | standardize, standardization | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |
+| paradoja de Simpson | Simpson's paradox | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |

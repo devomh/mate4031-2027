@@ -11,7 +11,7 @@ difficulty: introductory
 
 > **Página de conceptos:** [Los datos como vectores: operaciones y combinaciones lineales](l01_concept_vectores_datos.qmd). Léela primero.
 
-Cada operación se hace **componente a componente** (*componentwise*), así que las soluciones calculan cada
+Cada operación se hace **componente a componente**, así que las soluciones calculan cada
 componente en su propia línea. Intenta cada ejercicio antes de abrir la solución.
 
 ## Suma, resta y múltiplo escalar
@@ -36,7 +36,7 @@ $$
 \end{aligned}
 $$
 
-El múltiplo escalar (*scalar multiple*) multiplica cada componente por $3$:
+El múltiplo escalar multiplica cada componente por $3$:
 
 $$
 \begin{aligned}
@@ -123,7 +123,7 @@ de los vectores sale de la propiedad de los números que actúa en cada componen
 
 #### Ejercicio 4 (Básico)
 
-Calcula la combinación lineal (*linear combination*) $3(1, 2) - 2(0, 1) + (4, -1)$.
+Calcula la combinación lineal $3(1, 2) - 2(0, 1) + (4, -1)$.
 
 ::: {.solucion}
 **Respuesta:** $(7, 3)$
@@ -231,8 +231,8 @@ Cuatro estudiantes anotaron sus horas de estudio y los puntos que sacaron en una
 | 3 | 5 | 9 |
 | 4 | 9 | 10 |
 
-¿Qué forma (*shape*) tiene la matriz de datos (*data matrix*) $X$? Escribe la segunda
-observación, la columna de las horas y el vector media (*mean vector*).
+¿Qué forma tiene la matriz de datos $X$? Escribe la segunda
+observación, la columna de las horas y el vector media.
 
 ::: {.solucion}
 **Respuesta:** $X$ tiene forma $(4, 2)$; la segunda observación es $(4, 7)$; la columna de las

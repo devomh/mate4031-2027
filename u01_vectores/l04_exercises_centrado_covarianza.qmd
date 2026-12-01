@@ -11,9 +11,8 @@ difficulty: introductory
 
 > **Página de conceptos:** [Centrado, estandarización, covarianza y correlación](l04_concept_centrado_covarianza.qmd). Léela primero.
 
-Una variable centrada (*centered*) es $\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$; la
-covarianza (*covariance*) es $\mathbf{x}_c \cdot \mathbf{y}_c / (n - 1)$ y la correlación
-(*correlation*), el coseno $r = \mathbf{x}_c \cdot \mathbf{y}_c / (\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|)$.
+Una variable centrada es $\mathbf{x}_c = \mathbf{x} - \bar{x}\,\mathbf{1}$; la
+covarianza es $\mathbf{x}_c \cdot \mathbf{y}_c / (n - 1)$ y la correlación, el coseno $r = \mathbf{x}_c \cdot \mathbf{y}_c / (\|\mathbf{x}_c\|\,\|\mathbf{y}_c\|)$.
 Intenta cada ejercicio antes de abrir la solución. Tres ejercicios tienen un recuadro
 **Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**, que te lleva por la
 solución un paso a la vez.
@@ -22,7 +21,7 @@ solución un paso a la vez.
 
 #### Ejercicio 1 (Básico)
 
-Centra $\mathbf{x} = (1, 4, 6, 9)$ y calcula su desviación estándar (*standard deviation*), con
+Centra $\mathbf{x} = (1, 4, 6, 9)$ y calcula su desviación estándar, con
 dos decimales. ¿Qué vector le quitas a $\mathbf{x}$ al centrarlo, y de qué es proyección?
 
 ::: {.guiado}
@@ -278,7 +277,7 @@ coseno es $-1$. Una correlación de $\pm 1$ es exactamente una relación lineal.
 
 #### Ejercicio 8 (Básico)
 
-Estandariza (*standardize*) $\mathbf{x} = (1, 4, 6, 9)$ del Ejercicio 1, con dos decimales, y comprueba que
+Estandariza $\mathbf{x} = (1, 4, 6, 9)$ del Ejercicio 1, con dos decimales, y comprueba que
 $\|\mathbf{z}\|^2 = n - 1$.
 
 ::: {.solucion}
@@ -491,7 +490,7 @@ $$
 
 **(c)** Dentro de cada grupo, $x$ y $y$ suben juntos ($r = 0.5$). Pero el grupo B tiene los $x$
 grandes y los $y$ pequeños, y al juntar los grupos esa diferencia domina: la correlación de las
-seis es negativa. Es la paradoja de Simpson (*Simpson's paradox*), como con el pico de los
+seis es negativa. Es la paradoja de Simpson, como con el pico de los
 pingüinos. Ninguno de los dos números es "el correcto": cada uno responde su pregunta.
 :::
 

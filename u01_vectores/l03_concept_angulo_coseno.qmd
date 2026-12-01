@@ -17,8 +17,8 @@ Al terminar esta lección podrás:
 - **Demostrar** la desigualdad de Cauchy-Schwarz y la desigualdad triangular para $\ell_2$, y **deducir** que $-1 \le \cos\theta \le 1$. *(Analizar)*
 - **Evaluar** cuándo la similitud coseno y la distancia euclidiana no coinciden sobre cuál vector se parece más, y **escoger** la que responde una pregunta. *(Evaluar)*
 
-> **Dónde encaja:** la L02 midió longitudes y distancias. Esta lección mide ángulos (*angles*)
-> con el mismo producto punto (*dot product*), demuestra la desigualdad triangular que la L02 enunció, y muestra que "el más
+> **Dónde encaja:** la L02 midió longitudes y distancias. Esta lección mide ángulos
+> con el mismo producto punto, demuestra la desigualdad triangular que la L02 enunció, y muestra que "el más
 > parecido" depende de si se compara la longitud o solo la dirección. La L04 aplica el coseno a
 > columnas centradas: eso es la correlación.
 
@@ -36,13 +36,13 @@ En la L01 un texto se volvió un vector de conteos de palabras. Toma un texto y 
 escrito tres veces: dicen lo mismo, pero la distancia entre sus vectores es **mayor** que la
 distancia a un texto sobre otro tema. La distancia ve que un vector es tres veces más largo; no
 ve que los dos apuntan en la misma dirección. El **ángulo** entre los vectores sí lo ve. En CDAT
-4001 calculaste similitudes coseno (*cosine similarity*); esta lección dice de dónde sale la fórmula, por qué su valor
+4001 calculaste similitudes coseno; esta lección dice de dónde sale la fórmula, por qué su valor
 nunca pasa de 1 y cuándo responde mejor que una distancia a la pregunta "¿cuál se parece más?".
 
 ## 1. El ángulo entre dos vectores
 
 Dos flechas que salen del origen forman un triángulo con el lado $\mathbf{u} - \mathbf{v}$
-(figura 1). La **ley de los cosenos** (*law of cosines*), de precálculo, relaciona los tres
+(figura 1). La **ley de los cosenos**, de precálculo, relaciona los tres
 lados con el ángulo $\theta$ entre $\mathbf{u}$ y $\mathbf{v}$:
 
 $$
@@ -102,7 +102,7 @@ $\mathbf{u} \cdot \mathbf{v}$:
 | cero | cero | recto, $90^\circ$ |
 | negativo | negativo | mayor que $90^\circ$: obtuso, o $180^\circ$ si apuntan en direcciones opuestas |
 
-Dos vectores con $\mathbf{u} \cdot \mathbf{v} = 0$ son **ortogonales** (*orthogonal*):
+Dos vectores con $\mathbf{u} \cdot \mathbf{v} = 0$ son **ortogonales**:
 perpendiculares, en el dibujo. Como $\mathbf{0} \cdot \mathbf{v} = 0$, el vector cero es
 ortogonal a todos.
 
@@ -116,7 +116,7 @@ falta para saber **cuánto** mide.
 **La proyección sobre una dirección.** Imagina una luz que cae perpendicular a una recta: la
 sombra de $\mathbf{u}$ sobre esa recta es su proyección (@fig-proyeccion). Sea $\mathbf{w}$ un vector unitario (L02) en la dirección de la recta. La componente
 de $\mathbf{u}$ en la dirección de $\mathbf{w}$ es el número $\mathbf{u} \cdot \mathbf{w}$, y la
-**proyección** (*projection*) de $\mathbf{u}$ sobre esa dirección es el vector
+**proyección** de $\mathbf{u}$ sobre esa dirección es el vector
 
 $$
 \mathbf{p} = (\mathbf{u} \cdot \mathbf{w})\,\mathbf{w} .
@@ -153,7 +153,7 @@ $$
 sobre la recta de $\mathbf{v}$. La flecha roja, $\mathbf{u} - \mathbf{p}$, cae perpendicular a
 esa recta. Un triángulo rectángulo: la hipotenusa $\mathbf{u}$ es más larga que cada cateto.
 
-**La desigualdad de Cauchy-Schwarz** (*Cauchy-Schwarz inequality*). Para todos los vectores
+**La desigualdad de Cauchy-Schwarz**. Para todos los vectores
 $\mathbf{u}, \mathbf{v}$ de $\mathbb{R}^n$,
 
 $$
@@ -192,7 +192,7 @@ da un coseno mayor que 1, hay un error de aritmética.
 
 ## 4. La desigualdad triangular para $\ell_2$
 
-La L02 enunció la **desigualdad triangular** (*triangle inequality*),
+La L02 enunció la **desigualdad triangular**,
 $\|\mathbf{u} + \mathbf{v}\| \le \|\mathbf{u}\| + \|\mathbf{v}\|$, y la demostró para $\ell_1$.
 Para $\ell_2$, Cauchy-Schwarz hace el trabajo:
 
@@ -257,7 +257,7 @@ calificaciones, como una matriz de datos $R$ de $413 \times 20$; un 0 quiere dec
 usuario no calificó esa película. Cada usuario es un vector de $\mathbb{R}^{20}$. ¿Quién se
 parece más al usuario 308? En el laboratorio lo calculas así. `O` tiene una fila por cada uno de
 los otros 412 usuarios, y `r` es el vector del 308. `O * r` multiplica cada fila por `r`,
-componente a componente (la difusión de la L02), y `.sum(axis=1)` suma cada fila: sale el
+componente a componente (el *broadcasting* de la L02), y `.sum(axis=1)` suma cada fila: sale el
 producto punto de cada usuario con `r`.
 
 ```python
