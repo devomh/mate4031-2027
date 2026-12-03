@@ -1,0 +1,938 @@
+---
+title: "Sistemas y eliminación: ejercicios"
+unit: "II"
+lesson: 6
+type: exercises
+tags: [sistemas de ecuaciones lineales, matriz aumentada, eliminación gaussiana, forma escalonada reducida, demostraciones, punto flotante]
+difficulty: introductory
+---
+
+# Sistemas y eliminación: ejercicios
+
+> **Página de conceptos:** [Sistemas de ecuaciones lineales: eliminación gaussiana y forma escalonada reducida](l06_concept_eliminacion_gaussiana.qmd). Léela primero.
+
+Un sistema se escribe $A\mathbf{x} = \mathbf{b}$, y su matriz aumentada es $[A \mid \mathbf{b}]$.
+Las operaciones elementales de fila son tres: intercambio ($F_i \leftrightarrow F_j$),
+escalamiento ($F_i \to c\,F_i$, $c \neq 0$) y reemplazo ($F_i \to F_i + c\,F_j$, $i \neq j$).
+La eliminación gaussiana llega a una forma escalonada; la sustitución hacia atrás, o seguir hasta
+la forma escalonada reducida, da la solución. Intenta cada ejercicio antes de abrir la solución.
+Dos ejercicios tienen un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el
+**paso a paso**, que te lleva por la solución un paso a la vez.
+
+## Sistemas y matrices
+
+#### Ejercicio 1 (Básico)
+
+**(a)** Escribe el sistema como $A\mathbf{x} = \mathbf{b}$ y escribe su matriz aumentada:
+
+$$
+\begin{aligned}
+x_1 + 2x_2 - x_3 &= 4 \\
+3x_1 - x_3 &= 1 \\
+-x_1 + x_2 + 2x_3 &= 0
+\end{aligned}
+$$
+
+**(b)** Escribe el sistema que tiene esta matriz aumentada, con incógnitas $x$ y $y$. ¿Cuántas
+ecuaciones y cuántas incógnitas tiene?
+
+$$
+\left(\begin{array}{cc|c} 1 & -3 & 5 \\ 0 & 2 & -4 \\ 4 & 1 & 0 \end{array}\right)
+$$
+
+::: {.solucion}
+**Respuesta:** (a) $A$ tiene filas $(1, 2, -1)$, $(3, 0, -1)$ y $(-1, 1, 2)$, y
+$\mathbf{b} = (4, 1, 0)$; (b) $x - 3y = 5$, $2y = -4$, $4x + y = 0$: tres ecuaciones y dos
+incógnitas.
+
+**(a)** Cada ecuación es una fila de $A$, con un coeficiente por incógnita, en orden. En la
+segunda ecuación no aparece $x_2$: su coeficiente es $0$.
+
+$$
+A = \begin{pmatrix} 1 & 2 & -1 \\ 3 & 0 & -1 \\ -1 & 1 & 2 \end{pmatrix}, \qquad
+\mathbf{x} = (x_1, x_2, x_3), \qquad \mathbf{b} = (4, 1, 0),
+$$
+
+$$
+[A \mid \mathbf{b}] = \left(\begin{array}{ccc|c} 1 & 2 & -1 & 4 \\ 3 & 0 & -1 & 1 \\ -1 & 1 & 2 & 0 \end{array}\right).
+$$
+
+**(b)** Cada fila es una ecuación, y la columna después de la raya es el lado derecho: la segunda
+fila, $(0, 2 \mid -4)$, dice $0x + 2y = -4$, es decir, $2y = -4$. Hay tres ecuaciones (tres
+filas) y dos incógnitas (dos columnas antes de la raya).
+:::
+
+#### Ejercicio 2 (Básico)
+
+Sea $A\mathbf{x} = \mathbf{b}$ el sistema con
+
+$$
+A = \begin{pmatrix} 2 & 1 & 3 \\ 1 & -1 & 0 \\ 0 & 4 & 1 \end{pmatrix}, \qquad
+\mathbf{b} = (1, -1, 7).
+$$
+
+**(a)** ¿Es $(1, 2, -1)$ una solución? Compruébalo por filas y por columnas. **(b)** ¿Lo es $(2, 0, -1)$?
+
+::: {.solucion}
+**Respuesta:** (a) sí; (b) no: cumple la primera ecuación, pero no la segunda ni la tercera.
+
+**(a)** Por filas, cada componente de $A\mathbf{x}$ es una fila de $A$ por $(1, 2, -1)$:
+
+$$
+\begin{aligned}
+(2(1) + 1(2) + 3(-1), 1(1) - 1(2) + 0(-1), 0(1) + 4(2) + 1(-1)) &= (1, -1, 7)
+\end{aligned}
+$$
+
+Por columnas, es la combinación de las columnas de $A$ con coeficientes $1$, $2$ y $-1$:
+
+$$
+\begin{aligned}
+1(2, 1, 0) + 2(1, -1, 4) - 1(3, 0, 1) &= (2 + 2 - 3, 1 - 2 - 0, 0 + 8 - 1) \\
+&= (1, -1, 7)
+\end{aligned}
+$$
+
+Las dos lecturas dan $\mathbf{b}$: es una solución.
+
+**(b)** Por columnas:
+
+$$
+\begin{aligned}
+2(2, 1, 0) + 0(1, -1, 4) - 1(3, 0, 1) &= (1, 2, -1)
+\end{aligned}
+$$
+
+La primera componente coincide con la de $\mathbf{b}$, pero la segunda y la tercera no: $(2, 0, -1)$
+cumple la primera ecuación y no las otras dos. Una solución tiene que cumplirlas todas.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Un alimento para animales A aporta, por kilo, 2 unidades de proteína y 1 de fibra; un alimento B
+aporta 1 de proteína y 3 de fibra. ¿Cuántos kilos de cada uno, $c_1$ de A y $c_2$ de B, dan
+exactamente 8 unidades de proteína y 9 de fibra? Escribe el vector $(8, 9)$ como una combinación de
+las columnas de una matriz, plantea el sistema y resuélvelo.
+
+::: {.solucion}
+**Respuesta:** $c_{1} = 3$ kilos de A y $c_{2} = 2$ kilos de B.
+
+Las columnas son los aportes de cada alimento, $(2, 1)$ y $(1, 3)$, y la pregunta es qué
+coeficientes dan $c_1(2, 1) + c_2(1, 3) = (8, 9)$. Es el sistema $A\mathbf{c} = (8, 9)$ con
+columnas $(2, 1)$ y $(1, 3)$: una ecuación por nutriente, $2c_1 + c_2 = 8$ y $c_1 + 3c_2 = 9$.
+
+$$
+\left(\begin{array}{cc|c} 2 & 1 & 8 \\ 1 & 3 & 9 \end{array}\right)
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{cc|c} 1 & 3 & 9 \\ 2 & 1 & 8 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 3 & 9 \\ 0 & -5 & -10 \end{array}\right)
+$$
+
+$$
+\begin{aligned}
+-5c_2 &= -10 \\
+c_2 &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+c_1 + 3(2) &= 9 \\
+c_1 &= 3
+\end{aligned}
+$$
+
+Comprobación por columnas:
+
+$$
+\begin{aligned}
+3(2, 1) + 2(1, 3) &= (6, 3) + (2, 6) \\
+&= (8, 9)
+\end{aligned}
+$$
+:::
+
+## Formas escalonadas
+
+#### Ejercicio 4 (Básico)
+
+Para cada matriz, di si está en forma escalonada, en forma escalonada reducida o en ninguna. En
+las escalonadas, señala los pivotes y las columnas pivote.
+
+$$
+P = \begin{pmatrix} 1 & 2 & 0 & 3 \\ 0 & 0 & 1 & 4 \\ 0 & 0 & 0 & 0 \end{pmatrix}, \quad
+Q = \begin{pmatrix} 2 & 1 & 3 \\ 0 & 0 & 5 \\ 0 & 4 & 1 \end{pmatrix}, \quad
+R = \begin{pmatrix} 3 & -1 & 2 & 0 \\ 0 & 2 & 1 & 1 \\ 0 & 0 & 0 & 4 \end{pmatrix},
+$$
+
+$$
+S = \begin{pmatrix} 1 & 4 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \quad
+T = \begin{pmatrix} 0 & 0 & 0 \\ 1 & 2 & 3 \end{pmatrix}.
+$$
+
+::: {.solucion}
+**Respuesta:** $P$ es escalonada reducida (pivotes en las columnas 1 y 3); $R$ y $S$ son
+escalonadas, no reducidas ($R$: columnas 1, 2 y 4; $S$: columnas 1, 2 y 3); $Q$ y $T$ no son
+escalonadas.
+
+- $P$: los pivotes son el 1 de la fila 1 (columna 1) y el 1 de la fila 2 (columna 3); la fila de
+  ceros está abajo. Cada pivote es 1 y es la única entrada distinta de cero de su columna: es
+  **escalonada reducida**. El 2 y el 3 de la fila 1 no importan, porque sus columnas no tienen
+  pivote.
+- $Q$: el pivote de la fila 2 es el 5 (columna 3), y el de la fila 3 es el 4 (columna 2), a la
+  **izquierda** del de arriba. No es escalonada; un intercambio $F_2 \leftrightarrow F_3$ la
+  arregla.
+- $R$: pivotes $3$, $2$ y $4$, en las columnas 1, 2 y 4, cada uno a la derecha del anterior. Es
+  **escalonada**, pero no reducida: los pivotes no son 1.
+- $S$: pivotes iguales a 1 en las columnas 1, 2 y 3, pero el 4 está **arriba** del pivote de la
+  columna 2. Es escalonada, no reducida; $F_1 \to F_1 - 4F_2$ la reduce a $I$.
+- $T$: la fila de ceros está arriba. No es escalonada; $F_1 \leftrightarrow F_2$ la arregla.
+:::
+
+## Eliminación
+
+#### Ejercicio 5 (Básico)
+
+Resuelve por eliminación gaussiana:
+
+$$
+\begin{aligned}
+x + 2y &= 5 \\
+3x - y &= 1
+\end{aligned}
+$$
+
+::: {.guiado}
+$x =$ [$1$]{.casilla} y $y =$ [$2$]{.casilla}
+
+::: {.paso}
+El reemplazo que hace cero el 3 debajo del pivote es
+
+- $F_2 \to F_2 + 3F_1$
+
+  Con el signo más, la primera entrada queda $3 + 3 = 6$, no 0. Para hacer cero una entrada $a$
+  debajo del pivote $p$, se resta $\frac{a}{p}$ veces la fila del pivote.
+- [$F_2 \to F_2 - 3F_1$]{.correcta}
+- $F_1 \to F_1 - \frac{1}{3}F_2$
+
+  Esa operación cambia la fila del pivote, no la de abajo. El cero hace falta debajo del pivote,
+  en la fila 2.
+:::
+
+::: {.paso}
+La nueva fila 2 es $(0,$ [$-7$]{.casilla} $\mid$ [$-14$]{.casilla}$)$
+:::
+
+::: {.paso}
+De la fila 2, $y =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Con ese valor en la primera ecuación, $x =$ [$1$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $x = 1$, $y = 2$
+
+El pivote de la columna 1 es el 1 de la fila 1. Para hacer cero el 3, se resta 3 veces la fila 1
+de la fila 2, en todas sus entradas, también la última:
+
+$$
+\begin{aligned}
+(3, -1, 1) - 3(1, 2, 5) &= (0, -7, -14)
+\end{aligned}
+$$
+
+$$
+\left(\begin{array}{cc|c} 1 & 2 & 5 \\ 3 & -1 & 1 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 3F_1}
+\left(\begin{array}{cc|c} 1 & 2 & 5 \\ 0 & -7 & -14 \end{array}\right)
+$$
+
+Sustitución hacia atrás:
+
+$$
+\begin{aligned}
+-7y &= -14 \\
+y &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x + 2(2) &= 5 \\
+x &= 1
+\end{aligned}
+$$
+
+Comprobación en la segunda ecuación original: $3(1) - 2 = 1$.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+Resuelve por eliminación gaussiana:
+
+$$
+\begin{aligned}
+x_2 + 2x_3 &= 8 \\
+x_1 + x_2 + x_3 &= 6 \\
+2x_1 + x_2 - x_3 &= 1
+\end{aligned}
+$$
+
+::: {.guiado}
+$x_1 =$ [$1$]{.casilla}, $x_2 =$ [$2$]{.casilla} y $x_3 =$ [$3$]{.casilla}
+
+::: {.paso}
+La primera entrada de la fila 1 es 0. La primera operación es
+
+- [$F_1 \leftrightarrow F_2$, para tener un pivote distinto de cero en la columna 1]{.correcta}
+- $F_1 \to \frac{1}{0}F_1$, para que el pivote sea 1
+
+  No se puede dividir entre 0, y el escalamiento pide $c \neq 0$. Un 0 no sirve de pivote: hay
+  que intercambiar.
+- $F_3 \to F_3 - 2F_1$, para hacer cero el 2 de la fila 3
+
+  La fila 1 tiene un 0 en la columna 1: restarla no cambia el 2. Primero hace falta un pivote
+  distinto de cero.
+:::
+
+::: {.paso}
+Después del intercambio, el pivote es el 1 de la nueva fila 1. Para hacer cero el 2 de la fila 3:
+
+- $F_3 \to F_3 + 2F_1$
+
+  Con el signo más, la entrada queda $2 + 2 = 4$. Hay que restar.
+- $F_1 \to F_1 - \frac{1}{2}F_3$
+
+  Esa operación cambia la fila del pivote, no la fila 3. El cero hace falta debajo del pivote.
+- [$F_3 \to F_3 - 2F_1$]{.correcta}
+:::
+
+::: {.paso}
+Después de $F_3 \to F_3 + F_2$, la fila 3 es $(0, 0,$ [$-1$]{.casilla} $\mid$ [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+Sustitución hacia atrás: $x_3 =$ [$3$]{.casilla}, $x_2 =$ [$2$]{.casilla} y $x_1 =$ [$1$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $x_{1} = 1$, $x_{2} = 2$, $x_{3} = 3$
+
+La fila 1 empieza con 0, así que se intercambia con la fila 2. Después se hace cero el 2 de la
+fila 3, y luego el $-1$ que queda debajo del pivote de la columna 2:
+
+$$
+\left(\begin{array}{ccc|c} 0 & 1 & 2 & 8 \\ 1 & 1 & 1 & 6 \\ 2 & 1 & -1 & 1 \end{array}\right)
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & 2 & 8 \\ 2 & 1 & -1 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & 2 & 8 \\ 0 & -1 & -3 & -11 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 + F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & 2 & 8 \\ 0 & 0 & -1 & -3 \end{array}\right)
+$$
+
+Las filas nuevas, como vectores:
+
+$$
+\begin{aligned}
+(2, 1, -1, 1) - 2(1, 1, 1, 6) &= (0, -1, -3, -11)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(0, -1, -3, -11) + (0, 1, 2, 8) &= (0, 0, -1, -3)
+\end{aligned}
+$$
+
+Sustitución hacia atrás:
+
+$$
+\begin{aligned}
+-x_3 &= -3 \\
+x_3 &= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_2 + 2(3) &= 8 \\
+x_2 &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_1 + 2 + 3 &= 6 \\
+x_1 &= 1
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+Lleva la matriz aumentada del sistema a su forma escalonada reducida y lee la solución:
+
+$$
+\begin{aligned}
+x + y + z &= 2 \\
+2x + 3y + z &= 3 \\
+x - y - 2z &= -6
+\end{aligned}
+$$
+
+::: {.solucion}
+**Respuesta:** $x = -1$, $y = 1$, $z = 2$
+
+Primero, ceros debajo de los pivotes:
+
+$$
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 2 \\ 2 & 3 & 1 & 3 \\ 1 & -1 & -2 & -6 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 2 \\ 0 & 1 & -1 & -1 \\ 0 & -2 & -3 & -8 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 + 2F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 2 \\ 0 & 1 & -1 & -1 \\ 0 & 0 & -5 & -10 \end{array}\right)
+$$
+
+Después, el pivote de la fila 3 igual a 1 y ceros arriba de cada pivote, de la última columna a
+la primera:
+
+$$
+\xrightarrow{F_3 \to -\frac{1}{5}F_3}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 2 \\ 0 & 1 & -1 & -1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+\xrightarrow[F_1 \to F_1 - F_3]{F_2 \to F_2 + F_3}
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & -1 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+$$
+
+La última columna es la solución. Comprobación en la tercera ecuación: $-1 - 1 - 2(2) = -6$.
+:::
+
+#### Ejercicio 8 (Avanzado)
+
+**(a)** Lleva esta matriz a su forma escalonada reducida. **(b)** ¿Cuáles son las columnas pivote? ¿Qué
+columna no tiene pivote? **(c)** Si fuera la matriz aumentada de un sistema con tres incógnitas, ¿qué
+diría su última fila?
+
+$$
+M = \begin{pmatrix} 1 & 2 & -1 & 3 \\ 2 & 4 & 1 & 0 \\ -1 & -2 & 4 & -7 \end{pmatrix}
+$$
+
+::: {.solucion title="Pista"}
+Después de hacer ceros en la columna 1, la columna 2 tampoco tiene entradas distintas de cero
+debajo de la fila 1. El pivote siguiente está en la columna 3.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) la forma reducida tiene filas $(1, 2, 0, 0)$, $(0, 0, 1, 0)$ y $(0, 0, 0, 1)$; (b)
+las columnas 1, 3 y 4 son columnas pivote, y la columna 2 no tiene pivote; (c) $0 = 1$: el
+sistema no tendría solución.
+
+**(a)** La columna 1 tiene el pivote 1. Después de hacer ceros debajo, la columna 2 tiene solo
+ceros debajo de la fila 1, así que no tiene pivote, y se pasa a la columna 3:
+
+$$
+\left(\begin{array}{cccc} 1 & 2 & -1 & 3 \\ 2 & 4 & 1 & 0 \\ -1 & -2 & 4 & -7 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cccc} 1 & 2 & -1 & 3 \\ 0 & 0 & 3 & -6 \\ 0 & 0 & 3 & -4 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{cccc} 1 & 2 & -1 & 3 \\ 0 & 0 & 3 & -6 \\ 0 & 0 & 0 & 2 \end{array}\right)
+$$
+
+Es una forma escalonada, con pivotes $1$, $3$ y $2$. Para la reducida, pivotes iguales a 1 y
+ceros arriba:
+
+$$
+\xrightarrow[F_3 \to \frac{1}{2}F_3]{F_2 \to \frac{1}{3}F_2}
+\left(\begin{array}{cccc} 1 & 2 & -1 & 3 \\ 0 & 0 & 1 & -2 \\ 0 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow[F_1 \to F_1 - 3F_3]{F_2 \to F_2 + 2F_3}
+\left(\begin{array}{cccc} 1 & 2 & -1 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 + F_2}
+\left(\begin{array}{cccc} 1 & 2 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{array}\right)
+$$
+
+**(b)** Los pivotes están en las columnas 1, 3 y 4. La columna 2 no tiene pivote: el 2 de la
+fila 1 no es un pivote, porque la fila ya tiene el suyo en la columna 1.
+
+**(c)** Con la última columna como lado derecho, la fila $(0, 0, 0 \mid 1)$ dice
+$0x_1 + 0x_2 + 0x_3 = 1$, es decir, $0 = 1$. Ningún vector la cumple: el sistema no tiene
+solución. La L07 estudia cuándo pasa eso.
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+En la página de conceptos, la matriz de la panadería se llevó a una forma escalonada con
+intercambios, con pivotes $1$, $-1$ y $-4$. Hazlo ahora **sin intercambios**, usando el 2 de la
+fila 1 como primer pivote:
+
+$$
+\left(\begin{array}{ccc|c} 2 & 1 & 1 & 9 \\ 1 & 2 & 1 & 7 \\ 1 & 1 & 2 & 8 \end{array}\right)
+$$
+
+**(a)** ¿Qué forma escalonada sale, y cuáles son sus pivotes? **(b)** Sigue hasta la forma escalonada
+reducida. ¿Es la misma de la página de conceptos?
+
+::: {.solucion}
+**Respuesta:** (a) una forma escalonada con pivotes $2$, $\frac{3}{2}$ y $\frac{4}{3}$, distinta
+de la de la página de conceptos; (b) la forma reducida es la misma, con última columna
+$(3, 1, 2)$.
+
+**(a)**
+
+$$
+\left(\begin{array}{ccc|c} 2 & 1 & 1 & 9 \\ 1 & 2 & 1 & 7 \\ 1 & 1 & 2 & 8 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - \frac{1}{2}F_1]{F_2 \to F_2 - \frac{1}{2}F_1}
+\left(\begin{array}{ccc|c} 2 & 1 & 1 & 9 \\ 0 & \frac{3}{2} & \frac{1}{2} & \frac{5}{2} \\ 0 & \frac{1}{2} & \frac{3}{2} & \frac{7}{2} \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - \frac{1}{3}F_2}
+\left(\begin{array}{ccc|c} 2 & 1 & 1 & 9 \\ 0 & \frac{3}{2} & \frac{1}{2} & \frac{5}{2} \\ 0 & 0 & \frac{4}{3} & \frac{8}{3} \end{array}\right)
+$$
+
+Los pivotes son $2$, $\frac{3}{2}$ y $\frac{4}{3}$: otra forma escalonada, con otros números.
+
+**(b)** Pivotes iguales a 1 y ceros arriba:
+
+$$
+\xrightarrow[F_3 \to \frac{3}{4}F_3]{F_1 \to \frac{1}{2}F_1,\ F_2 \to \frac{2}{3}F_2}
+\left(\begin{array}{ccc|c} 1 & \frac{1}{2} & \frac{1}{2} & \frac{9}{2} \\ 0 & 1 & \frac{1}{3} & \frac{5}{3} \\ 0 & 0 & 1 & 2 \end{array}\right)
+\xrightarrow[F_1 \to F_1 - \frac{1}{2}F_3]{F_2 \to F_2 - \frac{1}{3}F_3}
+\left(\begin{array}{ccc|c} 1 & \frac{1}{2} & 0 & \frac{7}{2} \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - \frac{1}{2}F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 3 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+$$
+
+Es la misma forma reducida de la página de conceptos: tres tandas de pan, una de bizcocho y dos de
+galletas. Las formas escalonadas dependen del camino; la reducida no.
+:::
+
+## Demostraciones
+
+#### Ejercicio 10 (Básico)
+
+Escribe la operación elemental que deshace cada una: (a) $F_1 \leftrightarrow F_3$; (b)
+$F_2 \to -4F_2$; (c) $F_3 \to F_3 + 5F_1$.
+
+::: {.solucion}
+**Respuesta:** (a) $F_1 \leftrightarrow F_3$; (b) $F_2 \to -\frac{1}{4}F_2$; (c)
+$F_3 \to F_3 - 5F_1$.
+
+**(a)** Intercambiar otra vez las mismas filas las devuelve a su lugar. **(b)** La fila 2 quedó
+multiplicada por $-4$; multiplicarla por $-\frac{1}{4}$ la devuelve, porque
+$-\frac{1}{4} \cdot (-4) = 1$. **(c)** La fila 3 nueva es la vieja más $5F_1$, y la fila 1 no
+cambió; restarle $5F_1$ deja la fila 3 vieja. Cada inversa es del mismo tipo que la operación.
+:::
+
+#### Ejercicio 11 (Intermedio)
+
+Sea $\mathbf{x}$ una solución de un sistema, y escribe $\mathbf{f}_k$ para los coeficientes de la
+ecuación $k$, que dice $\mathbf{f}_k \cdot \mathbf{x} = b_k$. Demuestra que $\mathbf{x}$ también
+es solución del sistema que resulta del reemplazo $F_i \to F_i + c\,F_j$, con $i \neq j$. En el
+recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$\mathbf{f}_i \cdot \mathbf{x} = b_i$ y $\mathbf{f}_j \cdot \mathbf{x} = b_j$ porque
+
+- $i \neq j$
+
+  Que las filas sean distintas importa para deshacer el reemplazo, no aquí. Aquí se usa lo que se
+  sabe de $\mathbf{x}$.
+- $c \neq 0$
+
+  El reemplazo no pide $c \neq 0$; esa condición es del escalamiento.
+- [$\mathbf{x}$ cumple todas las ecuaciones del sistema original]{.correcta}
+:::
+
+::: {.paso}
+La nueva ecuación $i$ es $(\mathbf{f}_i + c\,\mathbf{f}_j) \cdot \mathbf{x} = b_i + c\,b_j$, y
+$(\mathbf{f}_i + c\,\mathbf{f}_j) \cdot \mathbf{x} = \mathbf{f}_i \cdot \mathbf{x} + c\,(\mathbf{f}_j \cdot \mathbf{x})$ porque
+
+- [el producto punto es distributivo y homogéneo (L02)]{.correcta}
+- el producto punto es conmutativo (L02)
+
+  La conmutatividad cambia el orden de los factores, $\mathbf{u} \cdot \mathbf{v} = \mathbf{v} \cdot \mathbf{u}$. Aquí se separa una suma y se saca el número $c$: eso es distributividad y homogeneidad.
+- se opera con las filas de la matriz aumentada, no con sus columnas
+
+  Es cierto, pero no justifica el paso: la igualdad es una propiedad del producto punto.
+:::
+
+::: {.paso}
+Entonces $(\mathbf{f}_i + c\,\mathbf{f}_j) \cdot \mathbf{x} = b_i + c\,b_j$ porque
+
+- es la nueva ecuación $i$, que se quiere demostrar
+
+  Eso es lo que se quiere demostrar: no se puede usar como razón.
+- [se sustituyen los dos valores del primer paso]{.correcta}
+- la fila $j$ no cambia con el reemplazo $F_i \to F_i + c\,F_j$
+
+  Es cierto, y sirve para el último paso. Aquí se usan los valores de los dos productos punto.
+:::
+
+::: {.paso}
+Las demás ecuaciones del sistema nuevo se cumplen porque
+
+- $\mathbf{x}$ cumple la nueva ecuación $i$, y eso basta para todo el sistema
+
+  Una ecuación no dice nada de las otras. La razón es que las demás no cambiaron.
+- [el reemplazo solo cambia la fila $i$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\mathbf{x}$ cumple la nueva ecuación $i$, porque
+$(\mathbf{f}_i + c\,\mathbf{f}_j) \cdot \mathbf{x} = b_i + c\,b_j$, y las demás ecuaciones no
+cambian.
+
+Como $\mathbf{x}$ es solución, $\mathbf{f}_i \cdot \mathbf{x} = b_i$ y
+$\mathbf{f}_j \cdot \mathbf{x} = b_j$. Por la distributividad y la homogeneidad del producto punto
+(L02),
+$(\mathbf{f}_i + c\,\mathbf{f}_j) \cdot \mathbf{x} = \mathbf{f}_i \cdot \mathbf{x} + c\,(\mathbf{f}_j \cdot \mathbf{x})$,
+y sustituyendo, $= b_i + c\,b_j$: es la nueva ecuación $i$. Las demás ecuaciones del sistema nuevo
+son ecuaciones del original, y $\mathbf{x}$ las cumple. $\square$
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+El ejercicio 11 muestra que el reemplazo no pierde soluciones. Demuestra que tampoco gana: toda
+solución del sistema nuevo es solución del original. Usa la operación que deshace el reemplazo.
+
+::: {.solucion title="Pista"}
+El sistema original se obtiene del nuevo con $F_i \to F_i - c\,F_j$. ¿Por qué esa operación es un
+reemplazo?
+:::
+
+::: {.solucion}
+**Respuesta:** el original se obtiene del nuevo con el reemplazo $F_i \to F_i - c\,F_j$, y por el
+ejercicio 11 un reemplazo no pierde soluciones.
+
+En el sistema nuevo, la fila $j$ es la misma que en el original, porque $i \neq j$. La fila $i$
+nueva es $\mathbf{f}_i + c\,\mathbf{f}_j$ (con lado derecho $b_i + c\,b_j$). Restarle $c$ veces la
+fila $j$ deja $\mathbf{f}_i$ (y $b_i$): el reemplazo $F_i \to F_i - c\,F_j$ convierte el sistema
+nuevo en el original. Es un reemplazo, con el número $-c$ y las mismas filas $i \neq j$. Por el
+ejercicio 11, aplicado al sistema nuevo, toda solución del nuevo es solución del que resulta, que
+es el original. $\square$
+
+Si fuera $i = j$, la fila $j$ también habría cambiado, y restarla ya no devolvería la fila
+original: por eso el reemplazo pide $i \neq j$.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+El sistema $x + y = 2$, $x - y = 0$ tiene una sola solución, $(1, 1)$. (a) Aplica $F_2 \to 0F_2$ y
+muestra un vector que es solución del sistema nuevo pero no del original. (b) Haz lo mismo con
+$F_2 \to F_2 + (-1)F_2$. (c) ¿Qué parte de la demostración del teorema falla en cada caso?
+
+::: {.solucion}
+**Respuesta:** (a) y (b) dejan el sistema $x + y = 2$, $0 = 0$, que tiene, por ejemplo, la
+solución $(2, 0)$, que no cumple $x - y = 0$; (c) el paso (2): ninguna de las dos operaciones se
+puede deshacer.
+
+**(a)** $0F_2$ es la fila $(0, 0 \mid 0)$, que dice $0 = 0$ y se cumple siempre. El sistema nuevo
+es solo $x + y = 2$, una recta entera de soluciones. Por ejemplo $(2, 0)$:
+
+$$
+\begin{aligned}
+2 + 0 &= 2
+\end{aligned}
+$$
+
+Pero en la segunda ecuación original, $2 - 0 = 2$, y no $0$: $(2, 0)$ no es solución del original.
+
+**(b)** $F_2 + (-1)F_2$ es otra vez la fila de ceros: el mismo sistema que en (a), con la misma
+solución nueva $(2, 0)$.
+
+**(c)** El paso (1) se cumple: toda solución del original sigue siendo solución del nuevo (una
+fila $0 = 0$ no excluye nada). Falla el paso (2), que deshace la operación: después de $F_2 \to
+0F_2$ la fila 2 vale cero, y ningún escalamiento ni reemplazo la devuelve a $(1, -1 \mid 0)$. La
+información de la segunda ecuación se perdió. Por eso el escalamiento pide $c \neq 0$ y el
+reemplazo pide $i \neq j$.
+:::
+
+## Más allá de la lección
+
+#### Ejercicio 14 (Intermedio)
+
+Una tienda vendió 4, 3 y 6 miles de dólares en los meses 1, 2 y 3. Busca la parábola
+$f(t) = c_0 + c_1t + c_2t^2$ que pasa por los tres puntos $(1, 4)$, $(2, 3)$ y $(3, 6)$. (a) Plantea
+el sistema para $c_0$, $c_1$ y $c_2$ y resuélvelo. (b) Comprueba los tres puntos. (c) La parábola
+predice $f(4)$ para el mes 4. ¿Confiarías en esa predicción? ¿Por qué?
+
+::: {.solucion}
+**Respuesta:** (a) $c_{0} = 9$, $c_{1} = -7$, $c_{2} = 2$, es decir, $f(t) = 9 - 7t + 2t^2$; (b)
+$f(1) = 4$, $f(2) = 3$, $f(3) = 6$; (c) $f(4) = 13$, con poca confianza: tres puntos determinan
+una parábola exacta, pero no dicen nada de cuánto se equivoca.
+
+**(a)** Cada punto $(t, y)$ da una ecuación, $c_0 + c_1t + c_2t^2 = y$: la fila de coeficientes es
+$(1, t, t^2)$.
+
+$$
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 1 & 2 & 4 & 3 \\ 1 & 3 & 9 & 6 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 1 & 3 & -1 \\ 0 & 2 & 8 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 1 & 3 & -1 \\ 0 & 0 & 2 & 4 \end{array}\right)
+$$
+
+$$
+\begin{aligned}
+2c_2 &= 4 \\
+c_2 &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+c_1 + 3(2) &= -1 \\
+c_1 &= -7
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+c_0 - 7 + 2 &= 4 \\
+c_0 &= 9
+\end{aligned}
+$$
+
+**(b)**
+
+$$
+\begin{aligned}
+f(1) &= 9 - 7(1) + 2(1)^2 \\
+&= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+f(2) &= 9 - 7(2) + 2(2)^2 \\
+&= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+f(3) &= 9 - 7(3) + 2(3)^2 \\
+&= 6
+\end{aligned}
+$$
+
+**(c)**
+
+$$
+\begin{aligned}
+f(4) &= 9 - 7(4) + 2(4)^2 \\
+&= 13
+\end{aligned}
+$$
+
+Por tres puntos pasa exactamente una parábola, así que la parábola acierta en los tres meses por
+construcción, y eso no dice nada de si el patrón sigue. Pasa lo mismo que con la recta por dos
+pingüinos de la página de conceptos: con un cuarto mes, la parábola cambiaría, y no hay manera de
+medir el error con solo los puntos que se usaron para construirla. Para predecir hace falta un
+modelo ajustado a más datos que incógnitas, y una medida de su error (Unidad V).
+:::
+
+#### Ejercicio 15 (Avanzado)
+
+Una computadora imaginaria guarda solo tres cifras significativas: redondea cada resultado, por
+ejemplo $-9999$ se guarda como $-1.00 \times 10^4 = -10000$. Resuelve con ella el sistema
+
+$$
+\begin{aligned}
+0.0001x + y &= 1 \\
+x + y &= 2
+\end{aligned}
+$$
+
+**(a)** Elimina en el orden dado, con el pivote $0.0001$, redondeando cada resultado a tres cifras.
+**(b)** Intercambia primero las filas y repite. **(c)** Calcula, sin redondear, el residuo
+$\mathbf{b} - A\mathbf{x}$ de cada respuesta. **(d)** ¿En cuál confías? ¿Qué regla evita el problema?
+
+::: {.solucion title="Pista"}
+En (a), el multiplicador es $\frac{1}{0.0001} = 10000$, y la fila 2 nueva tiene las entradas
+$1 - 10000$ y $2 - 10000$. ¿Cómo se guardan con tres cifras?
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $x = 0$, $y = 1.00$; (b) $x = 1.00$, $y = 1.00$; (c) residuos $(0, 1)$ y
+$(-0.0001, 0)$; (d) en la de (b), que usó el pivote más grande, como pide el pivoteo parcial.
+
+**(a)** El reemplazo es $F_2 \to F_2 - 10000F_1$. La fila 2 nueva tendría $1 - 10000 = -9999$ y
+$2 - 10000 = -9998$, y con tres cifras los dos se guardan como $-10000$. La fila queda
+$(0, -10000 \mid -10000)$, así que $y = 1.00$. En la primera ecuación,
+$0.0001x = 1 - 1.00 = 0$, y $x = 0$. El 1 y el 2 de la segunda ecuación se perdieron al redondear.
+
+**(b)** Con las filas intercambiadas, el pivote es 1 y el reemplazo es $F_2 \to F_2 - 0.0001F_1$.
+La fila 2 nueva tendría $1 - 0.0001 = 0.9999$ y $1 - 0.0002 = 0.9998$, que con tres cifras se
+guardan como $1.00$. Así $y = 1.00$, y de $x + y = 2$, $x = 1.00$.
+
+**(c)** El residuo compara $\mathbf{b} = (1, 2)$ con $A\mathbf{x}$, componente por componente.
+Para $(0, 1)$:
+
+$$
+\begin{aligned}
+1 - (0.0001(0) + 1) &= 0
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2 - (0 + 1) &= 1
+\end{aligned}
+$$
+
+Para $(1, 1)$:
+
+$$
+\begin{aligned}
+1 - (0.0001(1) + 1) &= -0.0001
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2 - (1 + 1) &= 0
+\end{aligned}
+$$
+
+**(d)** La respuesta de (a) falla la segunda ecuación por 1; la de (b) falla por una
+diezmilésima. La solución exacta es
+$x = \frac{10000}{9999} \approx 1.0001$, $y = \frac{9998}{9999} \approx 0.9999$, y la de (b) es
+esa misma, redondeada. El problema de (a) fue dividir entre un pivote muy pequeño: el multiplicador
+enorme, $10000$, borró la información de la segunda ecuación. El **pivoteo parcial** lo evita: en
+cada columna, se intercambian filas para usar como pivote la entrada de mayor valor absoluto entre
+la fila del pivote y las de abajo, y así los multiplicadores no pasan de 1 en valor absoluto. En
+este sistema, el residuo basta para decidir sin conocer la solución exacta; en la Unidad V se ve
+cuándo un residuo pequeño no basta.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+En el ejercicio 5, alguien aplica $F_2 \to F_2 - 3F_1$ solo a los coeficientes:
+
+$$
+\begin{aligned}
+(3, -1, 1) - 3(1, 2, 5) &= (0, -7, 1) && \text{Incorrecto: no se restó en la última columna}
+\end{aligned}
+$$
+
+La operación se aplica a la fila completa, también al lado derecho: $1 - 15 = -14$, y la fila es
+$(0, -7 \mid -14)$.
+:::
+
+::: {.error-comun}
+En la panadería, después del primer intercambio, las filas 1 y 2 son $(1, 2, 1 \mid 7)$ y
+$(2, 1, 1 \mid 9)$. Para hacer cero el 2 debajo del pivote, alguien aplica $F_2 \to F_2 + 2F_1$ y
+espera un cero en la primera entrada:
+
+$$
+\begin{aligned}
+2 + 2(1) &= 0 && \text{Incorrecto: con el signo más, la entrada queda en 4}
+\end{aligned}
+$$
+
+Para hacer cero una entrada $a$ debajo del pivote $p$, se resta $\frac{a}{p}$ veces la fila del
+pivote: $F_2 \to F_2 - 2F_1$, y la entrada queda $2 - 2(1) = 0$.
+:::
+
+::: {.error-comun}
+En el ejercicio 5, alguien le resta a la primera columna de coeficientes la segunda, y resuelve
+el sistema que queda:
+
+$$
+\left(\begin{array}{cc|c} -1 & 2 & 5 \\ 4 & -1 & 1 \end{array}\right)
+$$
+
+Sale $x = 1$, $y = 3$. En la primera ecuación del sistema original, $x + 2y = 5$:
+
+$$
+\begin{aligned}
+1 + 2(3) &= 5 && \text{Incorrecto: } (1, 3) \text{ no cumple el sistema original}
+\end{aligned}
+$$
+
+Una operación con columnas cambia las incógnitas, no solo las ecuaciones: el sistema nuevo,
+$-x + 2y = 5$, $4x - y = 1$, tiene otra solución. Las operaciones elementales son de fila, y la
+solución del ejercicio 5 es $(1, 2)$.
+:::
+
+::: {.error-comun}
+En la panadería, la segunda fila de la forma escalonada dice $-t_2 + t_3 = 1$, con $t_3 = 2$:
+
+$$
+\begin{aligned}
+-t_2 + 2 &= 1 \\
+t_2 &= -1 && \text{Incorrecto: al despejar se perdió el signo de } t_2
+\end{aligned}
+$$
+
+De $-t_2 + 2 = 1$ sale $-t_2 = -1$, y $t_2 = 1$. Una tanda negativa ya avisa que algo falló.
+:::
+
+::: {.error-comun}
+En $x + y = 3$, $x - y = 1$, alguien hace a la vez $F_1 \to F_1 - F_2$ y $F_2 \to F_2 - F_1$, las
+dos con las filas viejas. Las filas nuevas son $(0, 2 \mid 2)$ y $(0, -2 \mid -2)$: dicen lo mismo,
+$y = 1$, y dejan $x$ libre. Concluye que, por ejemplo, $(0, 1)$ es solución. En la primera
+ecuación original:
+
+$$
+\begin{aligned}
+0 + 1 &= 3 && \text{Incorrecto: } (0, 1) \text{ no cumple el sistema original}
+\end{aligned}
+$$
+
+La segunda operación usó la fila 1 vieja, que ya no estaba en la matriz, y no es una operación
+elemental sobre la matriz que había: se perdió una ecuación. Cada operación usa las filas como
+quedaron después de la anterior. La solución es $(2, 1)$.
+:::
+
+::: {.error-comun}
+Al eliminar, alguien llega a la fila $(0, 0 \mid 5)$ y la descarta como si fuera una fila de
+ceros:
+
+$$
+\begin{aligned}
+0 &= 5 && \text{Incorrecto: no es una fila de ceros; dice algo falso}
+\end{aligned}
+$$
+
+La fila $(0, 0 \mid 0)$ dice $0 = 0$ y se puede ignorar. La fila $(0, 0 \mid 5)$ dice $0 = 5$, que
+ningún vector cumple: el sistema **no tiene solución**. La L07 estudia estos casos.
+:::

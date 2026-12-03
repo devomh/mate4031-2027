@@ -1,0 +1,481 @@
+---
+title: "Sistemas de ecuaciones lineales: eliminación gaussiana y forma escalonada reducida"
+unit: "II"
+lesson: 6
+type: concept
+tags: [sistemas de ecuaciones lineales, matriz aumentada, operaciones elementales de fila, eliminación gaussiana, forma escalonada reducida, pivote, punto flotante, numpy]
+difficulty: introductory
+duration: "80 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Escribir** un sistema de ecuaciones lineales como $A\mathbf{x} = \mathbf{b}$ y como su matriz aumentada $[A \mid \mathbf{b}]$, también a partir de una descripción, y **comprobar** una solución por filas (se cumple cada ecuación) y por columnas ($\mathbf{b}$ es la combinación de las columnas de $A$ con coeficientes $x_j$). *(Aplicar)*
+- **Aplicar** la eliminación gaussiana con las tres operaciones elementales de fila hasta una forma escalonada, resolver por sustitución hacia atrás y seguir hasta la forma escalonada reducida (Gauss-Jordan), nombrando los pivotes y las columnas pivote. *(Aplicar)*
+- **Demostrar** que cada operación elemental de fila es reversible, con una inversa del mismo tipo, y que no cambia el conjunto solución, y **mostrar** por qué no se permite multiplicar una fila por 0 ni restarle la fila a sí misma. *(Analizar)*
+- **Evaluar** una solución calculada con precisión limitada: decidir, por el tamaño del pivote y el residuo $\mathbf{b} - A\mathbf{x}$, en cuál de dos eliminaciones del mismo sistema confiar, y justificar el pivoteo parcial. *(Evaluar)*
+
+> **Dónde encaja:** en la L05, dados los pesos $\mathbf{w}$, el producto $X\mathbf{w}$ daba las
+> notas. Esta lección hace el camino de vuelta: dadas las notas, encontrar los pesos. Eso es
+> resolver un sistema de ecuaciones lineales, y la eliminación gaussiana es el método. La L07
+> sigue con la pregunta de cuántas soluciones tiene un sistema.
+
+> **Práctica:** [Lab — Sistemas y eliminación](l06_lab_eliminacion_gaussiana.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u02_matrices_sistemas/l06_lab_eliminacion_gaussiana.ipynb) ·
+> [Ejercicios resueltos](l06_exercises_eliminacion_gaussiana.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 4. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+En la L05, el examen pesaba 70% el salón y 30% el hogar, y el producto $X\mathbf{w}$ daba las
+notas. Ahora da la vuelta a la pregunta. El profesor publica las notas del examen de dos
+estudiantes, 83 y 72, y sus notas del salón y del hogar, $(80, 90)$ y $(60, 100)$, pero no dice
+cómo pesó las dos partes. ¿Qué pesos $w_1$ y $w_2$ dieron esas notas? Cada estudiante da una
+ecuación:
+
+$$
+\begin{aligned}
+80w_1 + 90w_2 &= 83 \\
+60w_1 + 100w_2 &= 72
+\end{aligned}
+$$
+
+Son dos ecuaciones con dos incógnitas. En la L05 se conocía $\mathbf{w}$ y se calculaba
+$X\mathbf{w}$; ahora se conoce $X\mathbf{w}$ y se busca $\mathbf{w}$. Lo mismo pasa con la recta
+de los pingüinos de la L05, $\text{masa} \approx -5780 + 50 \cdot \text{aleta}$: la lección la
+usó sin decir de dónde salen esos pesos. Aquí se prueba la idea más simple, una recta que pase
+exactamente por dos pingüinos, y se ve por qué no basta.
+
+## 1. Sistemas y matrices
+
+Una **ecuación lineal** en las incógnitas $x_1, \ldots, x_n$ tiene la forma
+$a_1x_1 + a_2x_2 + \cdots + a_nx_n = b$, con números $a_1, \ldots, a_n$ y $b$. Un **sistema de
+ecuaciones lineales** es una lista de $m$ ecuaciones lineales en las mismas incógnitas. Una
+**solución** es un vector $\mathbf{x} = (x_1, \ldots, x_n)$ que cumple todas las ecuaciones a la
+vez, y el **conjunto solución** es el conjunto de todas las soluciones.
+
+**La forma matricial.** El lado izquierdo de la ecuación $i$ es el producto punto de
+$(a_{i1}, \ldots, a_{in})$ con $\mathbf{x}$, la componente $i$ de un producto matriz-vector
+(L05). Así, el sistema completo es
+
+$$
+A\mathbf{x} = \mathbf{b},
+$$
+
+donde $A$ es la **matriz de coeficientes**, de $m \times n$, y $\mathbf{b}$ es el vector de los
+lados derechos. Para las notas,
+
+$$
+A = \begin{pmatrix} 80 & 90 \\ 60 & 100 \end{pmatrix}, \qquad
+\mathbf{b} = (83, 72) .
+$$
+
+Para trabajar con el sistema basta con los números. La **matriz aumentada** $[A \mid \mathbf{b}]$
+pone $\mathbf{b}$ como una última columna, separada por una raya:
+
+$$
+\left(\begin{array}{cc|c} 80 & 90 & 83 \\ 60 & 100 & 72 \end{array}\right).
+$$
+
+Cada fila es una ecuación, y cada columna antes de la raya corresponde a una incógnita.
+
+**Por filas: un punto en cada recta.** Cada ecuación con dos incógnitas es una recta en el plano
+$(w_1, w_2)$. Una solución está en las dos rectas a la vez: es el punto donde se cortan. En el
+panel izquierdo de la @fig-filas (sección 2), las dos rectas se cortan en $(0.7, 0.3)$: el profesor pesó 70% el
+salón y 30% el hogar.
+
+**Por columnas: los coeficientes de una combinación.** Por la lectura por columnas de la L05,
+$A\mathbf{w} = w_1\mathbf{a}_1 + w_2\mathbf{a}_2$. Resolver $A\mathbf{w} = \mathbf{b}$ es
+encontrar los coeficientes que combinan las columnas de $A$ para obtener $\mathbf{b}$. Con
+$\mathbf{w} = (0.7, 0.3)$:
+
+$$
+\begin{aligned}
+0.7(80, 60) + 0.3(90, 100) &= (56, 42) + (27, 30) \\
+&= (83, 72)
+\end{aligned}
+$$
+
+Es $\mathbf{b}$: las notas del examen son 0.7 veces la columna del salón más 0.3 veces la del
+hogar. Las dos lecturas sirven para comprobar una solución: por filas, sustituirla en cada
+ecuación; por columnas, ver que la combinación da $\mathbf{b}$.
+
+Dos sistemas son **equivalentes** si tienen el mismo conjunto solución. Resolver un sistema es
+cambiarlo por sistemas equivalentes cada vez más simples, hasta que la solución se lee sin
+cuentas.
+
+## 2. Operaciones elementales de fila
+
+Las **operaciones elementales de fila** sobre una matriz aumentada son tres. Se escribe $F_i$
+para la fila $i$.
+
+1. **Intercambio**, $F_i \leftrightarrow F_j$: cambiar de lugar dos filas.
+2. **Escalamiento**, $F_i \to c\,F_i$ con $c \neq 0$: multiplicar una fila por un número distinto
+   de cero.
+3. **Reemplazo**, $F_i \to F_i + c\,F_j$ con $i \neq j$: sumarle a una fila un múltiplo de
+   **otra** fila.
+
+En el sistema de las notas, el reemplazo $F_2 \to F_2 - \frac{3}{4}F_1$ hace cero la primera
+entrada de la fila 2:
+
+$$
+\begin{aligned}
+(60, 100, 72) - 0.75(80, 90, 83) &= (60 - 60, 100 - 67.5, 72 - 62.25) \\
+&= (0, 32.5, 9.75)
+\end{aligned}
+$$
+
+$$
+\left(\begin{array}{cc|c} 80 & 90 & 83 \\ 60 & 100 & 72 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - \frac{3}{4}F_1}
+\left(\begin{array}{cc|c} 80 & 90 & 83 \\ 0 & 32.5 & 9.75 \end{array}\right)
+$$
+
+La nueva segunda ecuación, $32.5\,w_2 = 9.75$, ya no tiene $w_1$.
+
+![Una operación de fila cambia las rectas, no la solución.](assets/l06_filas.svg){#fig-filas width="100%" fig-alt="Dos paneles con los ejes w1 y w2. A la izquierda, una recta azul, 80 w1 + 90 w2 = 83, y una naranja, 60 w1 + 100 w2 = 72, se cortan en un punto gris marcado (0.7, 0.3). A la derecha, la recta azul sigue igual, la naranja aparece punteada, y una recta verde horizontal, 32.5 w2 = 9.75, pasa por el mismo punto (0.7, 0.3). El título del panel derecho dice que la fila 2 se cambió por la fila 2 menos tres cuartos de la fila 1."}
+
+**Cómo leer la figura.** A la izquierda están las dos rectas del sistema original. A la derecha,
+la segunda recta (punteada) se reemplazó por la recta verde, $32.5\,w_2 = 9.75$, que es
+horizontal porque ya no depende de $w_1$. Las rectas cambiaron, pero se cortan en el mismo punto,
+$(0.7, 0.3)$: el sistema nuevo tiene la misma solución, y es más fácil de resolver. De la recta
+verde, $w_2 = 0.3$; con ese valor en la primera ecuación,
+
+$$
+\begin{aligned}
+80w_1 + 90(0.3) &= 83 \\
+80w_1 &= 56 \\
+w_1 &= 0.7
+\end{aligned}
+$$
+
+**Por qué estas operaciones no cambian las soluciones.**
+
+**Teorema.** Si un sistema se obtiene de otro con una operación elemental de fila, los dos
+tienen el mismo conjunto solución.
+
+*Demostración.* Hay que ver dos cosas.
+
+*(1) Toda solución del sistema original es solución del nuevo.* Sea $\mathbf{x}$ una solución.
+El intercambio no cambia las ecuaciones, solo su orden. El escalamiento cambia la ecuación $i$
+por $c$ veces ella misma, y si los dos lados son iguales, siguen iguales al multiplicarlos por
+$c$. En el reemplazo, escribe $\mathbf{f}_i$ para los coeficientes de la ecuación $i$; como
+$\mathbf{x}$ cumple $\mathbf{f}_i \cdot \mathbf{x} = b_i$ y $\mathbf{f}_j \cdot \mathbf{x} = b_j$,
+por las propiedades del producto punto (L02)
+$(\mathbf{f}_i + c\,\mathbf{f}_j) \cdot \mathbf{x} = \mathbf{f}_i \cdot \mathbf{x} + c\,(\mathbf{f}_j \cdot \mathbf{x}) = b_i + c\,b_j$,
+que es la nueva ecuación $i$. Las demás ecuaciones no cambian.
+
+*(2) Toda solución del nuevo es solución del original.* Cada operación se deshace con otra del
+mismo tipo: $F_i \leftrightarrow F_j$ se deshace con el mismo intercambio; $F_i \to c\,F_i$, con
+$F_i \to \frac{1}{c}F_i$, que existe porque $c \neq 0$; y $F_i \to F_i + c\,F_j$, con
+$F_i \to F_i - c\,F_j$, que funciona porque $i \neq j$ y la fila $j$ no cambió. Así que el sistema
+original se obtiene del nuevo con una operación elemental, y por (1), aplicada en ese sentido,
+toda solución del nuevo es solución del original. $\square$
+
+Dos matrices son **equivalentes por filas** si una se obtiene de la otra con una sucesión de
+operaciones elementales. Por el teorema, sistemas con matrices aumentadas equivalentes por filas
+tienen el mismo conjunto solución.
+
+**Por qué $c \neq 0$ y por qué $i \neq j$.** Multiplicar la fila 2 de las notas por 0 la
+convierte en $0 = 0$, que se cumple siempre: queda una sola recta, y el sistema gana infinitas
+soluciones que el original no tenía. $F_2 \to F_2 - F_2$ hace lo mismo. Esas operaciones no se
+pueden deshacer, y el paso (2) de la demostración falla.
+
+## 3. Eliminación gaussiana
+
+**La forma escalonada.** Una matriz está en **forma escalonada** si
+
+1. las filas de ceros, si las hay, están abajo, y
+2. la primera entrada distinta de cero de cada fila, su **pivote**, está a la derecha del pivote
+   de la fila de arriba.
+
+Por eso, debajo de cada pivote hay solo ceros. Una **columna pivote** es una columna que tiene un
+pivote. La **eliminación gaussiana** lleva una matriz a una forma escalonada, columna por
+columna, de izquierda a derecha: se escoge un pivote (con un intercambio si hace falta) y se hacen
+cero las entradas debajo de él con reemplazos. Después, la **sustitución hacia atrás** resuelve
+el sistema desde la última ecuación hasta la primera.
+
+**La panadería, al revés.** En los ejercicios de la L05, una panadería hacía tres recetas con tres
+ingredientes. Una tanda de cada receta usa, en kilogramos:
+
+| Receta | Harina | Azúcar | Mantequilla |
+|---|---|---|---|
+| Pan | 2 | 0.5 | 0.5 |
+| Bizcocho | 1 | 1 | 0.5 |
+| Galletas | 1 | 0.5 | 1 |
+
+Allí se multiplicaba: dadas las tandas, cuánto de cada ingrediente. Ahora al revés. El lunes se
+usaron 9 kg de harina, 3.5 kg de azúcar y 4 kg de mantequilla. ¿Cuántas tandas de pan ($t_1$),
+bizcocho ($t_2$) y galletas ($t_3$) se hicieron? Cada ingrediente da una ecuación:
+
+$$
+\begin{aligned}
+2t_1 + t_2 + t_3 &= 9 \\
+0.5t_1 + t_2 + 0.5t_3 &= 3.5 \\
+0.5t_1 + 0.5t_2 + t_3 &= 4
+\end{aligned}
+$$
+
+Por columnas, $(9, 3.5, 4)$ es una combinación de los vectores de ingredientes de las tres
+recetas, y las tandas son los coeficientes. La matriz de coeficientes tiene una columna por
+receta: es la transpuesta de la tabla.
+
+**Paso 1: quitar los decimales.** Escalar las filas 2 y 3 por 2 es una operación elemental, y deja
+números enteros:
+
+$$
+\left(\begin{array}{ccc|c} 2 & 1 & 1 & 9 \\ 0.5 & 1 & 0.5 & 3.5 \\ 0.5 & 0.5 & 1 & 4 \end{array}\right)
+\xrightarrow[F_3 \to 2F_3]{F_2 \to 2F_2}
+\left(\begin{array}{ccc|c} 2 & 1 & 1 & 9 \\ 1 & 2 & 1 & 7 \\ 1 & 1 & 2 & 8 \end{array}\right)
+$$
+
+**Paso 2: un pivote para la columna 1.** El 2 sirve de pivote, pero con un 1 los múltiplos son
+enteros. Se intercambian las filas 1 y 2, y se hacen cero las entradas debajo del pivote:
+
+$$
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & 7 \\ 2 & 1 & 1 & 9 \\ 1 & 1 & 2 & 8 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & 7 \\ 0 & -3 & -1 & -5 \\ 0 & -1 & 1 & 1 \end{array}\right)
+$$
+
+**Paso 3: la columna 2.** El pivote podría ser el $-3$, pero con el $-1$ los múltiplos son
+enteros. Se intercambian las filas 2 y 3, y se hace cero la entrada debajo del pivote:
+
+$$
+\xrightarrow{F_2 \leftrightarrow F_3}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & 7 \\ 0 & -1 & 1 & 1 \\ 0 & -3 & -1 & -5 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 3F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & 7 \\ 0 & -1 & 1 & 1 \\ 0 & 0 & -4 & -8 \end{array}\right)
+$$
+
+La matriz está en forma escalonada. Sus pivotes son $1$, $-1$ y $-4$, y las tres primeras
+columnas son columnas pivote.
+
+**Sustitución hacia atrás.** La última fila dice $-4t_3 = -8$:
+
+$$
+\begin{aligned}
+-4t_3 &= -8 \\
+t_3 &= 2
+\end{aligned}
+$$
+
+La segunda dice $-t_2 + t_3 = 1$, y con $t_3 = 2$:
+
+$$
+\begin{aligned}
+-t_2 + 2 &= 1 \\
+t_2 &= 1
+\end{aligned}
+$$
+
+La primera dice $t_1 + 2t_2 + t_3 = 7$:
+
+$$
+\begin{aligned}
+t_1 + 2(1) + 2 &= 7 \\
+t_1 &= 3
+\end{aligned}
+$$
+
+El lunes se hicieron 3 tandas de pan, 1 de bizcocho y 2 de galletas. **Comprobación por
+columnas:** 3 veces los ingredientes del pan, más 1 vez los del bizcocho, más 2 veces los de las
+galletas,
+
+$$
+\begin{aligned}
+3(2, 0.5, 0.5) + 1(1, 1, 0.5) + 2(1, 0.5, 1) &= (6, 1.5, 1.5) + (1, 1, 0.5) + (2, 1, 2) \\
+&= (9, 3.5, 4)
+\end{aligned}
+$$
+
+son los ingredientes del lunes.
+
+**Una recta por dos pingüinos.** El primer pingüino de los datos tiene una aleta de 181 mm y pesa
+3750 g; el segundo, 186 mm y 3800 g. La recta $\text{masa} = w_0 + w_1 \cdot \text{aleta}$ pasa
+por los dos si
+
+$$
+\left(\begin{array}{cc|c} 1 & 181 & 3750 \\ 1 & 186 & 3800 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - F_1}
+\left(\begin{array}{cc|c} 1 & 181 & 3750 \\ 0 & 5 & 50 \end{array}\right)
+$$
+
+Un solo reemplazo deja la forma escalonada. De la segunda fila, $5w_1 = 50$:
+
+$$
+\begin{aligned}
+5w_1 &= 50 \\
+w_1 &= 10
+\end{aligned}
+$$
+
+y de la primera, $w_0 = 3750 - 181 \cdot 10 = 1940$. La recta
+$\text{masa} = 1940 + 10 \cdot \text{aleta}$ pasa exactamente por los dos primeros pingüinos. Que
+eso la haga una buena recta para los otros 340 es otra pregunta (Para leer después).
+
+## 4. La forma escalonada reducida
+
+Una matriz está en **forma escalonada reducida** si está en forma escalonada y además
+
+3. cada pivote es 1, y
+4. cada pivote es la única entrada distinta de cero de su columna.
+
+El **método de Gauss-Jordan** sigue desde la forma escalonada: escala cada fila para que su
+pivote sea 1 y hace ceros también **arriba** de cada pivote, de la última columna pivote a la
+primera. En la panadería:
+
+$$
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & 7 \\ 0 & -1 & 1 & 1 \\ 0 & 0 & -4 & -8 \end{array}\right)
+\xrightarrow[F_3 \to -\frac{1}{4}F_3]{F_2 \to -F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & 7 \\ 0 & 1 & -1 & -1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_1 \to F_1 - F_3]{F_2 \to F_2 + F_3}
+\left(\begin{array}{ccc|c} 1 & 2 & 0 & 5 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 3 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right)
+$$
+
+La parte izquierda es la identidad $I$, y el sistema dice $t_1 = 3$, $t_2 = 1$, $t_3 = 2$: la
+solución se lee en la última columna, sin sustitución.
+
+**La forma reducida es única.** Una matriz puede llegar a muchas formas escalonadas distintas,
+según las operaciones que se escojan: aquí los pivotes salieron $1$, $-1$ y $-4$, pero sin los
+intercambios habrían salido otros. La forma escalonada **reducida**, en cambio, es siempre la
+misma, se llegue por el camino que se llegue. Este curso lo enuncia sin demostración; en los
+ejercicios llegas a ella por dos caminos. Por eso las posiciones de los pivotes, y cuáles columnas
+son columnas pivote, son propias de la matriz.
+
+**No todo sistema termina así.** En la panadería, cada columna de incógnita tiene un pivote, y hay
+una sola solución. Hay otros dos casos:
+
+- en $x + y = 2$, $x + y = 3$, el reemplazo $F_2 \to F_2 - F_1$ deja la fila $(0, 0 \mid 1)$, que
+  dice $0 = 1$: el sistema **no tiene solución** (las dos rectas son paralelas);
+- en $x + y = 2$, $2x + 2y = 4$, el reemplazo $F_2 \to F_2 - 2F_1$ deja la fila $(0, 0 \mid 0)$,
+  que dice $0 = 0$: la columna de $y$ no tiene pivote, $y$ puede tomar cualquier valor, y el
+  sistema tiene **infinitas soluciones** (las dos ecuaciones son la misma recta).
+
+La L07 se ocupa de esos casos: cómo saber, mirando la forma escalonada reducida, si un sistema
+tiene ninguna, una o infinitas soluciones, y cómo escribirlas todas.
+
+## Para leer después
+
+**Un pivote muy pequeño.** Una computadora guarda los números con unas 16 cifras significativas,
+en **punto flotante**, y redondea cada resultado. Eso casi nunca importa, pero puede arruinar una
+eliminación. Considera
+
+$$
+\left(\begin{array}{cc|c} 10^{-20} & 1 & 1 \\ 1 & 1 & 2 \end{array}\right).
+$$
+
+La solución exacta está muy cerca de $(1, 1)$. Si se usa $10^{-20}$ como pivote, el reemplazo es
+$F_2 \to F_2 - 10^{20}F_1$, y la fila 2 queda $(0,\ 1 - 10^{20} \mid 2 - 10^{20})$. Con 16
+cifras, $1 - 10^{20}$ y $2 - 10^{20}$ se redondean los dos a $-10^{20}$: el 1 y el 2 de la
+segunda ecuación se pierden. De ahí sale $x_2 = 1$, y la primera ecuación da
+$x_1 = (1 - 1)/10^{-20} = 0$. En el laboratorio, ese cálculo da $(0, 1)$, muy lejos de $(1, 1)$.
+
+El **residuo** $\mathbf{b} - A\mathbf{x}$ mide cuánto falla una solución calculada. Para
+$\mathbf{x} = (0, 1)$ es $(0, 1)$: la segunda ecuación falla por 1, aunque el número parezca
+inocente. Si primero se intercambian las filas, el pivote es 1, el multiplicador es $10^{-20}$, y
+nada importante se pierde: sale $(1, 1)$, con residuo $(0, 0)$. Esa es la regla del **pivoteo
+parcial**: en cada columna, se intercambian filas para usar como pivote la entrada de mayor valor
+absoluto entre la fila del pivote y las de abajo. Según su documentación, `np.linalg.solve` usa la rutina `gesv` de LAPACK, que elimina
+con pivoteo parcial; en el laboratorio da $(1, 1)$. A mano, con números enteros, cualquier pivote
+distinto de cero sirve; el pivote pequeño es un problema de la aritmética de la computadora, y en
+la Unidad V vuelve con el número de condición.
+
+**¿Es buena la recta de dos pingüinos?** La recta $1940 + 10 \cdot \text{aleta}$ pasa exactamente
+por los dos primeros pingüinos. En el laboratorio, su predicción se aleja en promedio 571.6 g de
+la masa medida de los 342, contra 321.6 g de la recta de la L05. Con otros dos pingüinos sale
+otra recta: con el primero y el tercero, la pendiente es negativa, $-35.71$ g por mm, y el error
+medio sube a 1292.6 g. Y un plano por tres pingüinos, con la aleta y el largo del pico, da los
+pesos $(198900, 650, -8000)$: acierta en esos tres, y en los 342 se equivoca en promedio por
+37567 g. Resolver da los pesos que cumplen **exactamente** las ecuaciones escogidas, y una recta
+exacta por pocas observaciones depende de cuáles se escojan. Con las 342 ecuaciones a la vez, no
+hay solución exacta (L07); en la Unidad V se busca el $\mathbf{w}$ que deja el menor error.
+
+**Sistemas con NumPy y SymPy.**
+
+- `np.linalg.solve(A, b)` resuelve $A\mathbf{x} = \mathbf{b}$ cuando $A$ es cuadrada y el sistema
+  tiene una sola solución.
+- Para hacer la eliminación paso a paso, la matriz aumentada se guarda como un arreglo de números
+  decimales (`dtype=float`). En un arreglo de enteros, `M[1] = M[1] - 0.5 * M[0]` trunca el
+  resultado sin avisar: la fila $(0, 1.5, 0.5, 2.5)$ se guarda como $(0, 1, 0, 2)$.
+- `M[1] = M[1] - 2 * M[0]` es el reemplazo $F_2 \to F_2 - 2F_1$ (NumPy cuenta las filas desde 0);
+  `M[[0, 1]] = M[[1, 0]]` intercambia las dos primeras filas.
+- `sympy.Matrix(M).rref()` da la forma escalonada reducida con fracciones exactas y la lista de
+  las columnas pivote, contadas desde 0. Sirve para comprobar el trabajo a mano.
+
+## Errores comunes
+
+- **Olvidar la última columna.** Una operación de fila se aplica a la fila completa de la matriz
+  aumentada, también al lado derecho.
+- **Equivocar el signo del multiplicador.** Para hacer cero una entrada $a$ debajo del pivote $p$,
+  el reemplazo es $F_i \to F_i - \frac{a}{p}F_j$. Si después de la operación la entrada no es cero,
+  el signo estaba mal.
+- **Hacer dos reemplazos a la vez con las filas viejas.** En $x + y = 3$, $x - y = 1$, hacer a la
+  vez $F_1 \to F_1 - F_2$ y $F_2 \to F_2 - F_1$ da las filas $(0, 2 \mid 2)$ y $(0, -2 \mid -2)$,
+  una el negativo de la otra: se perdió una ecuación, y el sistema nuevo deja $x$ libre aunque el
+  original tiene una sola solución, $(2, 1)$. Cada operación usa las filas como quedaron después
+  de la anterior. Dos reemplazos en una misma flecha, como $F_2 \to F_2 - 2F_1$ y
+  $F_3 \to F_3 - F_1$ en la panadería, sí valen: los dos usan la fila 1, que ninguno cambia.
+- **Operar con columnas.** Restar una columna de otra cambia las incógnitas, no solo las
+  ecuaciones, y cambia la solución. Las operaciones elementales son de fila.
+- **Usar un arreglo de enteros en NumPy.** Trunca sin avisar; usa `dtype=float`.
+- **Confundir forma escalonada con escalonada reducida.** En la escalonada basta con ceros
+  debajo de los pivotes; la reducida pide pivotes iguales a 1 y ceros arriba también.
+
+## Pregunta frecuente
+
+**¿Por qué no despejar una incógnita y sustituirla, como en la escuela?** Para dos ecuaciones da
+lo mismo: la eliminación es la sustitución, organizada. La ventaja aparece con más ecuaciones. La
+eliminación siempre hace lo mismo (un pivote, ceros debajo, la columna siguiente) con cualquier
+cantidad de ecuaciones e incógnitas, trabaja solo con los números de la matriz aumentada, y se
+programa en unas líneas. Es lo que hacen las computadoras con sistemas de miles de ecuaciones.
+
+## Ejercicios
+
+- La [página de ejercicios](l06_exercises_eliminacion_gaussiana.qmd) tiene sistemas escritos
+  como matrices, eliminaciones resueltas paso a paso (dos con un modo guiado), las demostraciones
+  sobre las operaciones de fila, una parábola por tres puntos y una computadora que redondea a
+  tres cifras.
+- En el [laboratorio](l06_lab_eliminacion_gaussiana.md) haces la eliminación de la panadería con
+  NumPy, compruebas la forma reducida con SymPy, ajustas rectas por pares de pingüinos y ves qué
+  hace un pivote muy pequeño.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $A\mathbf{x} = \mathbf{b}$ | un sistema de ecuaciones lineales: por filas, cada ecuación; por columnas, $\mathbf{b}$ como combinación de las columnas de $A$ | `np.linalg.solve(A, b)` |
+| $[A \mid \mathbf{b}]$ | la matriz aumentada: una fila por ecuación, el lado derecho como última columna | `np.array([...], dtype=float)` |
+| $F_i \leftrightarrow F_j$ | intercambiar dos filas | `M[[i, j]] = M[[j, i]]` |
+| $F_i \to c\,F_i$, $c \neq 0$ | escalar una fila | `M[i] = c * M[i]` |
+| $F_i \to F_i + c\,F_j$, $i \neq j$ | sumarle a una fila un múltiplo de otra | `M[i] = M[i] + c * M[j]` |
+| forma escalonada | filas de ceros abajo; cada pivote a la derecha del de arriba; ceros debajo de los pivotes | |
+| sustitución hacia atrás | resolver la forma escalonada desde la última ecuación hasta la primera | `t3 = M[2, 3] / M[2, 2]`, y así hacia arriba |
+| forma escalonada reducida | además, pivotes iguales a 1 y ceros arriba de cada pivote; es única | `sympy.Matrix(M).rref()` |
+| $\mathbf{b} - A\mathbf{x}$ | el residuo: cuánto falla una solución calculada | `b - A @ x` |
+| pivoteo parcial | en cada columna, usar como pivote la entrada de mayor valor absoluto entre la fila del pivote y las de abajo | `np.linalg.solve(A, b)` (rutina `gesv` de LAPACK) |
+
+## Ideas clave
+
+- Un sistema de ecuaciones lineales se escribe $A\mathbf{x} = \mathbf{b}$: resolverlo es encontrar los coeficientes que combinan las columnas de $A$ para obtener $\mathbf{b}$.
+- La eliminación gaussiana usa tres operaciones de fila (intercambiar, escalar por $c \neq 0$, sumar un múltiplo de otra fila) para llegar a una forma escalonada; la sustitución hacia atrás, o seguir hasta la forma escalonada reducida, da la solución.
+- En punto flotante, eliminar con un pivote muy pequeño puede dar una solución muy equivocada; se intercambian filas para usar el pivote más grande, y el residuo $\mathbf{b} - A\mathbf{x}$ permite juzgar una solución calculada.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 1.1
+  (sistemas de ecuaciones lineales) y 1.2 (reducción por filas y formas escalonadas).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia
+  CC0.
+- **Documentación:** NumPy, `numpy.linalg.solve`; SymPy, `Matrix.rref`.

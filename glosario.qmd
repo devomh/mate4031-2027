@@ -72,3 +72,23 @@ uno técnico propio, como *broadcasting*.
 | matriz de adyacencia | adjacency matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
 | grado | degree | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | El número de vecinos de un nodo |
 | matriz de covarianzas | covariance matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | En NumPy, `np.cov(X, rowvar=False)` |
+| sistema de ecuaciones lineales | system of linear equations | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | Se escribe $A\mathbf{x} = \mathbf{b}$ |
+| conjunto solución | solution set | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| sistemas equivalentes | equivalent systems | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | Tienen el mismo conjunto solución |
+| matriz de coeficientes | coefficient matrix | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | La $A$ de $A\mathbf{x} = \mathbf{b}$ |
+| matriz aumentada | augmented matrix | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | $[A \mid \mathbf{b}]$ |
+| operación elemental de fila | elementary row operation | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| intercambio | interchange | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | $F_i \leftrightarrow F_j$ |
+| escalamiento | scaling | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | $F_i \to cF_i$, con $c \neq 0$ |
+| reemplazo | replacement | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | $F_i \to F_i + cF_j$, con $i \neq j$ |
+| equivalentes por filas | row equivalent | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| forma escalonada | row echelon form | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| forma escalonada reducida | reduced row echelon form | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | En SymPy, `Matrix(M).rref()` |
+| pivote | pivot | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | La primera entrada distinta de cero de una fila en forma escalonada |
+| columna pivote | pivot column | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| eliminación gaussiana | Gaussian elimination | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| sustitución hacia atrás | back substitution | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| método de Gauss-Jordan | Gauss-Jordan elimination | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| pivoteo parcial | partial pivoting | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| residuo | residual | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | $\mathbf{b} - A\mathbf{x}$ |
+| punto flotante | floating point | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
