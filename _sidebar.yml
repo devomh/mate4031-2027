@@ -1,0 +1,34 @@
+# GENERATED for the public site (decision 0032): the released lessons only. Do not edit.
+website:
+  sidebar:
+    contents:
+    - text: Inicio
+      href: index.qmd
+    - section: Unidad I — Vectores, normas y datos (L01–L04)
+      contents:
+      - text: L01 · Los datos como vectores
+        href: u01_vectores/l01_concept_vectores_datos.qmd
+      - text: <span class="nav-lnum">L01 · </span>Ejercicios
+        href: u01_vectores/l01_exercises_vectores_datos.qmd
+      - text: <span class="nav-lnum">L01 · </span>Lab
+        href: u01_vectores/l01_lab_vectores_datos.md
+      - text: L02 · Producto punto, normas y distancias
+        href: u01_vectores/l02_concept_producto_punto_normas.qmd
+      - text: <span class="nav-lnum">L02 · </span>Ejercicios
+        href: u01_vectores/l02_exercises_producto_punto_normas.qmd
+      - text: <span class="nav-lnum">L02 · </span>Lab
+        href: u01_vectores/l02_lab_producto_punto_normas.md
+      - text: L03 · Ángulo y similitud coseno
+        href: u01_vectores/l03_concept_angulo_coseno.qmd
+      - text: <span class="nav-lnum">L03 · </span>Ejercicios
+        href: u01_vectores/l03_exercises_angulo_coseno.qmd
+      - text: <span class="nav-lnum">L03 · </span>Lab
+        href: u01_vectores/l03_lab_angulo_coseno.md
+      - text: L04 · Centrado, covarianza y correlación
+        href: u01_vectores/l04_concept_centrado_covarianza.qmd
+      - text: <span class="nav-lnum">L04 · </span>Ejercicios
+        href: u01_vectores/l04_exercises_centrado_covarianza.qmd
+      - text: <span class="nav-lnum">L04 · </span>Lab
+        href: u01_vectores/l04_lab_centrado_covarianza.md
+    - text: Glosario
+      href: glosario.qmd
