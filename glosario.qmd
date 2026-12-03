@@ -52,3 +52,23 @@ uno técnico propio, como *broadcasting*.
 | correlación | correlation | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | La de Pearson; en NumPy, `np.corrcoef` |
 | estandarizar | standardize, standardization | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |
 | paradoja de Simpson | Simpson's paradox | [L04](u01_vectores/l04_concept_centrado_covarianza.qmd) | |
+
+## Unidad II. Matrices y sistemas de ecuaciones lineales
+
+| Término | En inglés | Lección | Nota |
+|---|---|---|---|
+| matriz | matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | Una matriz $m \times n$ tiene $m$ filas y $n$ columnas |
+| entrada | entry | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | $a_{ij}$, en la fila $i$ y la columna $j$ |
+| matriz cuadrada | square matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
+| matriz identidad | identity matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
+| matriz cero | zero matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
+| transpuesta | transpose | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | En NumPy, `A.T` |
+| vector canónico | standard basis vector | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | $\mathbf{e}_j$ |
+| producto matriz-vector | matrix-vector product | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | En NumPy, `A @ x` |
+| producto de matrices | matrix product, matrix multiplication | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | En NumPy, `A @ B` |
+| linealidad | linearity | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
+| conmutativo | commutative | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | El producto de matrices no lo es |
+| asociativo | associative | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
+| matriz de adyacencia | adjacency matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | |
+| grado | degree | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | El número de vecinos de un nodo |
+| matriz de covarianzas | covariance matrix | [L05](u02_matrices_sistemas/l05_concept_matrices_productos.qmd) | En NumPy, `np.cov(X, rowvar=False)` |

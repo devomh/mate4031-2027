@@ -1,0 +1,427 @@
+---
+title: "Matrices: el producto matriz-vector y el producto de matrices"
+unit: "II"
+lesson: 5
+type: concept
+tags: [matrices, producto matriz-vector, combinación lineal, producto de matrices, transpuesta, numpy, redes]
+difficulty: introductory
+duration: "80 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** el producto $A\mathbf{x}$ por filas, como productos punto de las filas de $A$ con $\mathbf{x}$, y por columnas, como la combinación lineal de las columnas de $A$ con coeficientes $x_j$, e **interpretar** $X\mathbf{w}$ en una matriz de datos como un puntaje o una predicción por observación. *(Aplicar)*
+- **Calcular** sumas, múltiplos escalares, transpuestas y el producto $AB$ (entrada por entrada y columna por columna), y **decidir** por las formas si un producto está definido y qué forma tiene. *(Aplicar)*
+- **Demostrar** que $A(c\,\mathbf{x} + d\,\mathbf{y}) = c\,A\mathbf{x} + d\,A\mathbf{y}$, que la columna $j$ de $AB$ es $A\mathbf{b}_j$ y que $(AB)^T = B^T A^T$, y **mostrar** con contraejemplos que en general $AB \neq BA$ y que $AB = 0$ es posible con $A \neq 0$ y $B \neq 0$. *(Analizar)*
+- **Evaluar** qué producto de matrices responde una pregunta sobre datos cuando las formas permiten más de uno, por lo que significan las filas y las columnas. *(Evaluar)*
+
+> **Dónde encaja:** la Unidad I trató los vectores uno a uno: sumarlos, combinarlos, medir su
+> tamaño y sus ángulos. Esta lección junta muchos vectores en una matriz y define dos productos,
+> el de una matriz por un vector y el de dos matrices. Con ellos empieza la Unidad II, que sigue
+> con los sistemas de ecuaciones $A\mathbf{x} = \mathbf{b}$.
+
+> **Práctica:** [Lab — Matrices y sus productos](l05_lab_matrices_productos.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u02_matrices_sistemas/l05_lab_matrices_productos.ipynb) ·
+> [Ejercicios resueltos](l05_exercises_matrices_productos.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+El prontuario de este curso propone que cada examen parcial cuente un 70% por la parte en el salón
+y un 30% por la parte para el hogar. Tres estudiantes sacan $(80, 90)$, $(60, 100)$ y
+$(90, 70)$. Sus notas del examen son
+
+$$
+\begin{aligned}
+0.7(80) + 0.3(90) &= 83 \\
+0.7(60) + 0.3(100) &= 72 \\
+0.7(90) + 0.3(70) &= 84
+\end{aligned}
+$$
+
+Son tres productos punto con el mismo vector de pesos, $\mathbf{w} = (0.7, 0.3)$, uno por cada
+fila de la tabla de notas. Esta lección escribe las tres cuentas como **un** producto, $X\mathbf{w}$, y
+muestra que se puede leer de otra manera: $0.7$ veces la columna de las notas del salón más $0.3$
+veces la columna de las del hogar, una combinación lineal de las variables (L01). Todo modelo
+lineal del curso, hasta los mínimos cuadrados de la Unidad V, tiene esa forma. En CDAT 4001
+usaste el operador `@` y contaste los amigos de cada nodo de una red con $A\mathbf{1}$; aquí verás
+qué es ese producto, por qué sus dos lecturas dan lo mismo y cuándo tiene sentido multiplicar dos
+matrices.
+
+## 1. Matrices
+
+Una **matriz** $m \times n$ es una tabla de números con $m$ filas y $n$ columnas. La **entrada**
+de la fila $i$ y la columna $j$ se escribe $a_{ij}$. La matriz de datos $X$ de la L01, con las
+observaciones en las filas y las variables en las columnas, es una matriz $n \times p$. La tabla
+de notas es
+
+$$
+X = \begin{pmatrix} 80 & 90 \\ 60 & 100 \\ 90 & 70 \end{pmatrix},
+$$
+
+una matriz $3 \times 2$, con $x_{21} = 60$ (fila 2, columna 1). Una matriz se puede ver como una
+lista de columnas, $A = [\,\mathbf{a}_1 \ \cdots \ \mathbf{a}_n\,]$, cada una un vector de
+$\mathbb{R}^m$, o como una lista de filas. Una matriz es **cuadrada** si $m = n$. La **matriz
+identidad** $I$ es cuadrada, con unos en la diagonal y ceros en el resto, y la **matriz cero**
+tiene todas sus entradas iguales a 0.
+
+**Suma y múltiplo escalar.** Se hacen entrada por entrada, como con los vectores: $A + B$ tiene
+entradas $a_{ij} + b_{ij}$ (solo si $A$ y $B$ tienen la misma forma) y $c\,A$ tiene entradas
+$c\,a_{ij}$.
+
+**Transpuesta.** La transpuesta $A^T$ intercambia filas y columnas: la entrada $(i, j)$ de $A^T$ es
+$a_{ji}$, y si $A$ es $m \times n$, $A^T$ es $n \times m$. Para la tabla de notas,
+
+$$
+X^T = \begin{pmatrix} 80 & 60 & 90 \\ 90 & 100 & 70 \end{pmatrix}:
+$$
+
+en $X^T$ cada estudiante es una columna. Transponer dos veces devuelve la matriz,
+$(A^T)^T = A$, y $(A + B)^T = A^T + B^T$.
+
+## 2. El producto matriz-vector
+
+Sea $A$ una matriz $m \times n$ y $\mathbf{x}$ un vector de $\mathbb{R}^n$, con tantas
+componentes como columnas tiene $A$. El **producto matriz-vector** $A\mathbf{x}$ es el vector de
+$\mathbb{R}^m$ cuya componente $i$ es el producto punto de la fila $i$ de $A$ con $\mathbf{x}$
+(L02):
+
+$$
+(A\mathbf{x})_i = a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n .
+$$
+
+**Por filas.** Con las notas, cada componente de $X\mathbf{w}$ es la nota de un estudiante:
+
+$$
+\begin{aligned}
+X\mathbf{w} &= (80(0.7) + 90(0.3), 60(0.7) + 100(0.3), 90(0.7) + 70(0.3)) \\
+&= (83, 72, 84)
+\end{aligned}
+$$
+
+**Por columnas.** Ahora agrupa los términos por columna: todos los que llevan $w_1$ y todos los
+que llevan $w_2$.
+
+$$
+\begin{aligned}
+X\mathbf{w} &= 0.7(80, 60, 90) + 0.3(90, 100, 70) \\
+&= (56, 42, 63) + (27, 30, 21) \\
+&= (83, 72, 84)
+\end{aligned}
+$$
+
+Es el mismo vector. En general,
+
+$$
+A\mathbf{x} = x_1\,\mathbf{a}_1 + x_2\,\mathbf{a}_2 + \cdots + x_n\,\mathbf{a}_n :
+$$
+
+**$A\mathbf{x}$ es la combinación lineal de las columnas de $A$ con coeficientes
+$x_1, \ldots, x_n$.** Las dos lecturas siempre coinciden, porque la componente $i$ de
+$x_1\,\mathbf{a}_1 + \cdots + x_n\,\mathbf{a}_n$ es $x_1 a_{i1} + \cdots + x_n a_{in}$, que es la
+misma suma que el producto punto de la fila $i$ con $\mathbf{x}$, en otro orden. Por filas se ve
+cada observación; por columnas, cómo contribuye cada variable.
+
+![El producto $A\mathbf{x}$ como un camino por las columnas de $A$.](assets/l05_columnas.svg){#fig-columnas width="55%" fig-alt="En el plano, una flecha azul va del origen a (3, 1) y se llama a1. Desde su punta, una flecha naranja llega a (5, 5) y se llama 2 a2. Una flecha naranja discontinua más corta va del origen a (1, 2) y se llama a2. Una flecha verde va directo del origen a (5, 5) y dice A x = (5, 5). El título dice A x = 1 a1 + 2 a2, con x = (1, 2)."}
+
+**Cómo leer la figura.** La matriz es $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$, con
+columnas $\mathbf{a}_1 = (3, 1)$ y $\mathbf{a}_2 = (1, 2)$, y $\mathbf{x} = (1, 2)$. Se avanza una
+vez $\mathbf{a}_1$, en azul, y después dos veces $\mathbf{a}_2$, en naranja: se llega a
+$A\mathbf{x} = (5, 5)$, en verde. Es el camino de las combinaciones lineales de la L01, con las
+columnas de $A$ como vectores y las componentes de $\mathbf{x}$ como coeficientes. Por filas sale
+lo mismo: $3 \cdot 1 + 1 \cdot 2 = 5$ y $1 \cdot 1 + 2 \cdot 2 = 5$.
+
+**Dos casos que conviene reconocer.** Sea $\mathbf{e}_j$ el **vector canónico** con un 1 en la
+componente $j$ y ceros en el resto. Por columnas, $A\mathbf{e}_j = \mathbf{a}_j$: multiplicar por
+$\mathbf{e}_j$ saca la columna $j$. Y con el vector de unos de la L04,
+$A\mathbf{1} = \mathbf{a}_1 + \cdots + \mathbf{a}_n$: cada componente de $A\mathbf{1}$ es la suma
+de una fila de $A$.
+
+## 3. $X\mathbf{w}$ en los datos
+
+**Una predicción para cada pingüino.** En la Unidad V vas a encontrar la recta que mejor predice
+la masa de un pingüino a partir del largo de su aleta. Redondeada, es
+
+$$
+\text{masa} \approx -5780 + 50 \cdot \text{aleta} .
+$$
+
+Para los 342 pingüinos a la vez, se arma una matriz $X$ de $342 \times 2$ con una columna de unos,
+$\mathbf{1}$, y la columna de las aletas, $\mathbf{a}$, y se toma $\mathbf{w} = (-5780, 50)$. Por
+filas, cada componente de $X\mathbf{w}$ es la predicción de un pingüino. El primero tiene una aleta
+de 181 mm, y su predicción es la fila $(1, 181)$ por $\mathbf{w}$:
+
+$$
+\begin{aligned}
+-5780 + 50 \cdot 181 &= -5780 + 9050 \\
+&= 3270
+\end{aligned}
+$$
+
+Los tres primeros reciben $3270$, $3520$ y $3970$ g; pesan $3750$, $3800$ y $3250$ g. En
+promedio, la predicción se aleja 321.6 g de la masa medida. Por columnas,
+
+$$
+X\mathbf{w} = -5780\,\mathbf{1} + 50\,\mathbf{a} :
+$$
+
+el vector de las 342 predicciones es una combinación lineal de la columna de unos y la de las
+aletas. Elegir otro $\mathbf{w}$ da otra combinación de las mismas dos columnas. Cuál
+$\mathbf{w}$ las deja más cerca de las masas medidas es la pregunta de la Unidad V.
+
+**Los amigos de cada miembro de un club.** En 1977, Wayne Zachary registró las amistades entre los
+34 miembros de un club de karate universitario: 78 parejas de amigos. El club se dividió en dos
+después de un conflicto entre el instructor (el miembro 0) y el administrador (el miembro 33). La
+red se guarda en una **matriz de adyacencia** $A$ de $34 \times 34$: $a_{ij} = 1$ si los miembros
+$i$ y $j$ son amigos, y $0$ si no. Es simétrica, $A^T = A$, porque la amistad va en los dos
+sentidos. Aquí los miembros, y las filas y columnas de $A$, se numeran de 0 a 33, como en
+NetworkX, la biblioteca que trae la red (el artículo de Zachary los numera de 1 a 34).
+
+Por la sección 2, $A\mathbf{1}$ suma cada fila: su componente $i$ cuenta los amigos del miembro $i$,
+su **grado**. En el laboratorio sale que el instructor tiene 16 amigos y el administrador 17, los
+dos más conectados del club, y NetworkX da los mismos grados.
+
+## 4. El producto de matrices
+
+**Dos esquemas a la vez.** Supón que el departamento compara dos maneras de pesar el examen: 70-30 y
+50-50. Cada esquema es un vector de pesos, y los dos juntos forman las columnas de una matriz:
+
+$$
+W = \begin{pmatrix} 0.7 & 0.5 \\ 0.3 & 0.5 \end{pmatrix}.
+$$
+
+El producto $XW$ es la matriz cuya columna $j$ es $X$ por la columna $j$ de $W$:
+
+$$
+XW = \begin{pmatrix} 83 & 85 \\ 72 & 80 \\ 84 & 80 \end{pmatrix}.
+$$
+
+La primera columna, $(83, 72, 84)$, es la de la sección 2. La segunda es $X(0.5, 0.5)$, las notas
+con el esquema 50-50. Cada fila es un estudiante y cada columna un esquema.
+
+**La definición.** Si $A$ es $m \times n$ y $B$ es $n \times p$, con columnas
+$\mathbf{b}_1, \ldots, \mathbf{b}_p$, el **producto de matrices** $AB$ es la matriz $m \times p$
+
+$$
+AB = [\,A\mathbf{b}_1 \ \ A\mathbf{b}_2 \ \cdots \ A\mathbf{b}_p\,] .
+$$
+
+Por la lectura por filas de cada $A\mathbf{b}_j$, **la entrada $(i, j)$ de $AB$ es el producto punto
+de la fila $i$ de $A$ con la columna $j$ de $B$**. En las notas, la entrada $(2, 2)$ es la fila 2
+de $X$ con la columna 2 de $W$:
+
+$$
+\begin{aligned}
+(XW)_{22} &= 60(0.5) + 100(0.5) \\
+&= 80
+\end{aligned}
+$$
+
+**Las formas deciden si el producto existe.** $AB$ está definido solo si $A$ tiene tantas
+columnas como filas tiene $B$: cada producto punto necesita dos vectores del mismo tamaño. Las
+dimensiones de adentro se cancelan y las de afuera dan la forma del resultado:
+$(m \times n)(n \times p) = m \times p$. Aquí $(3 \times 2)(2 \times 2) = 3 \times 2$. En el
+otro orden, $WX$ sería $(2 \times 2)(3 \times 2)$: las dimensiones de adentro, 2 y 3, no
+coinciden, y el producto no existe. NumPy lo dice así: "matmul: Input operand 1 has a mismatch in
+its core dimension 0 ... (size 3 is different from 2)".
+
+**El orden importa.** Aunque los dos productos existan, en general $AB \neq BA$. Con
+$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y $B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$,
+
+$$
+AB = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}, \qquad BA = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}.
+$$
+
+El producto de matrices **no es conmutativo**. Algunos pares sí conmutan, por ejemplo cualquier
+matriz cuadrada con la identidad, $AI = IA = A$, pero no se puede suponer.
+
+**Amigos en común.** El cuadrado $A^2 = AA$ de la matriz de adyacencia tiene un significado. Su
+entrada $(i, j)$ es la fila $i$ de $A$ con la columna $j$ de $A$:
+
+$$
+(A^2)_{ij} = a_{i1}a_{1j} + a_{i2}a_{2j} + \cdots + a_{in}a_{nj} .
+$$
+
+Un término $a_{ik}a_{kj}$ vale 1 exactamente cuando $k$ es amigo de $i$ **y** de $j$, y 0 si no.
+La suma cuenta los **amigos en común** de $i$ y $j$, que son los caminos de longitud 2 de $i$ a
+$j$. En la diagonal, $(A^2)_{ii}$ cuenta los amigos de $i$: es su grado.
+
+**Un ejemplo a mano.** Cuatro amigos en ronda: 1 es amigo de 2, 2 de 3, 3 de 4 y 4 de 1. La
+matriz de adyacencia es
+
+$$
+A = \begin{pmatrix} 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \end{pmatrix},
+$$
+
+y $A\mathbf{1} = (2, 2, 2, 2)$: cada uno tiene dos amigos. Los miembros 1 y 3 no son amigos
+($a_{13} = 0$). Sus amigos en común salen de la fila 1 por la columna 3:
+
+$$
+\begin{aligned}
+(A^2)_{13} &= 0 \cdot 0 + 1 \cdot 1 + 0 \cdot 0 + 1 \cdot 1 \\
+&= 2
+\end{aligned}
+$$
+
+Los dos términos iguales a 1 son $k = 2$ y $k = 4$: los dos amigos que 1 y 3 comparten. En la
+diagonal, $(A^2)_{11} = 0 \cdot 0 + 1 \cdot 1 + 0 \cdot 0 + 1 \cdot 1 = 2$, el grado de 1.
+
+![Los amigos en común del instructor y del administrador.](assets/l05_karate.svg){#fig-karate width="80%" fig-alt="La red del club de karate, 34 círculos unidos por líneas grises. El miembro 0, en azul, y el miembro 33, en naranja, no están unidos por una línea. Cuatro miembros en verde, los 8, 13, 19 y 31, están unidos por líneas verdes a los dos. El título dice los miembros 0 y 33 no son amigos, pero tienen 4 amigos en común."}
+
+**Cómo leer la figura.** El instructor (0) y el administrador (33) no son amigos: $a_{0,33} = 0$.
+Pero $(A^2)_{0,33} = 4$: tienen cuatro amigos en común, los miembros 8, 13, 19 y 31, unidos a los
+dos por líneas verdes. Un solo producto, $A^2$, cuenta los amigos en común de todas las parejas
+del club a la vez. La pareja con más amigos en común es la de los miembros 32 y 33, con 10.
+
+## 5. Propiedades
+
+**Linealidad.** Para una matriz $A$, vectores $\mathbf{x}$, $\mathbf{y}$ y números $c$, $d$,
+
+$$
+A(c\,\mathbf{x} + d\,\mathbf{y}) = c\,A\mathbf{x} + d\,A\mathbf{y} .
+$$
+
+*Demostración.* La componente $j$ de $c\,\mathbf{x} + d\,\mathbf{y}$ es $c\,x_j + d\,y_j$. Por la
+lectura por columnas,
+$A(c\,\mathbf{x} + d\,\mathbf{y}) = (c\,x_1 + d\,y_1)\,\mathbf{a}_1 + \cdots + (c\,x_n + d\,y_n)\,\mathbf{a}_n$.
+Al distribuir cada coeficiente y agrupar los términos con $c$ y los términos con $d$, queda
+$c\,(x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n) + d\,(y_1\mathbf{a}_1 + \cdots + y_n\mathbf{a}_n)$,
+que es $c\,A\mathbf{x} + d\,A\mathbf{y}$, otra vez por la lectura por columnas. $\square$
+
+Con las notas: duplicar los pesos duplica todas las notas, $X(2\mathbf{w}) = 2\,X\mathbf{w}$, y
+la nota con la suma de dos vectores de pesos es la suma de las notas con cada uno. En la Unidad IV,
+esta propiedad es la que define una transformación lineal.
+
+**La transpuesta de un producto.** $(AB)^T = B^T A^T$: el orden se invierte.
+
+*Demostración.* La entrada $(i, j)$ de $(AB)^T$ es la entrada $(j, i)$ de $AB$, el producto punto
+de la fila $j$ de $A$ con la columna $i$ de $B$. La fila $j$ de $A$ es la columna $j$ de $A^T$, y
+la columna $i$ de $B$ es la fila $i$ de $B^T$. Como el producto punto es conmutativo (L02), es el
+producto punto de la fila $i$ de $B^T$ con la columna $j$ de $A^T$, que es la entrada $(i, j)$ de
+$B^T A^T$. $\square$
+
+Las formas lo confirman: si $A$ es $m \times n$ y $B$ es $n \times p$, $(AB)^T$ es $p \times m$,
+y $B^T A^T$ es $(p \times n)(n \times m) = p \times m$; en cambio $A^T B^T$ sería
+$(n \times m)(p \times n)$, que en general ni siquiera está definido.
+
+**Lo que sí vale, como con los números.** El producto de matrices es **asociativo**,
+$(AB)C = A(BC)$, y **distributivo**, $A(B + C) = AB + AC$ y $(A + B)C = AC + BC$, siempre que las
+formas permitan los productos. Además $AI = A$ e $IA = A$. Aquí se enuncian sin demostración;
+en los ejercicios compruebas la asociatividad con números.
+
+## Para leer después
+
+**El vector media es un producto matriz-vector.** En la L04, la media de una variable era
+$\bar{x} = (\mathbf{1} \cdot \mathbf{x})/n$. Para todas las columnas de $X$ a la vez,
+$X^T\mathbf{1}/n$: cada componente de $X^T\mathbf{1}$ es el producto punto de una columna de $X$
+con $\mathbf{1}$, la suma de esa variable. Es el vector media de la L01. Con las notas,
+$X^T\mathbf{1}/3 = (230, 260)/3$, unos 76.67 en el salón y 86.67 en el hogar; con los pingüinos,
+$(43.92, 17.15, 200.92, 4201.75)$, las medias de la L04.
+
+**La matriz de covarianzas.** Con $X_c$ la matriz de datos centrada (L04), la entrada $(j, k)$ de
+$X_c^T X_c$ es el producto punto de la columna centrada $j$ con la columna centrada $k$. Dividida
+entre $n - 1$, es la covarianza de las variables $j$ y $k$. Así que
+
+$$
+\frac{X_c^T X_c}{n - 1}
+$$
+
+reúne todas las covarianzas en una matriz de $p \times p$, la **matriz de covarianzas**; en la
+diagonal están las varianzas. Para los pingüinos, su entrada de la aleta y la masa es $9824.42$, la
+covarianza de la L04, y la matriz completa coincide con `np.cov`. La Unidad VI la estudia a
+fondo.
+
+**Un producto puede dar cero sin que lo sea ningún factor.** Con
+$A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ y
+$B = \begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}$, $AB$ es la matriz cero. Por columnas se ve
+por qué: las columnas de $B$ piden $\mathbf{a}_1 - \mathbf{a}_2$ y $2\,\mathbf{a}_1 - 2\,\mathbf{a}_2$,
+la misma resta de las dos columnas de $A$, y las dos columnas de $A$ son iguales. Con los números, $ab = 0$ obliga a que $a = 0$ o $b = 0$; con
+las matrices, no. Por eso de $AB = AC$ no se puede concluir $B = C$.
+
+**Cuánto cuesta un producto.** Multiplicar una matriz $m \times n$ por una $n \times p$ toma
+$m \cdot n \cdot p$ multiplicaciones: $mp$ entradas, cada una un producto punto de $n$ términos.
+Por la asociatividad, $(AB)\mathbf{x} = A(B\mathbf{x})$ da lo mismo, pero con $A$ y $B$ de
+$3 \times 3$ el primer orden toma $27 + 9 = 36$ multiplicaciones y el segundo $9 + 9 = 18$. Con
+matrices grandes, el orden en que se agrupa un producto decide cuánto tarda.
+
+**Matrices y productos con NumPy.**
+
+- `X @ w` es el producto matriz-vector, y `A @ B` el producto de matrices; `A.T` es la
+  transpuesta.
+- `X.shape` da la forma. Si las dimensiones de adentro no coinciden, `@` da el error de la
+  sección 4.
+- `X * w` **no** es `X @ w`: multiplica entrada por entrada, por *broadcasting*, y da una tabla de
+  $3 \times 2$ con los productos $x_{ij}w_j$, sin sumarlos.
+- `np.column_stack([np.ones(n), a])` arma una matriz con una columna de unos y la columna `a`.
+
+## Errores comunes
+
+- **Combinar las filas en lugar de las columnas.** $A\mathbf{x}$ es una combinación de las
+  **columnas** de $A$, con coeficientes $x_j$. Combinar las filas con esos coeficientes da otro
+  vector, y en general ni siquiera tiene el tamaño correcto.
+- **Multiplicar en el orden equivocado.** $AB$ y $BA$ son, en general, distintos, y uno puede
+  existir sin el otro. Antes de multiplicar, escribe las formas: $(m \times n)(n \times p)$.
+- **Transponer un producto sin invertir el orden.** $(AB)^T = B^T A^T$, no $A^T B^T$.
+- **Desarrollar $(A + B)^2$ como con números.** $(A + B)^2 = A^2 + AB + BA + B^2$, que es
+  $A^2 + 2AB + B^2$ solo si $AB = BA$.
+- **Usar `*` en lugar de `@`.** En NumPy, `*` multiplica entrada por entrada.
+- **Cargar la red con pesos.** En NetworkX 3.7, `nx.to_numpy_array(G)` usa los pesos que trae el
+  club de karate (en cuántos contextos interactuaban dos miembros, hasta 7), y la fila del
+  instructor suma 42, no 16. Para la matriz de ceros y unos se escribe
+  `nx.to_numpy_array(G, weight=None)`.
+
+## Pregunta frecuente
+
+**¿Por qué se define el producto de matrices así y no entrada por entrada, como la suma?** Porque
+así $AB$ hace lo mismo que aplicar $B$ y después $A$: $(AB)\mathbf{x} = A(B\mathbf{x})$ para todo
+$\mathbf{x}$. En las notas, $XW$ calcula de una vez lo que harían varios productos $X\mathbf{w}$.
+Un producto entrada por entrada existe (es el `*` de NumPy), pero no tiene esa propiedad.
+
+## Ejercicios
+
+- La [página de ejercicios](l05_exercises_matrices_productos.qmd) tiene productos
+  matriz-vector y de matrices resueltos paso a paso, tres de ellos con un modo guiado, las
+  demostraciones de la linealidad y de $(AB)^T = B^T A^T$, y una panadería donde las formas
+  permiten dos productos y solo uno responde la pregunta.
+- En el [laboratorio](l05_lab_matrices_productos.md) calculas $X\mathbf{w}$ por filas y por
+  columnas, predices la masa de los pingüinos, multiplicas matrices con NumPy y cuentas los
+  amigos en común del club de karate.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $A$ de $m \times n$, entrada $a_{ij}$ | una tabla con $m$ filas y $n$ columnas; $\mathbf{a}_j$ es la columna $j$ | `A.shape`; $a_{ij}$ es `A[i-1, j-1]` (NumPy cuenta desde 0) |
+| $A + B$, $c\,A$ | entrada por entrada, como con los vectores | `A + B`, `c * A` |
+| $A^T$ | la transpuesta: la entrada $(i, j)$ es $a_{ji}$; es $n \times m$ | `A.T` |
+| $(A\mathbf{x})_i = a_{i1}x_1 + \cdots + a_{in}x_n$ | por filas: el producto punto de la fila $i$ con $\mathbf{x}$ | `A @ x` |
+| $A\mathbf{x} = x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n$ | por columnas: una combinación de las columnas de $A$ | `x[0] * A[:, 0] + x[1] * A[:, 1] + ...` |
+| $A\mathbf{e}_j = \mathbf{a}_j$, $A\mathbf{1}$ | sacar la columna $j$; sumar cada fila (en una red, los grados) | `A @ np.ones(n)` |
+| $X\mathbf{w}$ | en una matriz de datos, un puntaje o una predicción por observación: una combinación de las variables | `X @ w` |
+| $A(c\,\mathbf{x} + d\,\mathbf{y}) = c\,A\mathbf{x} + d\,A\mathbf{y}$ | la linealidad del producto matriz-vector | |
+| $AB = [\,A\mathbf{b}_1 \cdots A\mathbf{b}_p\,]$ | definido si $(m \times n)(n \times p)$; la entrada $(i, j)$ es fila $i$ de $A$ por columna $j$ de $B$ | `A @ B` |
+| $AB \neq BA$, $(AB)^T = B^T A^T$ | el orden importa; la transpuesta invierte el orden | `(A @ B).T`, `B.T @ A.T` |
+| $(A^2)_{ij}$ | en una red, los amigos en común de $i$ y $j$ | `A @ A` |
+
+## Ideas clave
+
+- El producto $A\mathbf{x}$ se lee de dos maneras que dan el mismo vector: cada componente es el producto punto de una fila de $A$ con $\mathbf{x}$, y $A\mathbf{x}$ es la combinación lineal de las columnas de $A$ con coeficientes $x_1, \ldots, x_n$.
+- El producto $AB$ está definido cuando $A$ tiene tantas columnas como filas tiene $B$; si $A$ es $m \times n$ y $B$ es $n \times p$, $AB$ es $m \times p$, y su entrada $(i, j)$ es el producto punto de la fila $i$ de $A$ con la columna $j$ de $B$.
+- Que las formas permitan un producto no lo hace útil: qué producto responde una pregunta lo deciden lo que significan las filas y las columnas de cada matriz.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Boyd y Vandenberghe, *Introduction to Applied Linear Algebra*, capítulos 6
+  (matrices y el producto matriz-vector) y 10 (el producto de matrices). Gratis en el sitio de
+  los autores.
+- **Datos:** Wayne W. Zachary (1977), *An information flow model for conflict and fission in
+  small groups*, Journal of Anthropological Research 33(4). La red viene con NetworkX
+  (`nx.karate_club_graph()`). Los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE
+  9(3), licencia CC0.
+- **Documentación:** NumPy, `numpy.matmul` (el operador `@`); NetworkX, `to_numpy_array` (el
+  argumento `weight`).

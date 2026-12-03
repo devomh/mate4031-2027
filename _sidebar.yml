@@ -30,5 +30,13 @@ website:
         href: u01_vectores/l04_exercises_centrado_covarianza.qmd
       - text: <span class="nav-lnum">L04 · </span>Lab
         href: u01_vectores/l04_lab_centrado_covarianza.md
+    - section: Unidad II — Matrices y sistemas de ecuaciones lineales (L05)
+      contents:
+      - text: L05 · Matrices y sus productos
+        href: u02_matrices_sistemas/l05_concept_matrices_productos.qmd
+      - text: <span class="nav-lnum">L05 · </span>Ejercicios
+        href: u02_matrices_sistemas/l05_exercises_matrices_productos.qmd
+      - text: <span class="nav-lnum">L05 · </span>Lab
+        href: u02_matrices_sistemas/l05_lab_matrices_productos.md
     - text: Glosario
       href: glosario.qmd

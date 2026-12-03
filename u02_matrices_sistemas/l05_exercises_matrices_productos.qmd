@@ -1,0 +1,839 @@
+---
+title: "Matrices y sus productos: ejercicios"
+unit: "II"
+lesson: 5
+type: exercises
+tags: [matrices, producto matriz-vector, producto de matrices, transpuesta, demostraciones]
+difficulty: introductory
+---
+
+# Matrices y sus productos: ejercicios
+
+> **Página de conceptos:** [Matrices: el producto matriz-vector y el producto de matrices](l05_concept_matrices_productos.qmd). Léela primero.
+
+El producto $A\mathbf{x}$ se calcula por filas (la componente $i$ es la fila $i$ de $A$ por
+$\mathbf{x}$) o por columnas ($x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n$). La entrada $(i, j)$
+de $AB$ es la fila $i$ de $A$ por la columna $j$ de $B$, y $AB$ existe solo si
+$(m \times n)(n \times p)$. Intenta cada ejercicio antes de abrir la solución. Tres ejercicios
+tienen un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**, que
+te lleva por la solución un paso a la vez.
+
+## Notación y álgebra
+
+#### Ejercicio 1 (Básico)
+
+Sea
+
+$$
+A = \begin{pmatrix} 2 & -1 & 0 \\ 3 & 4 & 5 \end{pmatrix}.
+$$
+
+(a) ¿Qué forma tiene $A$? ¿Cuánto valen $a_{12}$ y $a_{23}$? (b) Escribe la columna
+$\mathbf{a}_2$ y la fila 2. (c) Escribe $A^T$ y su forma.
+
+::: {.solucion}
+**Respuesta:** (a) $2 \times 3$, $a_{12} = -1$ y $a_{23} = 5$; (b) $\mathbf{a}_2 = (-1, 4)$ y la
+fila 2 es $(3, 4, 5)$; (c) $A^T$ es $3 \times 2$, con filas $(2, 3)$, $(-1, 4)$ y $(0, 5)$.
+
+**(a)** $A$ tiene 2 filas y 3 columnas. La entrada $a_{12}$ está en la fila 1, columna 2: $-1$.
+La entrada $a_{23}$ está en la fila 2, columna 3: $5$.
+
+**(b)** La columna 2 se lee de arriba abajo: $\mathbf{a}_2 = (-1, 4)$, un vector de
+$\mathbb{R}^2$. La fila 2 se lee de izquierda a derecha: $(3, 4, 5)$, un vector de
+$\mathbb{R}^3$.
+
+**(c)** Las filas de $A^T$ son las columnas de $A$:
+
+$$
+A^T = \begin{pmatrix} 2 & 3 \\ -1 & 4 \\ 0 & 5 \end{pmatrix},
+$$
+
+una matriz $3 \times 2$. Por ejemplo, la entrada $(3, 2)$ de $A^T$ es $a_{23} = 5$.
+:::
+
+#### Ejercicio 2 (Básico)
+
+Con
+
+$$
+A = \begin{pmatrix} 1 & 2 \\ 0 & -1 \end{pmatrix}, \qquad B = \begin{pmatrix} 3 & 0 \\ 1 & 4 \end{pmatrix},
+$$
+
+calcula $A + B$, $2A - B$, $(A + B)^T$ y $A^T + B^T$.
+
+::: {.solucion}
+**Respuesta:** $A + B$ tiene filas $(4, 2)$ y $(1, 3)$; $(A + B)^T$ y $A^T + B^T$ son iguales,
+con filas $(4, 1)$ y $(2, 3)$; $2A - B$ tiene filas $(-1, 4)$ y $(-1, -6)$.
+
+Se opera entrada por entrada, fila por fila:
+
+$$
+\begin{aligned}
+(1, 2) + (3, 0) &= (4, 2)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(0, -1) + (1, 4) &= (1, 3)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(1, 2) - (3, 0) &= (2, 4) - (3, 0) \\
+&= (-1, 4)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(0, -1) - (1, 4) &= (0, -2) - (1, 4) \\
+&= (-1, -6)
+\end{aligned}
+$$
+
+Así
+
+$$
+A + B = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix}, \qquad 2A - B = \begin{pmatrix} -1 & 4 \\ -1 & -6 \end{pmatrix}.
+$$
+
+Transponer $A + B$ da filas $(4, 1)$ y $(2, 3)$. Por otro lado, $A^T$ tiene filas $(1, 0)$ y
+$(2, -1)$, y $B^T$ filas $(3, 1)$ y $(0, 4)$; su suma tiene filas $(4, 1)$ y $(2, 3)$, la misma
+matriz. En el ejercicio 11 se demuestra que siempre pasa.
+:::
+
+## El producto matriz-vector
+
+#### Ejercicio 3 (Básico)
+
+Calcula $A\mathbf{x}$ por filas y por columnas, con
+
+$$
+A = \begin{pmatrix} 1 & 2 \\ 3 & -1 \\ 0 & 4 \end{pmatrix}, \qquad \mathbf{x} = (3, -2).
+$$
+
+::: {.guiado}
+Las componentes de $A\mathbf{x}$: [$-1$]{.casilla}, [$11$]{.casilla} y [$-8$]{.casilla}
+
+::: {.paso}
+Por filas, la primera componente es la fila $(1, 2)$ por $\mathbf{x}$: [$-1$]{.casilla}
+:::
+
+::: {.paso}
+La segunda componente, la fila $(3, -1)$ por $\mathbf{x}$: [$11$]{.casilla}
+:::
+
+::: {.paso}
+La tercera componente, la fila $(0, 4)$ por $\mathbf{x}$: [$-8$]{.casilla}
+:::
+
+::: {.paso}
+Por columnas, $A\mathbf{x}$ es
+
+- $-2\,\mathbf{a}_1 + 3\,\mathbf{a}_2$
+
+  Los coeficientes van en orden: $x_1 = 3$ multiplica la primera columna y $x_2 = -2$ la segunda.
+- [$3\,\mathbf{a}_1 - 2\,\mathbf{a}_2$, con $\mathbf{a}_1 = (1, 3, 0)$ y $\mathbf{a}_2 = (2, -1, 4)$]{.correcta}
+- $3(1, 2) - 2(3, -1)$, con las filas de $A$
+
+  Eso combina las filas. Además da un vector de $\mathbb{R}^2$, y $A\mathbf{x}$ tiene 3 componentes, una por fila.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A\mathbf{x} = (-1, 11, -8)$
+
+Por filas, cada componente es una fila de $A$ por $\mathbf{x}$:
+
+$$
+\begin{aligned}
+(A\mathbf{x})_1 &= 1 \cdot 3 + 2 \cdot (-2) \\
+&= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(A\mathbf{x})_2 &= 3 \cdot 3 + (-1) \cdot (-2) \\
+&= 11
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(A\mathbf{x})_3 &= 0 \cdot 3 + 4 \cdot (-2) \\
+&= -8
+\end{aligned}
+$$
+
+Por columnas, con $\mathbf{a}_1 = (1, 3, 0)$ y $\mathbf{a}_2 = (2, -1, 4)$:
+
+$$
+\begin{aligned}
+A\mathbf{x} &= 3(1, 3, 0) - 2(2, -1, 4) \\
+&= (3, 9, 0) + (-4, 2, -8) \\
+&= (-1, 11, -8)
+\end{aligned}
+$$
+
+Las dos lecturas dan el mismo vector, como deben.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Con
+
+$$
+A = \begin{pmatrix} 2 & 5 & -1 \\ 0 & 3 & 4 \end{pmatrix},
+$$
+
+calcula $A\mathbf{e}_2$, $A\mathbf{1}$ y $A^T\mathbf{1}$, y di qué es cada uno sin hacer
+cuentas: una columna, la suma de cada fila o la suma de cada columna.
+
+::: {.solucion}
+**Respuesta:** $A\mathbf{e}_2 = (5, 3)$, la columna 2; $A\mathbf{1} = (6, 7)$, la suma de cada
+fila; $A^T\mathbf{1} = (2, 8, 3)$, la suma de cada columna.
+
+Por columnas, $A\mathbf{e}_2 = 0\,\mathbf{a}_1 + 1\,\mathbf{a}_2 + 0\,\mathbf{a}_3 = \mathbf{a}_2$:
+
+$$
+\begin{aligned}
+A\mathbf{e}_2 &= 0(2, 0) + 1(5, 3) + 0(-1, 4) \\
+&= (5, 3)
+\end{aligned}
+$$
+
+Con $\mathbf{1} = (1, 1, 1)$, se suman las tres columnas, y cada componente es la suma de una
+fila:
+
+$$
+\begin{aligned}
+A\mathbf{1} &= (2, 0) + (5, 3) + (-1, 4) \\
+&= (6, 7)
+\end{aligned}
+$$
+
+Las columnas de $A^T$ son las filas de $A$, así que $A^T\mathbf{1}$, con $\mathbf{1} = (1, 1)$,
+suma las dos filas de $A$, y cada componente es la suma de una columna de $A$:
+
+$$
+\begin{aligned}
+A^T\mathbf{1} &= (2, 5, -1) + (0, 3, 4) \\
+&= (2, 8, 3)
+\end{aligned}
+$$
+
+Fíjate que los dos vectores de unos tienen tamaños distintos: 3 para $A\mathbf{1}$, porque $A$
+tiene 3 columnas, y 2 para $A^T\mathbf{1}$.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+Una inmobiliaria estima el precio de un apartamento, en miles de dólares, con
+
+$$
+\text{precio} \approx 20 + 1.5 \cdot \text{área} + 10 \cdot \text{cuartos} - 0.5 \cdot \text{edad},
+$$
+
+con el área en metros cuadrados y la edad en años. Tres apartamentos forman la matriz de datos
+(la primera columna es de unos):
+
+| | unos | área | cuartos | edad |
+|---|---:|---:|---:|---:|
+| A | 1 | 80 | 3 | 10 |
+| B | 1 | 60 | 2 | 25 |
+| C | 1 | 100 | 4 | 4 |
+
+(a) Escribe $\mathbf{w}$ y calcula los tres precios como $X\mathbf{w}$, por columnas. (b) Escribe
+$X\mathbf{w}$ como combinación de las columnas, con su nombre. (c) Calcula el vector media
+$X^T\mathbf{1}/3$. (d) Comprueba que el promedio de los tres precios es el precio estimado del
+"apartamento promedio" de (c).
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{w} = (20, 1.5, 10, -0.5)$ y $X\mathbf{w} = (165, 117.5, 208)$; (b)
+$20\,\mathbf{1} + 1.5\,\text{área} + 10\,\text{cuartos} - 0.5\,\text{edad}$; (c)
+$(1, 80, 3, 13)$; (d) los dos dan $163.5$.
+
+**(a)** Los pesos, en el orden de las columnas, son $\mathbf{w} = (20, 1.5, 10, -0.5)$.
+
+$$
+\begin{aligned}
+X\mathbf{w} &= 20(1, 1, 1) + 1.5(80, 60, 100) + 10(3, 2, 4) - 0.5(10, 25, 4) \\
+&= (20, 20, 20) + (120, 90, 150) + (30, 20, 40) - (5, 12.5, 2) \\
+&= (165, 117.5, 208)
+\end{aligned}
+$$
+
+Los precios estimados son 165, 117.5 y 208 mil dólares.
+
+**(b)** Es la misma cuenta, leída con los nombres: el vector de precios es
+$20\,\mathbf{1} + 1.5\,\text{área} + 10\,\text{cuartos} - 0.5\,\text{edad}$, donde cada nombre es
+una columna de $X$. La columna de unos aporta la constante 20 a cada apartamento.
+
+**(c)** $X^T\mathbf{1}$ suma cada columna: $(3, 240, 9, 39)$. Entre 3:
+
+$$
+\begin{aligned}
+\frac{(3, 240, 9, 39)}{3} &= (1, 80, 3, 13)
+\end{aligned}
+$$
+
+**(d)** El promedio de los precios es $(165 + 117.5 + 208)/3 = 490.5/3 = 163.5$. El precio
+estimado del apartamento promedio, la fila $(1, 80, 3, 13)$ por $\mathbf{w}$, es
+$20 + 1.5 \cdot 80 + 10 \cdot 3 - 0.5 \cdot 13 = 20 + 120 + 30 - 6.5 = 163.5$. No es casualidad. El promedio de las componentes de $X\mathbf{w}$ es
+$\mathbf{1} \cdot (X\mathbf{w})/3$. Por columnas, $X\mathbf{w} = w_1\mathbf{x}_1 + \cdots + w_4\mathbf{x}_4$,
+con $\mathbf{x}_j$ las columnas de $X$, y por la distributividad y la homogeneidad del producto
+punto (L02),
+$\mathbf{1} \cdot (w_1\mathbf{x}_1 + \cdots + w_4\mathbf{x}_4) = w_1(\mathbf{1} \cdot \mathbf{x}_1) + \cdots + w_4(\mathbf{1} \cdot \mathbf{x}_4) = (X^T\mathbf{1}) \cdot \mathbf{w}$.
+Entre 3, es el vector media por $\mathbf{w}$. En un modelo lineal, la predicción promedio es la
+predicción del promedio.
+:::
+
+## El producto de matrices
+
+#### Ejercicio 6 (Básico)
+
+Las matrices $A$, $B$, $C$ y $D$ tienen formas $2 \times 3$, $3 \times 4$, $4 \times 2$ y
+$3 \times 3$. Para cada producto, di si está definido y, si lo está, qué forma tiene: $AB$, $BA$,
+$BC$, $CA$, $AD$, $DA$, $ABC$ y $CAB$.
+
+::: {.solucion}
+**Respuesta:** $AB$: $2 \times 4$; $BA$: no; $BC$: $3 \times 2$; $CA$: $4 \times 3$; $AD$:
+$2 \times 3$; $DA$: no; $ABC$: $2 \times 2$; $CAB$: $4 \times 4$.
+
+Un producto está definido cuando las dimensiones de adentro coinciden, y el resultado tiene las
+de afuera:
+
+| Producto | Formas | ¿Definido? | Forma |
+|---|---|---|---|
+| $AB$ | $(2 \times 3)(3 \times 4)$ | sí | $2 \times 4$ |
+| $BA$ | $(3 \times 4)(2 \times 3)$ | no: $4 \neq 2$ | |
+| $BC$ | $(3 \times 4)(4 \times 2)$ | sí | $3 \times 2$ |
+| $CA$ | $(4 \times 2)(2 \times 3)$ | sí | $4 \times 3$ |
+| $AD$ | $(2 \times 3)(3 \times 3)$ | sí | $2 \times 3$ |
+| $DA$ | $(3 \times 3)(2 \times 3)$ | no: $3 \neq 2$ | |
+| $ABC$ | $(2 \times 4)(4 \times 2)$ | sí | $2 \times 2$ |
+| $CAB$ | $(4 \times 3)(3 \times 4)$ | sí | $4 \times 4$ |
+
+Para tres factores se multiplica de dos en dos: $AB$ es $2 \times 4$, y $(AB)C$ es
+$(2 \times 4)(4 \times 2)$. Por la asociatividad no importa cómo se agrupe. $AB$ existe y
+$BA$ no: el orden importa hasta para saber si el producto existe.
+:::
+
+#### Ejercicio 7 (Básico)
+
+Calcula $AB$ entrada por entrada y comprueba sus columnas como $A\mathbf{b}_1$ y $A\mathbf{b}_2$,
+con
+
+$$
+A = \begin{pmatrix} 1 & 2 \\ 0 & 3 \end{pmatrix}, \qquad B = \begin{pmatrix} 2 & -1 \\ 1 & 4 \end{pmatrix}.
+$$
+
+::: {.guiado}
+Las entradas de $AB$, fila por fila: [$4$]{.casilla}, [$7$]{.casilla}, [$3$]{.casilla} y [$12$]{.casilla}
+
+::: {.paso}
+La entrada $(1, 1)$, la fila $(1, 2)$ de $A$ por la columna $(2, 1)$ de $B$: [$4$]{.casilla}
+:::
+
+::: {.paso}
+La entrada $(1, 2)$, la fila $(1, 2)$ por la columna $(-1, 4)$: [$7$]{.casilla}
+:::
+
+::: {.paso}
+La entrada $(2, 1)$, la fila $(0, 3)$ por la columna $(2, 1)$: [$3$]{.casilla}
+:::
+
+::: {.paso}
+La entrada $(2, 2)$, la fila $(0, 3)$ por la columna $(-1, 4)$: [$12$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $AB$ tiene filas $(4, 7)$ y $(3, 12)$.
+
+$$
+\begin{aligned}
+(AB)_{11} &= 1 \cdot 2 + 2 \cdot 1 \\
+&= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(AB)_{12} &= 1 \cdot (-1) + 2 \cdot 4 \\
+&= 7
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(AB)_{21} &= 0 \cdot 2 + 3 \cdot 1 \\
+&= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(AB)_{22} &= 0 \cdot (-1) + 3 \cdot 4 \\
+&= 12
+\end{aligned}
+$$
+
+Por columnas, con $\mathbf{a}_1 = (1, 0)$ y $\mathbf{a}_2 = (2, 3)$:
+
+$$
+\begin{aligned}
+A\mathbf{b}_1 &= 2(1, 0) + 1(2, 3) \\
+&= (4, 3)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+A\mathbf{b}_2 &= -1(1, 0) + 4(2, 3) \\
+&= (7, 12)
+\end{aligned}
+$$
+
+Las columnas de $AB$ son $(4, 3)$ y $(7, 12)$, las mismas que entrada por entrada:
+
+$$
+AB = \begin{pmatrix} 4 & 7 \\ 3 & 12 \end{pmatrix}.
+$$
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+Con las matrices del ejercicio 7, calcula $BA$ y compáralo con $AB$. Después encuentra una matriz
+de $2 \times 2$, distinta de $I$, que sí conmute con $A$.
+
+::: {.solucion}
+**Respuesta:** $BA$ tiene filas $(2, 1)$ y $(1, 14)$, distinta de $AB$; por ejemplo $2I$ conmuta
+con $A$ (también $A$ misma).
+
+Las entradas se calculan como en el ejercicio 7, ahora con las filas de $B$ y las columnas de
+$A$. Basta una para ver que $BA \neq AB$:
+
+$$
+\begin{aligned}
+(BA)_{22} &= 1 \cdot 2 + 4 \cdot 3 \\
+&= 14
+\end{aligned}
+$$
+
+En $AB$ esa entrada vale $12$. Las otras tres salen igual: $BA$ tiene filas $(2, 1)$ y $(1, 14)$. Una
+matriz que conmuta con cualquier $A$ es $2I$, porque $A(2I) = 2(AI) = 2A$ y $(2I)A = 2(IA) = 2A$.
+Toda matriz conmuta también consigo misma: $AA = AA$. Conmutar es la excepción, no la regla.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+Cuatro amigos forman una red: 1 es amigo de 2 y de 3, 2 es amigo de 3, y 3 es amigo de 4. (a)
+Escribe la matriz de adyacencia $A$ y calcula $A\mathbf{1}$. (b) Calcula $(A^2)_{14}$,
+$(A^2)_{34}$ y $(A^2)_{33}$ y di qué cuenta cada uno. (c) ¿Qué parejas no son amigas pero tienen
+un amigo en común?
+
+::: {.solucion}
+**Respuesta:** (a) $A\mathbf{1} = (2, 2, 3, 1)$; (b) $(A^2)_{14} = 1$, $(A^2)_{34} = 0$ y
+$(A^2)_{33} = 3$; (c) las parejas 1 y 4, y 2 y 4.
+
+**(a)** La fila $i$ tiene un 1 en la columna de cada amigo de $i$:
+
+$$
+A = \begin{pmatrix} 0 & 1 & 1 & 0 \\ 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}.
+$$
+
+$A\mathbf{1}$ suma cada fila: $(2, 2, 3, 1)$, el número de amigos de cada uno.
+
+**(b)** Cada entrada de $A^2$ es una fila de $A$ por una columna de $A$; como $A$ es simétrica, la
+columna $j$ es igual a la fila $j$.
+
+$$
+\begin{aligned}
+(A^2)_{14} &= 0 \cdot 0 + 1 \cdot 0 + 1 \cdot 1 + 0 \cdot 0 \\
+&= 1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(A^2)_{34} &= 1 \cdot 0 + 1 \cdot 0 + 0 \cdot 1 + 1 \cdot 0 \\
+&= 0
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(A^2)_{33} &= 1 \cdot 1 + 1 \cdot 1 + 0 \cdot 0 + 1 \cdot 1 \\
+&= 3
+\end{aligned}
+$$
+
+$(A^2)_{14} = 1$: 1 y 4 tienen un amigo en común, el 3. $(A^2)_{34} = 0$: 3 y 4 son amigos, pero
+no tienen amigos en común. $(A^2)_{33} = 3$: en la diagonal, los amigos de 3, su grado.
+
+**(c)** Las parejas que no son amigas son 1 y 4, y 2 y 4. Las dos tienen un amigo en común, el
+3: $(A^2)_{14} = (A^2)_{24} = 1$.
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+Con
+
+$$
+A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}, \qquad B = \begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix},
+$$
+
+(a) calcula $AB$ y $BA$; (b) explica con la lectura por columnas por qué $AB$ sale así;
+(c) ¿qué dice esto de "si $AB = AC$, entonces $B = C$"?
+
+::: {.solucion title="Pista"}
+Para (b), escribe cada columna de $B$ como "tantas veces la primera columna de $A$, tantas veces la
+segunda". ¿Cómo son las dos columnas de $A$? Para (c), prueba con $C$ la matriz cero.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $AB$ es la matriz cero; $BA$ tiene filas $(3, 3)$ y $(-3, -3)$; (b) las
+columnas de $B$ piden $\mathbf{a}_1 - \mathbf{a}_2$ y $2\,\mathbf{a}_1 - 2\,\mathbf{a}_2$, y $\mathbf{a}_1 = \mathbf{a}_2$; (c)
+es falso: con $C = 0$, $AB = AC$ y $B \neq C$.
+
+**(a)** Por columnas, con $\mathbf{a}_1 = \mathbf{a}_2 = (1, 1)$:
+
+$$
+\begin{aligned}
+A\mathbf{b}_1 &= 1(1, 1) - 1(1, 1) \\
+&= (0, 0)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+A\mathbf{b}_2 &= 2(1, 1) - 2(1, 1) \\
+&= (0, 0)
+\end{aligned}
+$$
+
+Así $AB$ es la matriz cero. En el otro orden, las columnas de $B$ son $(1, -1)$ y $(2, -2)$:
+
+$$
+\begin{aligned}
+B\mathbf{a}_1 &= 1(1, -1) + 1(2, -2) \\
+&= (3, -3)
+\end{aligned}
+$$
+
+y lo mismo para la segunda columna de $A$, así que $BA$ tiene filas $(3, 3)$ y $(-3, -3)$: no es cero.
+
+**(b)** Las dos columnas de $B$ son múltiplos de $(1, -1)$, y $A(1, -1) = \mathbf{a}_1 - \mathbf{a}_2$.
+Como las dos columnas de $A$ son iguales, esa combinación da $\mathbf{0}$. Con números, $ab = 0$
+obliga a que $a = 0$ o $b = 0$; con matrices, no.
+
+**(c)** Con $C$ la matriz cero, $AC = 0 = AB$, pero $B \neq C$. No se puede "cancelar" $A$ en una
+igualdad de productos. (Más adelante en esta unidad verás cuándo sí se puede: cuando $A$ es
+invertible.)
+:::
+
+## Demostraciones
+
+#### Ejercicio 11 (Básico)
+
+Demuestra, entrada por entrada, que $(A + B)^T = A^T + B^T$ y que $(c\,A)^T = c\,A^T$ para
+matrices $A$ y $B$ de la misma forma y un número $c$.
+
+::: {.solucion}
+**Respuesta:** las dos igualdades salen de la definición de la transpuesta.
+
+La entrada $(i, j)$ de $(A + B)^T$ es la entrada $(j, i)$ de $A + B$, que es $a_{ji} + b_{ji}$.
+La entrada $(i, j)$ de $A^T + B^T$ es la de $A^T$ más la de $B^T$, que también es
+$a_{ji} + b_{ji}$. Las dos matrices tienen la misma forma y las mismas entradas: son iguales. De la
+misma manera, la entrada $(i, j)$ de $(c\,A)^T$ es $c\,a_{ji}$, igual a la de $c\,A^T$.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+Demuestra que $A(c\,\mathbf{x} + d\,\mathbf{y}) = c\,A\mathbf{x} + d\,A\mathbf{y}$ para una matriz
+$A$ de $m \times n$, vectores $\mathbf{x}$, $\mathbf{y}$ de $\mathbb{R}^n$ y números $c$, $d$. En
+el recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+La componente $j$ de $c\,\mathbf{x} + d\,\mathbf{y}$ es $c\,x_j + d\,y_j$ porque
+
+- es la linealidad de $A$, la igualdad $A(c\,\mathbf{x} + d\,\mathbf{y}) = c\,A\mathbf{x} + d\,A\mathbf{y}$
+
+  Eso es lo que se quiere demostrar: no se puede usar como razón.
+- [las operaciones con vectores son componente a componente (L01)]{.correcta}
+:::
+
+::: {.paso}
+$A(c\,\mathbf{x} + d\,\mathbf{y}) = (c\,x_1 + d\,y_1)\,\mathbf{a}_1 + \cdots + (c\,x_n + d\,y_n)\,\mathbf{a}_n$ porque
+
+- ya se sabe que $A(c\,\mathbf{x}) = c\,A\mathbf{x}$
+
+  Eso es parte de lo que se demuestra. Este paso no separa todavía $c$ de $d$: solo escribe el producto con las columnas.
+- [es la lectura por columnas del producto matriz-vector]{.correcta}
+- es la lectura por filas del producto matriz-vector, una fila de $A$ a la vez
+
+  Por filas, cada componente sería el producto punto de una fila de $A$ con $c\,\mathbf{x} + d\,\mathbf{y}$. Aquí aparecen las columnas $\mathbf{a}_j$ con coeficientes: es la lectura por columnas.
+:::
+
+::: {.paso}
+Eso es igual a $c\,(x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n) + d\,(y_1\mathbf{a}_1 + \cdots + y_n\mathbf{a}_n)$ porque
+
+- $(c\,x_j + d\,y_j)\,\mathbf{a}_j = c\,x_j + d\,y_j\,\mathbf{a}_j$, y se agrupan los términos
+
+  Ese reparto olvida multiplicar $c\,x_j$ por $\mathbf{a}_j$: el coeficiente completo multiplica al vector, $(c\,x_j + d\,y_j)\,\mathbf{a}_j = c\,x_j\,\mathbf{a}_j + d\,y_j\,\mathbf{a}_j$.
+- el producto punto es distributivo (L02)
+
+  Aquí no hay productos punto: se reparte un número sobre un vector, $(s + t)\,\mathbf{v} = s\,\mathbf{v} + t\,\mathbf{v}$, una propiedad de la multiplicación por escalar (L01).
+- [se distribuye cada coeficiente y se agrupan los términos con $c$ y con $d$]{.correcta}
+:::
+
+::: {.paso}
+Y eso es $c\,A\mathbf{x} + d\,A\mathbf{y}$ porque
+
+- [cada paréntesis es la lectura por columnas de $A\mathbf{x}$ y de $A\mathbf{y}$]{.correcta}
+- cada paréntesis es la lectura por filas de $A\mathbf{x}$ y de $A\mathbf{y}$
+
+  Por filas, cada componente es un producto punto de una fila con $\mathbf{x}$. Una suma de columnas con coeficientes $x_j$ es la lectura por columnas.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A(c\,\mathbf{x} + d\,\mathbf{y}) = c\,A\mathbf{x} + d\,A\mathbf{y}$.
+
+La componente $j$ de $c\,\mathbf{x} + d\,\mathbf{y}$ es $c\,x_j + d\,y_j$, porque las operaciones
+con vectores son componente a componente. Por la lectura por columnas,
+$A(c\,\mathbf{x} + d\,\mathbf{y}) = (c\,x_1 + d\,y_1)\,\mathbf{a}_1 + \cdots + (c\,x_n + d\,y_n)\,\mathbf{a}_n$.
+Se distribuye cada coeficiente, $(c\,x_j + d\,y_j)\,\mathbf{a}_j = c\,x_j\mathbf{a}_j + d\,y_j\mathbf{a}_j$,
+y se agrupan los términos con $c$ y con $d$:
+$c\,(x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n) + d\,(y_1\mathbf{a}_1 + \cdots + y_n\mathbf{a}_n)$.
+Cada paréntesis es una lectura por columnas: el primero es $A\mathbf{x}$ y el segundo
+$A\mathbf{y}$. Queda $c\,A\mathbf{x} + d\,A\mathbf{y}$.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+La entrada $(i, j)$ de $AB$ es el producto punto de la fila $i$ de $A$ con la columna $j$ de $B$.
+Demuestra a partir de eso que la columna $j$ de $AB$ es $A\mathbf{b}_j$. Compruébalo con la
+segunda columna del ejercicio 7.
+
+::: {.solucion title="Pista"}
+Dos vectores son iguales si tienen las mismas componentes. Escribe la componente $i$ de cada uno:
+¿qué dice la lectura por filas de la componente $i$ de $A\mathbf{b}_j$?
+:::
+
+::: {.solucion}
+**Respuesta:** la componente $i$ de la columna $j$ de $AB$ y la componente $i$ de $A\mathbf{b}_j$
+son el mismo producto punto, la fila $i$ de $A$ por $\mathbf{b}_j$.
+
+La primera es la entrada $(i, j)$ de $AB$; la segunda, por la lectura por filas, también. En el
+ejercicio 7, la segunda columna de $AB$ es $(7, 12)$, y $A\mathbf{b}_2 = (7, 12)$.
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Demuestra que $(AB)^T = B^T A^T$ para $A$ de $m \times n$ y $B$ de $n \times p$. Después
+compruébalo con las matrices del ejercicio 7 y calcula también $A^T B^T$: ¿es igual a $(AB)^T$?
+
+::: {.solucion title="Pista"}
+Empieza con la entrada $(i, j)$ de $(AB)^T$: es la entrada $(j, i)$ de $AB$, la fila $j$ de $A$
+por la columna $i$ de $B$. ¿En qué matriz es columna la fila $j$ de $A$? ¿En cuál es fila la
+columna $i$ de $B$?
+:::
+
+::: {.solucion}
+**Respuesta:** las entradas $(i, j)$ de $(AB)^T$ y de $B^T A^T$ son el mismo producto punto; con
+el ejercicio 7, las dos tienen filas $(4, 3)$ y $(7, 12)$, y $A^T B^T$ no es igual.
+
+La entrada $(i, j)$ de $(AB)^T$ es la entrada $(j, i)$ de $AB$: la fila $j$ de $A$ por la columna
+$i$ de $B$. La fila $j$ de $A$ es la columna $j$ de $A^T$, y la columna $i$ de $B$ es la fila $i$
+de $B^T$. Como el producto punto es conmutativo, es la fila $i$ de $B^T$ por la columna $j$ de
+$A^T$: la entrada $(i, j)$ de $B^T A^T$. Las formas también coinciden: $(AB)^T$ es $p \times m$ y
+$B^T A^T$ es $(p \times n)(n \times m) = p \times m$.
+
+Con el ejercicio 7, $(AB)^T$ tiene filas $(4, 3)$ y $(7, 12)$. $B^T$ tiene filas $(2, 1)$ y
+$(-1, 4)$, y $A^T$ filas $(1, 0)$ y $(2, 3)$:
+
+$$
+\begin{aligned}
+(B^T A^T)_{11} &= 2 \cdot 1 + 1 \cdot 2 \\
+&= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(B^T A^T)_{12} &= 2 \cdot 0 + 1 \cdot 3 \\
+&= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(B^T A^T)_{21} &= (-1) \cdot 1 + 4 \cdot 2 \\
+&= 7
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(B^T A^T)_{22} &= (-1) \cdot 0 + 4 \cdot 3 \\
+&= 12
+\end{aligned}
+$$
+
+En cambio, $A^T B^T$ tiene filas $(2, 1)$ y $(1, 14)$: no es $(AB)^T$. Es $(BA)^T$, por la misma
+regla, y en el ejercicio 8 viste que $BA \neq AB$.
+:::
+
+## ¿Qué producto responde la pregunta?
+
+#### Ejercicio 15 (Avanzado)
+
+Una panadería hace pan, bizcocho y galletas. La matriz $R$ dice cuántos kilos de harina, azúcar y
+mantequilla lleva una tanda de cada receta (filas: recetas; columnas: ingredientes), y
+$\mathbf{p}$ es el precio por kilo de cada ingrediente, en dólares. La matriz $O$ tiene los
+pedidos de tres días (filas: lunes, martes y miércoles; columnas: tandas de pan, bizcocho y
+galletas).
+
+$$
+R = \begin{pmatrix} 2 & 0.5 & 0.5 \\ 1 & 1 & 0.5 \\ 1 & 0.5 & 1 \end{pmatrix}, \qquad
+\mathbf{p} = (1.5, 2, 8), \qquad
+O = \begin{pmatrix} 3 & 1 & 2 \\ 1 & 2 & 0 \\ 2 & 2 & 1 \end{pmatrix}.
+$$
+
+(a) Calcula $R\mathbf{p}$. ¿Qué significa cada componente?
+
+(b) Para saber cuántos kilos de harina hacen falta el martes, una persona calcula la entrada
+$(2, 1)$ de $OR$ y otra la de $RO$. Las dos matrices son $3 \times 3$, así que los dos productos
+existen. ¿Cuál responde la pregunta? Calcula las dos entradas y explica qué está mal en la otra.
+
+(c) Calcula el costo de los ingredientes de cada día.
+
+(d) El costo por día se puede calcular como $(OR)\mathbf{p}$ o como $O(R\mathbf{p})$. ¿Dan lo
+mismo? ¿Cuál toma menos multiplicaciones?
+
+::: {.solucion}
+**Respuesta:** (a) $R\mathbf{p} = (8, 7.5, 10.5)$, el costo de una tanda de cada receta; (b)
+$OR$: $4$ kg de harina; $(RO)_{21} = 5$ no significa nada; (c) $(52.5, 23, 41.5)$; (d) dan
+lo mismo; $O(R\mathbf{p})$ toma 18 multiplicaciones y $(OR)\mathbf{p}$, 36.
+
+**(a)** Por columnas, $R\mathbf{p}$ combina las columnas de los ingredientes con sus precios:
+
+$$
+\begin{aligned}
+R\mathbf{p} &= 1.5(2, 1, 1) + 2(0.5, 1, 0.5) + 8(0.5, 0.5, 1) \\
+&= (3, 1.5, 1.5) + (1, 2, 1) + (4, 4, 8) \\
+&= (8, 7.5, 10.5)
+\end{aligned}
+$$
+
+Cada componente es una receta: una tanda de pan cuesta 8 dólares en ingredientes; una de
+bizcocho, 7.5, y una de galletas, 10.5.
+
+**(b)** En $OR$, la fila del martes de $O$ (tandas de cada receta) multiplica la columna de la
+harina de $R$ (kilos por tanda de cada receta): cada término es tandas de una receta por kilos de
+harina por tanda de esa receta.
+
+$$
+\begin{aligned}
+(OR)_{21} &= 1 \cdot 2 + 2 \cdot 1 + 0 \cdot 1 \\
+&= 4
+\end{aligned}
+$$
+
+El martes hacen falta 4 kg de harina. En $RO$, la entrada $(2, 1)$ es la fila del bizcocho de $R$
+por la columna del pan de $O$:
+
+$$
+\begin{aligned}
+(RO)_{21} &= 1 \cdot 3 + 1 \cdot 1 + 0.5 \cdot 2 \\
+&= 5
+\end{aligned}
+$$
+
+Multiplica los kilos de harina, azúcar y mantequilla del bizcocho por las tandas de pan del lunes,
+el martes y el miércoles: emparejan ingredientes con días, que no tienen nada que ver. El producto
+existe porque $R$ y $O$ son cuadradas del mismo tamaño, pero no significa nada. Lo que decide es
+que las columnas del primer factor (las recetas de $O$) sean las mismas cosas que las filas del
+segundo (las recetas de $R$).
+
+**(c)** Con los costos de (a), el costo de cada día combina las columnas de $O$ con el costo de
+cada receta:
+
+$$
+\begin{aligned}
+O(R\mathbf{p}) &= 8(3, 1, 2) + 7.5(1, 2, 2) + 10.5(2, 0, 1) \\
+&= (24, 8, 16) + (7.5, 15, 15) + (21, 0, 10.5) \\
+&= (52.5, 23, 41.5)
+\end{aligned}
+$$
+
+El lunes cuesta 52.5 dólares; el martes, 23, y el miércoles, 41.5.
+
+**(d)** Por la asociatividad, $(OR)\mathbf{p} = O(R\mathbf{p})$. Compruébalo con números: con las
+filas de $O$ por las columnas de $R$,
+
+$$
+OR = \begin{pmatrix} 9 & 3.5 & 4 \\ 4 & 2.5 & 1.5 \\ 7 & 3.5 & 3 \end{pmatrix}
+$$
+
+(los kilos de harina, azúcar y mantequilla de cada día; la entrada $(2, 1)$ es la de (b)), y
+
+$$
+\begin{aligned}
+(OR)\mathbf{p} &= 1.5(9, 4, 7) + 2(3.5, 2.5, 3.5) + 8(4, 1.5, 3) \\
+&= (13.5, 6, 10.5) + (7, 5, 7) + (32, 12, 24) \\
+&= (52.5, 23, 41.5)
+\end{aligned}
+$$
+
+el mismo vector de (c). Pero $OR$ es un producto de dos matrices $3 \times 3$:
+$3 \cdot 3 \cdot 3 = 27$ multiplicaciones, y después $(OR)\mathbf{p}$ toma 9 más, 36 en total. En cambio, $R\mathbf{p}$ toma 9 y $O(R\mathbf{p})$ otras 9: 18. A mano conviene
+el segundo orden. Pero si la pregunta es la de (b), la harina de cada día, hace falta $OR$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun title="Combinar las filas en lugar de las columnas"}
+Con $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$, columnas $\mathbf{a}_1 = (1, 3)$ y
+$\mathbf{a}_2 = (2, 4)$, y $\mathbf{x} = (1, 1)$:
+
+$$
+\begin{aligned}
+A\mathbf{x} &= 1(1, 2) + 1(3, 4) && \text{Incorrecto: combina las filas de } A
+\end{aligned}
+$$
+
+Daría $(4, 6)$. Lo correcto es $1(1, 3) + 1(2, 4) = (3, 7)$; por filas,
+$1 + 2 = 3$ y $3 + 4 = 7$.
+:::
+
+::: {.error-comun title="Transponer un producto sin invertir el orden"}
+Con las matrices del ejercicio 7, sea $C = (AB)^T$. Para su entrada $(1, 2)$, alguien toma la
+fila 1 de $A^T$, $(1, 0)$, por la columna 2 de $B^T$, $(1, 4)$:
+
+$$
+\begin{aligned}
+c_{12} &= 1 \cdot 1 + 0 \cdot 4 && \text{Incorrecto: esa es la entrada de } A^T B^T
+\end{aligned}
+$$
+
+Da $1$. Pero $c_{12}$ es la entrada $(2, 1)$ de $AB$, que vale $3$. La transpuesta de un producto
+invierte el orden: $(AB)^T = B^T A^T$, y $(B^T A^T)_{12} = 2 \cdot 0 + 1 \cdot 3 = 3$.
+:::
+
+**Un vector del tamaño equivocado.** $A\mathbf{x}$ solo existe si $\mathbf{x}$ tiene tantas
+componentes como columnas tiene $A$. Con la matriz $A$ de $3 \times 2$ del ejercicio 3,
+$A(1, 2, 3)$ no está definido: no hay tres columnas que combinar.
+
+**$(A + B)^2$ no es $A^2 + 2AB + B^2$.** Al desarrollar, $(A + B)(A + B) = A^2 + AB + BA + B^2$.
+Los términos $AB$ y $BA$ se juntan en $2AB$ solo si $AB = BA$, y con las matrices del ejercicio 7
+no pasa.
+
+**Una entrada de $A^2$ no es el cuadrado de una entrada.** $(A^2)_{ij}$ es la fila $i$ por la
+columna $j$, no $a_{ij}^2$. En la red del ejercicio 9, $a_{14}^2 = 0$, pero $(A^2)_{14} = 1$.
