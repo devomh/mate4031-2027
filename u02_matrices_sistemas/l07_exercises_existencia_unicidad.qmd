@@ -1,0 +1,878 @@
+---
+title: "Existencia y unicidad: ejercicios"
+unit: "II"
+lesson: 7
+type: exercises
+tags: [existencia, unicidad, variables libres, forma paramétrica vectorial, sistemas homogéneos, demostraciones, punto flotante]
+difficulty: introductory
+---
+
+# Existencia y unicidad: ejercicios
+
+> **Página de conceptos:** [Existencia y unicidad de soluciones; sistemas homogéneos](l07_concept_existencia_unicidad.qmd). Léela primero.
+
+En una forma escalonada de $[A \mid \mathbf{b}]$, una fila $(0 \ \cdots \ 0 \mid c)$ con $c \neq 0$
+dice que el sistema no tiene solución. Si no hay una fila así, las variables de las columnas sin
+pivote son libres: con alguna, hay infinitas soluciones; sin ninguna, una sola. Las soluciones se
+escriben $\mathbf{x} = \mathbf{p} + s\mathbf{v} + t\mathbf{w}$, una solución particular más un
+vector por cada variable libre. Intenta cada ejercicio antes de abrir la solución. Dos ejercicios
+tienen un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**, que
+te lleva por la solución un paso a la vez.
+
+## Leer la forma escalonada
+
+#### Ejercicio 1 (Básico)
+
+Cada matriz es la matriz aumentada de un sistema, ya en forma escalonada. Di si el sistema tiene
+ninguna, una o infinitas soluciones, y cuáles variables son básicas y cuáles libres. Las incógnitas
+son $x_1, x_2, \ldots$, una por cada columna antes de la raya.
+
+$$
+P_1 = \left(\begin{array}{ccc|c} 1 & 0 & 2 & 3 \\ 0 & 1 & -1 & 1 \end{array}\right), \quad
+P_2 = \left(\begin{array}{ccc|c} 1 & 3 & 0 & 2 \\ 0 & 0 & 1 & 5 \\ 0 & 0 & 0 & 4 \end{array}\right), \quad
+P_3 = \left(\begin{array}{ccc|c} 2 & 1 & -1 & 4 \\ 0 & 3 & 1 & 2 \\ 0 & 0 & 5 & 10 \end{array}\right),
+$$
+
+$$
+P_4 = \left(\begin{array}{cccc|c} 1 & -2 & 0 & 3 & 0 \\ 0 & 0 & 1 & 4 & 2 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right), \quad
+P_5 = \left(\begin{array}{cc|c} 1 & 0 & 3 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{array}\right).
+$$
+
+::: {.solucion}
+**Respuesta:** $P_1$: infinitas ($x_3$ libre); $P_2$: ninguna; $P_3$: una; $P_4$: infinitas
+($x_2$ y $x_4$ libres); $P_5$: una.
+
+- $P_1$: los pivotes están en las columnas de $x_1$ y $x_2$ (básicas); la de $x_3$ no tiene pivote,
+  y la última columna tampoco. Es consistente, con una variable libre: infinitas soluciones.
+- $P_2$: la fila 3 es $(0, 0, 0 \mid 4)$, que dice $0 = 4$. La última columna es columna pivote:
+  **ninguna** solución. No tiene sentido hablar de variables libres, porque no hay soluciones que
+  describir.
+- $P_3$: pivotes $2$, $3$ y $5$ en las tres columnas de incógnita, y ninguno en la última: una sola
+  solución. Por sustitución hacia atrás, $x_3 = 2$, $x_2 = 0$ y $x_1 = 3$.
+- $P_4$: pivotes en las columnas de $x_1$ y $x_3$; las de $x_2$ y $x_4$ no tienen pivote. La fila de
+  ceros dice $0 = 0$: es consistente, con dos variables libres. Infinitas soluciones.
+- $P_5$: tres ecuaciones y dos incógnitas, con una fila de ceros. Las dos columnas de incógnita
+  tienen pivote y la última no: una sola solución, $x_1 = 3$, $x_2 = -1$. La fila de ceros no da
+  infinitas soluciones: solo dice que una de las tres ecuaciones sobraba.
+:::
+
+## Resolver y clasificar
+
+#### Ejercicio 2 (Básico)
+
+El sistema tiene esta forma escalonada reducida. Escribe su solución general en forma paramétrica
+vectorial y comprueba una de sus soluciones en el sistema.
+
+$$
+\left(\begin{array}{ccc|c} 1 & 0 & -2 & 4 \\ 0 & 1 & 3 & -1 \end{array}\right)
+$$
+
+::: {.guiado}
+El conjunto solución es
+
+- $\mathbf{x} = (4, -1, 0)$
+
+  Es una solución, la que se obtiene con $x_3 = 0$, pero no todas: $x_3$ es libre y puede tomar
+  cualquier valor.
+- $\mathbf{x} = (4, -1, 0) + x_3(-2, 3, 1)$
+
+  Los signos del vector están cambiados: al pasar $-2x_3$ al otro lado de $x_1 - 2x_3 = 4$ queda
+  $+2x_3$.
+- [$\mathbf{x} = (4, -1, 0) + x_3(2, -3, 1)$]{.correcta}
+
+::: {.paso}
+Las variables libres son
+
+- $x_1$ y $x_2$
+
+  Esas son las de las columnas pivote: son las básicas.
+- [$x_3$]{.correcta}
+- ninguna, porque el sistema está en forma escalonada reducida
+
+  Que la forma sea reducida no quita variables libres: la columna de $x_3$ no tiene pivote.
+:::
+
+::: {.paso}
+La fila 1 dice $x_1 - 2x_3 = 4$, así que
+
+- $x_1 = 4 - 2x_3$
+
+  Al pasar $-2x_3$ al otro lado cambia de signo: $x_1 = 4 + 2x_3$.
+- [$x_1 = 4 + 2x_3$]{.correcta}
+:::
+
+::: {.paso}
+La fila 2 dice $x_2 + 3x_3 = -1$, así que
+
+- $x_2 = -1 + 3x_3$
+
+  Al pasar $3x_3$ al otro lado cambia de signo: $x_2 = -1 - 3x_3$.
+- [$x_2 = -1 - 3x_3$]{.correcta}
+:::
+
+::: {.paso}
+Con $x_3 = 0$, la solución particular es $\mathbf{p} = ($[$4$]{.casilla}, [$-1$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+El vector de $x_3$ es $\mathbf{v} = ($[$2$]{.casilla}, [$-3$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $x_3 = 1$, la solución es $($[$6$]{.casilla}, [$-4$]{.casilla}, [$1$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\mathbf{x} = \mathbf{p} + x_3\mathbf{v}$, con $x_3$ libre,
+$\mathbf{p} = (4, -1, 0)$ y $\mathbf{v} = (2, -3, 1)$.
+
+La columna de $x_3$ no tiene pivote: $x_3$ es libre, y $x_1$ y $x_2$ son básicas. Cada fila despeja
+una variable básica:
+
+$$
+\begin{aligned}
+x_1 - 2x_3 &= 4 \\
+x_1 &= 4 + 2x_3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_2 + 3x_3 &= -1 \\
+x_2 &= -1 - 3x_3
+\end{aligned}
+$$
+
+Como vector, $\mathbf{x} = (4 + 2x_3, -1 - 3x_3, x_3) = (4, -1, 0) + x_3(2, -3, 1)$. Con $x_3 = 0$
+y con $x_3 = 1$:
+
+$$
+\begin{aligned}
+(4 + 2(0), -1 - 3(0), 0) &= (4, -1, 0)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(4 + 2(1), -1 - 3(1), 1) &= (6, -4, 1)
+\end{aligned}
+$$
+
+Comprobación de $(6, -4, 1)$ en las dos ecuaciones:
+
+$$
+\begin{aligned}
+6 - 2(1) &= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+-4 + 3(1) &= -1
+\end{aligned}
+$$
+
+Las dos soluciones difieren en el vector de la variable libre:
+
+$$
+\begin{aligned}
+(6, -4, 1) - (4, -1, 0) &= (2, -3, 1)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Los dos sistemas tienen la misma parte izquierda y distinto lado derecho. Redúcelos, clasifícalos
+y, si hay infinitas soluciones, escribe la solución general.
+
+$$
+\text{(a)}\ \begin{aligned} x + 2y - z &= 1 \\ 2x + 4y + z &= 8 \\ 3x + 6y &= 9 \end{aligned}
+\qquad
+\text{(b)}\ \begin{aligned} x + 2y - z &= 1 \\ 2x + 4y + z &= 8 \\ 3x + 6y &= 10 \end{aligned}
+$$
+
+::: {.solucion}
+**Respuesta:** (a) infinitas: $(x, y, z) = (3, 0, 2) + y(-2, 1, 0)$; (b) ninguna.
+
+**(a)**
+
+$$
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 2 & 4 & 1 & 8 \\ 3 & 6 & 0 & 9 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - 3F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 0 & 0 & 3 & 6 \\ 0 & 0 & 3 & 6 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 0 & 0 & 3 & 6 \\ 0 & 0 & 0 & 0 \end{array}\right)
+$$
+
+Pivotes en las columnas de $x$ y de $z$; la de $y$ no tiene pivote, y la última tampoco. Es
+consistente, con $y$ libre. Sustitución hacia atrás: $3z = 6$, $z = 2$; y $x + 2y - 2 = 1$, así que
+$x = 3 - 2y$. Como vector, $(x, y, z) = (3 - 2y, y, 2) = (3, 0, 2) + y(-2, 1, 0)$.
+
+**(b)** Las mismas operaciones, con el lado derecho $10$ en la fila 3:
+
+$$
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 2 & 4 & 1 & 8 \\ 3 & 6 & 0 & 10 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - 3F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 0 & 0 & 3 & 6 \\ 0 & 0 & 3 & 7 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 0 & 0 & 3 & 6 \\ 0 & 0 & 0 & 1 \end{array}\right)
+$$
+
+La fila 3 dice $0 = 1$: **ninguna** solución. La parte izquierda es la misma en los dos, y tiene la
+misma columna sin pivote; lo que cambia es si la última columna es columna pivote, y eso depende
+del lado derecho.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Resuelve y escribe la solución general en forma paramétrica vectorial:
+
+$$
+\begin{aligned}
+x_1 + 2x_2 - x_4 &= 3 \\
+2x_1 + 4x_2 + x_3 + x_4 &= 4 \\
+-x_1 - 2x_2 + x_3 + 4x_4 &= -5
+\end{aligned}
+$$
+
+::: {.solucion}
+**Respuesta:** $\mathbf{x} = (3, 0, -2, 0) + x_2(-2, 1, 0, 0) + x_4(1, 0, -3, 1)$, con $x_2$ y $x_4$
+libres.
+
+$$
+\left(\begin{array}{cccc|c} 1 & 2 & 0 & -1 & 3 \\ 2 & 4 & 1 & 1 & 4 \\ -1 & -2 & 1 & 4 & -5 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cccc|c} 1 & 2 & 0 & -1 & 3 \\ 0 & 0 & 1 & 3 & -2 \\ 0 & 0 & 1 & 3 & -2 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{cccc|c} 1 & 2 & 0 & -1 & 3 \\ 0 & 0 & 1 & 3 & -2 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right)
+$$
+
+Ya está en forma escalonada reducida; $x_2$ y $x_4$ son libres, $x_1 = 3 - 2x_2 + x_4$ y
+$x_3 = -2 - 3x_4$. Con $x_2 = x_4 = 0$ queda $(3, 0, -2, 0)$; en la tercera ecuación:
+
+$$
+\begin{aligned}
+-3 - 2(0) + (-2) + 4(0) &= -5
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 5 (Avanzado)
+
+¿Para qué valores de $h$ y $k$ el sistema tiene ninguna, una o infinitas soluciones?
+
+$$
+\begin{aligned}
+x + hy &= 2 \\
+4x + 8y &= k
+\end{aligned}
+$$
+
+::: {.solucion title="Pista"}
+Elimina como siempre, con $h$ y $k$ como números. Después pregunta: ¿cuándo es cero la entrada
+que debería ser el segundo pivote?
+:::
+
+::: {.solucion}
+**Respuesta:** una sola solución si $h \neq 2$ (para todo $k$); ninguna si $h = 2$ y $k \neq 8$;
+infinitas si $h = 2$ y $k = 8$.
+
+El reemplazo $F_2 \to F_2 - 4F_1$ da la fila $(0,\ 8 - 4h \mid k - 8)$.
+
+- Si $8 - 4h \neq 0$, es decir $h \neq 2$, la columna de $y$ tiene pivote. Las dos columnas de
+  incógnita tienen pivote y la última no: una sola solución, sea cual sea $k$.
+- Si $h = 2$, la fila es $(0, 0 \mid k - 8)$. Con $k \neq 8$ dice $0 = k - 8 \neq 0$: ninguna
+  solución. Con $k = 8$ es una fila de ceros, y $y$ es libre: infinitas.
+
+Por ejemplo, con $h = 2$ y $k = 5$ la fila dice $0 = -3$; con $h = 2$ y $k = 8$ las dos ecuaciones
+son la misma recta, $x + 2y = 2$.
+:::
+
+#### Ejercicio 6 (Avanzado)
+
+La panadería de la página de conceptos, con cajas surtidas, usó el miércoles 7 kg de harina, 3.5 de
+azúcar y 3 de mantequilla. Con las ecuaciones del azúcar y de la mantequilla multiplicadas por 2,
+las mismas operaciones de la página de conceptos llevan la matriz aumentada a su forma escalonada
+reducida:
+
+$$
+\left(\begin{array}{cccc|c} 2 & 1 & 1 & 3 & 7 \\ 1 & 2 & 1 & 3 & 7 \\ 1 & 1 & 2 & 2 & 6 \end{array}\right)
+\quad \text{se reduce a} \quad
+\left(\begin{array}{cccc|c} 1 & 0 & 0 & 1 & 2 \\ 0 & 1 & 0 & 1 & 2 \\ 0 & 0 & 1 & 0 & 1 \end{array}\right).
+$$
+
+**(a)** Escribe todas las producciones posibles (tandas enteras, ninguna negativa). **(b)** ¿Cuáles
+de estas afirmaciones justifican los ingredientes? (i) Se hizo exactamente una tanda de galletas.
+(ii) Se hizo pan suelto. (iii) Contando las cajas, salieron 2 tandas de pan. (iv) Se hicieron a lo
+más 2 cajas. **(c)** El dueño quiere saber exactamente qué se horneó. ¿Qué conteo, de una sola
+cosa, se lo diría? ¿Cuál no?
+
+::: {.solucion}
+**Respuesta:** (a) $(2, 2, 1, 0)$, $(1, 1, 1, 1)$ y $(0, 0, 1, 2)$; (b) (i), (iii) y (iv) sí;
+(ii) no; (c) el número de cajas, de tandas de pan suelto o de bizcocho suelto; el de galletas no.
+
+**(a)** La columna de $t_4$ no tiene pivote. Las filas dicen $t_1 = 2 - t_4$, $t_2 = 2 - t_4$ y
+$t_3 = 1$, así que $\mathbf{t} = (2, 2, 1, 0) + t_4(-1, -1, 0, 1)$. Que ninguna tanda sea negativa pide
+$2 - t_4 \geq 0$ y $t_4 \geq 0$: $t_4$ es 0, 1 o 2. Comprobación de $(0, 0, 1, 2)$ en la harina:
+
+$$
+\begin{aligned}
+2(0) + 1(0) + 1(1) + 3(2) &= 7
+\end{aligned}
+$$
+
+**(b)** Una afirmación está justificada si vale para las tres producciones.
+
+- (i) $t_3 = 1$ en las tres: **sí**.
+- (ii) En $(0, 0, 1, 2)$ no hay pan suelto: **no** está justificada (puede ser cierta, pero los
+  ingredientes no lo dicen).
+- (iii) $t_1 + t_4 = 2$ es la primera fila de la forma reducida, y vale en las tres: **sí**.
+- (iv) $t_4 \leq 2$ en las tres: **sí**, y lo dice la condición de no tener tandas negativas, no el
+  álgebra sola.
+
+**(c)** Cada producción tiene un $t_4$ distinto, y $t_1 = 2 - t_4$ y $t_2 = 2 - t_4$ también
+cambian con él: saber cuántas cajas, cuántas tandas de pan suelto o cuántas de bizcocho suelto
+fija $t_4$ y, con él, todo. Saber las galletas no sirve: $t_3 = 1$ en las tres.
+:::
+
+## Sistemas homogéneos
+
+#### Ejercicio 7 (Básico)
+
+Encuentra todas las soluciones del sistema homogéneo y comprueba una que no sea la trivial.
+
+$$
+\begin{aligned}
+x_1 + 2x_2 - x_3 &= 0 \\
+2x_1 + 5x_2 + x_3 &= 0
+\end{aligned}
+$$
+
+::: {.solucion}
+**Respuesta:** $\mathbf{x} = x_3(7, -3, 1)$, con $x_3$ libre.
+
+En un sistema homogéneo la última columna es de ceros y lo sigue siendo con cada operación; aquí
+se escribe igual.
+
+$$
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 0 \\ 2 & 5 & 1 & 0 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 2 & -1 & 0 \\ 0 & 1 & 3 & 0 \end{array}\right)
+$$
+
+$x_3$ es libre. La fila 2 da $x_2 = -3x_3$, y la fila 1, $x_1 = -2x_2 + x_3 = 6x_3 + x_3 = 7x_3$.
+Con $x_3 = 1$, la solución $(7, -3, 1)$:
+
+$$
+\begin{aligned}
+7 + 2(-3) - 1 &= 0
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(7) + 5(-3) + 1 &= 0
+\end{aligned}
+$$
+
+Hay más incógnitas (3) que ecuaciones (2): por el teorema de la sección 4, tenía que haber
+soluciones no triviales.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+Sea $A$ la matriz de coeficientes del ejercicio 4. **(a)** Escribe todas las soluciones de
+$A\mathbf{x} = \mathbf{0}$. **(b)** Compara con la solución general del ejercicio 4: ¿qué papel
+tiene cada parte? **(c)** Con $x_2 = x_4 = 1$, la solución general del ejercicio 4 da otra solución
+particular, $\mathbf{q}$. Encuéntrala, compruébala, y explica por qué
+$\mathbf{q} + s(-2, 1, 0, 0) + t(1, 0, -3, 1)$ describe el mismo conjunto.
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{h} = s(-2, 1, 0, 0) + t(1, 0, -3, 1)$; (b) la solución general del
+ejercicio 4 es $\mathbf{p} + \mathbf{h}$, con $\mathbf{p} = (3, 0, -2, 0)$; (c)
+$\mathbf{q} = (2, 1, -5, 1)$.
+
+**(a)** Las mismas operaciones del ejercicio 4, con ceros a la derecha, dan las filas
+$x_1 + 2x_2 - x_4 = 0$ y $x_3 + 3x_4 = 0$. Con $x_2 = s$ y $x_4 = t$ libres,
+$x_1 = -2s + t$ y $x_3 = -3t$: $\mathbf{h} = s(-2, 1, 0, 0) + t(1, 0, -3, 1)$.
+
+**(b)** Son los mismos dos vectores del ejercicio 4. Por el teorema de la estructura, las
+soluciones de $A\mathbf{x} = \mathbf{b}$ son una solución particular, $(3, 0, -2, 0)$, más las del
+sistema homogéneo.
+
+**(c)** Con $x_2 = x_4 = 1$:
+
+$$
+\begin{aligned}
+(3, 0, -2, 0) + (-2, 1, 0, 0) + (1, 0, -3, 1) &= (2, 1, -5, 1)
+\end{aligned}
+$$
+
+En las tres ecuaciones:
+
+$$
+\begin{aligned}
+2 + 2(1) - 1 &= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(2) + 4(1) + (-5) + 1 &= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+-2 - 2(1) + (-5) + 4(1) &= -5
+\end{aligned}
+$$
+
+El teorema de la estructura vale con **cualquier** solución particular: si $\mathbf{q}$ es
+solución, las soluciones son $\mathbf{q}$ más las del sistema homogéneo. Los dos conjuntos son el
+mismo; cambia solo qué valores de $s$ y $t$ dan cada solución.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+¿Tiene cada sistema homogéneo $S\mathbf{x} = \mathbf{0}$ y $U\mathbf{x} = \mathbf{0}$ soluciones no
+triviales? Si las tiene, escríbelas todas.
+
+$$
+S = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}, \qquad
+U = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{pmatrix}.
+$$
+
+::: {.solucion}
+**Respuesta:** $S$: sí, $\mathbf{x} = x_3(1, -2, 1)$; $U$: no, solo la trivial.
+
+$$
+\left(\begin{array}{ccc|c} 1 & 2 & 3 & 0 \\ 4 & 5 & 6 & 0 \\ 7 & 8 & 9 & 0 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - 7F_1]{F_2 \to F_2 - 4F_1}
+\left(\begin{array}{ccc|c} 1 & 2 & 3 & 0 \\ 0 & -3 & -6 & 0 \\ 0 & -6 & -12 & 0 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & 3 & 0 \\ 0 & -3 & -6 & 0 \\ 0 & 0 & 0 & 0 \end{array}\right)
+$$
+
+La columna de $x_3$ no tiene pivote: hay soluciones no triviales. De la fila 2, $x_2 = -2x_3$; de
+la fila 1, $x_1 = -2x_2 - 3x_3 = 4x_3 - 3x_3 = x_3$. Con $x_3 = 1$:
+
+$$
+\begin{aligned}
+1 + 2(-2) + 3(1) &= 0
+\end{aligned}
+$$
+
+Para $U$, $F_3 \to F_3 - F_1$ y después $F_3 \to F_3 + F_2$ dejan la fila $(0, 0, 2 \mid 0)$. Las
+tres columnas de incógnita tienen pivote: no hay variables libres, y la única solución es la
+trivial. Las dos matrices son de $3 \times 3$; la forma no decide, deciden los pivotes.
+:::
+
+## Demostraciones
+
+#### Ejercicio 10 (Básico)
+
+Sea $A$ una matriz de $m \times n$ con $n > m$. Demuestra que $A\mathbf{x} = \mathbf{0}$ tiene una
+solución no trivial. En el recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+El sistema $A\mathbf{x} = \mathbf{0}$ es consistente porque
+
+- tiene más incógnitas que ecuaciones
+
+  Eso se usa más adelante, para encontrar una variable libre. Un sistema con más incógnitas que
+  ecuaciones puede ser inconsistente si no es homogéneo.
+- [$\mathbf{x} = \mathbf{0}$ cumple cada ecuación]{.correcta}
+- su forma escalonada no tiene filas de ceros
+
+  Puede tenerlas. Lo que importa es que la última columna es de ceros y nunca puede ser columna
+  pivote, porque $\mathbf{0}$ es solución.
+:::
+
+::: {.paso}
+Una forma escalonada de $A$ tiene a lo más $m$ pivotes porque
+
+- cada columna tiene a lo más un pivote
+
+  Es cierto, pero eso da a lo más $n$ pivotes, no $m$.
+- el sistema tiene $m$ incógnitas
+
+  Tiene $n$ incógnitas y $m$ ecuaciones.
+- [cada fila tiene a lo más un pivote]{.correcta}
+:::
+
+::: {.paso}
+Alguna columna de $A$ no tiene pivote porque
+
+- [hay $n$ columnas y a lo más $m < n$ pivotes]{.correcta}
+- alguna columna de $A$ es de ceros
+
+  No hace falta que haya una columna de ceros; basta contar.
+:::
+
+::: {.paso}
+Hay una solución no trivial porque
+
+- las variables libres valen 0
+
+  Con todas las libres en 0, la sustitución hacia atrás da $\mathbf{x} = \mathbf{0}$, la trivial.
+- [a esa variable libre se le puede dar el valor 1, y las básicas se despejan]{.correcta}
+- el sistema es inconsistente
+
+  Ya se vio en el primer paso que es consistente.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\mathbf{0}$ es solución, así que el sistema es consistente; hay a lo más $m < n$
+pivotes, así que alguna variable es libre; dándole el valor 1 se obtiene una solución distinta de
+$\mathbf{0}$.
+
+$\mathbf{x} = \mathbf{0}$ cumple cada ecuación, así que el sistema es consistente. En una forma
+escalonada, cada fila tiene a lo más un pivote, y hay $m$ filas: a lo más $m$ pivotes. Como
+$A$ tiene $n > m$ columnas, alguna no tiene pivote, y su variable es libre. Se le da el valor 1
+(y a las demás libres, si las hay, el valor 0), y la sustitución hacia atrás despeja las básicas.
+El resultado es una solución, y no es $\mathbf{0}$, porque una de sus componentes vale 1. $\square$
+:::
+
+#### Ejercicio 11 (Intermedio)
+
+Sean $\mathbf{x}$ y $\mathbf{y}$ dos soluciones de $A\mathbf{x} = \mathbf{b}$. **(a)** Demuestra
+que $\mathbf{x} - \mathbf{y}$ es solución de $A\mathbf{x} = \mathbf{0}$. **(b)** Demuestra que el
+punto medio $\frac{1}{2}(\mathbf{x} + \mathbf{y})$ es solución de $A\mathbf{x} = \mathbf{b}$.
+**(c)** ¿Es $\mathbf{x} + \mathbf{y}$ solución de $A\mathbf{x} = \mathbf{b}$? Pruébalo con las dos
+producciones del lunes de la panadería, $(3, 1, 2, 0)$ y $(2, 0, 2, 1)$.
+
+::: {.solucion}
+**Respuesta:** (a) y (b) sí, siempre; (c) no si $\mathbf{b} \neq \mathbf{0}$: en la panadería,
+$(5, 1, 4, 1)$ usa 18 kg de harina, no 9.
+
+**(a)** Por la linealidad del producto matriz-vector (L05),
+$A(\mathbf{x} - \mathbf{y}) = A\mathbf{x} - A\mathbf{y} = \mathbf{b} - \mathbf{b} = \mathbf{0}$.
+
+**(b)** Por la linealidad,
+$A\left(\frac{1}{2}\mathbf{x} + \frac{1}{2}\mathbf{y}\right) = \frac{1}{2}A\mathbf{x} + \frac{1}{2}A\mathbf{y} = \frac{1}{2}\mathbf{b} + \frac{1}{2}\mathbf{b} = \mathbf{b}$.
+En la panadería, el punto medio es $(2.5, 0.5, 2, 0.5)$: cumple las ecuaciones, aunque media tanda
+no se hornee.
+
+**(c)** $A(\mathbf{x} + \mathbf{y}) = \mathbf{b} + \mathbf{b} = 2\mathbf{b}$, que es $\mathbf{b}$
+solo si $\mathbf{b} = \mathbf{0}$. Con la panadería, $\mathbf{x} + \mathbf{y} = (5, 1, 4, 1)$, y en
+la harina:
+
+$$
+\begin{aligned}
+2(5) + 1(1) + 1(4) + 3(1) &= 18
+\end{aligned}
+$$
+
+el doble de los 9 kg del lunes. Las soluciones de un sistema homogéneo sí se pueden sumar; las de
+$A\mathbf{x} = \mathbf{b}$ no.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+**(a)** Demuestra que si $A\mathbf{x} = \mathbf{b}$ tiene dos soluciones distintas $\mathbf{x}$ y
+$\mathbf{y}$, entonces $\mathbf{x} + t(\mathbf{x} - \mathbf{y})$ es solución para todo número $t$, y
+que soluciones con $t$ distintos son distintas. **(b)** Concluye que un sistema lineal no puede
+tener exactamente dos soluciones. **(c)** Demuestra que si $A\mathbf{x} = \mathbf{b}$ es
+consistente, su solución es única si y solo si $A\mathbf{x} = \mathbf{0}$ solo tiene la solución
+trivial. Da un ejemplo que muestre por qué hace falta "consistente".
+
+::: {.solucion}
+**Respuesta:** (a) $A(\mathbf{x} + t(\mathbf{x} - \mathbf{y})) = \mathbf{b} + t\,\mathbf{0} =
+\mathbf{b}$; (b) dos soluciones distintas dan infinitas; (c) una solución más una solución no
+trivial del homogéneo es otra solución, y dos soluciones distintas dan una no trivial del
+homogéneo; sin "consistente" falla, por ejemplo con $x = 1$, $x = 2$ (sin solución, y su
+homogéneo solo tiene la trivial).
+
+**(a)** Por el ejercicio 11(a), $A(\mathbf{x} - \mathbf{y}) = \mathbf{0}$. Por la linealidad,
+$A(\mathbf{x} + t(\mathbf{x} - \mathbf{y})) = A\mathbf{x} + t\,A(\mathbf{x} - \mathbf{y}) = \mathbf{b} + t\,\mathbf{0} = \mathbf{b}$.
+Si $t \neq s$, las soluciones $\mathbf{x} + t(\mathbf{x} - \mathbf{y})$ y
+$\mathbf{x} + s(\mathbf{x} - \mathbf{y})$ difieren en $(t - s)(\mathbf{x} - \mathbf{y})$, que no
+es $\mathbf{0}$ porque $t - s \neq 0$ y $\mathbf{x} \neq \mathbf{y}$.
+
+**(b)** Si hay dos soluciones distintas, (a) da una distinta por cada número $t$: infinitas. Por
+eso las opciones son ninguna, una o infinitas. En la panadería, con $\mathbf{x} = (3, 1, 2, 0)$ y
+$\mathbf{y} = (2, 0, 2, 1)$, $\mathbf{x} - \mathbf{y} = (1, 1, 0, -1)$: es $-\mathbf{v}$, el vector
+de la página de conceptos.
+
+**(c)** Sea $\mathbf{p}$ una solución de $A\mathbf{x} = \mathbf{b}$. Si $A\mathbf{h} = \mathbf{0}$
+con $\mathbf{h} \neq \mathbf{0}$, por la linealidad $A(\mathbf{p} + \mathbf{h}) = \mathbf{b} +
+\mathbf{0} = \mathbf{b}$, y $\mathbf{p} + \mathbf{h} \neq \mathbf{p}$: la solución no es única. Al
+revés, si $\mathbf{x} \neq \mathbf{y}$ son dos soluciones, $\mathbf{x} - \mathbf{y} \neq \mathbf{0}$
+y $A(\mathbf{x} - \mathbf{y}) = \mathbf{0}$ por el ejercicio 11(a): el homogéneo tiene una solución
+no trivial. Sin "consistente" falla: hace falta un sistema sin solución cuyo homogéneo solo tenga
+la trivial. El sistema $x = 1$, $x = 2$ (una incógnita, dos ecuaciones) no tiene solución, así que
+su solución no es única; su homogéneo, $x = 0$, $x = 0$, solo tiene $x = 0$. Sirve cualquier
+sistema inconsistente con un pivote en cada columna de $A$. Un sistema como $x - y = 1$,
+$2x - 2y = 3$ no sirve: no tiene solución, pero su homogéneo tampoco solo tiene la trivial, y los
+dos lados del "si y solo si" son falsos a la vez.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Para cada caso, di cuáles de "ninguna", "una" e "infinitas" son posibles para $A\mathbf{x} =
+\mathbf{b}$ (según $\mathbf{b}$), y por qué. El número de pivotes es el de una forma escalonada de
+$A$.
+
+**(a)** $A$ de $3 \times 5$ con 3 pivotes. **(b)** $A$ de $3 \times 5$ con 2 pivotes. **(c)** $A$
+de $5 \times 3$ con 3 pivotes. **(d)** $A$ de $4 \times 4$ con 4 pivotes. **(e)** $A$ de
+$4 \times 4$ con 3 pivotes.
+
+::: {.solucion title="Pista"}
+Haz dos preguntas por separado: ¿hay un pivote en cada fila de $A$?, ¿y en cada columna? La
+primera decide si "ninguna" es posible; la segunda, si "infinitas" lo es.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) solo infinitas; (b) ninguna o infinitas; (c) ninguna o una; (d) solo una; y
+en (e), ninguna o infinitas.
+
+Dos preguntas, cada una con su conteo. ¿Hay un pivote en cada fila? Si sí, hay solución para todo
+$\mathbf{b}$; si no, hay algún $\mathbf{b}$ sin solución (sección 4). ¿Hay un pivote en cada
+columna de $A$? Si sí, no hay variables libres, y hay a lo más una solución; si no, cada sistema
+consistente tiene infinitas.
+
+| Caso | Pivote en cada fila | Pivote en cada columna | Posibles |
+|---|---|---|---|
+| (a) $3 \times 5$, 3 pivotes | sí | no (2 libres) | infinitas, para todo $\mathbf{b}$ |
+| (b) $3 \times 5$, 2 pivotes | no | no (3 libres) | ninguna o infinitas |
+| (c) $5 \times 3$, 3 pivotes | no | sí | ninguna o una |
+| (d) $4 \times 4$, 4 pivotes | sí | sí | una, para todo $\mathbf{b}$ |
+| (e) $4 \times 4$, 3 pivotes | no | no (1 libre) | ninguna o infinitas |
+
+En (c), los 342 pingüinos con una recta son un caso de la misma clase: más filas que columnas,
+con un pivote en cada columna. En (d) y (e), las dos matrices son cuadradas: lo que decide es el
+número de pivotes. La L08 vuelve sobre las matrices cuadradas con un pivote en cada fila y cada
+columna.
+:::
+
+## Más allá de la lección
+
+#### Ejercicio 14 (Intermedio)
+
+En la L06, la parábola $p(t) = c_0 + c_1t + c_2t^2$ que pasa por tres puntos salía de un sistema de
+$3 \times 3$. Sin resolver más de lo necesario, di cuántas parábolas pasan **(a)** por los dos
+puntos $(0, 1)$ y $(1, 3)$; **(b)** por los cuatro puntos $(0, 1)$, $(1, 3)$, $(2, 7)$ y $(3, 10)$;
+**(c)** por $(0, 1)$, $(1, 3)$, $(2, 7)$ y $(3, 13)$.
+
+::: {.solucion}
+**Respuesta:** (a) infinitas; (b) ninguna; (c) una, la que tiene los tres coeficientes iguales a 1.
+
+Cada punto $(t_i, y_i)$ da la ecuación $c_0 + c_1t_i + c_2t_i^2 = y_i$, con fila $(1, t_i, t_i^2
+\mid y_i)$.
+
+**(a)** Dos ecuaciones y tres incógnitas: nunca hay una sola solución.
+
+$$
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 1 & 1 & 1 & 3 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - F_1}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 1 & 2 \end{array}\right)
+$$
+
+Es consistente, con $c_2$ libre: $c_0 = 1$, $c_1 = 2 - c_2$. Infinitas parábolas, una por cada
+$c_2$; con $c_2 = 0$, la recta $1 + 2t$, y con $c_2 = 1$, la parábola $1 + t + t^2$.
+
+**(b)** Cuatro ecuaciones y tres incógnitas:
+
+$$
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 1 & 1 & 1 & 3 \\ 1 & 2 & 4 & 7 \\ 1 & 3 & 9 & 10 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - F_1,\ F_3 \to F_3 - F_1,\ F_4 \to F_4 - F_1}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 1 & 2 \\ 0 & 2 & 4 & 6 \\ 0 & 3 & 9 & 9 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_4 \to F_4 - 3F_2]{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & 2 & 2 \\ 0 & 0 & 6 & 3 \end{array}\right)
+\xrightarrow{F_4 \to F_4 - 3F_3}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & 2 & 2 \\ 0 & 0 & 0 & -3 \end{array}\right)
+$$
+
+La fila 4 dice $0 = -3$: ninguna parábola pasa por los cuatro.
+
+**(c)** Solo cambia el último lado derecho, y las mismas operaciones lo llevan a
+$13 - 1 - 3(2) - 3(2) = 0$. La fila 4 es de ceros, y las tres columnas tienen pivote: una sola
+parábola. De $2c_2 = 2$, $c_2 = 1$; luego $c_1 = 1$ y $c_0 = 1$. Comprobación en el cuarto punto:
+
+$$
+\begin{aligned}
+1 + 3 + 3^{2} &= 13
+\end{aligned}
+$$
+
+Con más ecuaciones que incógnitas puede haber una solución o ninguna: lo decide el lado derecho.
+:::
+
+#### Ejercicio 15 (Avanzado)
+
+Cuatro calles de un solo sentido rodean una manzana: la calle 1 va de la esquina A a la B, la 2 de
+la B a la C, la 3 de la C a la D, y la 4 de la D a la A. En cada esquina entran y salen autos por
+otras calles. Un conteo da, en autos por hora:
+
+| Esquina | Entran desde fuera | Salen hacia fuera |
+|---|---|---|
+| A | 400 | 250 |
+| B | 300 | 500 |
+| C | 200 | 100 |
+| D | 150 | 200 |
+
+En cada esquina, los autos que entran son los que salen. Sean $x_1, x_2, x_3, x_4$ los autos por
+hora en las calles 1 a 4. **(a)** Plantea el sistema (una ecuación por esquina) y resuélvelo.
+**(b)** ¿Determinan los conteos el tráfico en cada calle? **(c)** La ciudad quiere cerrar la calle
+4 por reparaciones, es decir, $x_4 = 0$. ¿Es posible, sin que ningún flujo sea negativo? ¿Y cerrar
+la calle 2? **(d)** ¿Cuál es el menor tráfico posible en la calle 4?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{x} = (150, -50, 50, 0) + x_4(1, 1, 1, 1)$; (b) no; (c) la calle 4 no
+se puede cerrar ($x_2$ sería $-50$); la 2 sí, con $\mathbf{x} = (200, 0, 100, 50)$; (d) 50 autos
+por hora.
+
+**(a)** En A entran 400 de fuera y $x_4$ por la calle 4, y salen 250 y $x_1$: $400 + x_4 = 250 +
+x_1$, es decir, $x_1 - x_4 = 150$. Igual en las otras: en B, $x_1 + 300 = x_2 + 500$; en C,
+$x_2 + 200 = x_3 + 100$; en D, $x_3 + 150 = x_4 + 200$.
+
+$$
+\left(\begin{array}{cccc|c} 1 & 0 & 0 & -1 & 150 \\ -1 & 1 & 0 & 0 & -200 \\ 0 & -1 & 1 & 0 & 100 \\ 0 & 0 & -1 & 1 & -50 \end{array}\right)
+\xrightarrow{F_2 \to F_2 + F_1}
+\left(\begin{array}{cccc|c} 1 & 0 & 0 & -1 & 150 \\ 0 & 1 & 0 & -1 & -50 \\ 0 & -1 & 1 & 0 & 100 \\ 0 & 0 & -1 & 1 & -50 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 + F_2}
+\left(\begin{array}{cccc|c} 1 & 0 & 0 & -1 & 150 \\ 0 & 1 & 0 & -1 & -50 \\ 0 & 0 & 1 & -1 & 50 \\ 0 & 0 & -1 & 1 & -50 \end{array}\right)
+\xrightarrow{F_4 \to F_4 + F_3}
+\left(\begin{array}{cccc|c} 1 & 0 & 0 & -1 & 150 \\ 0 & 1 & 0 & -1 & -50 \\ 0 & 0 & 1 & -1 & 50 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right)
+$$
+
+La fila 4 es de ceros (cada auto que entra a la manzana sale: la cuarta ecuación repite las otras
+tres), y $x_4$ es libre: $x_1 = 150 + x_4$, $x_2 = -50 + x_4$, $x_3 = 50 + x_4$.
+
+**(b)** No: hay una variable libre, e infinitas soluciones. Un auto más dando la vuelta completa a
+la manzana suma 1 a cada calle, $(1, 1, 1, 1)$, sin cambiar ningún conteo de las esquinas: es la
+solución del sistema homogéneo.
+
+**(c)** Con $x_4 = 0$ sale $x_2 = -50$: imposible, un flujo negativo iría contra el sentido de la
+calle. La calle 4 no se puede cerrar. La calle 2 sí: $x_2 = 0$ pide $x_4 = 50$, y entonces
+
+$$
+\begin{aligned}
+(150 + 50, -50 + 50, 50 + 50, 50) &= (200, 0, 100, 50)
+\end{aligned}
+$$
+
+sin flujos negativos. A primera vista las dos calles parecen iguales; la solución general dice que
+no.
+
+**(d)** Todas las componentes deben ser al menos 0. La más restrictiva es $x_2 = x_4 - 50 \geq 0$,
+así que $x_4 \geq 50$: por la calle 4 pasan al menos 50 autos por hora.
+:::
+
+#### Ejercicio 16 (Avanzado)
+
+Una computadora elimina en punto flotante. Con el reemplazo $F_2 \to F_2 - 0.1F_1$, el sistema
+**(a)** $x + y = 0.9$, $0.1x + 0.1y = 0.09$ queda con la fila $(0, 0 \mid -1.4 \times 10^{-17})$,
+y el sistema **(b)** $x + y = 0.9$, $0.1x + 0.1y = 0.0901$ queda con la fila
+$(0, 0 \mid 1.0 \times 10^{-4})$. La computadora concluye que los dos son inconsistentes. Decide,
+con aritmética exacta, si tiene razón en cada caso, y explica cómo podrías sospecharlo sin hacer
+la cuenta exacta.
+
+::: {.solucion}
+**Respuesta:** (a) no: el sistema tiene infinitas soluciones, y el último número de la fila es un
+cero redondeado; (b) sí: no tiene solución.
+
+**(a)** Con fracciones, $F_2 - \frac{1}{10}F_1$ deja como último número
+
+$$
+\begin{aligned}
+\frac{9}{100} - \frac{1}{10} \cdot \frac{9}{10} &= 0
+\end{aligned}
+$$
+
+La fila es $(0, 0 \mid 0)$: la segunda ecuación es la primera por $0.1$, y hay infinitas
+soluciones, $(0.9 - y, y)$. La computadora no guarda exactos $0.1$, $0.9$ ni $0.09$, y la resta
+deja un resto del tamaño del redondeo.
+
+**(b)** Con fracciones:
+
+$$
+\begin{aligned}
+\frac{901}{10000} - \frac{1}{10} \cdot \frac{9}{10} &= \frac{1}{10000}
+\end{aligned}
+$$
+
+La fila dice $0 = \frac{1}{10000}$: no hay solución. La computadora tiene razón.
+
+**Sin la cuenta exacta.** La computadora guarda unas 16 cifras significativas. Frente a números de
+tamaño $0.1$, un resto de $10^{-17}$ es del tamaño del redondeo, y no se puede distinguir de 0; uno
+de $10^{-4}$ está muy por encima, y es una diferencia real en los datos. Si los datos vienen de
+mediciones con cuatro cifras, también $10^{-4}$ podría ser ruido: decidir si un número es cero es
+un juicio sobre los datos, no solo una cuenta.
+:::
+
+## Casos especiales y errores comunes
+
+**Más ecuaciones que incógnitas, e infinitas soluciones.** El sistema $x + y = 2$, $2x + 2y = 4$,
+$3x + 3y = 6$ tiene tres ecuaciones y dos incógnitas, y aun así infinitas soluciones: las tres
+ecuaciones son la misma recta. Su forma escalonada reducida tiene un solo pivote, en la columna de
+$x$, y $y$ es libre: $(x, y) = (2, 0) + y(-1, 1)$. Contar ecuaciones e incógnitas no decide los
+casos; los pivotes sí.
+
+::: {.error-comun}
+El sistema $x + y = 4$, $x - y = 2$, $2x = 6$ termina, en forma escalonada reducida, con las filas
+$(1, 0 \mid 3)$, $(0, 1 \mid 1)$ y $(0, 0 \mid 0)$. Alguien ve la fila de ceros, concluye que hay
+infinitas soluciones, toma $x = 3$ y $y$ libre, y propone $(3, 2)$. En la primera ecuación:
+
+$$
+\begin{aligned}
+3 + 2 &= 4 && \text{Incorrecto: } (3, 2) \text{ no cumple la primera ecuación}
+\end{aligned}
+$$
+
+La fila de ceros dice $0 = 0$: solo indica que una ecuación sobraba. Las dos columnas de incógnita
+tienen pivote, y la solución es única: $(3, 1)$.
+:::
+
+::: {.error-comun}
+En la panadería, $(3, 1, 2, 0)$ y $(2, 0, 2, 1)$ son soluciones del lunes. Alguien las suma y
+espera otra solución, $(5, 1, 4, 1)$. En la harina:
+
+$$
+\begin{aligned}
+2(5) + 1(1) + 1(4) + 3(1) &= 9 && \text{Incorrecto: la suma usa 18 kg de harina, no 9}
+\end{aligned}
+$$
+
+$A(\mathbf{x} + \mathbf{y}) = 2\mathbf{b}$. La que es solución del sistema homogéneo es la
+diferencia, $(1, 1, 0, -1)$, y las soluciones de $A\mathbf{x} = \mathbf{b}$ son una de ellas más
+múltiplos de esa diferencia.
+:::
+
+::: {.error-comun}
+En el ejercicio 2, la fila $x_1 - 2x_3 = 4$ se despeja como $x_1 = 4 - 2x_3$. Con $x_3 = 1$ sale
+$x_1 = 2$, y la primera ecuación queda
+
+$$
+\begin{aligned}
+2 - 2(1) &= 4 && \text{Incorrecto: al despejar } x_1 \text{ se perdió el signo de } 2x_3
+\end{aligned}
+$$
+
+Al pasar $-2x_3$ al otro lado, cambia de signo: $x_1 = 4 + 2x_3$, y con $x_3 = 1$, $x_1 = 6$.
+Comprobar una solución con un valor de la variable libre distinto de 0 atrapa este error; con
+$x_3 = 0$, las dos versiones dan lo mismo.
+:::

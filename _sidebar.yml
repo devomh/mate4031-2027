@@ -30,7 +30,7 @@ website:
         href: u01_vectores/l04_exercises_centrado_covarianza.qmd
       - text: <span class="nav-lnum">L04 · </span>Lab
         href: u01_vectores/l04_lab_centrado_covarianza.md
-    - section: Unidad II — Matrices y sistemas de ecuaciones lineales (L05–L06)
+    - section: Unidad II — Matrices y sistemas de ecuaciones lineales (L05–L07)
       contents:
       - text: L05 · Matrices y sus productos
         href: u02_matrices_sistemas/l05_concept_matrices_productos.qmd
@@ -44,5 +44,11 @@ website:
         href: u02_matrices_sistemas/l06_exercises_eliminacion_gaussiana.qmd
       - text: <span class="nav-lnum">L06 · </span>Lab
         href: u02_matrices_sistemas/l06_lab_eliminacion_gaussiana.md
+      - text: L07 · Existencia y unicidad
+        href: u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd
+      - text: <span class="nav-lnum">L07 · </span>Ejercicios
+        href: u02_matrices_sistemas/l07_exercises_existencia_unicidad.qmd
+      - text: <span class="nav-lnum">L07 · </span>Lab
+        href: u02_matrices_sistemas/l07_lab_existencia_unicidad.md
     - text: Glosario
       href: glosario.qmd

@@ -1,0 +1,479 @@
+---
+title: "Existencia y unicidad de soluciones; sistemas homogéneos"
+unit: "II"
+lesson: 7
+type: concept
+tags: [sistemas de ecuaciones lineales, existencia, unicidad, variables libres, forma paramétrica vectorial, sistemas homogéneos, solución particular, numpy, sympy]
+difficulty: introductory
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Decidir**, a partir de una forma escalonada de $[A \mid \mathbf{b}]$, si un sistema tiene solución y si esa solución es única, nombrando las variables básicas y las libres. *(Aplicar)*
+- **Escribir** el conjunto solución de un sistema en forma paramétrica vectorial, $\mathbf{x} = \mathbf{p} + s\mathbf{v} + t\mathbf{w}$, para un sistema homogéneo y para uno con $\mathbf{b} \neq \mathbf{0}$, y **comprobarlo** sustituyendo. *(Aplicar)*
+- **Demostrar** que un sistema homogéneo con más incógnitas que ecuaciones tiene soluciones no triviales, que las soluciones de $A\mathbf{x} = \mathbf{b}$ son $\mathbf{p} + \mathbf{h}$ con $A\mathbf{h} = \mathbf{0}$, y que, si $A\mathbf{x} = \mathbf{b}$ tiene solución, esa solución es única exactamente cuando $A\mathbf{x} = \mathbf{0}$ solo tiene la trivial; y **decidir**, por la forma de la matriz y sus pivotes, qué casos son posibles. *(Analizar)*
+- **Evaluar** qué justifica un conjunto solución: qué afirmaciones sobre las incógnitas valen para todas las soluciones que el problema permite, y si una fila calculada en punto flotante, como $(0, 0 \mid 1.4 \times 10^{-17})$, es una contradicción o un cero redondeado. *(Evaluar)*
+
+> **Dónde encaja:** la L06 enseñó a resolver un sistema por eliminación, y al final mostró dos
+> sistemas que no terminaban en una sola solución. Esta lección responde las dos preguntas que
+> conviene hacer antes de resolver: ¿hay solución?, ¿es la única? La L08 sigue con la matriz
+> inversa, que reúne estas respuestas para las matrices cuadradas.
+
+> **Práctica:** [Lab — Existencia y unicidad](l07_lab_existencia_unicidad.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u02_matrices_sistemas/l07_lab_existencia_unicidad.ipynb) ·
+> [Ejercicios resueltos](l07_exercises_existencia_unicidad.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 4. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+En la L06, la panadería usó el lunes 9 kg de harina, 3.5 de azúcar y 4 de mantequilla, y la
+eliminación dijo cuántas tandas hizo de cada receta: 3 de pan, 1 de bizcocho y 2 de galletas. Ahora
+la panadería vende también una **caja surtida**: una tanda de pan y una de bizcocho, empacadas
+juntas. Con las mismas cantidades de ingredientes, hay dos producciones posibles:
+
+- 3 tandas de pan, 1 de bizcocho, 2 de galletas y ninguna caja, como en la L06;
+- 2 tandas de pan, ninguna de bizcocho suelto, 2 de galletas y 1 caja.
+
+Las dos usan exactamente 9 kg de harina, 3.5 de azúcar y 4 de mantequilla (sección 2). Los
+ingredientes ya no dicen qué se horneó.
+
+Antes de resolver un sistema conviene hacer dos preguntas: **¿tiene solución?** y **¿es la
+única?** Con datos, son dos preguntas sobre un modelo. ¿Puede el modelo ajustarse exactamente a
+los datos? En la L06, una recta pasaba exactamente por dos pingüinos; con los 342, no (sección 1).
+¿Determinan los datos los pesos? Con la caja surtida, los ingredientes no determinan las tandas.
+Esta lección responde las dos preguntas mirando la forma escalonada reducida.
+
+## 1. Ninguna, una o infinitas
+
+Tres sistemas de dos ecuaciones con dos incógnitas, todos con la ecuación $x + y = 2$:
+
+- con $x - y = 0$, las dos rectas se cortan en un punto, $(1, 1)$: **una** solución;
+- con $x + y = 3$, las rectas son paralelas: **ninguna** solución;
+- con $2x + 2y = 4$, las dos ecuaciones son la misma recta: **infinitas** soluciones, todos los
+  puntos de la recta.
+
+![Tres sistemas de $2 \times 2$: una, ninguna o infinitas soluciones.](assets/l07_tres_casos.svg){#fig-casos width="100%" fig-alt="Tres paneles con los ejes x y y. En el primero, la recta azul x + y = 2 y la naranja x - y = 0 se cortan en el punto gris (1, 1); el título dice Una solución. En el segundo, la recta azul x + y = 2 y la naranja x + y = 3 son paralelas; el título dice Ninguna solución. En el tercero, la recta naranja 2x + 2y = 4, ancha y clara, queda debajo de la azul x + y = 2: son la misma recta; el título dice Infinitas soluciones."}
+
+Dos rectas en el plano no tienen otra opción: se cortan en un punto, son paralelas o son la misma.
+Con más ecuaciones y más incógnitas no se puede dibujar, pero pasa lo mismo: un sistema lineal
+tiene **ninguna, una o infinitas** soluciones, nunca exactamente dos. La forma escalonada dice
+cuál de los tres casos es.
+
+Un sistema es **consistente** si tiene al menos una solución, e **inconsistente** si no tiene
+ninguna. En la forma escalonada, las columnas pivote separan las incógnitas en dos clases: las
+**variables básicas**, las de las columnas pivote, y las **variables libres**, las de las columnas
+sin pivote.
+
+En el tercer sistema, el reemplazo $F_2 \to F_2 - 2F_1$ da
+
+$$
+\left(\begin{array}{cc|c} 1 & 1 & 2 \\ 2 & 2 & 4 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right).
+$$
+
+La única columna pivote es la de $x$: $x$ es básica y $y$ es libre. La fila 1 dice $x = 2 - y$:
+$y$ puede tomar cualquier valor, y $x$ queda determinada por él. En el segundo sistema, el mismo
+reemplazo, $F_2 \to F_2 - F_1$, deja la fila $(0, 0 \mid 1)$.
+
+**Teorema (existencia y unicidad).** Sea una forma escalonada de la matriz aumentada
+$[A \mid \mathbf{b}]$.
+
+1. El sistema es consistente si y solo si la última columna **no** es columna pivote; es decir, si
+   ninguna fila tiene la forma $(0 \ \cdots \ 0 \mid c)$ con $c \neq 0$.
+2. Si es consistente, tiene **una sola** solución cuando no hay variables libres (cada columna de
+   $A$ es columna pivote), e **infinitas** cuando hay al menos una variable libre.
+
+*Por qué.* Las operaciones de fila no cambian el conjunto solución (L06), así que basta leer la
+forma escalonada. Una fila $(0 \ \cdots \ 0 \mid c)$ es la ecuación
+$0x_1 + \cdots + 0x_n = c$: si $c \neq 0$, ningún vector la cumple, y el sistema no tiene solución.
+Si no hay una fila así, cada fila que no es de ceros tiene su pivote en la columna de una variable
+básica. Se le da a cada variable libre un valor cualquiera, y la sustitución hacia atrás despeja
+las básicas, de la última fila a la primera: eso es una solución. Si hay una variable libre, cada
+valor distinto que se le dé produce una solución distinta, y hay infinitas. Si no hay ninguna, la
+sustitución hacia atrás da un solo valor a cada variable, y la solución es única. $\square$
+
+**Dos pingüinos por los que no pasa ninguna recta.** En la L06, la recta
+$\text{masa} = w_0 + w_1 \cdot \text{aleta}$ pasaba exactamente por los pingüinos 0 y 1. Los
+pingüinos 0 y 5 tienen la misma aleta, 181 mm, y pesan 3750 g y 3625 g. Sus ecuaciones son
+$w_0 + 181w_1 = 3750$ y $w_0 + 181w_1 = 3625$:
+
+$$
+\left(\begin{array}{cc|c} 1 & 181 & 3750 \\ 1 & 181 & 3625 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - F_1}
+\left(\begin{array}{cc|c} 1 & 181 & 3750 \\ 0 & 0 & -125 \end{array}\right).
+$$
+
+La fila 2 dice $0 = -125$: el sistema es inconsistente. Una recta da una sola masa para cada aleta,
+y estos dos pingüinos piden dos. En el laboratorio, siete pingüinos tienen esa aleta, y con los 342
+a la vez la forma escalonada reducida también tiene una fila $(0, 0 \mid 1)$: ninguna recta pasa
+por todos.
+
+## 2. Variables libres y forma paramétrica
+
+**La panadería con cajas surtidas.** Una tanda de cada producto usa, en kilogramos:
+
+| Producto | Harina | Azúcar | Mantequilla |
+|---|---|---|---|
+| Pan | 2 | 0.5 | 0.5 |
+| Bizcocho | 1 | 1 | 0.5 |
+| Galletas | 1 | 0.5 | 1 |
+| Caja surtida | 3 | 1.5 | 1 |
+
+La caja es una tanda de pan más una de bizcocho: su fila es la suma de esas dos. Con $t_1$, $t_2$,
+$t_3$ y $t_4$ tandas de pan, bizcocho, galletas y cajas, el lunes da tres ecuaciones con cuatro
+incógnitas. Como en la L06, se multiplican por 2 las ecuaciones del azúcar y de la mantequilla, y
+se hacen las mismas operaciones que allá; la columna nueva, la de las cajas, va con ellas:
+
+$$
+\left(\begin{array}{cccc|c} 2 & 1 & 1 & 3 & 9 \\ 1 & 2 & 1 & 3 & 7 \\ 1 & 1 & 2 & 2 & 8 \end{array}\right)
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{cccc|c} 1 & 2 & 1 & 3 & 7 \\ 2 & 1 & 1 & 3 & 9 \\ 1 & 1 & 2 & 2 & 8 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cccc|c} 1 & 2 & 1 & 3 & 7 \\ 0 & -3 & -1 & -3 & -5 \\ 0 & -1 & 1 & -1 & 1 \end{array}\right)
+\xrightarrow{F_2 \leftrightarrow F_3}
+\left(\begin{array}{cccc|c} 1 & 2 & 1 & 3 & 7 \\ 0 & -1 & 1 & -1 & 1 \\ 0 & -3 & -1 & -3 & -5 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 3F_2}
+\left(\begin{array}{cccc|c} 1 & 2 & 1 & 3 & 7 \\ 0 & -1 & 1 & -1 & 1 \\ 0 & 0 & -4 & 0 & -8 \end{array}\right)
+\xrightarrow[F_3 \to -\frac{1}{4}F_3]{F_2 \to -F_2}
+\left(\begin{array}{cccc|c} 1 & 2 & 1 & 3 & 7 \\ 0 & 1 & -1 & 1 & -1 \\ 0 & 0 & 1 & 0 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_1 \to F_1 - F_3]{F_2 \to F_2 + F_3}
+\left(\begin{array}{cccc|c} 1 & 2 & 0 & 3 & 5 \\ 0 & 1 & 0 & 1 & 1 \\ 0 & 0 & 1 & 0 & 2 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\left(\begin{array}{cccc|c} 1 & 0 & 0 & 1 & 3 \\ 0 & 1 & 0 & 1 & 1 \\ 0 & 0 & 1 & 0 & 2 \end{array}\right)
+$$
+
+La última columna no es columna pivote: el sistema es consistente. Las columnas pivote son las de
+$t_1$, $t_2$ y $t_3$ (básicas), y la de $t_4$ no tiene pivote: $t_4$ es libre. Por el teorema, hay
+infinitas soluciones. Cada fila despeja una variable básica en términos de la libre:
+
+$$
+\begin{aligned}
+t_1 &= 3 - t_4 \\
+t_2 &= 1 - t_4 \\
+t_3 &= 2
+\end{aligned}
+$$
+
+Esa es la **solución general**: da todas las soluciones, una por cada valor de $t_4$. Escrita como
+vectores, separa la parte que no depende de $t_4$ de la que sí:
+
+$$
+\mathbf{t} = \begin{pmatrix} 3 - t_4 \\ 1 - t_4 \\ 2 \\ t_4 \end{pmatrix}
+= \begin{pmatrix} 3 \\ 1 \\ 2 \\ 0 \end{pmatrix} + t_4 \begin{pmatrix} -1 \\ -1 \\ 0 \\ 1 \end{pmatrix}.
+$$
+
+Es la **forma paramétrica vectorial** del conjunto solución, $\mathbf{t} = \mathbf{p} + t_4\mathbf{v}$,
+con $\mathbf{p} = (3, 1, 2, 0)$ y $\mathbf{v} = (-1, -1, 0, 1)$.
+
+**Comprobación.** Con $t_4 = 1$, $\mathbf{t} = (2, 0, 2, 1)$. En la harina, la primera ecuación:
+
+$$
+\begin{aligned}
+2(2) + 0(1) + 2(1) + 1(3) &= 9
+\end{aligned}
+$$
+
+y lo mismo en el azúcar, $2(0.5) + 0 + 2(0.5) + 1(1.5) = 3.5$, y en la mantequilla,
+$2(0.5) + 0 + 2(1) + 1(1) = 4$.
+
+**Lo que dicen los ingredientes, y lo que no.** Para el álgebra, cada número $t_4$ da una
+solución: con $t_4 = 2$ saldría $(1, -1, 2, 2)$, que cumple las tres ecuaciones. Pero una tanda
+negativa no se hornea, y media caja no se vende. Las tandas son números enteros que no son
+negativos, así que $1 - t_4 \geq 0$ y $t_4 \geq 0$: $t_4$ es 0 o 1. Quedan las dos producciones de
+la introducción, $(3, 1, 2, 0)$ y $(2, 0, 2, 1)$. ¿Qué afirmaciones están justificadas? Las que
+valen para **las dos**:
+
+- se hicieron 2 tandas de galletas ($t_3 = 2$ en toda solución);
+- en total salieron 3 tandas de pan, sueltas o en cajas ($t_1 + t_4 = 3$, la primera fila), y 1 de
+  bizcocho ($t_2 + t_4 = 1$);
+- pero los ingredientes no dicen si se vendieron cajas: "no se hicieron cajas" vale para una
+  producción y no para la otra. Para decidirlo hace falta otro dato, por ejemplo cuántas cajas se
+  empacaron.
+
+**Dos variables libres.** Hay un vector por cada variable libre. Si la forma escalonada reducida
+de un sistema con cuatro incógnitas es
+
+$$
+\left(\begin{array}{cccc|c} 1 & 0 & 4 & -1 & 1 \\ 0 & 1 & -2 & 3 & 5 \end{array}\right),
+$$
+
+$x_3$ y $x_4$ son libres, $x_1 = 1 - 4x_3 + x_4$ y $x_2 = 5 + 2x_3 - 3x_4$:
+
+$$
+\mathbf{x} = \begin{pmatrix} 1 - 4x_3 + x_4 \\ 5 + 2x_3 - 3x_4 \\ x_3 \\ x_4 \end{pmatrix}
+= \begin{pmatrix} 1 \\ 5 \\ 0 \\ 0 \end{pmatrix} + x_3 \begin{pmatrix} -4 \\ 2 \\ 1 \\ 0 \end{pmatrix}
++ x_4 \begin{pmatrix} 1 \\ -3 \\ 0 \\ 1 \end{pmatrix}.
+$$
+
+Los parámetros son las dos variables libres. Cada vector tiene un 1 en la posición de su variable
+libre y un 0 en la de la otra: así se lee de qué variable viene cada uno.
+
+## 3. Sistemas homogéneos
+
+Un sistema es **homogéneo** si su lado derecho es cero: $A\mathbf{x} = \mathbf{0}$. Siempre es
+consistente, porque $\mathbf{x} = \mathbf{0}$ cumple cada ecuación. Esa es la **solución
+trivial**; cualquier otra es una **solución no trivial**. Por el teorema de la sección 1, como el
+sistema es consistente, tiene soluciones no triviales **si y solo si** tiene una variable libre.
+
+En la panadería, el sistema homogéneo pregunta qué cambios en la producción no cambian los
+ingredientes. Su matriz de coeficientes es la misma, y las mismas operaciones dan la misma parte
+izquierda, con ceros a la derecha: $t_1 = -t_4$, $t_2 = -t_4$, $t_3 = 0$. Sus soluciones son
+$\mathbf{h} = t_4(-1, -1, 0, 1)$: una caja más, y una tanda de pan suelto y una de bizcocho suelto
+menos. Es el vector $\mathbf{v}$ de la sección 2.
+
+No es casualidad. Las soluciones de la panadería son $\mathbf{p}$ más los múltiplos de un vector
+que resuelve el sistema homogéneo.
+
+**Teorema (estructura de las soluciones).** Si $\mathbf{p}$ es una solución de $A\mathbf{x} =
+\mathbf{b}$, entonces las soluciones de $A\mathbf{x} = \mathbf{b}$ son exactamente los vectores
+$\mathbf{p} + \mathbf{h}$ con $A\mathbf{h} = \mathbf{0}$.
+
+*Demostración.* Hay que ver dos cosas.
+
+- **Cada $\mathbf{p} + \mathbf{h}$ es solución.** Si $A\mathbf{h} = \mathbf{0}$, por la
+  linealidad del producto matriz-vector (L05),
+  $A(\mathbf{p} + \mathbf{h}) = A\mathbf{p} + A\mathbf{h} = \mathbf{b} + \mathbf{0} = \mathbf{b}$.
+- **Cada solución es de esa forma.** Si $A\mathbf{x} = \mathbf{b}$, sea
+  $\mathbf{h} = \mathbf{x} - \mathbf{p}$. Por la linealidad,
+  $A\mathbf{h} = A\mathbf{x} - A\mathbf{p} = \mathbf{b} - \mathbf{b} = \mathbf{0}$, y
+  $\mathbf{x} = \mathbf{p} + \mathbf{h}$. $\square$
+
+La solución $\mathbf{p}$ se llama una **solución particular**: cualquier solución sirve. Con
+$\mathbf{p} = (2, 0, 2, 1)$ se obtiene el mismo conjunto, $(2, 0, 2, 1) + s(-1, -1, 0, 1)$, con
+$s = t_4 - 1$.
+
+En el plano se ve. Las soluciones de $x + 2y = 0$ son $y(-2, 1)$: una recta que pasa por el
+origen. Las de $x + 2y = 4$ son $(4, 0) + y(-2, 1)$: la misma recta, trasladada por la solución
+particular $\mathbf{p} = (4, 0)$.
+
+![Las soluciones de $A\mathbf{x} = \mathbf{b}$ son las de $A\mathbf{x} = \mathbf{0}$, trasladadas por $\mathbf{p}$.](assets/l07_estructura.svg){#fig-estructura width="80%" fig-alt="Ejes x y y. Una recta azul, x + 2y = 0, pasa por el origen. Una recta naranja paralela, x + 2y = 4, pasa por el punto (4, 0). Una flecha gris va del origen a (4, 0) y se llama p. Una flecha verde v = (-2, 1) sale del origen a lo largo de la recta azul, y otra flecha verde igual sale de (4, 0) a lo largo de la recta naranja."}
+
+**Consecuencia.** Si $A\mathbf{x} = \mathbf{b}$ es consistente, su solución es única si y solo
+si $A\mathbf{x} = \mathbf{0}$ solo tiene la solución trivial.
+
+*Por qué.* Sea $\mathbf{p}$ una solución de $A\mathbf{x} = \mathbf{b}$. Si $A\mathbf{x} = \mathbf{0}$
+tiene una solución $\mathbf{h} \neq \mathbf{0}$, entonces $\mathbf{p} + \mathbf{h}$ es otra
+solución, distinta de $\mathbf{p}$. Al revés, si $\mathbf{x} \neq \mathbf{y}$ son dos soluciones de
+$A\mathbf{x} = \mathbf{b}$, su diferencia $\mathbf{x} - \mathbf{y}$ es una solución no trivial de
+$A\mathbf{x} = \mathbf{0}$, por el teorema. $\square$
+
+La hipótesis "consistente" hace falta. El sistema $x + y = 1$, $x - y = 1$, $x = 2$ no tiene
+solución: las dos primeras ecuaciones dan $(1, 0)$, y la tercera pide $x = 2$. Su solución no es
+única, porque no hay ninguna; pero su sistema homogéneo solo tiene la solución trivial, porque las
+dos columnas tienen pivote. Al revés, $x + y = 2$, $2x + 2y = c$ tiene infinitas soluciones con
+$c = 4$ y ninguna con $c = 5$, y las dos versiones tienen el mismo sistema homogéneo, con la
+variable libre $y$. El sistema homogéneo decide cuántas soluciones hay, si las hay; que las haya lo
+decide $\mathbf{b}$.
+
+## 4. Contar pivotes
+
+En una forma escalonada, cada pivote está en una fila distinta y en una columna distinta. Así que
+una matriz $A$ de $m \times n$ tiene a lo más $m$ pivotes (uno por fila) y a lo más $n$ (uno por
+columna). Contar basta para decir mucho.
+
+**Teorema.** Si un sistema homogéneo tiene más incógnitas que ecuaciones ($n > m$), tiene
+soluciones no triviales.
+
+*Demostración.* La forma escalonada de $A$ tiene a lo más $m$ pivotes, uno por fila, y $A$ tiene
+$n > m$ columnas. Entonces alguna columna no tiene pivote, y su variable es libre. El sistema
+homogéneo es consistente, así que tiene infinitas soluciones: dándole a esa variable libre el valor
+1 se obtiene una solución que no es $\mathbf{0}$. $\square$
+
+Para un sistema $A\mathbf{x} = \mathbf{b}$ con $n > m$ pasa algo parecido: hay una variable libre,
+así que **nunca** tiene exactamente una solución; tiene ninguna o infinitas. La panadería con cajas
+es de $3 \times 4$, y no puede determinar las tandas, con cualquier cantidad de ingredientes.
+
+**Un pivote en cada fila.** La otra pregunta es si un sistema tiene solución para **todo**
+lado derecho. Por columnas, $A\mathbf{x} = \mathbf{b}$ pregunta si $\mathbf{b}$ es una combinación
+de las columnas de $A$ (L06), y la pregunta es si **todo** $\mathbf{b}$ de $\mathbb{R}^m$ lo es.
+
+**Teorema.** $A\mathbf{x} = \mathbf{b}$ es consistente para todo $\mathbf{b}$ de $\mathbb{R}^m$ si y
+solo si una forma escalonada de $A$ tiene un pivote en cada fila.
+
+*Por qué.* Si cada fila de la forma escalonada $U$ de $A$ tiene un pivote, al eliminar en
+$[A \mid \mathbf{b}]$ cada fila de la matriz aumentada tiene su pivote en la parte de $A$, y la
+última columna nunca es columna pivote: hay solución, sea cual sea $\mathbf{b}$. Si, en cambio, la
+última fila de $U$ es de ceros, se toma la matriz aumentada $[U \mid \mathbf{e}_m]$, con
+$\mathbf{e}_m = (0, \ldots, 0, 1)$: su última fila dice $0 = 1$. Las operaciones de fila son
+reversibles (L06): deshaciéndolas, $[U \mid \mathbf{e}_m]$ vuelve a ser una matriz
+$[A \mid \mathbf{b}]$ para algún $\mathbf{b}$, con el mismo conjunto solución, que es vacío. Ese
+$\mathbf{b}$ no tiene solución. $\square$
+
+Dos ejemplos de esta lección:
+
+- **La panadería con cajas**, $3 \times 4$, tiene 3 pivotes: uno en cada fila. Cualquier vector de
+  ingredientes es alcanzable para el álgebra (quizás con tandas negativas), y como hay una variable
+  libre, siempre de infinitas maneras.
+- **Los 342 pingüinos**, $X = [\mathbf{1}\ \mathbf{a}]$ de $342 \times 2$, tienen a lo más 2
+  pivotes, y 342 filas: casi ninguna lista de masas se puede obtener exactamente con una recta. Hay
+  solución solo si las 342 masas están sobre una recta, y entonces es única, porque las dos
+  columnas tienen pivote.
+
+Más ecuaciones que incógnitas no quiere decir que no haya solución: $x - y = 1$, $2x + y = 5$ y
+$x + 2y = 4$ son tres rectas que pasan por $(2, 1)$. Lo que dice la forma de la matriz es qué casos
+son **posibles**; cuál ocurre lo decide $\mathbf{b}$. Los sistemas de esta lección y de la L06:
+
+| Sistema | $A$ | Pivotes | Casos posibles |
+|---|---|---|---|
+| la panadería sin cajas (L06) | $3 \times 3$ | 3 | una, para todo $\mathbf{b}$ |
+| la panadería con cajas | $3 \times 4$ | 3 | infinitas, para todo $\mathbf{b}$ |
+| $x + y = 2$, $2x + 2y = c$ | $2 \times 2$ | 1 | ninguna o infinitas |
+| los 342 pingüinos | $342 \times 2$ | 2 | ninguna o una |
+
+Un pivote en cada fila quita "ninguna"; un pivote en cada columna quita "infinitas".
+
+## Para leer después
+
+**Los 342 pingüinos.** En el laboratorio, la matriz aumentada con una fila
+$(1, \text{aleta}, \text{masa})$ por pingüino se reduce con SymPy, en aritmética exacta: las tres
+columnas son columnas pivote, también la de las masas, y no hay solución. La causa más simple está
+a la vista: siete pingüinos tienen la aleta de 181 mm, con masas de 2850 g a 3750 g, y una recta
+solo puede pasar por uno de ellos. En la Unidad V se busca la recta que deja el menor error, sin
+pedir que pase por todos.
+
+**Pesos que los datos no determinan.** Si el modelo usa la aleta dos veces, en milímetros y en
+centímetros, $\text{masa} = w_0 + w_1 \cdot \text{aleta}_{\text{mm}} + w_2 \cdot \text{aleta}_{\text{cm}}$,
+la recta por los pingüinos 0 y 1 da dos ecuaciones con tres incógnitas. Su forma escalonada
+reducida es
+
+$$
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1940 \\ 0 & 1 & \frac{1}{10} & 10 \end{array}\right),
+$$
+
+con $w_2$ libre: $\mathbf{w} = (1940, 10, 0) + w_2(0, -0.1, 1)$. En el laboratorio, con
+$w_2 = 0$, $10$ y $100$, los pesos cambian y las predicciones no, en ninguno de los 342 pingüinos:
+el error medio es siempre 571.6 g, el de la recta de la L06. El vector $(0, -0.1, 1)$ resuelve el
+sistema homogéneo, porque $-0.1$ veces la aleta en milímetros más la aleta en centímetros es
+$\mathbf{0}$; sumarlo a $\mathbf{w}$ no cambia $X\mathbf{w}$. Los datos determinan las
+predicciones, pero no los pesos, y decir "cada milímetro de aleta añade 10 g" no tiene sentido: otro
+$\mathbf{w}$ igual de bueno dice 0 g. En la Unidad III esta situación tiene nombre.
+
+**¿Y la computadora?** `np.linalg.solve(A, b)` supone que $A$ es cuadrada y que hay una sola
+solución. No lo comprueba con fracciones: elimina en punto flotante.
+
+- Si la eliminación encuentra un pivote exactamente $0$, da un error, *Singular matrix* (matriz
+  singular). Es el mismo para $x + y = 2$, $2x + 2y = 4$ (infinitas soluciones) y para
+  $x + y = 2$, $2x + 2y = 5$ (ninguna): no dice cuál de los dos casos es.
+- Si el redondeo deja un número diminuto donde debía haber un $0$, lo toma por un pivote y devuelve
+  un vector, sin aviso. En $2x + 3y = 1$, $0.6x + 0.9y = 0.3$ (infinitas soluciones: la segunda
+  ecuación es la primera por $0.3$), el reemplazo $F_2 \to F_2 - 0.3F_1$ deja
+  $1.1 \times 10^{-16}$ en la columna de $y$, un pivote falso, y `solve` devuelve $(0.5, 0)$, una
+  de las infinitas. Con $0.31$ en lugar de $0.3$ no hay solución, y `solve` devuelve un vector con
+  entradas de tamaño $10^{14}$ (laboratorio, paso 5).
+- Con la panadería con cajas, que es de $3 \times 4$, ni lo intenta: la matriz no es cuadrada.
+
+Que `solve` devuelva un vector no prueba que el sistema tenga una sola solución. El residuo
+$\mathbf{b} - A\mathbf{x}$ de la L06 dice si el vector resuelve el sistema, y la forma escalonada
+reducida con fracciones dice cuántas soluciones hay.
+
+El redondeo complica las cosas. El sistema $x + y = 0.7$, $0.1x + 0.1y = 0.07$ tiene infinitas
+soluciones: la segunda ecuación es la primera por $0.1$. En punto flotante, $0.1$ y $0.07$ no se
+guardan exactos, y el reemplazo $F_2 \to F_2 - 0.1F_1$ deja la fila
+$(0, 0 \mid 1.4 \times 10^{-17})$ (laboratorio, paso 5). Leída al pie de la letra, dice
+$0 = 1.4 \times 10^{-17}$, una contradicción. Pero $10^{-17}$ es del tamaño del redondeo (la
+computadora guarda unas 16 cifras), frente a números del sistema de tamaño $0.1$: es un cero
+redondeado. Al revés, el redondeo puede fingir un pivote, como en el ejemplo de `solve`. Cuando los datos son exactos, la forma escalonada reducida con fracciones
+(SymPy) decide. Cuando son medidas, decidir si un número es cero es un juicio que vuelve en las
+Unidades V y VII.
+
+**Sistemas con SymPy y NumPy.**
+
+- `M.rref()[1]` es la lista de las columnas pivote, contadas desde 0. Si `M` es la matriz aumentada
+  de un sistema con $n$ incógnitas, el sistema es inconsistente si $n$ está en esa lista, y tiene
+  una sola solución si la lista tiene $n$ elementos y $n$ no está en ella. El laboratorio lo
+  empaca en la función `clasificar`.
+- `C.nullspace()` da un vector por cada variable libre del sistema homogéneo $C\mathbf{x} =
+  \mathbf{0}$; sus combinaciones son todas las soluciones.
+- `sp.Rational(7, 10)` es la fracción exacta $\frac{7}{10}$; con ella, SymPy no redondea.
+- `try` y `except np.linalg.LinAlgError` atrapan el error de `np.linalg.solve`, para que el
+  programa siga.
+
+## Errores comunes
+
+- **Creer que una fila de ceros da infinitas soluciones.** La fila $(0, 0 \mid 0)$ dice $0 = 0$ y no
+  aporta nada; lo que da infinitas soluciones es una columna de $A$ sin pivote. El sistema
+  $x + y = 4$, $x - y = 2$, $2x = 6$ termina con una fila de ceros y tiene una sola solución,
+  $(3, 1)$.
+- **Creer que más ecuaciones que incógnitas no tiene solución.** Puede tener una (las tres rectas
+  por $(2, 1)$ de la sección 4), ninguna o infinitas (si las ecuaciones repiten la misma recta);
+  deciden los pivotes y $\mathbf{b}$.
+- **Darle el valor 0 a la variable libre y quedarse con esa solución.** Da una solución, $\mathbf{p}$,
+  no todas. La solución general tiene la variable libre como parámetro.
+- **Sumar dos soluciones de $A\mathbf{x} = \mathbf{b}$.** $A(\mathbf{x} + \mathbf{y}) = 2\mathbf{b}$:
+  la suma no es solución, salvo si $\mathbf{b} = \mathbf{0}$. Lo que sí es solución del sistema
+  homogéneo es la **diferencia**.
+- **Ver una columna sin pivote y concluir que hay infinitas soluciones.** Primero se busca la fila
+  $(0 \ \cdots \ 0 \mid c)$ con $c \neq 0$: si está, no hay ninguna, aunque haya columnas sin pivote.
+- **Leer "Singular matrix" como "no hay solución".** El mensaje sale igual si hay infinitas.
+- **Creer que si `solve` devolvió un vector, es la solución.** Con un pivote falso devuelve una de
+  infinitas, o un vector que no resuelve nada; el residuo y la forma reducida exacta deciden.
+- **Tomar un cero redondeado por una contradicción**, o por un pivote. Un número de tamaño
+  $10^{-16}$, frente a números de tamaño 1, es del tamaño del redondeo; con datos exactos, se
+  decide con fracciones.
+
+## Pregunta frecuente
+
+**Si hay infinitas soluciones, ¿no sirve cualquiera?** Para cumplir las ecuaciones, sí. Para
+interpretar las incógnitas, no. En la panadería, cualquier solución reproduce los ingredientes,
+pero una dice que no se vendieron cajas y otra que se vendió una. Con los pesos de los pingüinos,
+cualquier $\mathbf{w}$ de la recta de soluciones da las mismas predicciones, pero uno dice que la
+aleta en milímetros pesa 10 g por milímetro y otro que no pesa nada. Cuando hay infinitas
+soluciones, solo se puede afirmar lo que vale para todas.
+
+## Ejercicios
+
+- La [página de ejercicios](l07_exercises_existencia_unicidad.qmd) tiene formas escalonadas para
+  clasificar, soluciones generales (una con un modo guiado), sistemas con parámetros, sistemas
+  homogéneos, las demostraciones de la lección (una guiada), una red de tráfico y una computadora
+  que redondea.
+- En el [laboratorio](l07_lab_existencia_unicidad.md) usas la función `clasificar`, encuentras
+  todas las producciones de la panadería, calculas soluciones de sistemas homogéneos con SymPy,
+  compruebas que ninguna recta pasa por los 342 pingüinos y distingues ceros redondeados de
+  contradicciones.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| fila ${(0\,\cdots\,0 \mid c)}$, $c \neq 0$ | la ecuación $0 = c$: el sistema es inconsistente | `n in M.rref()[1]` (SymPy) |
+| columna sin pivote | una variable libre: si el sistema es consistente, infinitas soluciones | `n not in piv and len(piv) < n`, con `piv = M.rref()[1]` |
+| variables básicas y libres | las de las columnas pivote, y las de las demás | `M.rref()[1]` |
+| ${\mathbf{x} = \mathbf{p} + t\mathbf{v}}$ | la forma paramétrica vectorial: una solución particular más un vector por cada variable libre | |
+| ${A\mathbf{x} = \mathbf{0}}$ | un sistema homogéneo: siempre tiene la solución trivial $\mathbf{x} = \mathbf{0}$ | `C.nullspace()` (SymPy) |
+| ${\mathbf{p} + \mathbf{h}}$, ${A\mathbf{h} = \mathbf{0}}$ | todas las soluciones de $A\mathbf{x} = \mathbf{b}$ | |
+| $n > m$ | más incógnitas que ecuaciones: soluciones no triviales del homogéneo; nunca exactamente una solución | `A.shape` |
+| un pivote en cada fila | $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ | |
+| *Singular matrix* (el error) | el error de `solve` cuando un pivote sale exactamente 0: sin solución o con infinitas; sin error, el vector no prueba que haya una sola | `np.linalg.LinAlgError` |
+| fracciones exactas | deciden si una entrada es cero, sin redondeo | `sp.Rational(7, 10)` |
+
+## Ideas clave
+
+- En la forma escalonada de $[A \mid \mathbf{b}]$, una fila $(0 \ \cdots \ 0 \mid c)$ con $c \neq 0$ dice que no hay solución; si no hay una fila así, cada columna sin pivote da una variable libre e infinitas soluciones, y sin variables libres la solución es única.
+- Las soluciones de $A\mathbf{x} = \mathbf{b}$ son una solución particular $\mathbf{p}$ más las soluciones del sistema homogéneo $A\mathbf{x} = \mathbf{0}$, que se escriben con un vector por cada variable libre.
+- Con infinitas soluciones, los datos no determinan las incógnitas: una afirmación sobre ellas está justificada solo si vale para todas las soluciones que el problema permite.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 1.2
+  (el teorema de existencia y unicidad), 1.4 (un pivote en cada fila), 1.5 (conjuntos solución de
+  sistemas lineales) y 1.6 (aplicaciones, entre ellas el flujo en redes).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia
+  CC0.
+- **Documentación:** NumPy, `numpy.linalg.solve` y `numpy.linalg.LinAlgError`; SymPy,
+  `Matrix.rref` y `Matrix.nullspace`.

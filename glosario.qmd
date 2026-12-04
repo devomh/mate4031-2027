@@ -92,3 +92,12 @@ uno técnico propio, como *broadcasting*.
 | pivoteo parcial | partial pivoting | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
 | residuo | residual | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) | $\mathbf{b} - A\mathbf{x}$ |
 | punto flotante | floating point | [L06](u02_matrices_sistemas/l06_concept_eliminacion_gaussiana.qmd) |  |
+| consistente | consistent | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | Tiene al menos una solución |
+| inconsistente | inconsistent | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | No tiene solución; en la forma escalonada, una fila $(0 \ \cdots \ 0 \mid c)$ con $c \neq 0$ |
+| variable básica | basic variable | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | La de una columna pivote |
+| variable libre | free variable | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | La de una columna sin pivote; puede tomar cualquier valor |
+| solución general | general solution | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | Todas las soluciones, en términos de las variables libres |
+| forma paramétrica vectorial | parametric vector form | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | $\mathbf{x} = \mathbf{p} + s\mathbf{v} + t\mathbf{w}$ |
+| sistema homogéneo | homogeneous system | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | $A\mathbf{x} = \mathbf{0}$ |
+| solución trivial | trivial solution | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | $\mathbf{x} = \mathbf{0}$; las demás son no triviales |
+| solución particular | particular solution | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | Una solución $\mathbf{p}$ de $A\mathbf{x} = \mathbf{b}$; todas son $\mathbf{p} + \mathbf{h}$ con $A\mathbf{h} = \mathbf{0}$ |
