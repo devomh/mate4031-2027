@@ -101,3 +101,13 @@ uno técnico propio, como *broadcasting*.
 | sistema homogéneo | homogeneous system | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | $A\mathbf{x} = \mathbf{0}$ |
 | solución trivial | trivial solution | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | $\mathbf{x} = \mathbf{0}$; las demás son no triviales |
 | solución particular | particular solution | [L07](u02_matrices_sistemas/l07_concept_existencia_unicidad.qmd) | Una solución $\mathbf{p}$ de $A\mathbf{x} = \mathbf{b}$; todas son $\mathbf{p} + \mathbf{h}$ con $A\mathbf{h} = \mathbf{0}$ |
+| matriz inversa | inverse matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | $A^{-1}$, con $AA^{-1} = A^{-1}A = I$ |
+| matriz invertible | invertible matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Una matriz cuadrada que tiene inversa |
+| matriz singular | singular matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Una matriz cuadrada sin inversa |
+| matriz elemental | elementary matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Una operación elemental de fila hecha sobre $I$ |
+| teorema de la matriz invertible | invertible matrix theorem | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Para $A$ cuadrada, condiciones que son todas ciertas o todas falsas |
+| matriz triangular superior | upper triangular matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Ceros debajo de la diagonal |
+| matriz triangular inferior | lower triangular matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Ceros arriba de la diagonal |
+| factorización LU | LU factorization | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | $A = LU$, el registro de la eliminación |
+| sustitución hacia adelante | forward substitution | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Resolver $L\mathbf{y} = \mathbf{b}$ de arriba abajo |
+| matriz de permutación | permutation matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | $I$ con sus filas reordenadas; $PA = LU$ |

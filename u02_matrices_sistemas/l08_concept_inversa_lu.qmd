@@ -1,0 +1,727 @@
+---
+title: "La matriz inversa, las matrices elementales y la factorización LU"
+unit: "II"
+lesson: 8
+type: concept
+tags: [matriz inversa, matrices elementales, matrices invertibles, factorización LU, matrices triangulares, punto flotante, numpy, scipy, sympy]
+difficulty: introductory
+duration: "110 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** la inversa de una matriz de $2 \times 2$ con su fórmula y la de una de $3 \times 3$ reduciendo $[A \mid I]$, o mostrar que no existe; **usarla** para resolver $A\mathbf{x} = \mathbf{b}$ y **comprobar** que $AA^{-1} = I$. *(Aplicar)*
+- **Escribir** la matriz elemental de una operación de fila y la eliminación como un producto $E_k \cdots E_1 A = U$; **factorizar** $A = LU$ sin intercambios de filas, leyendo $L$ de los multiplicadores, y **resolver** $A\mathbf{x} = \mathbf{b}$ con $L\mathbf{y} = \mathbf{b}$ y $U\mathbf{x} = \mathbf{y}$. *(Aplicar)*
+- **Demostrar** las propiedades de la inversa (es única, $(AB)^{-1} = B^{-1}A^{-1}$, $(A^T)^{-1} = (A^{-1})^T$, se puede cancelar) y los pasos del teorema de la matriz invertible, y **decidir** con el teorema qué se sigue para una matriz cuadrada de una sola de sus condiciones. *(Analizar)*
+- **Evaluar** cuándo conviene calcular una inversa y cuándo resolver o factorizar (un $\mathbf{b}$, muchos, o las entradas de $A^{-1}$ como respuesta), y si se puede confiar en una inversa calculada. *(Evaluar)*
+
+> **Dónde encaja:** la L07 preguntó si un sistema tiene solución y si es la única. Para una matriz
+> cuadrada con un pivote en cada fila y en cada columna, las dos respuestas son "sí" para todo
+> $\mathbf{b}$. Esta lección estudia esas matrices, las **invertibles**, y cierra la Unidad II con
+> la forma en que la computadora resuelve de verdad: guardando la eliminación.
+
+> **Práctica:** [Lab — La inversa y la factorización LU](l08_lab_inversa_lu.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u02_matrices_sistemas/l08_lab_inversa_lu.ipynb) ·
+> [Ejercicios resueltos](l08_exercises_inversa_lu.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+La panadería de las lecciones anteriores hace pan, bizcocho y galletas, sin cajas surtidas. Cada
+día anota los ingredientes que usó, y cada día la eliminación de la L06 dice cuántas tandas hizo:
+
+| Día | Harina | Azúcar | Mantequilla | Tandas (pan, bizcocho, galletas) |
+|---|---|---|---|---|
+| lunes | 9 | 3.5 | 4 | $(3, 1, 2)$ |
+| martes | 4 | 2.5 | 1.5 | $(1, 2, 0)$ |
+| miércoles | 7 | 3.5 | 3 | $(2, 2, 1)$ |
+
+Las tres eliminaciones hacen exactamente las mismas operaciones de fila: lo único que cambia de un
+día a otro es la última columna, $\mathbf{b}$. ¿Se puede hacer la eliminación **una sola vez** y
+servir para todos los días? Hay dos maneras, y las dos están en esta lección. Una es la **matriz
+inversa** $A^{-1}$, que convierte los ingredientes de cualquier día en sus tandas,
+$\mathbf{t} = A^{-1}\mathbf{b}$. La otra es la **factorización LU**, un registro de la eliminación.
+La inversa, además, dice algo por sí misma: su primera columna dice cómo cambian las tandas si se
+usa un kilogramo más de harina y lo mismo de lo demás. Al final, la lección explica por qué los
+programas guardan el registro y casi nunca calculan la inversa.
+
+## 1. La matriz inversa
+
+Con números, $3x = 6$ se resuelve multiplicando por $\frac{1}{3}$, el inverso de $3$: $x = 2$. Con
+matrices, el papel del $1$ lo hace la identidad $I$, que cumple $AI = IA = A$ (L05).
+
+**Definición.** Una matriz cuadrada $A$ de $n \times n$ es **invertible** si existe una matriz $C$
+de $n \times n$ con
+
+$$
+AC = I \quad \text{y} \quad CA = I .
+$$
+
+Esa $C$ es la **inversa** de $A$ y se escribe $A^{-1}$. Una matriz cuadrada que no es invertible
+es **singular**: es la palabra del error *Singular matrix* de la L07.
+
+Como el producto de matrices no es conmutativo, la definición pide los dos órdenes. La inversa solo
+se define para matrices cuadradas.
+
+**Teorema.** Una matriz tiene a lo más una inversa.
+
+*Demostración.* Si $C$ y $D$ cumplen las dos igualdades, usando la asociatividad (L05),
+$C = CI = C(AD) = (CA)D = ID = D$. $\square$
+
+**Teorema.** Si $A$ es invertible, para todo $\mathbf{b}$ el sistema $A\mathbf{x} = \mathbf{b}$
+tiene exactamente una solución, $\mathbf{x} = A^{-1}\mathbf{b}$.
+
+*Demostración.* Es una solución: $A(A^{-1}\mathbf{b}) = (AA^{-1})\mathbf{b} = I\mathbf{b} =
+\mathbf{b}$. Es la única: si $A\mathbf{x} = \mathbf{b}$, multiplicando por $A^{-1}$ a la izquierda,
+$A^{-1}A\mathbf{x} = A^{-1}\mathbf{b}$, es decir, $\mathbf{x} = A^{-1}\mathbf{b}$. $\square$
+
+El orden importa: $A^{-1}\mathbf{b}$, con la inversa a la izquierda. El producto
+$\mathbf{b}A^{-1}$ ni siquiera está definido para un vector columna.
+
+**La fórmula para $2 \times 2$.** Para $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, el
+número $ad - bc$ decide todo.
+
+**Teorema.** Si $ad - bc \neq 0$, $A$ es invertible y
+
+$$
+A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}.
+$$
+
+Si $ad - bc = 0$, $A$ no es invertible.
+
+*Demostración.* Se multiplica: $\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$
+tiene filas $(ad - bc, \ -ab + ba) = (ad - bc, 0)$ y $(cd - dc, \ -cb + da) = (0, ad - bc)$: es
+$(ad - bc)I$. En el otro orden sale lo mismo. Si $ad - bc \neq 0$, dividir entre $ad - bc$ da $I$
+en los dos órdenes. Si $ad - bc = 0$, el producto es la matriz cero. Si $A$ tuviera inversa,
+multiplicando por ella a la izquierda, $\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ sería la
+matriz cero; entonces $a = b = c = d = 0$, y la matriz cero no es invertible, porque $0C = 0$ para
+toda $C$. $\square$
+
+El número $ad - bc$ es el **determinante** de $A$. La Unidad IV lo estudia para matrices de
+cualquier tamaño; aquí solo se usa en la fórmula.
+
+**Las notas de la L06.** El profesor publicó las notas de examen 83 y 72 de dos estudiantes con
+notas de salón y de hogar $(80, 90)$ y $(60, 100)$. Con
+
+$$
+A = \begin{pmatrix} 80 & 90 \\ 60 & 100 \end{pmatrix},
+$$
+
+$ad - bc = 80(100) - 90(60) = 2600$, y
+
+$$
+A^{-1} = \frac{1}{2600}\begin{pmatrix} 100 & -90 \\ -60 & 80 \end{pmatrix}.
+$$
+
+Se comprueba multiplicando:
+
+$$
+\begin{pmatrix} 80 & 90 \\ 60 & 100 \end{pmatrix}
+\frac{1}{2600}\begin{pmatrix} 100 & -90 \\ -60 & 80 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+$$
+
+Los pesos salen de un producto:
+
+$$
+\begin{aligned}
+\mathbf{w} &= \frac{1}{2600}(100(83) - 90(72), -60(83) + 80(72)) \\
+&= \frac{1}{2600}(1820, 780) \\
+&= (0.7, 0.3)
+\end{aligned}
+$$
+
+Es la respuesta de la L06: 70% el salón y 30% el hogar.
+
+**Dos pingüinos.** En la L06, la recta $\text{masa} = w_0 + w_1 \cdot \text{aleta}$ que pasa por
+los pingüinos 0 y 1, con aletas de 181 y 186 mm y masas de 3750 y 3800 g, resolvía
+$X\mathbf{w} = \mathbf{y}$ con
+
+$$
+X = \begin{pmatrix} 1 & 181 \\ 1 & 186 \end{pmatrix}, \qquad
+X^{-1} = \frac{1}{5}\begin{pmatrix} 186 & -181 \\ -1 & 1 \end{pmatrix},
+$$
+
+porque $ad - bc = 186 - 181 = 5$. Entonces
+
+$$
+\begin{aligned}
+\mathbf{w} &= \frac{1}{5}(186(3750) - 181(3800), -3750 + 3800) \\
+&= \frac{1}{5}(9700, 50) \\
+&= (1940, 10)
+\end{aligned}
+$$
+
+la recta $1940 + 10 \cdot \text{aleta}$ de la L06. La segunda fila de $X^{-1}$ dice algo que ya se
+sabía: la pendiente es la diferencia de las masas entre la diferencia de las aletas, 5 mm. Con
+$X^{-1}$ a mano, la recta por esas dos aletas sale con un producto para cualquier par de masas.
+
+**Una matriz singular.** En la L07, $x + y = 2$ y $2x + 2y = 4$ eran la misma recta. Su matriz
+$\begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$ tiene $ad - bc = 2 - 2 = 0$: no es invertible. Se ve
+también sin la fórmula: en cualquier producto $AC$, la segunda fila es el doble de la primera, y la
+de $I$ no lo es.
+
+**Propiedades.** Si $A$ y $B$ son invertibles, de $n \times n$:
+
+1. $A^{-1}$ es invertible, y $(A^{-1})^{-1} = A$;
+2. $AB$ es invertible, y $(AB)^{-1} = B^{-1}A^{-1}$;
+3. $A^T$ es invertible, y $(A^T)^{-1} = (A^{-1})^T$.
+
+*Demostración.* (1) Las igualdades $AA^{-1} = I$ y $A^{-1}A = I$ dicen también que $A$ es la
+inversa de $A^{-1}$. (2) Por la asociatividad,
+$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AIA^{-1} = AA^{-1} = I$, y en el otro orden,
+$(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}B = I$. (3) Con $(AB)^T = B^TA^T$ (L05),
+$A^T(A^{-1})^T = (A^{-1}A)^T = I^T = I$, y $(A^{-1})^TA^T = (AA^{-1})^T = I$. $\square$
+
+En (2) el orden se invierte, como con la transpuesta: para deshacer "primero $B$, después $A$" se
+deshace primero $A$. Al vestirse, uno se pone las medias y después los zapatos; al desvestirse, se
+quita primero los zapatos.
+
+**Cancelar.** En la L05, $AB = 0$ con $A \neq 0$ y $B \neq 0$, así que de $AB = AC$ no se podía
+concluir $B = C$. Con $A$ invertible sí se puede: multiplicando $AB = AC$ por $A^{-1}$ a la
+izquierda, $B = C$. La matriz de la L05 era $A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, con
+$ad - bc = 0$: no es invertible, y por eso la cancelación falló.
+
+## 2. Matrices elementales
+
+**El producto por filas.** La L05 leyó $AB$ entrada por entrada (fila $i$ de $A$ por columna $j$ de
+$B$) y columna por columna ($A\mathbf{b}_j$). Hay una tercera lectura: fijando la fila $i$, sus
+entradas son la fila $i$ de $A$ por cada columna de $B$, así que
+
+$$
+\text{fila } i \text{ de } AB = (\text{fila } i \text{ de } A)\, B .
+$$
+
+Y un vector fila por $B$ es una combinación de las filas de $B$: $(a_{i1}, \ldots, a_{in})B =
+a_{i1}(\text{fila 1 de } B) + \cdots + a_{in}(\text{fila } n \text{ de } B)$, porque su entrada
+$j$ es $a_{i1}b_{1j} + \cdots + a_{in}b_{nj}$ en los dos lados. Multiplicar por la izquierda
+**combina filas**.
+
+**Definición.** Una **matriz elemental** es la que resulta de hacer **una** operación elemental de
+fila sobre la identidad.
+
+Con
+
+$$
+A = \begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix},
+$$
+
+la operación $F_2 \to F_2 - 2F_1$ sobre $I$ da $E_1$, y $E_1A$ es $A$ con esa misma operación:
+
+$$
+E_1A =
+\begin{pmatrix} 1 & 0 & 0 \\ -2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ -2 & 8 & 11 \end{pmatrix}.
+$$
+
+Por filas se ve por qué: la fila 2 de $E_1$ es $(-2, 1, 0)$, y la fila 2 de $E_1A$ es $-2$ veces la
+fila 1 de $A$ más su fila 2. Las filas 1 y 3 de $E_1$ son las de $I$, y copian las de $A$. Lo mismo
+pasa con cualquier operación: **si $E$ resulta de una operación de fila sobre $I$, entonces $EA$ es
+el resultado de esa operación sobre $A$**. Un intercambio de filas de $I$ da, por ejemplo,
+
+$$
+\begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix}
+= \begin{pmatrix} 4 & 5 & 0 \\ 2 & 1 & -1 \\ -2 & 8 & 11 \end{pmatrix},
+$$
+
+y un escalamiento, $F_2 \to 3F_2$, multiplica la fila 2 por 3:
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 & -1 \\ 12 & 15 & 0 \\ -2 & 8 & 11 \end{pmatrix}.
+$$
+
+**Las inversas.** Cada operación elemental se deshace con otra del mismo tipo (L06): $F_2 \to F_2 -
+2F_1$ con $F_2 \to F_2 + 2F_1$; un intercambio, repitiéndolo; $F_i \to cF_i$ con $F_i \to
+\frac{1}{c}F_i$.
+
+**Teorema.** Toda matriz elemental $E$ es invertible, y $E^{-1}$ es la matriz elemental de la
+operación inversa.
+
+*Demostración.* Sea $E'$ la matriz elemental de la operación inversa. $E'E = E'(EI)$ es el
+resultado de hacer sobre $I$ la operación y después su inversa: es $I$. Igual, $EE' = I$. $\square$
+
+Por ejemplo,
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 & 0 \\ -2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+$$
+
+**La eliminación es un producto.** La eliminación de $A$ hasta una forma escalonada usa tres
+operaciones:
+
+$$
+\begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ 0 & 9 & 10 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 3F_2}
+\begin{pmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ 0 & 0 & 4 \end{pmatrix} = U .
+$$
+
+Con $E_1$ ($F_2 \to F_2 - 2F_1$), $E_2$ ($F_3 \to F_3 + F_1$) y $E_3$ ($F_3 \to F_3 - 3F_2$),
+cada operación es un producto por la izquierda, y toda la eliminación es
+
+$$
+E_3E_2E_1A = U .
+$$
+
+La primera operación queda a la derecha, junto a $A$, porque es la primera que se le hace.
+
+## 3. Calcular la inversa
+
+**Teorema.** Si una sucesión de operaciones de fila lleva $A$ a $I$, entonces $A$ es invertible, y
+la misma sucesión lleva $I$ a $A^{-1}$.
+
+*Demostración.* Sea $E = E_k \cdots E_1$ el producto de las matrices elementales de las
+operaciones, así que $EA = I$. Cada $E_i$ es invertible, y un producto de invertibles también
+(sección 1), así que $E$ es invertible. Multiplicando $EA = I$ por $E^{-1}$ a la izquierda,
+$A = E^{-1}$, que es invertible con inversa $E$: $A^{-1} = E$. Y las mismas operaciones hechas
+sobre $I$ dan $EI = E = A^{-1}$. $\square$
+
+**El método.** Se escribe $[A \mid I]$ y se reduce. Si la parte izquierda llega a $I$, la derecha
+es $A^{-1}$. Si en la parte izquierda aparece una fila de ceros, $A$ no es invertible (sección 4).
+
+**La panadería.** Cada columna de $A$ son los ingredientes de una tanda de un producto (L06):
+
+$$
+A = \begin{pmatrix} 2 & 1 & 1 \\ 0.5 & 1 & 0.5 \\ 0.5 & 0.5 & 1 \end{pmatrix},
+$$
+
+con filas harina, azúcar y mantequilla, y columnas pan, bizcocho y galletas. Se reduce $[A \mid I]$
+con las operaciones de la L06; primero se duplican las filas 2 y 3, para quitar los decimales:
+
+$$
+\left(\begin{array}{ccc|ccc} 2 & 1 & 1 & 1 & 0 & 0 \\ 0.5 & 1 & 0.5 & 0 & 1 & 0 \\ 0.5 & 0.5 & 1 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow[F_3 \to 2F_3]{F_2 \to 2F_2}
+\left(\begin{array}{ccc|ccc} 2 & 1 & 1 & 1 & 0 & 0 \\ 1 & 2 & 1 & 0 & 2 & 0 \\ 1 & 1 & 2 & 0 & 0 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 2 & 0 \\ 2 & 1 & 1 & 1 & 0 & 0 \\ 1 & 1 & 2 & 0 & 0 & 2 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 2 & 0 \\ 0 & -3 & -1 & 1 & -4 & 0 \\ 0 & -1 & 1 & 0 & -2 & 2 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_2 \leftrightarrow F_3}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 2 & 0 \\ 0 & -1 & 1 & 0 & -2 & 2 \\ 0 & -3 & -1 & 1 & -4 & 0 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 3F_2}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 2 & 0 \\ 0 & -1 & 1 & 0 & -2 & 2 \\ 0 & 0 & -4 & 1 & 2 & -6 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_3 \to -0.25F_3]{F_2 \to -F_2}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 2 & 0 \\ 0 & 1 & -1 & 0 & 2 & -2 \\ 0 & 0 & 1 & -0.25 & -0.5 & 1.5 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_1 \to F_1 - F_3]{F_2 \to F_2 + F_3}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 0 & 0.25 & 2.5 & -1.5 \\ 0 & 1 & 0 & -0.25 & 1.5 & -0.5 \\ 0 & 0 & 1 & -0.25 & -0.5 & 1.5 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 0.75 & -0.5 & -0.5 \\ 0 & 1 & 0 & -0.25 & 1.5 & -0.5 \\ 0 & 0 & 1 & -0.25 & -0.5 & 1.5 \end{array}\right)
+$$
+
+La parte izquierda llegó a $I$, así que
+
+$$
+A^{-1} = \begin{pmatrix} 0.75 & -0.5 & -0.5 \\ -0.25 & 1.5 & -0.5 \\ -0.25 & -0.5 & 1.5 \end{pmatrix}.
+$$
+
+La comprobación es un producto:
+
+$$
+\begin{pmatrix} 2 & 1 & 1 \\ 0.5 & 1 & 0.5 \\ 0.5 & 0.5 & 1 \end{pmatrix}
+\begin{pmatrix} 0.75 & -0.5 & -0.5 \\ -0.25 & 1.5 & -0.5 \\ -0.25 & -0.5 & 1.5 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+$$
+
+**Todos los días a la vez.** Por la lectura por columnas de la L05, $A^{-1}B$ tiene por columnas
+$A^{-1}\mathbf{b}_j$. Con los ingredientes de los tres días como columnas de $B$:
+
+$$
+\begin{pmatrix} 0.75 & -0.5 & -0.5 \\ -0.25 & 1.5 & -0.5 \\ -0.25 & -0.5 & 1.5 \end{pmatrix}
+\begin{pmatrix} 9 & 4 & 7 \\ 3.5 & 2.5 & 3.5 \\ 4 & 1.5 & 3 \end{pmatrix}
+= \begin{pmatrix} 3 & 1 & 2 \\ 1 & 2 & 2 \\ 2 & 0 & 1 \end{pmatrix}.
+$$
+
+Cada columna son las tandas de un día: $(3, 1, 2)$ el lunes, $(1, 2, 0)$ el martes y $(2, 2, 1)$ el
+miércoles.
+
+**Lo que dicen las columnas de $A^{-1}$.** La columna 1 de $A^{-1}$ es $A^{-1}\mathbf{e}_1$: la
+solución de $A\mathbf{t} = (1, 0, 0)$. Por la linealidad (L05), si un día se usa un kilogramo más de
+harina y lo mismo de azúcar y mantequilla, las tandas cambian en $A^{-1}(\mathbf{b} +
+\mathbf{e}_1) - A^{-1}\mathbf{b} = A^{-1}\mathbf{e}_1 = (0.75, -0.25, -0.25)$: tres cuartos de
+tanda más de pan, y un cuarto de tanda menos de bizcocho y de galletas. Se comprueba con los
+ingredientes de esas tandas:
+
+$$
+\begin{aligned}
+0.75(2, 0.5, 0.5) - 0.25(1, 1, 0.5) - 0.25(1, 0.5, 1) &= (1, 0, 0)
+\end{aligned}
+$$
+
+Cada entrada de $A^{-1}$ tiene esa lectura: la entrada $(i, j)$ es cuánto cambian las tandas del
+producto $i$ por cada kilogramo más del ingrediente $j$. La columna 2, $(-0.5, 1.5, -0.5)$, dice que
+un kilogramo más de azúcar se gasta con tanda y media más de bizcocho y media tanda menos de pan y
+de galletas.
+
+**Una matriz que no llega a $I$.** Con
+$\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}$:
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\ 4 & 5 & 6 & 0 & 1 & 0 \\ 7 & 8 & 9 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - 7F_1]{F_2 \to F_2 - 4F_1}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\ 0 & -3 & -6 & -4 & 1 & 0 \\ 0 & -6 & -12 & -7 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\ 0 & -3 & -6 & -4 & 1 & 0 \\ 0 & 0 & 0 & 1 & -2 & 1 \end{array}\right)
+$$
+
+La fila 3 de la parte izquierda es de ceros, y la parte izquierda ya no puede llegar a $I$: la
+matriz no es invertible. La parte derecha de esa fila dice cómo se obtuvo: $1$ vez la fila 1, menos
+$2$ veces la fila 2, más la fila 3 de la matriz es la fila cero.
+
+## 4. El teorema de la matriz invertible
+
+La L07 contó pivotes: un pivote en cada fila quita "ninguna solución"; un pivote en cada columna
+quita "infinitas". En una matriz cuadrada, las dos cosas son la misma: $n$ pivotes en $n$ filas son
+$n$ pivotes en $n$ columnas. El teorema reúne todo lo que la Unidad II sabe decir de esas matrices.
+
+**Teorema (de la matriz invertible).** Para una matriz $A$ de $n \times n$, las siguientes
+afirmaciones son equivalentes: o todas son ciertas, o todas son falsas.
+
+**(a)** $A$ es invertible.
+
+**(b)** La forma escalonada reducida de $A$ es $I$.
+
+**(c)** $A$ tiene $n$ pivotes (uno en cada fila y uno en cada columna).
+
+**(d)** $A\mathbf{x} = \mathbf{0}$ solo tiene la solución trivial.
+
+**(e)** $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ de $\mathbb{R}^n$.
+
+**(f)** $A\mathbf{x} = \mathbf{b}$ tiene exactamente una solución para todo $\mathbf{b}$ de
+$\mathbb{R}^n$.
+
+**(g)** $A$ es un producto de matrices elementales.
+
+**(h)** Existe una matriz $C$ de $n \times n$ con $CA = I$.
+
+**(i)** Existe una matriz $D$ de $n \times n$ con $AD = I$.
+
+*Demostración.* Se prueba una cadena de implicaciones que vuelve al principio,
+
+$$
+\text{(a)} \Rightarrow \text{(h)} \Rightarrow \text{(d)} \Rightarrow \text{(c)} \Rightarrow
+\text{(b)} \Rightarrow \text{(g)} \Rightarrow \text{(a)},
+$$
+
+y después se añaden (e), (f) e (i).
+
+- **(a) $\Rightarrow$ (h).** $C = A^{-1}$.
+- **(h) $\Rightarrow$ (d).** Si $A\mathbf{x} = \mathbf{0}$, entonces
+  $\mathbf{x} = I\mathbf{x} = (CA)\mathbf{x} = C(A\mathbf{x}) = C\mathbf{0} = \mathbf{0}$.
+- **(d) $\Rightarrow$ (c).** Un sistema homogéneo tiene soluciones no triviales si y solo si tiene una variable
+  libre (L07). Sin variables libres, cada una de las $n$ columnas tiene pivote.
+- **(c) $\Rightarrow$ (b).** Con un pivote en cada columna y en cada fila, la forma escalonada reducida tiene un
+  $1$ en cada columna, con ceros arriba y abajo, y los pivotes bajan de fila en fila: es $I$.
+- **(b) $\Rightarrow$ (g).** Las operaciones que llevan $A$ a $I$ dan $E_k \cdots E_1 A = I$. Multiplicando por
+  las inversas, $A = E_1^{-1} \cdots E_k^{-1}$, y cada $E_i^{-1}$ es elemental (sección 2).
+- **(g) $\Rightarrow$ (a).** Cada matriz elemental es invertible, y un producto de invertibles es invertible.
+
+Así, (a), (b), (c), (d), (g) y (h) son equivalentes. Para las otras tres:
+
+- **(a) $\Rightarrow$ (f).** Es el teorema de la sección 1. Y (f) $\Rightarrow$ (e), porque "exactamente una" incluye "al
+  menos una".
+- **(e) $\Rightarrow$ (c).** $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ si y solo si $A$
+  tiene un pivote en cada fila (L07). Con $n$ filas, son $n$ pivotes.
+- **(a) $\Rightarrow$ (i).** $D = A^{-1}$. Y (i) $\Rightarrow$ (e): $\mathbf{x} = D\mathbf{b}$ es una solución, porque
+  $A(D\mathbf{b}) = (AD)\mathbf{b} = \mathbf{b}$. $\square$
+
+**Una mitad basta.** Para una matriz cuadrada, la definición pide $AC = I$ y $CA = I$, pero el
+teorema dice que una de las dos basta. Si $CA = I$, por (h) $\Rightarrow$ (a) la matriz es invertible, y
+además $C = C(AA^{-1}) = (CA)A^{-1} = A^{-1}$. Para matrices que no son cuadradas, esto falla, y la
+inversa no se define.
+
+**Ejemplos.**
+
+- **La panadería sin cajas**, de $3 \times 3$, tiene 3 pivotes: es invertible, y cada condición se
+  cumple. Cualquier combinación de ingredientes corresponde a exactamente una producción (quizás
+  con tandas negativas).
+- **La panadería con cajas** (L07) es de $3 \times 4$: el teorema no se aplica. Tiene un pivote en
+  cada fila, y aun así infinitas soluciones.
+- **$\begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$**: $(1, -1)$ resuelve $A\mathbf{x} =
+  \mathbf{0}$, así que (d) falla, y con ella fallan todas: no es invertible, tiene un solo pivote,
+  y algún $\mathbf{b}$, como $(0, 1)$, no tiene solución.
+- En el ejercicio 13 de la L07, la $4 \times 4$ con 4 pivotes cumple (c), y la $4 \times 4$ con 3
+  pivotes no cumple ninguna condición.
+
+La Unidad III añadirá a esta lista condiciones sobre las columnas de $A$, y la Unidad IV, sobre
+transformaciones y sobre el determinante.
+
+## 5. La factorización LU
+
+La eliminación de la sección 2 dio $E_3E_2E_1A = U$, con $U$ en forma escalonada. Multiplicando
+por las inversas, en orden,
+
+$$
+A = E_1^{-1}E_2^{-1}E_3^{-1}U = LU, \qquad L = E_1^{-1}E_2^{-1}E_3^{-1} .
+$$
+
+Cada $E_i^{-1}$ deshace un reemplazo, y el producto es
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -1 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 3 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & 3 & 1 \end{pmatrix}.
+$$
+
+Una matriz es **triangular superior** si tiene ceros debajo de la diagonal, como $U$, y
+**triangular inferior** si los tiene arriba, como $L$. En $L$ aparecen los **multiplicadores** de
+la eliminación: el reemplazo $F_i \to F_i - \ell F_j$ deja $\ell$ en la posición $(i, j)$ de $L$.
+Aquí, $F_2 \to F_2 - 2F_1$ deja $2$ en la posición $(2, 1)$; $F_3 \to F_3 + F_1$, que es
+$F_3 \to F_3 - (-1)F_1$, deja $-1$ en la $(3, 1)$; y $F_3 \to F_3 - 3F_2$ deja $3$ en la
+$(3, 2)$. Con este orden de las operaciones (columna por columna, de arriba abajo), los
+multiplicadores caen en su lugar sin mezclarse; se comprueba multiplicando:
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & 3 & 1 \end{pmatrix}
+\begin{pmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ 0 & 0 & 4 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix}.
+$$
+
+**La factorización LU.** Si la eliminación hasta una forma escalonada no necesita intercambiar
+filas, $A = LU$, con $L$ triangular inferior con unos en la diagonal y los multiplicadores debajo, y
+$U$ la forma escalonada. Es un **registro de la eliminación**: $U$ es a dónde llegó, y $L$ cómo.
+
+**Resolver con $L$ y $U$.** $A\mathbf{x} = \mathbf{b}$ es $L(U\mathbf{x}) = \mathbf{b}$. Con
+$\mathbf{y} = U\mathbf{x}$, se resuelven dos sistemas triangulares:
+
+1. $L\mathbf{y} = \mathbf{b}$, de arriba abajo: es la **sustitución hacia adelante**;
+2. $U\mathbf{x} = \mathbf{y}$, de abajo arriba: es la sustitución hacia atrás de la L06.
+
+Con $\mathbf{b} = (-1, -1, 12)$, la sustitución hacia adelante da $y_1 = -1$ de la primera fila de
+$L$, y de las otras dos:
+
+$$
+\begin{aligned}
+2(-1) + y_2 &= -1 \\
+y_2 &= 1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+-(-1) + 3(1) + y_3 &= 12 \\
+y_3 &= 8
+\end{aligned}
+$$
+
+Así, $\mathbf{y} = (-1, 1, 8)$. La sustitución hacia atrás en $U\mathbf{x} = \mathbf{y}$:
+
+$$
+\begin{aligned}
+4x_3 &= 8 \\
+x_3 &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+3x_2 + 2(2) &= 1 \\
+x_2 &= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2x_1 + (-1) - 2 &= -1 \\
+x_1 &= 1
+\end{aligned}
+$$
+
+La solución es $\mathbf{x} = (1, -1, 2)$, y se comprueba en $A$:
+
+$$
+\begin{aligned}
+2(1) + 1(-1) - 1(2) &= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+4(1) + 5(-1) + 0(2) &= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+-2(1) + 8(-1) + 11(2) &= 12
+\end{aligned}
+$$
+
+El vector $\mathbf{y}$ no es nuevo: es la última columna que la eliminación de la L06 habría dejado
+en $[A \mid \mathbf{b}]$, porque $L\mathbf{y} = \mathbf{b}$ dice $\mathbf{y} = L^{-1}\mathbf{b} =
+E_3E_2E_1\mathbf{b}$, las mismas operaciones hechas sobre $\mathbf{b}$.
+
+**Por qué guardar $L$ y $U$.** La eliminación es lo caro. Para una matriz de $n \times n$, la
+eliminación hasta $U$ cuesta unas $\frac{2}{3}n^3$ operaciones, y cada par de sustituciones,
+unas $2n^2$. Con $n = 1000$, eso es unos 667 millones de operaciones para factorizar una vez, y
+unos 2 millones por cada nuevo $\mathbf{b}$. La panadería factoriza su matriz una vez y, cada día,
+solo resuelve dos sistemas triangulares.
+
+Con los mismos $L$ y $U$ de la matriz $A$ de esta sección, otro lado derecho, $\mathbf{b} = (2, 9, 17)$, cuesta solo las dos
+sustituciones. Hacia adelante, $y_1 = 2$, $2(2) + y_2 = 9$ da $y_2 = 5$, y $-2 + 3(5) + y_3 = 17$
+da $y_3 = 4$. Hacia atrás, $4x_3 = 4$ da $x_3 = 1$, $3x_2 + 2(1) = 5$ da $x_2 = 1$, y
+$2x_1 + 1 - 1 = 2$ da $x_1 = 1$: $\mathbf{x} = (1, 1, 1)$, sin repetir la eliminación.
+
+## Para leer después
+
+**Resolver en lugar de invertir.** La fórmula $\mathbf{x} = A^{-1}\mathbf{b}$ es la manera de
+pensar en la solución; casi nunca es la manera de calcularla. Hay dos razones.
+
+- **Costo.** Calcular $A^{-1}$ cuesta unas $2n^3$ operaciones, tres veces lo que cuesta factorizar
+  $A = LU$, y después $A^{-1}\mathbf{b}$ cuesta tanto como las dos sustituciones. Para muchos
+  $\mathbf{b}$ con la misma matriz, se factoriza una vez y se resuelve cada vez. En el
+  laboratorio, factorizar una matriz de $1000 \times 1000$ una vez y resolver con 200 vectores
+  $\mathbf{b}$ es al menos dos veces más rápido que llamar a `np.linalg.solve` 200 veces, en las
+  dos corridas del laboratorio (la del curso y la de Colab).
+- **Exactitud.** En punto flotante, $A^{-1}$ se calcula con redondeo, y el producto
+  $A^{-1}\mathbf{b}$ añade más. La **matriz de Hilbert**, con entradas $h_{ij} = 1/(i + j - 1)$, es
+  invertible y famosa por difícil. En el laboratorio se fabrica $\mathbf{b} = H\mathbf{1}$, de modo
+  que la solución exacta es $\mathbf{1}$, y se mide el residuo $\mathbf{b} - H\mathbf{x}$ de la L06,
+  en norma, con cada método. En esta corrida:
+
+  | $n$ | residuo con `solve` | residuo con `inv(H) @ b` |
+  |---|---|---|
+  | 8 | $2.7 \times 10^{-16}$ | $3.2 \times 10^{-8}$ |
+  | 10 | $5.7 \times 10^{-16}$ | $4.8 \times 10^{-5}$ |
+  | 12 | $6.4 \times 10^{-16}$ | $0.12$ |
+
+  `solve` deja un residuo del tamaño del redondeo; el producto por la inversa, no. Con $n = 12$, el
+  $\mathbf{x}$ de la inversa ni siquiera reproduce $\mathbf{b}$ en la primera cifra decimal. Por
+  qué la matriz de Hilbert es tan difícil lo explica el número de condición, en la Unidad V.
+
+`np.linalg.solve` hace lo de esta lección: según su documentación, usa la rutina `gesv` de LAPACK
+(L06), que factoriza $A$ con intercambios de filas (pivoteo parcial) y resuelve dos sistemas
+triangulares. La inversa vale cuando sus entradas son la respuesta, como "cuántas tandas por
+kilogramo" en la panadería, y en las demostraciones.
+
+**Una inversa calculada que no lo es.** En la L07, la aleta de los pingüinos en milímetros y en
+centímetros dejaba los pesos sin determinar. Con las mismas tres variables (aleta en mm, aleta en
+cm, masa), la matriz de covarianzas $C$ de los 342 pingüinos (L05) es de $3 \times 3$, y
+$C(1, -10, 0) = \mathbf{0}$, porque la columna de la aleta en mm es 10 veces la de la aleta en cm.
+Por el teorema, condición (d), $C$ no es invertible. Con fracciones exactas, SymPy lo confirma: su
+forma escalonada reducida tiene dos pivotes. Pero `np.linalg.inv(C)` no da ningún error: el
+redondeo deja un pivote diminuto donde debía haber un cero, y la función devuelve una matriz con
+entradas de tamaño $10^{15}$. En el laboratorio, el producto de $C$ por esa matriz tiene una entrada
+$-256$ donde $I$ tiene un $0$. Una inversa calculada se juzga multiplicando: si $AA^{-1}$ no se
+parece a $I$, no es una inversa. Entradas de tamaño $10^{15}$, frente a entradas de $C$ entre $2$ y
+$6 \times 10^5$, son otra señal: sin la columna repetida, la inversa de la matriz de covarianzas de
+la aleta y la masa tiene entradas de tamaño $10^{-2}$. Con datos exactos, la forma escalonada reducida con fracciones decide.
+
+**Intercambios de filas.** La matriz $\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$ es invertible
+($ad - bc = -1$), pero la eliminación no puede empezar sin intercambiar las filas: no hay
+factorización $A = LU$ (ejercicio 17). Con los intercambios hechos antes, la factorización existe:
+para cada matriz invertible hay una **matriz de permutación** $P$ (la identidad con sus filas
+reordenadas) con $PA = LU$. `scipy.linalg.lu(A)` devuelve tres matrices `P`, `L` y `U`, pero con
+otra convención: $A = PLU$. Como usa pivoteo parcial, sus multiplicadores tienen valor absoluto a lo
+más 1.
+
+**La inversa con NumPy, SciPy y SymPy.**
+
+- `np.linalg.inv(A)` calcula la inversa en punto flotante; con una matriz cuya eliminación encuentra
+  un pivote exactamente 0, da el error *Singular matrix*.
+- `np.linalg.solve(A, B)`, con una matriz `B`, resuelve un sistema por cada columna de `B`, con una
+  sola factorización.
+- `scipy.linalg.lu_factor(A)` factoriza una vez, y `scipy.linalg.lu_solve(factores, b)` resuelve
+  con esos factores para cada `b`.
+- `sp.Matrix(A).inv()` calcula la inversa con fracciones exactas.
+
+## Errores comunes
+
+- **Invertir el producto sin cambiar el orden.** $(AB)^{-1} = B^{-1}A^{-1}$, no $A^{-1}B^{-1}$.
+- **Escribir $\mathbf{b}A^{-1}$.** La solución es $A^{-1}\mathbf{b}$: la inversa va a la izquierda,
+  del mismo lado en que estaba $A$.
+- **Equivocar los signos de la fórmula $2 \times 2$.** Se intercambian $a$ y $d$, y se cambia el
+  signo de $b$ y $c$; después se divide entre $ad - bc$.
+- **Buscar la inversa de una matriz que no es cuadrada.** La inversa se define solo para matrices
+  cuadradas; la panadería con cajas, de $3 \times 4$, no tiene.
+- **Poner en $L$ el multiplicador con el signo de la operación.** $F_2 \to F_2 - 2F_1$ deja $+2$ en
+  $L$: $L$ deshace la operación.
+- **Resolver $U\mathbf{x} = \mathbf{b}$ sin pasar por $L$.** Hay que resolver primero
+  $L\mathbf{y} = \mathbf{b}$; $U\mathbf{x} = \mathbf{b}$ resuelve otro sistema.
+- **Creer que si `np.linalg.inv` devolvió una matriz, la matriz es invertible.** Con un pivote
+  falso, devuelve números enormes sin aviso; se comprueba con $AA^{-1}$ y, con datos exactos, con
+  fracciones.
+
+## Pregunta frecuente
+
+**Si la computadora casi nunca calcula la inversa, ¿para qué sirve?** Para pensar y para
+demostrar. $\mathbf{x} = A^{-1}\mathbf{b}$ dice en una línea que la solución existe, es única y
+depende linealmente de $\mathbf{b}$, y el teorema de la matriz invertible se enuncia con ella.
+Además, a veces sus entradas son la respuesta, como en la panadería. Cuando una fórmula tiene una
+inversa, como las que aparecerán en la Unidad V, se lee como "resolver un sistema" y se calcula
+así.
+
+## Ejercicios
+
+- La [página de ejercicios](l08_exercises_inversa_lu.qmd) tiene inversas de $2 \times 2$ y de
+  $3 \times 3$ (una con un modo guiado), matrices elementales, las demostraciones de la lección (una
+  guiada), el teorema de la matriz invertible, factorizaciones LU, una decisión entre invertir,
+  resolver o factorizar, y un modelo de una economía.
+- En el [laboratorio](l08_lab_inversa_lu.md) calculas la inversa de la panadería, haces la
+  eliminación con matrices elementales, factorizas con SciPy, juzgas la inversa calculada de una
+  matriz de covarianzas y comparas resolver con invertir.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${AA^{-1} = A^{-1}A = I}$ | la inversa de una matriz cuadrada; si existe, es única | `np.linalg.inv(A)` |
+| ${\mathbf{x} = A^{-1}\mathbf{b}}$ | con $A$ invertible, la única solución de $A\mathbf{x} = \mathbf{b}$ | `np.linalg.solve(A, b)` |
+| $ad - bc$ | una $2 \times 2$ es invertible si y solo si no es 0 | |
+| ${(AB)^{-1} = B^{-1}A^{-1}}$ | el orden se invierte; también $(A^T)^{-1} = (A^{-1})^T$ | |
+| $E$ | matriz elemental: $EA$ hace sobre $A$ la operación que hizo $E$ sobre $I$ | `np.eye(3)` con un cambio |
+| ${E_k \cdots E_1 A = U}$ | la eliminación como un producto | |
+| ${[A \mid I] \to [I \mid A^{-1}]}$ | Gauss-Jordan calcula la inversa, o muestra que no existe | `sp.Matrix(A).inv()` |
+| teorema de la matriz invertible | para $A$ cuadrada: invertible, $n$ pivotes, solo la trivial, solución para todo $\mathbf{b}$, una mitad de la inversa: todas o ninguna | |
+| ${A = LU}$ | $L$: unos en la diagonal y los multiplicadores; $U$: la forma escalonada | `scipy.linalg.lu(A)`, con ${A = PLU}$ |
+| ${L\mathbf{y} = \mathbf{b}}$, ${U\mathbf{x} = \mathbf{y}}$ | dos sistemas triangulares: hacia adelante y hacia atrás | `lu_factor` una vez, `lu_solve` por cada `b` |
+| ${AA^{-1} \approx I}$ | la prueba de una inversa calculada | `np.abs(A @ Ai - np.eye(n)).max()` |
+
+## Ideas clave
+
+- Si $A$ es invertible, $A\mathbf{x} = \mathbf{b}$ tiene la única solución $\mathbf{x} = A^{-1}\mathbf{b}$; una $2 \times 2$ con $ad - bc \neq 0$ tiene inversa $\frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$, y con $ad - bc = 0$ no la tiene.
+- La factorización $A = LU$ guarda la eliminación: $U$ es la forma escalonada y $L$ tiene unos en la diagonal y, debajo, los multiplicadores; resolver $A\mathbf{x} = \mathbf{b}$ es resolver $L\mathbf{y} = \mathbf{b}$ hacia adelante y $U\mathbf{x} = \mathbf{y}$ hacia atrás.
+- Para una matriz cuadrada $A$, ser invertible, tener un pivote en cada fila y en cada columna, que $A\mathbf{x} = \mathbf{0}$ solo tenga la solución trivial y que $A\mathbf{x} = \mathbf{b}$ tenga solución para todo $\mathbf{b}$ son la misma propiedad: si una falla, fallan todas.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 2.2 (la
+  inversa de una matriz y las matrices elementales), 2.3 (caracterizaciones de las matrices
+  invertibles), 2.5 (factorizaciones de matrices: LU) y 2.6 (el modelo de insumo-producto de
+  Leontief).
+- **Boyd y Vandenberghe**, *Introduction to Applied Linear Algebra*, capítulo 11 (inversas de
+  matrices).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia
+  CC0.
+- **Documentación:** NumPy, `numpy.linalg.inv` y `numpy.linalg.solve`; SciPy, `scipy.linalg.lu`,
+  `scipy.linalg.lu_factor`, `scipy.linalg.lu_solve` y `scipy.linalg.hilbert`; SymPy, `Matrix.inv`.

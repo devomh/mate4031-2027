@@ -1,0 +1,1102 @@
+---
+title: "La inversa y la factorización LU: ejercicios"
+unit: "II"
+lesson: 8
+type: exercises
+tags: [matriz inversa, matrices elementales, matrices invertibles, factorización LU, demostraciones, punto flotante]
+difficulty: introductory
+---
+
+# La inversa y la factorización LU: ejercicios
+
+> **Página de conceptos:** [La matriz inversa, las matrices elementales y la factorización LU](l08_concept_inversa_lu.qmd). Léela primero.
+
+Una matriz cuadrada $A$ es invertible si existe $A^{-1}$ con $AA^{-1} = A^{-1}A = I$; entonces
+$A\mathbf{x} = \mathbf{b}$ tiene la única solución $\mathbf{x} = A^{-1}\mathbf{b}$. La inversa se
+calcula reduciendo $[A \mid I]$, y la eliminación sin intercambios se guarda como $A = LU$. Para
+una matriz cuadrada, el teorema de la matriz invertible dice que ser invertible, tener $n$ pivotes,
+que $A\mathbf{x} = \mathbf{0}$ solo tenga la trivial y que $A\mathbf{x} = \mathbf{b}$ tenga solución
+para todo $\mathbf{b}$ van juntas. Intenta cada ejercicio antes de abrir la solución. Dos ejercicios
+tienen un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**, que
+te lleva por la solución un paso a la vez.
+
+## La inversa de una matriz de $2 \times 2$
+
+#### Ejercicio 1 (Básico)
+
+Calcula la inversa de cada matriz, o di por qué no existe. Comprueba la de $A_3$ multiplicando.
+
+$$
+A_1 = \begin{pmatrix} 5 & 3 \\ 3 & 2 \end{pmatrix}, \qquad
+A_2 = \begin{pmatrix} 2 & 4 \\ 3 & 6 \end{pmatrix}, \qquad
+A_3 = \begin{pmatrix} 4 & -2 \\ 1 & 3 \end{pmatrix}.
+$$
+
+::: {.solucion}
+**Respuesta:** $A_1^{-1} = \begin{pmatrix} 2 & -3 \\ -3 & 5 \end{pmatrix}$; $A_2$ no es
+invertible ($ad - bc = 0$); $A_3^{-1} = \frac{1}{14}\begin{pmatrix} 3 & 2 \\ -1 & 4 \end{pmatrix}$.
+
+Para cada matriz se calcula primero $ad - bc$:
+
+$$
+\begin{aligned}
+5(2) - 3(3) &= 1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(6) - 4(3) &= 0
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+4(3) - (-2)(1) &= 14
+\end{aligned}
+$$
+
+En $A_1$, se intercambian $5$ y $2$, se cambia el signo de los dos $3$ y se divide entre $1$. En
+$A_2$, $ad - bc = 0$: no hay inversa (la segunda fila es $1.5$ veces la primera). En $A_3$, se
+intercambian $4$ y $3$, se cambia el signo de $-2$ y de $1$, y se divide entre $14$. La comprobación:
+
+$$
+\begin{pmatrix} 4 & -2 \\ 1 & 3 \end{pmatrix}
+\frac{1}{14}\begin{pmatrix} 3 & 2 \\ -1 & 4 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+$$
+
+Por ejemplo, la entrada $(1, 1)$ es $\frac{1}{14}(4(3) + (-2)(-1)) = \frac{14}{14} = 1$.
+:::
+
+#### Ejercicio 2 (Básico)
+
+Resuelve el sistema $5x + 3y = 1$, $3x + 2y = -1$ con la inversa de $A_1$ del ejercicio 1, y
+comprueba la solución.
+
+::: {.solucion}
+**Respuesta:** $(x, y) = (5, -8)$.
+
+El sistema es $A_1\mathbf{x} = \mathbf{b}$ con $\mathbf{b} = (1, -1)$, así que
+$\mathbf{x} = A_1^{-1}\mathbf{b}$:
+
+$$
+\begin{aligned}
+\mathbf{x} &= (2(1) - 3(-1), -3(1) + 5(-1)) \\
+&= (5, -8)
+\end{aligned}
+$$
+
+Comprobación en las dos ecuaciones: $5(5) + 3(-8) = 1$ y $3(5) + 2(-8) = -1$.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+De una matriz $A$ de $2 \times 2$ solo se conoce su inversa,
+$A^{-1} = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$.
+
+**(a)** Resuelve $A\mathbf{x} = (3, 1)$ sin calcular $A$.
+
+**(b)** Calcula $A$ y comprueba tu respuesta de (a) con ella.
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{x} = (7, 4)$; (b) $A = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$.
+
+**(a)** La solución es $A^{-1}\mathbf{b}$, y $A^{-1}$ es conocida:
+
+$$
+\begin{aligned}
+\mathbf{x} &= (2(3) + 1(1), 1(3) + 1(1)) \\
+&= (7, 4)
+\end{aligned}
+$$
+
+**(b)** $A^{-1}$ es invertible y su inversa es $A$: $A = (A^{-1})^{-1}$. Con la fórmula,
+$ad - bc = 2(1) - 1(1) = 1$:
+
+$$
+A = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}.
+$$
+
+Con $A$, el vector de (a) da $(3, 1)$: $1(7) - 1(4) = 3$ y $-1(7) + 2(4) = 1$.
+:::
+
+## Matrices elementales
+
+#### Ejercicio 4 (Básico)
+
+Sea $A = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1 \end{pmatrix}$. Para cada operación,
+escribe su matriz elemental $E$ de $3 \times 3$, calcula $EA$ y escribe $E^{-1}$:
+
+**(a)** $F_1 \leftrightarrow F_3$; (b) $F_2 \to 5F_2$; (c) $F_3 \to F_3 - 4F_1$.
+
+::: {.solucion}
+**Respuesta:** (a) $E$ es $I$ con las filas 1 y 3 intercambiadas, y $E^{-1} = E$; (b) $E$ tiene un
+$5$ en la posición $(2, 2)$, y $E^{-1}$ un $\frac{1}{5}$; (c) $E$ tiene $-4$ en la posición
+$(3, 1)$, y $E^{-1}$ un $4$.
+
+Cada $E$ es la operación hecha sobre $I$, y cada $EA$ es la operación hecha sobre $A$.
+
+**(a)**
+
+$$
+\begin{pmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{pmatrix}
+\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 4 & 0 & 1 \\ 0 & 1 & 3 \\ 1 & 2 & 0 \end{pmatrix}
+$$
+
+Repetir el intercambio lo deshace, así que $E^{-1} = E$.
+
+**(b)**
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 5 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 2 & 0 \\ 0 & 5 & 15 \\ 4 & 0 & 1 \end{pmatrix}
+$$
+
+La operación inversa es $F_2 \to \frac{1}{5}F_2$, y
+$E^{-1} = \begin{pmatrix} 1 & 0 & 0 \\ 0 & \frac{1}{5} & 0 \\ 0 & 0 & 1 \end{pmatrix}$.
+
+**(c)**
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -4 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 0 & -8 & 1 \end{pmatrix}
+$$
+
+La operación inversa es $F_3 \to F_3 + 4F_1$:
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 4 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -4 & 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+Sea $B = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$.
+
+**(a)** Lleva $B$ a $I$ con tres operaciones de fila, y escribe sus matrices elementales $E_1$, $E_2$ y
+$E_3$, en el orden en que se hacen.
+
+**(b)** Calcula $E_3E_2E_1$ y compárala con la inversa que da la fórmula para $2 \times 2$.
+
+::: {.solucion}
+**Respuesta:** (a) $F_2 \to F_2 - 3F_1$, $F_2 \to -\frac{1}{2}F_2$, $F_1 \to F_1 - 2F_2$; (b)
+$E_3E_2E_1 = \begin{pmatrix} -2 & 1 \\ 1.5 & -0.5 \end{pmatrix} = B^{-1}$.
+
+**(a)**
+
+$$
+\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & 2 \\ 0 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to -0.5F_2}
+\begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+$$
+
+Las matrices elementales son esas operaciones hechas sobre $I$:
+
+$$
+E_1 = \begin{pmatrix} 1 & 0 \\ -3 & 1 \end{pmatrix}, \qquad
+E_2 = \begin{pmatrix} 1 & 0 \\ 0 & -0.5 \end{pmatrix}, \qquad
+E_3 = \begin{pmatrix} 1 & -2 \\ 0 & 1 \end{pmatrix}.
+$$
+
+**(b)** Primero $E_2E_1$, después $E_3$ por el resultado:
+
+$$
+\begin{pmatrix} 1 & 0 \\ 0 & -0.5 \end{pmatrix}
+\begin{pmatrix} 1 & 0 \\ -3 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 \\ 1.5 & -0.5 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 1 & -2 \\ 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 \\ 1.5 & -0.5 \end{pmatrix}
+= \begin{pmatrix} -2 & 1 \\ 1.5 & -0.5 \end{pmatrix}
+$$
+
+Como $E_3E_2E_1B = I$, el producto $E_3E_2E_1$ es $B^{-1}$ (sección 3 de la página de conceptos).
+La fórmula da lo mismo: $ad - bc = 4 - 6 = -2$, y
+
+$$
+\frac{1}{-2}\begin{pmatrix} 4 & -2 \\ -3 & 1 \end{pmatrix}
+= \begin{pmatrix} -2 & 1 \\ 1.5 & -0.5 \end{pmatrix}
+$$
+:::
+
+#### Ejercicio 6 (Avanzado)
+
+Sean $E_1$ la matriz elemental de $F_2 \to F_2 + 2F_1$ y $E_2$ la de $F_1 \leftrightarrow F_2$,
+las dos de $2 \times 2$. Calcula $E_1E_2$ y $E_2E_1$. Para una matriz $A$ con filas $\mathbf{r}_1$ y
+$\mathbf{r}_2$, di qué filas tienen $E_1E_2A$ y $E_2E_1A$, y explica con las operaciones por qué los
+dos productos son distintos.
+
+::: {.solucion title="Pista"}
+En $E_1E_2A = E_1(E_2A)$, la primera operación que se le hace a $A$ es la de la derecha.
+:::
+
+::: {.solucion}
+**Respuesta:** $E_1E_2 = \begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}$ y
+$E_2E_1 = \begin{pmatrix} 2 & 1 \\ 1 & 0 \end{pmatrix}$; $E_1E_2A$ tiene filas $\mathbf{r}_2$ y
+$\mathbf{r}_1 + 2\mathbf{r}_2$, y $E_2E_1A$ tiene filas $\mathbf{r}_2 + 2\mathbf{r}_1$ y
+$\mathbf{r}_1$.
+
+$$
+\begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}
+\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}
+= \begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}
+\begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 \\ 1 & 0 \end{pmatrix}
+$$
+
+En $E_1(E_2A)$, primero se intercambian las filas, $(\mathbf{r}_2, \mathbf{r}_1)$, y después se le
+suma a la fila 2 el doble de la fila 1, que ahora es $\mathbf{r}_2$: queda
+$(\mathbf{r}_2, \mathbf{r}_1 + 2\mathbf{r}_2)$. En $E_2(E_1A)$, primero se le suma a la fila 2 el
+doble de la fila 1, $(\mathbf{r}_1, \mathbf{r}_2 + 2\mathbf{r}_1)$, y después se intercambian:
+$(\mathbf{r}_2 + 2\mathbf{r}_1, \mathbf{r}_1)$. El reemplazo usa "la fila 1" que haya en ese
+momento, y el intercambio cambia cuál es. Las mismas operaciones en otro orden son otra eliminación.
+:::
+
+## Calcular la inversa
+
+#### Ejercicio 7 (Básico)
+
+Calcula la inversa de $A = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 1 \\ 1 & 2 & 1 \end{pmatrix}$
+reduciendo $[A \mid I]$ con las operaciones $F_3 \to F_3 - F_1$, después $F_2 \to F_2 - F_3$, y
+después $F_1 \to F_1 - 2F_2$. Comprueba una entrada de $AA^{-1}$.
+
+::: {.guiado}
+La primera fila de $A^{-1}$ es $($[$-1$]{.casilla}, [$-2$]{.casilla}, [$2$]{.casilla}$)$
+
+::: {.paso}
+$F_3 \to F_3 - F_1$ cambia la fila 3. Su parte derecha queda
+$($[$-1$]{.casilla}, [$0$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_2 \to F_2 - F_3$ usa la fila 3 **nueva**. La parte derecha de la fila 2 queda
+$($[$1$]{.casilla}, [$1$]{.casilla}, [$-1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_1 \to F_1 - 2F_2$ usa la fila 2 nueva. La parte derecha de la fila 1 queda
+$($[$-1$]{.casilla}, [$-2$]{.casilla}, [$2$]{.casilla}$)$
+:::
+
+::: {.paso}
+La parte izquierda es ahora $I$, así que
+
+- la parte izquierda dice que $A = I$
+
+  La parte izquierda es el resultado de las operaciones sobre $A$, no $A$.
+- [la parte derecha es $A^{-1}$]{.correcta}
+- hay que transponer la parte derecha para obtener $A^{-1}$
+
+  No: las mismas operaciones que llevan $A$ a $I$ llevan $I$ a $A^{-1}$, sin transponer.
+:::
+
+::: {.paso}
+La entrada $(1, 1)$ de $AA^{-1}$ es la fila 1 de $A$ por la columna 1 de $A^{-1}$:
+$1(-1) + 2(1) + 0(-1) =$ [$1$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A^{-1} = \begin{pmatrix} -1 & -2 & 2 \\ 1 & 1 & -1 \\ -1 & 0 & 1 \end{pmatrix}$.
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & 2 & 0 & 1 & 0 & 0 \\ 0 & 1 & 1 & 0 & 1 & 0 \\ 1 & 2 & 1 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - F_1}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 0 & 1 & 0 & 0 \\ 0 & 1 & 1 & 0 & 1 & 0 \\ 0 & 0 & 1 & -1 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_2 \to F_2 - F_3}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 0 & 1 & 0 & 0 \\ 0 & 1 & 0 & 1 & 1 & -1 \\ 0 & 0 & 1 & -1 & 0 & 1 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\left(\begin{array}{ccc|ccc} 1 & 0 & 0 & -1 & -2 & 2 \\ 0 & 1 & 0 & 1 & 1 & -1 \\ 0 & 0 & 1 & -1 & 0 & 1 \end{array}\right)
+$$
+
+Las partes derechas de las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(0, 0, 1) - (1, 0, 0) &= (-1, 0, 1)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(0, 1, 0) - (-1, 0, 1) &= (1, 1, -1)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(1, 0, 0) - 2(1, 1, -1) &= (-1, -2, 2)
+\end{aligned}
+$$
+
+La entrada $(1, 1)$ de $AA^{-1}$:
+
+$$
+\begin{aligned}
+1(-1) + 2(1) + 0(-1) &= 1
+\end{aligned}
+$$
+
+El producto completo:
+
+$$
+\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 1 \\ 1 & 2 & 1 \end{pmatrix}
+\begin{pmatrix} -1 & -2 & 2 \\ 1 & 1 & -1 \\ -1 & 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+Sea $A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 5 & 3 \\ 1 & 3 & 0 \end{pmatrix}$.
+
+**(a)** Reduce $[A \mid I]$ y muestra que $A$ no es invertible.
+
+**(b)** La parte derecha de la fila de ceros dice qué combinación de las filas de $A$ da la fila cero.
+Compruébalo.
+
+**(c)** Encuentra una solución no trivial de $A\mathbf{x} = \mathbf{0}$, y un $\mathbf{b}$ para el que
+$A\mathbf{x} = \mathbf{b}$ no tenga solución.
+
+::: {.solucion}
+**Respuesta:** (a) la parte izquierda queda con una fila de ceros; (b) fila 1 $-$ fila 2 $+$ fila 3
+$= \mathbf{0}$; (c) $\mathbf{x} = (-9, 3, 1)$, y con $\mathbf{b} = \mathbf{e}_3$ no hay solución.
+
+**(a)**
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\ 2 & 5 & 3 & 0 & 1 & 0 \\ 1 & 3 & 0 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\ 0 & 1 & -3 & -2 & 1 & 0 \\ 0 & 1 & -3 & -1 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\ 0 & 1 & -3 & -2 & 1 & 0 \\ 0 & 0 & 0 & 1 & -1 & 1 \end{array}\right)
+$$
+
+La parte izquierda tiene una fila de ceros: $A$ tiene dos pivotes, no tres, y por el teorema de la
+matriz invertible, condición (c), no es invertible.
+
+**(b)** La parte derecha $(1, -1, 1)$ dice: la fila 1, menos la fila 2, más la fila 3.
+
+$$
+\begin{aligned}
+(1, 2, 3) - (2, 5, 3) + (1, 3, 0) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**(c)** La forma escalonada de $A$ tiene $x_3$ libre. Con $x_3 = 1$, la fila 2 de la forma
+escalonada, $x_2 - 3x_3 = 0$, da $x_2 = 3$, y la fila 1, $x_1 + 2x_2 + 3x_3 = 0$, da
+$x_1 = -2x_2 - 3x_3$:
+
+$$
+\begin{aligned}
+(-2(3) - 3(1), 3, 1) &= (-9, 3, 1)
+\end{aligned}
+$$
+
+Comprobación en las tres filas de $A$: $1(-9) + 2(3) + 3(1) = 0$, $2(-9) + 5(3) + 3(1) = 0$ y
+$1(-9) + 3(3) + 0(1) = 0$.
+
+Para $\mathbf{b}$: las mismas operaciones sobre $[A \mid \mathbf{b}]$ dejan en la última fila
+$(0, 0, 0 \mid b_1 - b_2 + b_3)$, por (b). Con $\mathbf{b} = \mathbf{e}_3$, esa fila dice $0 = 1$: no
+hay solución. Las dos cosas fallan juntas, como dice el teorema.
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+¿Para qué valores de $k$ es invertible
+$A = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 2 & 4 \\ 1 & k & k^2 \end{pmatrix}$? Las filas son
+$(1, x, x^2)$ para $x = 1$, $2$ y $k$: ¿qué dice tu respuesta sobre la parábola
+$y = c_0 + c_1x + c_2x^2$ que pasa por tres puntos con esas abscisas?
+
+::: {.solucion}
+**Respuesta:** $A$ es invertible si y solo si $k \neq 1$ y $k \neq 2$. Entonces, para cualesquiera
+tres valores de $y$, hay exactamente una parábola que pasa por los tres puntos.
+
+$$
+\begin{pmatrix} 1 & 1 & 1 \\ 1 & 2 & 4 \\ 1 & k & k^2 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 3 \\ 0 & k - 1 & k^2 - 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - (k - 1)F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 3 \\ 0 & 0 & k^2 - 3k + 2 \end{pmatrix}
+$$
+
+La última entrada es
+
+$$
+\begin{aligned}
+k^2 - 1 - 3(k - 1) &= k^2 - 3k + 2 \\
+&= (k - 1)(k - 2)
+\end{aligned}
+$$
+
+Si $k \neq 1$ y $k \neq 2$, es un tercer pivote: $A$ tiene 3 pivotes y es invertible. Si $k = 1$ o
+$k = 2$, la fila 3 es de ceros: 2 pivotes, no invertible. En ese caso dos de los tres puntos tienen
+la misma abscisa: por el teorema, condición (e), para algunos valores de $y$ no hay parábola (dos
+puntos con la misma $x$ y distinta $y$), y cuando la hay no es única, porque la condición (d)
+falla y, por la L07, un sistema consistente con soluciones no triviales del homogéneo tiene
+infinitas. Es la
+interpolación de la L06 y del ejercicio 14 de la L07: tres abscisas distintas determinan la
+parábola.
+:::
+
+## Demostraciones y el teorema
+
+#### Ejercicio 10 (Básico)
+
+Sea $A$ una matriz de $n \times n$, y $C$ una matriz de $n \times n$ con $CA = I$. Demuestra que $A$
+es invertible y que $C = A^{-1}$. En el recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Si $A\mathbf{x} = \mathbf{0}$, entonces $\mathbf{x} = \mathbf{0}$, porque
+
+- [$\mathbf{x} = (CA)\mathbf{x} = C(A\mathbf{x}) = C\mathbf{0} = \mathbf{0}$]{.correcta}
+- $\mathbf{x} = \mathbf{x}I = \mathbf{x}(AC) = (\mathbf{x}A)C = \mathbf{0}C = \mathbf{0}$
+
+  No se sabe que $AC = I$; eso es parte de lo que se quiere probar. Y $\mathbf{x}A$ no está definido
+  para un vector columna.
+- $A$ es cuadrada
+
+  Ser cuadrada no basta: $\begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$ es cuadrada y
+  $(1, -1)$ resuelve $A\mathbf{x} = \mathbf{0}$.
+:::
+
+::: {.paso}
+Entonces $A$ es invertible, porque
+
+- $CA = I$ es la definición de inversa
+
+  La definición pide dos igualdades, $CA = I$ y $AC = I$, y aquí solo se conoce una.
+- todo sistema homogéneo tiene solución
+
+  Tener la solución trivial no dice nada: la tienen todos. Lo que importa es que sea la única.
+- [para una matriz cuadrada, "solo la trivial" implica "invertible" (teorema de la matriz invertible, (d) $\Rightarrow$ (a))]{.correcta}
+:::
+
+::: {.paso}
+Por último, $C = A^{-1}$, porque
+
+- la inversa es única, y $C$ ya cumple una de las dos igualdades de la definición
+
+  La unicidad habla de matrices que cumplen las dos igualdades; de $C$ solo se sabe una. Hace
+  falta mostrar que $C$ es igual a $A^{-1}$.
+- [$C = C(AA^{-1}) = (CA)A^{-1} = IA^{-1} = A^{-1}$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** de $CA = I$, $A\mathbf{x} = \mathbf{0}$ solo tiene la trivial; por el teorema de la
+matriz invertible, $A$ es invertible; y $C = C(AA^{-1}) = (CA)A^{-1} = A^{-1}$.
+
+Si $A\mathbf{x} = \mathbf{0}$, entonces $\mathbf{x} = I\mathbf{x} = (CA)\mathbf{x} =
+C(A\mathbf{x}) = C\mathbf{0} = \mathbf{0}$: el sistema homogéneo solo tiene la solución trivial.
+Como $A$ es cuadrada, el teorema de la matriz invertible, condición (d), dice que $A$ es invertible:
+existe $A^{-1}$ con $AA^{-1} = A^{-1}A = I$. Usando la asociatividad,
+$C = CI = C(AA^{-1}) = (CA)A^{-1} = IA^{-1} = A^{-1}$. $\square$
+
+Para una matriz cuadrada, basta con una de las dos igualdades de la definición.
+:::
+
+#### Ejercicio 11 (Intermedio)
+
+**(a)** Demuestra que si $A$ es invertible y $c \neq 0$, entonces $(cA)^{-1} = \frac{1}{c}A^{-1}$.
+
+**(b)** Demuestra que si $A$, $B$ y $C$ son invertibles, de $n \times n$, entonces
+$(ABC)^{-1} = C^{-1}B^{-1}A^{-1}$.
+
+**(c)** Con $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y
+$B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$, calcula $(AB)^{-1}$, $B^{-1}A^{-1}$ y
+$A^{-1}B^{-1}$.
+
+**(d)** Demuestra que si $A$ es invertible, $A^T$ también lo es, y $(A^T)^{-1} = (A^{-1})^T$. Usa
+$(AB)^T = B^TA^T$ (L05).
+
+**(e)** Demuestra que si $AC = I$ y $DA = I$, entonces $C = D$.
+
+::: {.solucion}
+**Respuesta:** (a) y (b) se comprueban multiplicando en los dos órdenes; (c)
+$(AB)^{-1} = B^{-1}A^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$, mientras que
+$A^{-1}B^{-1} = \begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}$; (d)
+$A^T(A^{-1})^T = (A^{-1}A)^T = I$ y en el otro orden igual; (e) $D = D(AC) = (DA)C = C$.
+
+**(a)** $(cA)(\frac{1}{c}A^{-1}) = c \cdot \frac{1}{c}\,AA^{-1} = I$, y en el otro orden,
+$(\frac{1}{c}A^{-1})(cA) = \frac{1}{c} \cdot c\,A^{-1}A = I$. $\square$
+
+**(b)** Por la asociatividad, $(ABC)(C^{-1}B^{-1}A^{-1}) = AB(CC^{-1})B^{-1}A^{-1} =
+A(BB^{-1})A^{-1} = AA^{-1} = I$. En el otro orden,
+$(C^{-1}B^{-1}A^{-1})(ABC) = C^{-1}B^{-1}(A^{-1}A)BC = C^{-1}(B^{-1}B)C = C^{-1}C = I$. $\square$
+
+**(c)** Primero el producto:
+
+$$
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}
+$$
+
+Con la fórmula ($ad - bc = 1$ en las tres matrices),
+$(AB)^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$,
+$A^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}$ y
+$B^{-1} = \begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix}$. En los dos órdenes:
+
+$$
+\begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix}
+= \begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}
+$$
+
+$B^{-1}A^{-1}$ es la inversa de $AB$; $A^{-1}B^{-1}$ no lo es.
+
+**(d)** Por $(AB)^T = B^TA^T$ (L05), $A^T(A^{-1})^T = (A^{-1}A)^T = I^T = I$, y en el otro orden,
+$(A^{-1})^TA^T = (AA^{-1})^T = I^T = I$. Así, $(A^{-1})^T$ es la inversa de $A^T$. $\square$
+
+**(e)** Por la asociatividad, $D = DI = D(AC) = (DA)C = IC = C$. $\square$ Es la demostración de que
+la inversa es única: dos matrices que cumplen la definición, una por cada lado, son la misma.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+En la L05, $A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ y
+$B = \begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}$ cumplían $AB = 0$.
+
+**(a)** Usa una columna de $B$ y el teorema de la matriz invertible para mostrar que $A$ no es
+invertible.
+
+**(b)** Demuestra que si $A$ es una matriz invertible cualquiera y $AB = 0$, entonces $B = 0$.
+
+::: {.solucion}
+**Respuesta:** (a) $A(1, -1) = (0, 0)$, una solución no trivial de $A\mathbf{x} = \mathbf{0}$, así
+que la condición (d) falla y $A$ no es invertible; (b) se multiplica por $A^{-1}$ a la izquierda.
+
+**(a)** Como $AB = 0$, cada columna de $B$ cumple $A\mathbf{b}_j = \mathbf{0}$ (la columna $j$ de
+$AB$ es $A\mathbf{b}_j$, L05). La primera es $(1, -1)$:
+
+$$
+\begin{aligned}
+A\mathbf{b}_1 &= 1(1, 1) - 1(1, 1) \\
+&= (0, 0)
+\end{aligned}
+$$
+
+Es una solución no trivial de $A\mathbf{x} = \mathbf{0}$. Por el teorema, condición (d), $A$ no es
+invertible.
+
+**(b)** $B = IB = (A^{-1}A)B = A^{-1}(AB) = A^{-1}0 = 0$. $\square$
+
+Por eso la cancelación de la L05 falló: con una matriz invertible, $AB = 0$ obliga a $B = 0$.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+$A$ es una matriz de $n \times n$, salvo en (e). Di si cada afirmación es verdadera o falsa. Si es
+verdadera, nombra las condiciones del teorema de la matriz invertible que usa; si es falsa, da un
+contraejemplo.
+
+**(a)** Si $A\mathbf{x} = \mathbf{0}$ solo tiene la solución trivial, entonces $A\mathbf{x} =
+\mathbf{b}$ tiene exactamente una solución para todo $\mathbf{b}$.
+
+**(b)** Si $A$ tiene una columna de ceros, $A$ no es invertible.
+
+**(c)** Si $A$ es de $2 \times 2$ y $A\mathbf{x} = (1, 0)$ tiene solución, $A$ es invertible.
+
+**(d)** Si $AD = I$ para alguna matriz $D$, entonces también $DA = I$.
+
+**(e)** Una matriz de $3 \times 4$ con 3 pivotes es invertible.
+
+**(f)** Si una forma escalonada de $A$ tiene una fila de ceros, hay un $\mathbf{b}$ para el que
+$A\mathbf{x} = \mathbf{b}$ no tiene solución.
+
+::: {.solucion}
+**Respuesta:** (a) verdadera; (b) verdadera; (c) falsa; (d) verdadera; (e) falsa; (f) verdadera.
+
+**(a)** Verdadera: (d) $\Rightarrow$ (a) $\Rightarrow$ (f).
+
+**(b)** Verdadera: si la columna $j$ es de ceros, $A\mathbf{e}_j = \mathbf{0}$ con
+$\mathbf{e}_j \neq \mathbf{0}$, así que (d) falla, y con ella (a).
+
+**(c)** Falsa. Con $A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$, $\mathbf{x} = (1, 0)$ es
+solución, pero $ad - bc = 0$. La condición (e) pide solución para **todo** $\mathbf{b}$; con
+$(0, 1)$ no la hay.
+
+**(d)** Verdadera: (i) $\Rightarrow$ (a), así que $A$ es invertible, y
+$D = (A^{-1}A)D = A^{-1}(AD) = A^{-1}$. Entonces $DA = A^{-1}A = I$.
+
+**(e)** Falsa. La inversa solo se define para matrices cuadradas, y el teorema solo habla de ellas.
+La panadería con cajas de la L07 es una matriz así: un pivote en cada fila, y aun así infinitas
+soluciones.
+
+**(f)** Verdadera: una fila de ceros en la forma escalonada deja menos de $n$ pivotes, así que (c)
+falla, y con ella (e).
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Sean $A$ y $B$ matrices de $n \times n$ tales que $AB$ es invertible. Demuestra que $A$ y $B$ son
+invertibles.
+
+::: {.solucion title="Pista"}
+Llama $M = (AB)^{-1}$, agrupa $(AB)M = I$ y $M(AB) = I$ de otra manera, y usa el ejercicio 10 o su
+versión con $AD = I$.
+:::
+
+::: {.solucion}
+**Respuesta:** $A(BM) = I$ da $A$ invertible por la condición (i), y $(MA)B = I$ da $B$ invertible
+por la condición (h).
+
+Sea $M = (AB)^{-1}$. Por la asociatividad, $A(BM) = (AB)M = I$: la matriz $D = BM$ cumple
+$AD = I$, y por el teorema, condición (i), $A$ es invertible. También $(MA)B = M(AB) = I$: la
+matriz $C = MA$ cumple $CB = I$, y por la condición (h), $B$ es invertible. $\square$
+
+Sin la hipótesis de que sean cuadradas, falla: $\begin{pmatrix} 1 & 0 \end{pmatrix}
+\begin{pmatrix} 1 \\ 0 \end{pmatrix} = (1)$ es invertible, y ninguno de los dos factores es
+cuadrado.
+:::
+
+## La factorización LU
+
+#### Ejercicio 15 (Básico)
+
+Factoriza $A = \begin{pmatrix} 2 & 1 \\ 6 & 8 \end{pmatrix}$ como $A = LU$ y resuelve
+$A\mathbf{x} = (4, 22)$ con $L\mathbf{y} = \mathbf{b}$ y $U\mathbf{x} = \mathbf{y}$.
+
+::: {.solucion}
+**Respuesta:** $L = \begin{pmatrix} 1 & 0 \\ 3 & 1 \end{pmatrix}$,
+$U = \begin{pmatrix} 2 & 1 \\ 0 & 5 \end{pmatrix}$, $\mathbf{y} = (4, 10)$ y
+$\mathbf{x} = (1, 2)$.
+
+Una sola operación lleva $A$ a una forma escalonada:
+
+$$
+\begin{pmatrix} 2 & 1 \\ 6 & 8 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 2 & 1 \\ 0 & 5 \end{pmatrix} = U
+$$
+
+El multiplicador $3$ va en la posición $(2, 1)$ de $L$. Comprobación:
+
+$$
+\begin{pmatrix} 1 & 0 \\ 3 & 1 \end{pmatrix}
+\begin{pmatrix} 2 & 1 \\ 0 & 5 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 \\ 6 & 8 \end{pmatrix}
+$$
+
+Hacia adelante, $L\mathbf{y} = (4, 22)$: $y_1 = 4$, y
+
+$$
+\begin{aligned}
+3(4) + y_2 &= 22 \\
+y_2 &= 10
+\end{aligned}
+$$
+
+Hacia atrás, $U\mathbf{x} = (4, 10)$:
+
+$$
+\begin{aligned}
+5x_2 &= 10 \\
+x_2 &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2x_1 + 2 &= 4 \\
+x_1 &= 1
+\end{aligned}
+$$
+
+Comprobación en $A$: $2(1) + 1(2) = 4$ y $6(1) + 8(2) = 22$.
+:::
+
+#### Ejercicio 16 (Intermedio)
+
+Factoriza $A = \begin{pmatrix} 1 & 2 & 1 \\ 3 & 8 & 1 \\ 0 & 4 & 1 \end{pmatrix}$ como $A = LU$ y
+resuelve $A\mathbf{x} = (3, 1, -1)$. Después, sin factorizar de nuevo, resuelve también
+$A\mathbf{x} = (0, 2, -1)$ con los mismos $L$ y $U$.
+
+::: {.solucion}
+**Respuesta:** $L = \begin{pmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 0 & 2 & 1 \end{pmatrix}$,
+$U = \begin{pmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 0 & 5 \end{pmatrix}$,
+$\mathbf{x} = (2, -1, 3)$ para el primer lado derecho y $\mathbf{x} = (1, 0, -1)$ para el segundo.
+
+$$
+\begin{pmatrix} 1 & 2 & 1 \\ 3 & 8 & 1 \\ 0 & 4 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 4 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 0 & 5 \end{pmatrix}
+$$
+
+La fila 3 ya tenía un $0$ en la columna 1: su multiplicador es $0$. Los multiplicadores $3$, $0$ y
+$2$ van en las posiciones $(2, 1)$, $(3, 1)$ y $(3, 2)$ de $L$:
+
+$$
+\begin{pmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 0 & 2 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 0 & 5 \end{pmatrix}
+= \begin{pmatrix} 1 & 2 & 1 \\ 3 & 8 & 1 \\ 0 & 4 & 1 \end{pmatrix}
+$$
+
+Hacia adelante: $y_1 = 3$, y
+
+$$
+\begin{aligned}
+3(3) + y_2 &= 1 \\
+y_2 &= -8
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(-8) + y_3 &= -1 \\
+y_3 &= 15
+\end{aligned}
+$$
+
+Hacia atrás:
+
+$$
+\begin{aligned}
+5x_3 &= 15 \\
+x_3 &= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2x_2 - 2(3) &= -8 \\
+x_2 &= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_1 + 2(-1) + 3 &= 3 \\
+x_1 &= 2
+\end{aligned}
+$$
+
+Comprobación en la segunda ecuación, la que más números mezcla: $3(2) + 8(-1) + 1(3) = 1$.
+
+Con el segundo lado derecho, $(0, 2, -1)$, solo se repiten las dos sustituciones. Hacia adelante:
+$y_1 = 0$, y
+
+$$
+\begin{aligned}
+3(0) + y_2 &= 2 \\
+y_2 &= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(2) + y_3 &= -1 \\
+y_3 &= -5
+\end{aligned}
+$$
+
+Hacia atrás, con $\mathbf{y} = (0, 2, -5)$:
+
+$$
+\begin{aligned}
+5x_3 &= -5 \\
+x_3 &= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2x_2 - 2(-1) &= 2 \\
+x_2 &= 0
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_1 + 2(0) + (-1) &= 0 \\
+x_1 &= 1
+\end{aligned}
+$$
+
+Comprobación en la segunda ecuación: $3(1) + 8(0) + 1(-1) = 2$. La factorización se hizo una vez;
+cada lado derecho nuevo solo cuesta las dos sustituciones.
+:::
+
+#### Ejercicio 17 (Avanzado)
+
+Sea $A = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$.
+
+**(a)** Muestra que $A$ es invertible.
+
+**(b)** Demuestra que no existen $L = \begin{pmatrix} 1 & 0 \\ \ell & 1 \end{pmatrix}$ y
+$U = \begin{pmatrix} u_{11} & u_{12} \\ 0 & u_{22} \end{pmatrix}$ con $A = LU$.
+
+**(c)** Encuentra la factorización después de intercambiar las filas.
+
+::: {.solucion}
+**Respuesta:** (a) $ad - bc = -1 \neq 0$; (b) $LU$ tendría $u_{11} = 0$ y $\ell u_{11} = 1$, que
+es imposible; (c) $PA = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, con $L = I$ y
+$U = PA$.
+
+**(a)**
+
+$$
+\begin{aligned}
+0(1) - 1(1) &= -1
+\end{aligned}
+$$
+
+No es 0, así que $A$ es invertible.
+
+**(b)** El producto $LU$ tiene primera fila $(u_{11}, u_{12})$ y primera entrada de la segunda fila
+$\ell u_{11}$. Para que sea $A$, hace falta $u_{11} = 0$ y $\ell u_{11} = 1$. Pero con
+$u_{11} = 0$, $\ell u_{11} = 0$ para todo $\ell$. No hay tal factorización. $\square$
+
+**(c)** Con $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, que intercambia las filas,
+
+$$
+\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}
+\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}
+= \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+$$
+
+$PA$ ya está en forma escalonada: $U = PA$ y $L = I$. Que no haya factorización $A = LU$ no
+dice que $A$ sea singular: dice que la eliminación necesita un intercambio. Para eso está $PA = LU$.
+:::
+
+## ¿Invertir o resolver?
+
+#### Ejercicio 18 (Avanzado)
+
+Para cada tarea, decide si conviene calcular $A^{-1}$, resolver con `np.linalg.solve`, o factorizar
+una vez y resolver muchas, y di por qué.
+
+**(a)** Resolver un sistema de $1000 \times 1000$ una sola vez.
+
+**(b)** La misma matriz de $1000 \times 1000$ de (a), con un $\mathbf{b}$ distinto para cada uno de
+los 365 días del año.
+
+**(c)** La dueña de la panadería quiere una tabla de "cuántas tandas de cada producto cambian por cada
+kilogramo más de cada ingrediente".
+
+**(d)** Un sistema de $2 \times 2$ con números enteros, a mano, en un examen.
+
+::: {.solucion}
+**Respuesta:** (a) resolver; (b) factorizar una vez (o resolver con los 365 vectores como columnas
+de una sola matriz); (c) calcular $A^{-1}$; (d) la fórmula de la inversa, o la eliminación.
+
+**(a)** Resolver. Calcular $A^{-1}$ cuesta unas $2n^3$ operaciones, tres veces más que factorizar,
+y $A^{-1}\mathbf{b}$ deja en general un residuo mayor (la matriz de Hilbert de la página de
+conceptos).
+
+**(b)** Factorizar una vez: unas $\frac{2}{3}n^3$ operaciones, y después dos sustituciones de unas
+$2n^2$ cada día. Con `scipy.linalg.lu_factor` una vez y `lu_solve` cada día, o con
+`np.linalg.solve(A, B)` y los 365 días como columnas de $B$, que también factoriza una sola vez.
+Invertir también evitaría repetir la eliminación, pero calcular $A^{-1}$ cuesta tres veces más que
+factorizar, y $A^{-1}\mathbf{b}$ deja en general un residuo mayor. Llamar a `solve` 365 veces
+factorizaría 365 veces.
+
+**(c)** Calcular $A^{-1}$: la tabla que pide **es** $A^{-1}$. Su entrada $(i, j)$ es el cambio en
+las tandas del producto $i$ por cada kilogramo más del ingrediente $j$ (sección 3 de la página de
+conceptos). Aquí la inversa es la respuesta, no un paso intermedio. Con $n = 3$, además, el costo
+no importa: la diferencia entre métodos se nota cuando $n$ es grande.
+
+**(d)** A mano, con números enteros, no hay redondeo: la fórmula de la inversa de $2 \times 2$ es
+rápida y exacta, y la eliminación también.
+
+La herramienta depende de lo que se quiere (una solución, muchas, o las entradas de la inversa) y
+del tamaño de la matriz: con $n = 1000$, el costo y el redondeo deciden; con $n = 2$ o $3$, casi
+cualquier método sirve.
+:::
+
+#### Ejercicio 19 (Avanzado)
+
+Para $A = \begin{pmatrix} 1 & 3 \\ 0.7 & 2.1 \end{pmatrix}$, `np.linalg.inv(A)` no da ningún error
+y devuelve
+
+$$
+M = \begin{pmatrix} 4728779608739021 & -6755399441055744 \\ -1576259869579673.5 & 2251799813685248 \end{pmatrix}.
+$$
+
+**(a)** ¿Es $A$ invertible? Decídelo a mano.
+
+**(b)** Calcula la primera entrada de $AM$ (fila 1, columna 1) con los números de $M$. ¿Es $M$ la
+inversa de $A$?
+
+**(c)** ¿Qué falló, y qué debió hacerse para no confiar en $M$?
+
+::: {.solucion}
+**Respuesta:** (a) no: $ad - bc = 0$; (b) la primera entrada de $AM$ es $0.5$, no $1$: $M$ no
+es una inversa; (c) el redondeo dejó un pivote diminuto donde debía haber un $0$; hay que multiplicar
+$AM$ y comparar con $I$, y desconfiar de entradas de tamaño $10^{15}$.
+
+**(a)**
+
+$$
+\begin{aligned}
+1(2.1) - 3(0.7) &= 0
+\end{aligned}
+$$
+
+La segunda fila es $0.7$ veces la primera: $A$ no es invertible.
+
+**(b)** Fila 1 de $A$ por columna 1 de $M$:
+
+$$
+\begin{aligned}
+1(4728779608739021) + 3(-1576259869579673.5) &= 0.5
+\end{aligned}
+$$
+
+En $I$, esa entrada es $1$. $M$ no es la inversa de $A$, y no puede serlo: $A$ no tiene inversa.
+
+**(c)** En punto flotante, $0.7$ y $2.1$ no se guardan exactos, y $3 \times 0.7$ no da
+exactamente el $2.1$ guardado. La eliminación deja, en lugar de un $0$, un número de tamaño
+$10^{-16}$, y `inv` lo usa como pivote: dividir entre él produce entradas de tamaño $10^{15}$. Para
+no confiar en $M$ bastaba con multiplicar $AM$ y compararla con $I$; las entradas enormes frente a
+números de tamaño 1 eran otra señal. Con datos exactos, $ad - bc$ o la forma escalonada reducida con
+fracciones decide.
+:::
+
+#### Ejercicio 20 (Avanzado)
+
+**Una economía con dos sectores.** Para producir una unidad, la agricultura usa $0.2$ unidades de
+agricultura y $0.4$ de manufactura; la manufactura usa $0.3$ de agricultura y $0.1$ de manufactura.
+Además, los consumidores piden $\mathbf{d} = (60, 30)$ unidades. La producción $\mathbf{x}$ debe
+cubrir lo que usan los sectores y lo que piden los consumidores: $\mathbf{x} = C\mathbf{x} +
+\mathbf{d}$, con
+
+$$
+C = \begin{pmatrix} 0.2 & 0.3 \\ 0.4 & 0.1 \end{pmatrix}.
+$$
+
+**(a)** Escribe el sistema como $(I - C)\mathbf{x} = \mathbf{d}$, calcula $(I - C)^{-1}$ y la
+producción $\mathbf{x}$.
+
+**(b)** ¿Qué dice la primera columna de $(I - C)^{-1}$?
+
+**(c)** Un planificador quiere probar 50 demandas distintas. Con estos dos sectores, ¿conviene la
+inversa? ¿Y con 400 sectores?
+
+::: {.solucion}
+**Respuesta:** (a) $(I - C)^{-1} = \begin{pmatrix} 1.5 & 0.5 \\ \frac{2}{3} & \frac{4}{3} \end{pmatrix}$
+y $\mathbf{x} = (105, 80)$; (b) una unidad más de demanda de agricultura pide $1.5$ unidades más de
+agricultura y $\frac{2}{3}$ de manufactura; (c) con dos sectores, sí; con 400, factorizar una vez.
+
+**(a)** $\mathbf{x} - C\mathbf{x} = \mathbf{d}$, es decir, $(I - C)\mathbf{x} = \mathbf{d}$, con
+$I - C = \begin{pmatrix} 0.8 & -0.3 \\ -0.4 & 0.9 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+0.8(0.9) - (-0.3)(-0.4) &= 0.6
+\end{aligned}
+$$
+
+$$
+\frac{1}{0.6}\begin{pmatrix} 0.9 & 0.3 \\ 0.4 & 0.8 \end{pmatrix}
+= \begin{pmatrix} 1.5 & 0.5 \\ \frac{2}{3} & \frac{4}{3} \end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+\mathbf{x} &= (1.5(60) + 0.5(30), \tfrac{2}{3}(60) + \tfrac{4}{3}(30)) \\
+&= (105, 80)
+\end{aligned}
+$$
+
+Comprobación: los sectores usan $C\mathbf{x}$, y lo que sobra es la demanda:
+$105 - 0.2(105) - 0.3(80) = 60$ y $80 - 0.4(105) - 0.1(80) = 30$.
+
+**(b)** La columna 1 es $(I - C)^{-1}\mathbf{e}_1$: por la linealidad, si la demanda de agricultura
+sube en una unidad, la producción sube en $(1.5, \frac{2}{3})$. Una unidad para los consumidores
+pide más de una unidad de agricultura, porque producirla también gasta agricultura y manufactura.
+
+**(c)** Con dos sectores, la inversa es barata, exacta a mano, y sus columnas tienen sentido: cada
+demanda es un producto de $2 \times 2$. Con 400 sectores, calcular $(I - C)^{-1}$ cuesta tres veces
+más que factorizar y deja más redondeo: se factoriza una vez y se resuelve para cada demanda (o
+`np.linalg.solve` con las 50 demandas como columnas). Si el planificador quiere las columnas de la
+inversa como resultado (el efecto de cada sector), se calculan, como en el ejercicio 18(c).
+:::
+
+## Casos especiales y errores comunes
+
+**Una matriz triangular.** Una matriz triangular superior **sin ceros en la diagonal** ya está en
+forma escalonada, con un pivote en cada fila y cada columna: es invertible. Por ejemplo, $U$ del
+ejercicio 16, con diagonal $1$, $2$, $5$; su factorización es $U = IU$. Si la diagonal tiene un $0$,
+la matriz no es invertible, pero no porque "la diagonal sean los pivotes": en
+$\begin{pmatrix} 1 & 1 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 1 \end{pmatrix}$, que no está en forma
+escalonada, $(1, -1, 0)$ resuelve $A\mathbf{x} = \mathbf{0}$, y la condición (d) falla. Para una
+triangular inferior, como $L$, se usa su transpuesta, que es triangular superior con la misma
+diagonal: $L$ es invertible si y solo si $L^T$ lo es (ejercicio 11(d)).
+
+**Una matriz invertible sin LU.** Que la eliminación necesite un intercambio no quiere decir que la
+matriz sea singular (ejercicio 17): es la razón de $PA = LU$.
+
+::: {.error-comun}
+Para $A_1 = \begin{pmatrix} 5 & 3 \\ 3 & 2 \end{pmatrix}$ del ejercicio 1, alguien intercambia $5$ y
+$2$ pero olvida cambiar el signo de los $3$, y propone
+$\begin{pmatrix} 2 & 3 \\ 3 & 5 \end{pmatrix}$. La entrada $(1, 1)$ del producto con $A_1$:
+
+$$
+\begin{aligned}
+5(2) + 3(3) &= 1 && \text{Incorrecto: da 19, y en } I \text{ esa entrada es 1}
+\end{aligned}
+$$
+
+En la fórmula, $b$ y $c$ cambian de signo: $A_1^{-1} = \begin{pmatrix} 2 & -3 \\ -3 & 5 \end{pmatrix}$,
+y $5(2) + 3(-3) = 1$.
+:::
+
+::: {.error-comun}
+En el ejercicio 15, la operación fue $F_2 \to F_2 - 3F_1$, y alguien pone $-3$ en $L$. La entrada
+$(2, 1)$ de $LU$ es entonces
+
+$$
+\begin{aligned}
+(-3)(2) + 1(0) &= 6 && \text{Incorrecto: da } {-6} \text{, y en } A \text{ es } 6
+\end{aligned}
+$$
+
+$L$ deshace la eliminación: si se restó $3$ veces la fila 1, $L$ la vuelve a sumar, y guarda $+3$.
+:::
+
+::: {.error-comun}
+En el ejercicio 11, alguien toma $A^{-1}B^{-1} = \begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}$
+como inversa de $AB = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$. La entrada $(1, 1)$ de su
+producto:
+
+$$
+\begin{aligned}
+2(2) + 1(-1) &= 1 && \text{Incorrecto: da 3, y en } I \text{ es 1}
+\end{aligned}
+$$
+
+La inversa de un producto lleva los factores en el orden contrario: $(AB)^{-1} = B^{-1}A^{-1}$.
+:::
