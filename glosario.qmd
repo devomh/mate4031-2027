@@ -125,3 +125,14 @@ uno técnico propio, como *broadcasting*.
 | conjunto generador | spanning set | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | Vectores cuyo espacio generado es el subespacio |
 | espacio nulo | null space | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | $\operatorname{Nul} A$: las soluciones de $A\mathbf{x} = \mathbf{0}$ |
 | espacio columna | column space | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | $\operatorname{Col} A$: las combinaciones de las columnas de $A$ |
+| linealmente independiente | linearly independent | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | La única combinación que da $\mathbf{0}$ es la trivial |
+| linealmente dependiente | linearly dependent | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | Hay una combinación no trivial que da $\mathbf{0}$ |
+| relación de dependencia lineal | linear dependence relation | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | $c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{0}$ con algún $c_i \neq 0$ |
+| base | basis | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | Un conjunto linealmente independiente que genera el subespacio |
+| base canónica | standard basis | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | $\mathbf{e}_1, \ldots, \mathbf{e}_n$ en $\mathbb{R}^n$; $1, t, \ldots, t^n$ en $\mathbb{P}_n$ |
+| dimensión | dimension | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | $\dim H$: el número de vectores de cualquier base |
+| coordenadas, vector de coordenadas | coordinates, coordinate vector | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | $[\mathbf{x}]_{\mathcal{B}}$: los únicos coeficientes de $\mathbf{x}$ en la base $\mathcal{B}$ |
+| interpolación | interpolation | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | El polinomio que pasa exactamente por unos puntos |
+| polinomios de Lagrange | Lagrange polynomials | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | $L_i$ vale 1 en su nodo y 0 en los demás |
+| matriz de Vandermonde | Vandermonde matrix | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | Filas $(1, t_i, t_i^2, \ldots)$: el sistema de la interpolación |
+| variable indicadora | indicator variable, dummy variable | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | 1 en una categoría, 0 en las demás; en pandas, `pd.get_dummies` |

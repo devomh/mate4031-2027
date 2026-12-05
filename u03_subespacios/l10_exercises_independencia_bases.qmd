@@ -1,0 +1,1195 @@
+---
+title: "Independencia lineal, bases y coordenadas: ejercicios"
+unit: "III"
+lesson: 10
+type: exercises
+tags: [independencia lineal, base, dimensión, coordenadas, polinomios, interpolación, demostraciones]
+difficulty: introductory
+---
+
+# Independencia lineal, bases y coordenadas: ejercicios
+
+> **Página de conceptos:** [Independencia lineal, bases, dimensión y coordenadas](l10_concept_independencia_bases.qmd). Léela primero.
+
+Unos vectores son linealmente independientes si la única combinación que da $\mathbf{0}$ es la
+trivial; en $\mathbb{R}^m$, si cada columna de $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$ es columna
+pivote. Una base de $H$ es un conjunto independiente que genera $H$, y su número de vectores es la
+dimensión $\dim H$. Las coordenadas $[\mathbf{x}]_{\mathcal{B}}$ son los únicos coeficientes con
+${\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n}$. Intenta cada ejercicio antes de abrir la
+solución. El ejercicio 1 tiene un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide
+el **paso a paso**; con **Otros valores** practicas el mismo ejercicio con otros números. El
+ejercicio 10 es una demostración guiada: escoge la razón de cada paso.
+
+## Independencia lineal
+
+#### Ejercicio 1 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, -2, 3)$, $\mathbf{v}_2 = (2, -5, 4)$ y $\mathbf{v}_3 = (1, -1, 5)$. Decide si
+son linealmente independientes reduciendo $[\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{v}_3]$ con $F_2 \to F_2 + 2F_1$, $F_3 \to F_3 - 3F_1$
+y $F_3 \to F_3 - 2F_2$. Si son dependientes, escribe una relación de dependencia lineal con $c_3 = 1$.
+
+::: {.guiado}
+Con $c_3 = 1$: $(c_1, c_2) = ($[$-3$]{.casilla}, [$1$]{.casilla}$)$
+
+::: {.paso}
+$F_2 \to F_2 + 2F_1$: la fila 2 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - 3F_1$: la fila 3 queda $($[$0$]{.casilla}, [$-2$]{.casilla}, [$2$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - 2F_2$, con la fila 2 nueva: la fila 3 queda
+$($[$0$]{.casilla}, [$0$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+La forma escalonada dice que los tres vectores
+
+- son independientes, porque ninguno es múltiplo de otro
+
+  Con tres vectores o más eso no basta: aquí la columna 3 no tiene pivote, y hay una combinación no
+  trivial que da $\mathbf{0}$.
+- [son dependientes: la columna 3 no es columna pivote, así que $c_3$ es libre]{.correcta}
+- no se pueden juzgar sin la forma escalonada reducida
+
+  La forma escalonada ya muestra las columnas pivote; la reducida no cambia cuáles son.
+:::
+
+::: {.paso}
+Con $c_3 = 1$, hacia atrás: la fila 2 da $c_2 =$ [$1$]{.casilla}, y con ese valor, la fila 1
+da $c_1 =$ [$-3$]{.casilla}
+:::
+
+::: {.paso}
+Comprobación: $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 =$ $($[$-1$]{.casilla}, [$1$]{.casilla}, [$-5$]{.casilla}$)$, que es
+$-\mathbf{v}_3$; sumado a $\mathbf{v}_3$ da $\mathbf{0}$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** son dependientes: $-3\mathbf{v}_1 + \mathbf{v}_2 + \mathbf{v}_3 = (0, 0, 0)$.
+
+Así, $\mathbf{v}_3 = 3\mathbf{v}_1 - \mathbf{v}_2$: el tercer vector es combinación de los otros dos.
+
+$$
+\begin{pmatrix} 1 & 2 & 1 \\ -2 & -5 & -1 \\ 3 & 4 & 5 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - 3F_1]{F_2 \to F_2 + 2F_1}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & -1 & 1 \\ 0 & -2 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & -1 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(-2, -5, -1) + 2(1, 2, 1) &= (0, -1, 1) \\
+(3, 4, 5) - 3(1, 2, 1) &= (0, -2, 2) \\
+(0, -2, 2) - 2(0, -1, 1) &= (0, 0, 0)
+\end{aligned}
+$$
+
+Hay pivotes solo en las columnas 1 y 2: la columna de $\mathbf{v}_3$ no es columna pivote, y $c_3$ es
+una variable libre. El sistema $[\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{v}_3]\mathbf{c} = \mathbf{0}$ tiene soluciones no
+triviales: los vectores son dependientes. Con $c_3 = 1$, de $-c_2 + c_3 = 0$ y $c_1 + 2c_2 + c_3 = 0$:
+
+$$
+\begin{aligned}
+c_2 &= 1 \\
+c_1 &= -2(1) - 1 \\
+&= -3
+\end{aligned}
+$$
+
+Comprobación:
+
+$$
+\begin{aligned}
+-3(1, -2, 3) + (2, -5, 4) &= (-1, 1, -5) \\
+(-1, 1, -5) + (1, -1, 5) &= (0, 0, 0)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, 3, -2)$, $\mathbf{v}_2 = (-1, -4, 1)$ y $\mathbf{v}_3 = (-1, -6, -1)$. Decide si
+son linealmente independientes reduciendo $[\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{v}_3]$ con $F_2 \to F_2 - 3F_1$, $F_3 \to F_3 + 2F_1$
+y $F_3 \to F_3 - F_2$. Si son dependientes, escribe una relación de dependencia lineal con $c_3 = 1$.
+
+::: {.guiado}
+Con $c_3 = 1$: $(c_1, c_2) = ($[$-2$]{.casilla}, [$-3$]{.casilla}$)$
+
+::: {.paso}
+$F_2 \to F_2 - 3F_1$: la fila 2 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 + 2F_1$: la fila 3 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - F_2$, con la fila 2 nueva: la fila 3 queda
+$($[$0$]{.casilla}, [$0$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+La forma escalonada dice que los tres vectores
+
+- son independientes, porque ninguno es múltiplo de otro
+
+  Con tres vectores o más eso no basta: aquí la columna 3 no tiene pivote, y hay una combinación no
+  trivial que da $\mathbf{0}$.
+- [son dependientes: la columna 3 no es columna pivote, así que $c_3$ es libre]{.correcta}
+- no se pueden juzgar sin la forma escalonada reducida
+
+  La forma escalonada ya muestra las columnas pivote; la reducida no cambia cuáles son.
+:::
+
+::: {.paso}
+Con $c_3 = 1$, hacia atrás: la fila 2 da $c_2 =$ [$-3$]{.casilla}, y con ese valor, la fila 1
+da $c_1 =$ [$-2$]{.casilla}
+:::
+
+::: {.paso}
+Comprobación: $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 =$ $($[$1$]{.casilla}, [$6$]{.casilla}, [$1$]{.casilla}$)$, que es
+$-\mathbf{v}_3$; sumado a $\mathbf{v}_3$ da $\mathbf{0}$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** son dependientes: $-2\mathbf{v}_1 - 3\mathbf{v}_2 + \mathbf{v}_3 = (0, 0, 0)$.
+
+Así, $\mathbf{v}_3 = 2\mathbf{v}_1 + 3\mathbf{v}_2$: el tercer vector es combinación de los otros dos.
+
+$$
+\begin{pmatrix} 1 & -1 & -1 \\ 3 & -4 & -6 \\ -2 & 1 & -1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 + 2F_1]{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & -1 & -1 \\ 0 & -1 & -3 \\ 0 & -1 & -3 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & -1 & -1 \\ 0 & -1 & -3 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+(3, -4, -6) - 3(1, -1, -1) &= (0, -1, -3) \\
+(-2, 1, -1) + 2(1, -1, -1) &= (0, -1, -3) \\
+(0, -1, -3) - (0, -1, -3) &= (0, 0, 0)
+\end{aligned}
+$$
+
+Pivotes en las columnas 1 y 2: $c_3$ es libre, y los vectores son dependientes. Con $c_3 = 1$, de $-c_2 - 3c_3 = 0$ y $c_1 - c_2 - c_3 = 0$:
+
+$$
+\begin{aligned}
+c_2 &= -3 \\
+c_1 &= (-3) + 1 \\
+&= -2
+\end{aligned}
+$$
+
+Comprobación:
+
+$$
+\begin{aligned}
+-2(1, 3, -2) - 3(-1, -4, 1) &= (1, 6, 1) \\
+(1, 6, 1) + (-1, -6, -1) &= (0, 0, 0)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, -1, 2)$, $\mathbf{v}_2 = (3, -4, 5)$ y $\mathbf{v}_3 = (5, -7, 8)$. Decide si
+son linealmente independientes reduciendo $[\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{v}_3]$ con $F_2 \to F_2 + F_1$, $F_3 \to F_3 - 2F_1$
+y $F_3 \to F_3 - F_2$. Si son dependientes, escribe una relación de dependencia lineal con $c_3 = 1$.
+
+::: {.guiado}
+Con $c_3 = 1$: $(c_1, c_2) = ($[$1$]{.casilla}, [$-2$]{.casilla}$)$
+
+::: {.paso}
+$F_2 \to F_2 + F_1$: la fila 2 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$-2$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - 2F_1$: la fila 3 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$-2$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - F_2$, con la fila 2 nueva: la fila 3 queda
+$($[$0$]{.casilla}, [$0$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+La forma escalonada dice que los tres vectores
+
+- son independientes, porque ninguno es múltiplo de otro
+
+  Con tres vectores o más eso no basta: aquí la columna 3 no tiene pivote, y hay una combinación no
+  trivial que da $\mathbf{0}$.
+- [son dependientes: la columna 3 no es columna pivote, así que $c_3$ es libre]{.correcta}
+- no se pueden juzgar sin la forma escalonada reducida
+
+  La forma escalonada ya muestra las columnas pivote; la reducida no cambia cuáles son.
+:::
+
+::: {.paso}
+Con $c_3 = 1$, hacia atrás: la fila 2 da $c_2 =$ [$-2$]{.casilla}, y con ese valor, la fila 1
+da $c_1 =$ [$1$]{.casilla}
+:::
+
+::: {.paso}
+Comprobación: $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 =$ $($[$-5$]{.casilla}, [$7$]{.casilla}, [$-8$]{.casilla}$)$, que es
+$-\mathbf{v}_3$; sumado a $\mathbf{v}_3$ da $\mathbf{0}$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** son dependientes: $\mathbf{v}_1 - 2\mathbf{v}_2 + \mathbf{v}_3 = (0, 0, 0)$.
+
+Así, $\mathbf{v}_3 = -\mathbf{v}_1 + 2\mathbf{v}_2$: el tercer vector es combinación de los otros dos.
+
+$$
+\begin{pmatrix} 1 & 3 & 5 \\ -1 & -4 & -7 \\ 2 & 5 & 8 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - 2F_1]{F_2 \to F_2 + F_1}
+\begin{pmatrix} 1 & 3 & 5 \\ 0 & -1 & -2 \\ 0 & -1 & -2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 3 & 5 \\ 0 & -1 & -2 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+(-1, -4, -7) + (1, 3, 5) &= (0, -1, -2) \\
+(2, 5, 8) - 2(1, 3, 5) &= (0, -1, -2) \\
+(0, -1, -2) - (0, -1, -2) &= (0, 0, 0)
+\end{aligned}
+$$
+
+Pivotes en las columnas 1 y 2: $c_3$ es libre, y los vectores son dependientes. Con $c_3 = 1$, de $-c_2 - 2c_3 = 0$ y $c_1 + 3c_2 + 5c_3 = 0$:
+
+$$
+\begin{aligned}
+c_2 &= -2 \\
+c_1 &= -3(-2) - 5 \\
+&= 1
+\end{aligned}
+$$
+
+Comprobación:
+
+$$
+\begin{aligned}
+(1, -1, 2) - 2(3, -4, 5) &= (-5, 7, -8) \\
+(-5, 7, -8) + (5, -7, 8) &= (0, 0, 0)
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 2 (Básico)
+
+Sin hacer la eliminación, decide si cada conjunto es linealmente independiente y di por qué.
+
+**(a)** $\{(1, -2, 4),\ (0, 0, 0)\}$.
+
+**(b)** $\{(2, -6, 4),\ (-3, 9, -6)\}$.
+
+**(c)** $\{(1, 0, 2),\ (0, 1, 1),\ (2, 1, 0),\ (1, 1, 1)\}$.
+
+**(d)** $\{(1, 2, 0),\ (0, 1, 3)\}$.
+
+**(e)** $\{(1, 2, 0),\ (0, 1, 1),\ (1, 3, 1)\}$. (Aquí una suma basta.)
+
+::: {.solucion}
+**Respuesta:** (d) es independiente; (a), (b), (c) y (e) son dependientes.
+
+**(a)** Contiene a $\mathbf{0}$: $0(1, -2, 4) + 1 \cdot \mathbf{0} = \mathbf{0}$ es una combinación no
+trivial.
+
+**(b)** Dos vectores, y uno es múltiplo del otro:
+
+$$
+\begin{aligned}
+-\frac{3}{2}(2, -6, 4) &= (-3, 9, -6)
+\end{aligned}
+$$
+
+**(c)** Son cuatro vectores de $\mathbb{R}^3$: más de tres, así que son dependientes (la matriz
+tiene más columnas que filas, y el sistema homogéneo tiene una variable libre).
+
+**(d)** Dos vectores, y ninguno es múltiplo del otro: $(1, 2, 0) = k(0, 1, 3)$ pediría $1 = 0$ en la
+primera componente. Para dos vectores, eso basta.
+
+**(e)** Ninguno es múltiplo de otro, pero son **tres**: la regla de los múltiplos no decide. El
+tercero es la suma de los dos primeros:
+
+$$
+\begin{aligned}
+(1, 2, 0) + (0, 1, 1) &= (1, 3, 1)
+\end{aligned}
+$$
+
+así que $\mathbf{v}_1 + \mathbf{v}_2 - \mathbf{v}_3 = \mathbf{0}$ es una relación de dependencia.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Decide si cada conjunto es linealmente independiente. Si es dependiente, da una relación de
+dependencia.
+
+**(a)** $\{1 + t^2,\ 2 + t,\ 1 + t - t^2\}$ en $\mathbb{P}_2$.
+
+**(b)** $\{1,\ 1 + t,\ 1 + t + t^2\}$ en $\mathbb{P}_2$.
+
+**(c)** Las funciones $\sin t$ y $\sin 2t$.
+
+**(d)** Las funciones $1$, $\cos 2t$ y $\cos^2 t$. (Recuerda que $\cos 2t = 2\cos^2 t - 1$.)
+
+::: {.solucion}
+**Respuesta:** (b) y (c) son independientes; (a) y (d) son dependientes, con
+$(1 + t^2) - (2 + t) + (1 + t - t^2) = 0$ y $1 + \cos 2t - 2\cos^2 t = 0$.
+
+**(a)** Los vectores de coeficientes $(a_0, a_1, a_2)$ son $(1, 0, 1)$, $(2, 1, 0)$ y $(1, 1, -1)$:
+
+$$
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 1 & 0 & -1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_1}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & -2 & -2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + 2F_2}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+La columna 3 no es columna pivote: son dependientes. Con $c_3 = 1$, la fila 2 da $c_2 = -1$ y la
+fila 1, $c_1 = -2(-1) - 1 = 1$. La relación se comprueba a mano:
+
+$$
+\begin{aligned}
+(2 + t) - (1 + t^2) &= 1 + t - t^2
+\end{aligned}
+$$
+
+**(b)** Los vectores de coeficientes son $(1, 0, 0)$, $(1, 1, 0)$ y $(1, 1, 1)$. La matriz
+
+$$
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+ya está en forma escalonada, con tres pivotes: son independientes.
+
+**(c)** Si $a\sin t + b\sin 2t = 0$ para todo $t$: en $t = \pi/2$, $\sin(\pi/2) = 1$ y
+$\sin \pi = 0$, así que $a = 0$; en $t = \pi/4$, queda $b\sin(\pi/2) = b = 0$. Solo la combinación
+trivial: son independientes.
+
+**(d)** Por la identidad, para todo $t$:
+
+$$
+\begin{aligned}
+1 + \cos(2t) - 2\cos^2 t &= 0
+\end{aligned}
+$$
+
+Es una combinación con coeficientes $1$, $1$ y $-2$ que da la función cero: son dependientes.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+¿Para qué valor de $h$ son linealmente dependientes $\mathbf{v}_1 = (1, 2, -1)$,
+$\mathbf{v}_2 = (0, 1, 3)$ y $\mathbf{v}_3 = (2, h, 1)$? Para ese valor, escribe una relación de
+dependencia y un vector como combinación de los otros dos.
+
+::: {.solucion}
+**Respuesta:** $h = 5$.
+
+Con $h = 5$, $\mathbf{v}_3 = 2\mathbf{v}_1 + \mathbf{v}_2$, y la relación es
+$-2\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}$.
+
+$$
+\begin{pmatrix} 1 & 0 & 2 \\ 2 & 1 & h \\ -1 & 3 & 1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 0 & 2 \\ 0 & 1 & h - 4 \\ 0 & 3 & 3 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 3F_2}
+\begin{pmatrix} 1 & 0 & 2 \\ 0 & 1 & h - 4 \\ 0 & 0 & 15 - 3h \end{pmatrix}
+$$
+
+Hay tres pivotes salvo que la última entrada sea 0:
+
+$$
+\begin{aligned}
+15 - 3h &= 0 \\
+h &= 5
+\end{aligned}
+$$
+
+Con $h = 5$, la columna 3 no tiene pivote. Con $c_3 = 1$, la fila 2, $(0, 1, 1)$, da $c_2 = -1$, y la
+fila 1 da $c_1 = -2$. Comprobación:
+
+$$
+\begin{aligned}
+2(1, 2, -1) + (0, 1, 3) &= (2, 5, 1)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 5 (Avanzado)
+
+Sean $\mathbf{u}$, $\mathbf{v}$ y $\mathbf{w}$ linealmente independientes en un espacio vectorial
+$V$.
+
+**(a)** Demuestra que $\mathbf{u} + \mathbf{v}$, $\mathbf{v} + \mathbf{w}$ y $\mathbf{u} + \mathbf{w}$
+son linealmente independientes.
+
+**(b)** ¿Son linealmente independientes $\mathbf{u} - \mathbf{v}$, $\mathbf{v} - \mathbf{w}$ y
+$\mathbf{w} - \mathbf{u}$?
+
+**(c)** Demuestra que todo subconjunto de un conjunto independiente es independiente; por ejemplo,
+$\{\mathbf{u}, \mathbf{w}\}$.
+
+**(d)** Ahora, otro conjunto: $\{\mathbf{x}, \mathbf{y}, \mathbf{z}\}$ es dependiente,
+$\mathbf{x} \neq \mathbf{0}$ y $\mathbf{y}$ no es múltiplo de $\mathbf{x}$. Demuestra que $\mathbf{z}$
+es combinación de $\mathbf{x}$ y $\mathbf{y}$, y que
+$\operatorname{Gen}\{\mathbf{x}, \mathbf{y}, \mathbf{z}\} = \operatorname{Gen}\{\mathbf{x}, \mathbf{y}\}$.
+
+::: {.solucion title="Pista para (a)"}
+Escribe $a(\mathbf{u} + \mathbf{v}) + b(\mathbf{v} + \mathbf{w}) + c(\mathbf{u} + \mathbf{w}) =
+\mathbf{0}$ y agrupa los términos en $\mathbf{u}$, en $\mathbf{v}$ y en $\mathbf{w}$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) la única combinación que da $\mathbf{0}$ es la trivial; (b) no: su suma es
+$\mathbf{0}$; (c) una relación del subconjunto es una relación del conjunto; (d) en una relación
+no trivial, el coeficiente de $\mathbf{z}$ no puede ser 0.
+
+**(a)** Agrupando, $(a + c)\mathbf{u} + (a + b)\mathbf{v} + (b + c)\mathbf{w} = \mathbf{0}$. Como
+$\mathbf{u}$, $\mathbf{v}$ y $\mathbf{w}$ son independientes, los tres coeficientes son 0:
+$a + c = 0$, $a + b = 0$, $b + c = 0$. La matriz de ese sistema homogéneo:
+
+$$
+\begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 2 \end{pmatrix}
+$$
+
+Tres pivotes: solo la solución trivial, $a = b = c = 0$. Son independientes. $\square$
+
+**(b)** No: $(\mathbf{u} - \mathbf{v}) + (\mathbf{v} - \mathbf{w}) + (\mathbf{w} - \mathbf{u}) =
+\mathbf{0}$, una combinación con coeficientes $1$, $1$, $1$. Que los vectores de partida sean
+independientes no basta; depende de cómo se combinen.
+
+**(c)** Si $\{\mathbf{u}, \mathbf{w}\}$ tuviera una relación $a\mathbf{u} + c\mathbf{w} = \mathbf{0}$
+con $a$ o $c$ distinto de 0, entonces $a\mathbf{u} + 0\mathbf{v} + c\mathbf{w} = \mathbf{0}$ sería
+una relación no trivial de $\{\mathbf{u}, \mathbf{v}, \mathbf{w}\}$: imposible. Igual con cualquier
+subconjunto. Dicho al revés: un conjunto que contiene un subconjunto dependiente es dependiente.
+$\square$
+
+**(d)** Sea $a\mathbf{x} + b\mathbf{y} + c\mathbf{z} = \mathbf{0}$ una relación no trivial. Si
+$c = 0$, queda $a\mathbf{x} + b\mathbf{y} = \mathbf{0}$ con $a$ o $b$ distinto de 0. Si $b \neq 0$,
+entonces $\mathbf{y} = -\frac{a}{b}\mathbf{x}$, un múltiplo de $\mathbf{x}$: imposible. Si $b = 0$,
+entonces $a \neq 0$ y $a\mathbf{x} = \mathbf{0}$ da $\mathbf{x} = \mathbf{0}$: imposible. Así,
+$c \neq 0$, y $\mathbf{z} = -\frac{a}{c}\mathbf{x} - \frac{b}{c}\mathbf{y}$. Por el teorema de la
+sección 2 de la página de conceptos, quitar un vector que es combinación de los demás no cambia el
+espacio generado: $\operatorname{Gen}\{\mathbf{x}, \mathbf{y}, \mathbf{z}\} =
+\operatorname{Gen}\{\mathbf{x}, \mathbf{y}\}$. $\square$
+:::
+
+## Bases y dimensión
+
+#### Ejercicio 6 (Básico)
+
+Decide si cada conjunto es una base de $\mathbb{R}^3$.
+
+**(a)** $\{(1, 2, 1),\ (0, 1, 2),\ (1, 0, -2)\}$.
+
+**(b)** $\{(1, 0, 2),\ (0, 1, 1),\ (3, -2, h)\}$, según el valor de $h$.
+
+**(c)** $\{(1, 2, 3),\ (4, 5, 6),\ (7, 8, 9)\}$.
+
+**(d)** $\{(1, 1, 0),\ (0, 1, 1)\}$.
+
+::: {.solucion}
+**Respuesta:** (a) sí; (b) sí si $h \neq 4$, no si $h = 4$; (c) no; (d) no.
+
+**(a)** Tres vectores de $\mathbb{R}^3$ forman una base si la matriz tiene tres pivotes:
+
+$$
+\begin{pmatrix} 1 & 0 & 1 \\ 2 & 1 & 0 \\ 1 & 2 & -2 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & -2 \\ 0 & 2 & -3 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+Tres pivotes: es una base.
+
+**(b)**
+
+$$
+\begin{pmatrix} 1 & 0 & 3 \\ 0 & 1 & -2 \\ 2 & 1 & h \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_1}
+\begin{pmatrix} 1 & 0 & 3 \\ 0 & 1 & -2 \\ 0 & 1 & h - 6 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 3 \\ 0 & 1 & -2 \\ 0 & 0 & h - 4 \end{pmatrix}
+$$
+
+Con $h \neq 4$ hay tres pivotes. Con $h = 4$, el tercer vector es combinación de los otros dos:
+
+$$
+\begin{aligned}
+3(1, 0, 2) - 2(0, 1, 1) &= (3, -2, 4)
+\end{aligned}
+$$
+
+**(c)** No son independientes:
+
+$$
+\begin{aligned}
+(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**(d)** Son independientes (ninguno es múltiplo del otro), pero dos vectores dan a lo más dos
+pivotes en una matriz de tres filas: no generan $\mathbb{R}^3$. Una base de $\mathbb{R}^3$ tiene
+exactamente tres vectores.
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+Sean $\mathbf{w}_1 = (1, 0, 1, 2)$, $\mathbf{w}_2 = (2, 1, 0, 1)$, $\mathbf{w}_3 = (0, -1, 2, 3)$ y
+$\mathbf{w}_4 = (0, 1, 1, 0)$, y $W = \operatorname{Gen}\{\mathbf{w}_1, \mathbf{w}_2, \mathbf{w}_3,
+\mathbf{w}_4\}$. Halla una base de $W$ formada por algunos de los $\mathbf{w}_i$, da $\dim W$, y
+escribe cada vector que quites como combinación de los que quedan.
+
+::: {.solucion}
+**Respuesta:** $\{\mathbf{w}_1, \mathbf{w}_2, \mathbf{w}_4\}$; $\dim W = 3$;
+$\mathbf{w}_3 = 2\mathbf{w}_1 - \mathbf{w}_2$.
+
+$$
+\begin{pmatrix} 1 & 2 & 0 & 0 \\ 0 & 1 & -1 & 1 \\ 1 & 0 & 2 & 1 \\ 2 & 1 & 3 & 0 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 - 2F_1]{F_3 \to F_3 - F_1}
+\begin{pmatrix} 1 & 2 & 0 & 0 \\ 0 & 1 & -1 & 1 \\ 0 & -2 & 2 & 1 \\ 0 & -3 & 3 & 0 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 + 3F_2]{F_3 \to F_3 + 2F_2}
+\begin{pmatrix} 1 & 2 & 0 & 0 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 3 \\ 0 & 0 & 0 & 3 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_4 \to F_4 - F_3}
+\begin{pmatrix} 1 & 2 & 0 & 0 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 3 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_3 \to \frac{1}{3}F_3}
+\begin{pmatrix} 1 & 2 & 0 & 0 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_2 \to F_2 - F_3}
+\begin{pmatrix} 1 & 2 & 0 & 0 \\ 0 & 1 & -1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & 2 & 0 \\ 0 & 1 & -1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Los pivotes están en las columnas 1, 2 y 4: la base es $\{\mathbf{w}_1, \mathbf{w}_2, \mathbf{w}_4\}$,
+los vectores **originales**, y $\dim W = 3$. La columna 3 de la forma reducida, $(2, -1, 0, 0)$, da
+la combinación:
+
+$$
+\begin{aligned}
+2(1, 0, 1, 2) - (2, 1, 0, 1) &= (0, -1, 2, 3)
+\end{aligned}
+$$
+
+Como $\dim W = 3 < 4$, $W$ no es todo $\mathbb{R}^4$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+**(a)** Halla una base y la dimensión de $H = \{\mathbf{x} \in \mathbb{R}^4 : x_1 + x_2 + x_3 + x_4 =
+0\}$.
+
+**(b)** Halla una base y la dimensión de $K = \{p \in \mathbb{P}_2 : p(1) = 0\}$. Da las coordenadas
+de $t - t^2$ en tu base.
+
+::: {.solucion}
+**Respuesta:** (a) $\{(-1, 1, 0, 0), (-1, 0, 1, 0), (-1, 0, 0, 1)\}$, $\dim H = 3$; (b)
+$\{t - 1, t^2 - 1\}$, $\dim K = 2$, y $t - t^2$ tiene coordenadas $(1, -1)$.
+
+**(a)** Con $x_2$, $x_3$ y $x_4$ libres, $x_1 = -x_2 - x_3 - x_4$, y
+
+$$
+\mathbf{x} = x_2(-1, 1, 0, 0) + x_3(-1, 0, 1, 0) + x_4(-1, 0, 0, 1).
+$$
+
+Los tres vectores generan $H$. Son independientes: en una combinación que da $\mathbf{0}$, las
+componentes 2, 3 y 4 son los coeficientes, porque cada vector tiene un 1 donde los otros tienen 0.
+Así, $\dim H = 3$: una ecuación en $\mathbb{R}^4$ quita una dimensión.
+
+**(b)** Si $p(t) = a_0 + a_1t + a_2t^2$, la condición es $a_0 + a_1 + a_2 = 0$. Con $a_1$ y $a_2$
+libres, $a_0 = -a_1 - a_2$, y $p(t) = a_1(t - 1) + a_2(t^2 - 1)$. Los dos polinomios generan $K$, y
+ninguno es múltiplo del otro (uno tiene grado 1 y el otro grado 2): son independientes, y
+$\dim K = 2$. Para $t - t^2$, el coeficiente de $t^2$ da $a_2 = -1$ y el de $t$, $a_1 = 1$:
+
+$$
+\begin{aligned}
+(t - 1) - (t^2 - 1) &= t - t^2
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+**(a)** Sean $H \subseteq K$ subespacios de un espacio vectorial de dimensión finita, con
+$\dim H = \dim K$. Demuestra que $H = K$.
+
+**(b)** Explica por qué todo subespacio de $\mathbb{R}^3$ es $\{\mathbf{0}\}$, una recta por el
+origen, un plano por el origen o todo $\mathbb{R}^3$. Usa (a) para el último caso.
+
+**(c)** Muestra con un ejemplo que (a) falla sin la hipótesis $H \subseteq K$.
+
+::: {.solucion title="Pista para (a)"}
+Una base de $H$ son $\dim K$ vectores independientes que están en $K$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) una base de $H$ es una base de $K$; (b) por la dimensión, 0, 1, 2 o 3; (c) dos
+planos distintos por el origen de $\mathbb{R}^3$.
+
+**(a)** Sea $n = \dim H = \dim K$, y sea $\{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$ una base de $H$. Sus
+vectores están en $K$ y son independientes; en $K$, de dimensión $n$, $n$ vectores independientes
+forman una base (página de conceptos, sección 3). Así,
+$K = \operatorname{Gen}\{\mathbf{b}_1, \ldots, \mathbf{b}_n\} = H$. $\square$
+
+**(b)** Un subespacio $H$ de $\mathbb{R}^3$ tiene una base, y más de tres vectores de
+$\mathbb{R}^3$ son dependientes, así que $\dim H$ es 0, 1, 2 o 3. Con dimensión 0, $H =
+\{\mathbf{0}\}$. Con dimensión 1, $H = \operatorname{Gen}\{\mathbf{v}\}$ con $\mathbf{v} \neq
+\mathbf{0}$: una recta por el origen. Con dimensión 2, $H = \operatorname{Gen}\{\mathbf{u},
+\mathbf{v}\}$ con $\mathbf{u}$, $\mathbf{v}$ independientes: un plano por el origen. Con dimensión
+3, $H \subseteq \mathbb{R}^3$ y $\dim H = \dim \mathbb{R}^3$, así que $H = \mathbb{R}^3$ por (a).
+
+**(c)** En $\mathbb{R}^3$, los planos $x_3 = 0$ y $x_1 = 0$ tienen dimensión 2 y son distintos:
+$(1, 0, 0)$ está en el primero y no en el segundo. Ninguno contiene al otro.
+:::
+
+## Coordenadas
+
+#### Ejercicio 10 (Básico)
+
+Sea $\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$ una base de un espacio vectorial $V$.
+Demuestra que si $\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n$ y también
+$\mathbf{x} = d_1\mathbf{b}_1 + \cdots + d_n\mathbf{b}_n$, entonces $c_i = d_i$ para cada $i$. En el
+recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Primero se obtiene una combinación que da $\mathbf{0}$:
+
+- [restando las dos expresiones, $\mathbf{0} = (c_1 - d_1)\mathbf{b}_1 + \cdots + (c_n - d_n)\mathbf{b}_n$]{.correcta}
+- $c_i = d_i$ porque $\mathbf{x}$ es el mismo vector
+
+  Es lo que se quiere demostrar: no puede ser la razón. Además, un mismo vector sí puede tener dos
+  combinaciones distintas cuando los vectores son dependientes, como la aleta en mm y en cm.
+- basta un ejemplo: con $\mathcal{B} = \{(2, 1), (1, 2)\}$ y $\mathbf{x} = (4, 5)$, el sistema tiene una sola solución, $(1, 2)$
+
+  Un ejemplo muestra un caso, no todos: el teorema habla de cualquier base y cualquier
+  $\mathbf{x}$.
+:::
+
+::: {.paso}
+Los números $c_1 - d_1, \ldots, c_n - d_n$ son
+
+- las coordenadas de $\mathbf{x}$ en $\mathcal{B}$
+
+  Las coordenadas de $\mathbf{x}$ son los $c_i$ (o los $d_i$). Las diferencias son los coeficientes
+  de una combinación que da $\mathbf{0}$, no $\mathbf{x}$.
+- cero, porque $c_i$ y $d_i$ son iguales
+
+  Eso es la conclusión; usarla aquí es dar por demostrado lo que se busca.
+- [los coeficientes de una combinación de los $\mathbf{b}_i$ que da $\mathbf{0}$]{.correcta}
+:::
+
+::: {.paso}
+Por eso $c_i - d_i = 0$ para cada $i$, porque
+
+- los $\mathbf{b}_i$ generan $V$
+
+  Generar asegura que $\mathbf{x}$ tiene alguna combinación, no que sea única. La condición que
+  sirve aquí es la otra de la definición de base.
+- [los $\mathbf{b}_i$ son linealmente independientes]{.correcta}
+- la matriz $P_{\mathcal{B}} = [\mathbf{b}_1 \ \cdots \ \mathbf{b}_n]$ es invertible
+
+  En $\mathbb{R}^n$ es cierto, pero el teorema vale en cualquier espacio vectorial, como
+  $\mathbb{P}_2$, donde no hay una matriz $P_{\mathcal{B}}$. La razón que vale siempre es la
+  definición de base.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** restando las dos expresiones se obtiene una combinación de los $\mathbf{b}_i$ que da
+$\mathbf{0}$, y como son independientes, todos sus coeficientes $c_i - d_i$ son 0.
+
+Restando,
+$\mathbf{0} = \mathbf{x} - \mathbf{x} = (c_1 - d_1)\mathbf{b}_1 + \cdots + (c_n - d_n)\mathbf{b}_n$
+(reordenando con los axiomas). Es una combinación de $\mathbf{b}_1, \ldots, \mathbf{b}_n$ que da
+$\mathbf{0}$, y como son linealmente independientes, la combinación es la trivial:
+$c_i - d_i = 0$, es decir, $c_i = d_i$, para cada $i$. $\square$
+
+La independencia es la condición que hace únicas las coordenadas; la otra condición de base, que
+$\mathcal{B}$ genere $V$, hace que existan.
+:::
+
+#### Ejercicio 11 (Básico)
+
+Sean $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2\}$, con $\mathbf{b}_1 = (1, 2)$ y
+$\mathbf{b}_2 = (3, 5)$, una base de $\mathbb{R}^2$, y $\mathcal{C} = \{\mathbf{d}_1, \mathbf{d}_2,
+\mathbf{d}_3\}$, con $\mathbf{d}_1 = (1, 0, 1)$, $\mathbf{d}_2 = (1, 1, 0)$ y
+$\mathbf{d}_3 = (0, 1, 1)$, una base de $\mathbb{R}^3$.
+
+**(a)** Halla $[\mathbf{x}]_{\mathcal{B}}$ para $\mathbf{x} = (4, 9)$.
+
+**(b)** Si $[\mathbf{y}]_{\mathcal{B}} = (2, -1)$, ¿quién es $\mathbf{y}$?
+
+**(c)** Halla $[\mathbf{u}]_{\mathcal{C}}$ para $\mathbf{u} = (3, 5, 4)$.
+
+**(d)** Si $[\mathbf{z}]_{\mathcal{C}} = (1, -1, 2)$, ¿quién es $\mathbf{z}$?
+
+::: {.solucion}
+**Respuesta:** (a) $7\mathbf{b}_1 - \mathbf{b}_2 = (4, 9)$, así que las coordenadas son $7$ y
+$-1$; (b) $2\mathbf{b}_1 - \mathbf{b}_2 = (-1, -1)$; (c) $\mathbf{d}_1 + 2\mathbf{d}_2 +
+3\mathbf{d}_3 = (3, 5, 4)$, con coordenadas $1$, $2$ y $3$; (d)
+$\mathbf{d}_1 - \mathbf{d}_2 + 2\mathbf{d}_3 = (0, 1, 3)$.
+
+En la notación de la página de conceptos: $[\mathbf{x}]_{\mathcal{B}} = (7, -1)$,
+$\mathbf{y} = (-1, -1)$, $[\mathbf{u}]_{\mathcal{C}} = (1, 2, 3)$ y $\mathbf{z} = (0, 1, 3)$.
+
+**(a)** Del vector a las coordenadas, se resuelve $[\mathbf{b}_1\ \mathbf{b}_2 \mid \mathbf{x}]$:
+
+$$
+\left(\begin{array}{cc|c} 1 & 3 & 4 \\ 2 & 5 & 9 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 3 & 4 \\ 0 & -1 & 1 \end{array}\right)
+\xrightarrow{F_2 \to -F_2}
+\left(\begin{array}{cc|c} 1 & 3 & 4 \\ 0 & 1 & -1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 3F_2}
+\left(\begin{array}{cc|c} 1 & 0 & 7 \\ 0 & 1 & -1 \end{array}\right)
+$$
+
+Comprobación, multiplicando:
+
+$$
+\begin{aligned}
+7(1, 2) - (3, 5) &= (4, 9)
+\end{aligned}
+$$
+
+**(b)** De las coordenadas al vector, se multiplica:
+
+$$
+\begin{aligned}
+2(1, 2) - (3, 5) &= (-1, -1)
+\end{aligned}
+$$
+
+**(c)**
+
+$$
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 3 \\ 0 & 1 & 1 & 5 \\ 1 & 0 & 1 & 4 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - F_1}
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 3 \\ 0 & 1 & 1 & 5 \\ 0 & -1 & 1 & 1 \end{array}\right)
+\xrightarrow{F_3 \to F_3 + F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 3 \\ 0 & 1 & 1 & 5 \\ 0 & 0 & 2 & 6 \end{array}\right)
+$$
+
+Hacia atrás, $c_3 = 3$, $c_2 = 5 - 3 = 2$ y $c_1 = 3 - 2 = 1$:
+
+$$
+\begin{aligned}
+(1, 0, 1) + 2(1, 1, 0) + 3(0, 1, 1) &= (3, 5, 4)
+\end{aligned}
+$$
+
+**(d)**
+
+$$
+\begin{aligned}
+(1, 0, 1) - (1, 1, 0) + 2(0, 1, 1) &= (0, 1, 3)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+**(a)** Comprueba que $\mathbf{x} = (1, 2, 3)$ está en el plano $H$ de $x_1 - 2x_2 + x_3 = 0$, y halla
+sus coordenadas en las dos bases de $H$ de la página de conceptos:
+$\mathcal{B}_1 = \{\mathbf{v}_1, \mathbf{v}_2\}$, con $\mathbf{v}_1 = (1, 1, 1)$ y
+$\mathbf{v}_2 = (1, 0, -1)$, y $\mathcal{B}_2 = \{\mathbf{u}_1, \mathbf{u}_2\}$, con
+$\mathbf{u}_1 = (2, 1, 0)$ y $\mathbf{u}_2 = (-1, 0, 1)$.
+
+**(b)** Muestra que $\{1,\ t - 1,\ (t - 1)^2\}$ es una base de $\mathbb{P}_2$ y halla las
+coordenadas de $p(t) = 3 + 2t + t^2$ en ella.
+
+::: {.solucion}
+**Respuesta:** (a) $2\mathbf{v}_1 - \mathbf{v}_2 = (1, 2, 3)$ y
+$2\mathbf{u}_1 + 3\mathbf{u}_2 = (1, 2, 3)$; (b) las coordenadas de $p$ son $6$, $4$ y $1$.
+
+En la notación de la página de conceptos: $[\mathbf{x}]_{\mathcal{B}_1} = (2, -1)$,
+$[\mathbf{x}]_{\mathcal{B}_2} = (2, 3)$ y $[p] = (6, 4, 1)$ en la base $\{1, t - 1, (t - 1)^2\}$.
+
+**(a)** $1 - 2(2) + 3 = 0$: está en $H$. En $\mathcal{B}_1$, una combinación
+$c_1(1, 1, 1) + c_2(1, 0, -1)$ tiene segunda componente $c_1$, así que $c_1 = 2$; la primera,
+$c_1 + c_2 = 1$, da $c_2 = -1$. En $\mathcal{B}_2$, la segunda componente es $d_1$ y la tercera
+$d_2$: $d_1 = 2$ y $d_2 = 3$. Las dos comprobaciones:
+
+$$
+\begin{aligned}
+2(1, 1, 1) - (1, 0, -1) &= (1, 2, 3) \\
+2(2, 1, 0) + 3(-1, 0, 1) &= (1, 2, 3)
+\end{aligned}
+$$
+
+Dos coordenadas en cada base, porque $\dim H = 2$; listas distintas, porque las bases son distintas.
+
+**(b)** Los vectores de coeficientes de $1$, $t - 1$ y $(t - 1)^2 = 1 - 2t + t^2$ son $(1, 0, 0)$,
+$(-1, 1, 0)$ y $(1, -2, 1)$: la matriz es triangular, con tres pivotes. Tres polinomios
+independientes en $\mathbb{P}_2$, de dimensión 3: una base. Igualando coeficientes en
+$c_1 + c_2(t - 1) + c_3(1 - 2t + t^2) = 3 + 2t + t^2$: el de $t^2$ da $c_3 = 1$; el de $t$,
+$c_2 - 2 = 2$, así que $c_2 = 4$; el término constante, $c_1 - 4 + 1 = 3$, así que $c_1 = 6$.
+
+$$
+\begin{aligned}
+6 + 4(t - 1) + (t - 1)^2 &= 3 + 2t + t^2
+\end{aligned}
+$$
+
+Las coordenadas en esta base son $p(1) = 6$, la pendiente de $p$ en $t = 1$ y el coeficiente
+principal: describen $p$ alrededor de $t = 1$.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+**(a)** Halla el polinomio $p$ de $\mathbb{P}_2$ que pasa por $(0, 1)$, $(1, 0)$ y $(2, 3)$ resolviendo
+un sistema, y da sus coordenadas en la base canónica $\{1, t, t^2\}$.
+
+**(b)** Escribe los polinomios de Lagrange $L_1$, $L_2$, $L_3$ de los nodos $0$, $1$ y $2$. ¿Cuáles
+son las coordenadas de $p$ en la base $\{L_1, L_2, L_3\}$? Comprueba que esa combinación es el
+polinomio de (a).
+
+::: {.solucion}
+**Respuesta:** (a) $p(t) = 1 - 3t + 2t^2$, con coordenadas $(1, -3, 2)$; (b) en la base de Lagrange,
+$(1, 0, 3)$.
+
+**(a)** Las filas de la matriz son $(1, t_i, t_i^2)$:
+
+$$
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 1 & 1 & 1 & 0 \\ 1 & 2 & 4 & 3 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 1 & -1 \\ 0 & 2 & 4 & 2 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 2 & 4 \end{array}\right)
+$$
+
+Hacia atrás, $a_2 = 2$, $a_1 = -1 - 2 = -3$ y $a_0 = 1$.
+
+**(b)** Con los nodos $0$, $1$ y $2$:
+
+$$
+L_1(t) = \frac{(t - 1)(t - 2)}{2}, \qquad L_2(t) = -t(t - 2), \qquad L_3(t) = \frac{t(t - 1)}{2}.
+$$
+
+Las coordenadas de $p$ en la base de Lagrange son sus valores en los nodos, $(1, 0, 3)$: el término
+de $L_2$ tiene coeficiente 0, porque $p(1) = 0$. La combinación:
+
+$$
+\begin{aligned}
+\frac{(t - 1)(t - 2)}{2} + 3 \cdot \frac{t(t - 1)}{2} &= 1 - 3t + 2t^2
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Sean $t_1$, $t_2$, $t_3$ tres números distintos y $L_1$, $L_2$, $L_3$ sus polinomios de Lagrange.
+
+**(a)** Demuestra, sin desarrollarlos, que $\{L_1, L_2, L_3\}$ es una base de $\mathbb{P}_2$.
+
+**(b)** Demuestra que para todo $p$ de $\mathbb{P}_2$, sus coordenadas en esa base son
+$(p(t_1), p(t_2), p(t_3))$.
+
+**(c)** ¿Qué falla si $t_1 = t_2$? Usa los puntos $(0, 1)$, $(0, 2)$, $(1, 3)$ y los puntos $(0, 1)$,
+$(0, 1)$, $(1, 3)$.
+
+::: {.solucion title="Pista para (b)"}
+Como es una base, $p = c_1L_1 + c_2L_2 + c_3L_3$ para algunos $c_i$. Evalúa en $t_1$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) son independientes, evaluando en los nodos, y son tres en un espacio de dimensión
+3; (b) evaluando $p = c_1L_1 + c_2L_2 + c_3L_3$ en $t_j$ queda $c_j$; (c) $L_1$ no está definido, y
+el sistema de interpolación tiene dos filas iguales: ningún polinomio, o infinitos.
+
+**(a)** Si $c_1L_1 + c_2L_2 + c_3L_3 = 0$ (el polinomio cero), evaluando en $t_1$:
+$c_1 \cdot 1 + c_2 \cdot 0 + c_3 \cdot 0 = 0$, así que $c_1 = 0$; en $t_2$ y $t_3$, $c_2 = c_3 = 0$.
+Son independientes. Son tres en $\mathbb{P}_2$, de dimensión 3, así que forman una base (página de
+conceptos, sección 3). $\square$
+
+**(b)** Por (a), $p = c_1L_1 + c_2L_2 + c_3L_3$ con coeficientes únicos. En $t_1$ solo $L_1$ no se
+anula, y vale 1: $p(t_1) = c_1$. Igual, $p(t_2) = c_2$ y $p(t_3) = c_3$. $\square$
+
+**(c)** El denominador de $L_1$ es $(t_1 - t_2)(t_1 - t_3) = 0$: $L_1$ no existe. En el sistema, las
+filas de $t_1$ y $t_2$ son iguales (con $t_1 = t_2 = 0$, las dos son $(1, 0, 0)$), y la matriz no
+tiene tres pivotes. Con $(0, 1)$,
+$(0, 2)$, $(1, 3)$, el sistema pide $p(0) = 1$ y $p(0) = 2$: es inconsistente, y ninguna parábola
+pasa por los tres puntos. Con $(0, 1)$, $(0, 1)$, $(1, 3)$ hay dos puntos, y pasan infinitas:
+$p(t) = 1 + (2 - c)t + ct^2$ para todo $c$. Las abscisas distintas son las que hacen que la base
+exista.
+:::
+
+## ¿Prueba o no prueba?
+
+#### Ejercicio 15 (Avanzado)
+
+Para cada argumento, decide si prueba lo que afirma. Si no, di qué le falta y si la conclusión es
+cierta.
+
+**(a)** "$(1, 2)$ y $(3, 5)$ no son múltiplos uno del otro, así que son linealmente independientes."
+
+**(b)** "$(1, 1, 0)$, $(0, 1, 1)$ y $(1, 0, -1)$: ninguno es múltiplo de otro, así que son
+linealmente independientes."
+
+**(c)** "$(1, 2, 3)$, $(0, 1, 4)$ y $(2, 5, 10)$ son tres vectores de $\mathbb{R}^3$, así que forman una
+base de $\mathbb{R}^3$."
+
+**(d)** "$\mathbf{e}_1$, $\mathbf{e}_2$, $\mathbf{e}_3$ y $(1, 1, 1)$ generan $\mathbb{R}^3$, así que
+forman una base de $\mathbb{R}^3$."
+
+**(e)** "$\mathbf{u}$, $\mathbf{v}$ y $\mathbf{w}$ son independientes en $\mathbb{R}^3$, así que
+$[\mathbf{u}\ \mathbf{v}\ \mathbf{w}]$ tiene un pivote en cada una de sus tres columnas. La matriz es
+de $3 \times 3$: son tres pivotes, uno en cada fila, y por eso generan $\mathbb{R}^3$."
+
+::: {.solucion}
+**Respuesta:** (a) y (e) prueban lo que afirman; (b), (c) y (d) no, y sus conclusiones son falsas.
+
+**(a)** Prueba: para **dos** vectores, ser dependientes es que uno sea múltiplo del otro.
+
+**(b)** No prueba: con tres vectores, que ninguno sea múltiplo de otro no basta. Y son dependientes:
+
+$$
+\begin{aligned}
+(1, 1, 0) - (0, 1, 1) &= (1, 0, -1)
+\end{aligned}
+$$
+
+**(c)** No prueba: tres vectores de $\mathbb{R}^3$ forman una base solo si la matriz tiene tres
+pivotes. Aquí no los tiene:
+
+$$
+\begin{aligned}
+2(1, 2, 3) + (0, 1, 4) &= (2, 5, 10)
+\end{aligned}
+$$
+
+**(d)** No prueba: generar es la mitad de ser base. Cuatro vectores de $\mathbb{R}^3$ son
+dependientes: $(1, 1, 1) = \mathbf{e}_1 + \mathbf{e}_2 + \mathbf{e}_3$. Quitando $(1, 1, 1)$ queda una
+base.
+
+**(e)** Prueba: en una matriz cuadrada, un pivote en cada columna es un pivote en cada fila, y un
+pivote en cada fila es generar $\mathbb{R}^3$ (L09). Es el caso "$n$ vectores independientes en
+dimensión $n$ forman una base".
+
+El veredicto es sobre el argumento: (a) y (b) usan el mismo razonamiento, "ninguno es múltiplo de
+otro", y reciben veredictos opuestos, porque vale para dos vectores y no para tres.
+:::
+
+#### Ejercicio 16 (Avanzado)
+
+Con los 342 pingüinos, sean $\mathbf{a}$ la aleta en mm, $\mathbf{a}_{\text{cm}}$ la aleta en cm,
+$\mathbf{a}_c$ la aleta centrada (L04), $\mathbf{a}^2$ la aleta al cuadrado, entrada por entrada,
+$\text{pico}$ el largo del pico, y Adelie, Chinstrap y Gentoo las variables indicadoras de especie.
+Para cada matriz de diseño, ¿quedan determinados los pesos $\mathbf{w}$ de las predicciones
+$X\mathbf{w}$? Si no, da una relación de dependencia entre las columnas y di qué columna quitarías.
+
+**(a)** $[\mathbf{1}\ \mathbf{a}\ \mathbf{a}_{\text{cm}}]$. **(b)** $[\mathbf{1}\ \mathbf{a}\
+\mathbf{a}^2]$. **(c)** $[\mathbf{1}\ \mathbf{a}\ \mathbf{a}_c]$. **(d)**
+$[\mathbf{1}\ \text{Adelie}\ \text{Chinstrap}\ \text{Gentoo}]$. **(e)**
+$[\mathbf{1}\ \text{Chinstrap}\ \text{Gentoo}]$. **(f)** $[\mathbf{1}\ \mathbf{a}\ \text{pico}]$.
+
+Por último, un compañero dice: "$\cos(\mathbf{a}, \mathbf{a}^2) = 0.9975$, así que las columnas de (b)
+son dependientes; hay que quitar $\mathbf{a}^2$". ¿Tiene razón?
+
+::: {.solucion}
+**Respuesta:** quedan determinados en (b), (e) y (f); no en (a), (c) y (d). El compañero no tiene
+razón.
+
+**(a)** No: $\mathbf{a}_{\text{cm}} = \frac{1}{10}\mathbf{a}$, así que
+$-\frac{1}{10}\mathbf{a} + \mathbf{a}_{\text{cm}} = \mathbf{0}$, el vector $(0, -0.1, 1)$ de la L07.
+Se quita $\mathbf{a}_{\text{cm}}$.
+
+**(b)** Sí. Una combinación $w_0\mathbf{1} + w_1\mathbf{a} + w_2\mathbf{a}^2 = \mathbf{0}$ dice que el
+polinomio $w_0 + w_1t + w_2t^2$ se anula en cada aleta de los datos, y hay 55 valores distintos (L09).
+Un polinomio de grado a lo más 2 que no es el cero tiene a lo más dos raíces: es el cero, y
+$w_0 = w_1 = w_2 = 0$. (El laboratorio lo confirma: tres pivotes.)
+
+**(c)** No: por la definición de la L04, $\mathbf{a}_c = \mathbf{a} - \bar{a}\mathbf{1}$, así que
+$\bar{a}\mathbf{1} - \mathbf{a} + \mathbf{a}_c = \mathbf{0}$, con $\bar{a} = \frac{68713}{342} \approx
+200.9$. Se usa la aleta o la centrada, no las dos.
+
+**(d)** No: cada pingüino es de exactamente una especie, así que las tres indicadoras suman
+$\mathbf{1}$: $-\mathbf{1} + \text{Adelie} + \text{Chinstrap} + \text{Gentoo} = \mathbf{0}$. Se quita una
+indicadora (o el $\mathbf{1}$).
+
+**(e)** Sí. En $w_0\mathbf{1} + w_1\,\text{Chinstrap} + w_2\,\text{Gentoo} = \mathbf{0}$, la fila de
+un pingüino Adelie da $w_0 = 0$; la de uno Chinstrap, $w_0 + w_1 = 0$, así que $w_1 = 0$; la de uno
+Gentoo, $w_2 = 0$. Es evaluar, como con las funciones.
+
+**(f)** Sí. Sea $w_0\mathbf{1} + w_1\mathbf{a} + w_2\,\text{pico} = \mathbf{0}$. Si $w_2 \neq 0$,
+el pico sería una combinación de $\mathbf{1}$ y $\mathbf{a}$: dos pingüinos con la misma aleta
+tendrían el mismo pico. Pero los pingüinos 0 y 5 de la L07 tienen los dos la aleta de 181 mm, y sus
+picos miden 39.1 y 38.9 mm. Así, $w_2 = 0$, y queda $w_0\mathbf{1} + w_1\mathbf{a} = \mathbf{0}$; esas
+dos columnas son independientes (las aletas no son todas iguales), así que $w_0 = w_1 = 0$. (El
+laboratorio lo confirma: tres pivotes.)
+
+**El compañero** confunde "casi paralelas" con "dependientes". Por (b), las columnas son
+independientes, y los pesos quedan determinados; el coseno alto viene de que las aletas, de 172 a
+231 mm, son todas parecidas. Quitar $\mathbf{a}^2$ cambia el modelo: de una parábola a una recta.
+Centrando la aleta, $\cos(\mathbf{a}_c, \mathbf{a}_c^2) = 0.243$.
+:::
+
+## Transferencia
+
+#### Ejercicio 17 (Intermedio)
+
+Una lámpara de color se describe por su vector RGB: cuánto rojo, verde y azul emite. Encendida con
+intensidad (un número $\geq 0$), aporta su vector multiplicado por esa intensidad, y las luces de varias lámparas se suman. Un
+escenario tiene tres lámparas: ámbar $\mathbf{a} = (2, 1, 0)$, cian $\mathbf{c} = (0, 1, 2)$ y
+magenta $\mathbf{m} = (1, 0, 1)$.
+
+**(a)** Muestra que $\{\mathbf{a}, \mathbf{c}, \mathbf{m}\}$ es una base de $\mathbb{R}^3$.
+
+**(b)** Halla las intensidades (las coordenadas) que dan el blanco $(1, 1, 1)$, el rojo $(1, 0, 0)$ y
+el color $(3, 3, 2)$. ¿Cuáles de los tres colores puede producir el escenario?
+
+**(c)** Se añade una cuarta lámpara, blanca, $\mathbf{b} = (1, 1, 1)$. ¿Siguen siendo únicas las
+intensidades que dan un color? Da una relación de dependencia.
+
+**(d)** Con solo ámbar, cian y blanca (sin magenta), y permitiendo cualquier signo, ¿qué colores se
+alcanzan? ¿De qué dimensión es ese conjunto? ¿Está el rojo?
+
+::: {.solucion}
+**Respuesta:** (a) la matriz tiene tres pivotes; (b) blanco:
+$\frac{1}{2}\mathbf{a} + \frac{1}{2}\mathbf{c} = (1, 1, 1)$; rojo:
+$\frac{1}{4}\mathbf{a} - \frac{1}{4}\mathbf{c} + \frac{1}{2}\mathbf{m} = (1, 0, 0)$; y
+$\frac{7}{4}\mathbf{a} + \frac{5}{4}\mathbf{c} - \frac{1}{2}\mathbf{m} = (3, 3, 2)$; solo el blanco
+se puede producir; (c) no, porque
+$-\frac{1}{2}\mathbf{a} - \frac{1}{2}\mathbf{c} + \mathbf{b} = (0, 0, 0)$; (d) un plano, el $H$ de
+la L09, de dimensión 2, sin el rojo.
+
+En la notación de la página de conceptos, con $\mathcal{L} = \{\mathbf{a}, \mathbf{c}, \mathbf{m}\}$:
+las coordenadas del blanco son $(\frac{1}{2}, \frac{1}{2}, 0)$, las del rojo
+$(\frac{1}{4}, -\frac{1}{4}, \frac{1}{2})$ y las de $(3, 3, 2)$, $(\frac{7}{4}, \frac{5}{4},
+-\frac{1}{2})$.
+
+**(a)** y **(b)**, con el rojo: se reduce $[\mathbf{a}\ \mathbf{c}\ \mathbf{m} \mid (1, 0, 0)]$.
+
+$$
+\left(\begin{array}{ccc|c} 2 & 0 & 1 & 1 \\ 1 & 1 & 0 & 0 \\ 0 & 2 & 1 & 0 \end{array}\right)
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 0 \\ 2 & 0 & 1 & 1 \\ 0 & 2 & 1 & 0 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 0 \\ 0 & -2 & 1 & 1 \\ 0 & 2 & 1 & 0 \end{array}\right)
+\xrightarrow{F_3 \to F_3 + F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 0 & 0 \\ 0 & -2 & 1 & 1 \\ 0 & 0 & 2 & 1 \end{array}\right)
+$$
+
+Tres pivotes en las columnas de las lámparas: es una base (a). Hacia atrás, la intensidad del
+magenta es $\frac{1}{2}$, la del cian $-\frac{1}{4}$ y la del ámbar $\frac{1}{4}$. Las tres
+comprobaciones:
+
+$$
+\begin{aligned}
+\frac{1}{2}(2, 1, 0) + \frac{1}{2}(0, 1, 2) &= (1, 1, 1) \\
+\frac{1}{4}(2, 1, 0) - \frac{1}{4}(0, 1, 2) + \frac{1}{2}(1, 0, 1) &= (1, 0, 0) \\
+\frac{7}{4}(2, 1, 0) + \frac{5}{4}(0, 1, 2) - \frac{1}{2}(1, 0, 1) &= (3, 3, 2)
+\end{aligned}
+$$
+
+Las coordenadas existen para todo color, porque es una base. Pero una lámpara no emite una
+intensidad negativa: el rojo pide $-\frac{1}{4}$ de cian, y $(3, 3, 2)$ pide $-\frac{1}{2}$ de
+magenta. Como las coordenadas son únicas, no hay otra manera: con estas lámparas, solo el blanco
+se produce. Tener coordenadas y poder mezclarse no son lo mismo.
+
+**(c)** Cuatro vectores de $\mathbb{R}^3$ son dependientes. La primera comprobación de (b) dice que
+$\mathbf{b} = \frac{1}{2}\mathbf{a} + \frac{1}{2}\mathbf{c}$, así que
+$-\frac{1}{2}\mathbf{a} - \frac{1}{2}\mathbf{c} + \mathbf{b} = \mathbf{0}$. Sumar un múltiplo de
+$(-\frac{1}{2}, -\frac{1}{2}, 0, 1)$ a las intensidades no cambia el color: el blanco sale con
+$(\frac{1}{2}, \frac{1}{2}, 0, 0)$ y con $(0, 0, 0, 1)$. Es la aleta en cm de la L07 en otro lugar: el
+color queda determinado, las intensidades no.
+
+**(d)** $\mathbf{b}$ está en $\operatorname{Gen}\{\mathbf{a}, \mathbf{c}\}$, así que quitarla no cambia
+el espacio generado: es $\operatorname{Gen}\{\mathbf{a}, \mathbf{c}\}$, un plano, de dimensión 2. Los
+tres vectores cumplen $x_1 - 2x_2 + x_3 = 0$: para el ámbar, $2 - 2 + 0 = 0$; para el cian,
+$0 - 2 + 2 = 0$; para el blanco, $1 - 2 + 1 = 0$. Es el plano $H$ de la L09. El rojo da $1 - 0 + 0 = 1 \neq 0$: no está. Ninguna mezcla de ámbar, cian y blanco da rojo,
+con ningún signo.
+:::
+
+## Casos especiales y errores comunes
+
+**El subespacio $\{\mathbf{0}\}$.** Su dimensión es 0, y su base es el conjunto vacío: el único
+vector que tiene, $\mathbf{0}$, no forma un conjunto independiente.
+
+**Un vector repetido.** $\{\mathbf{v}, \mathbf{v}\}$ es dependiente: $\mathbf{v} - \mathbf{v} =
+\mathbf{0}$. Al reducir un conjunto generador, los repetidos son los primeros en salir.
+
+**La relación no es única.** Si $c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{0}$ es una
+relación, también lo es cualquier múltiplo no nulo; y con dos variables libres hay relaciones que
+no son múltiplos una de otra. Por eso el ejercicio 1 fija $c_3 = 1$.
+
+**Las columnas de la forma reducida no son la base.** En el ejercicio 7, la forma reducida tiene
+columnas pivote $(1, 0, 0, 0)$, $(0, 1, 0, 0)$ y $(0, 0, 1, 0)$, pero la base de $W$ es
+$\{\mathbf{w}_1, \mathbf{w}_2, \mathbf{w}_4\}$, los vectores originales.
+
+::: {.error-comun}
+En el ejercicio 1 (primer conjunto de valores), alguien despeja la fila 1, $c_1 + 2c_2 + c_3 = 0$,
+sin cambiar el signo y escribe $c_1 = 2(1) + 1 = 3$. La comprobación:
+
+$$
+\begin{aligned}
+3(1, -2, 3) + (2, -5, 4) + (1, -1, 5) &= (0, 0, 0) && \text{Incorrecto: da } (6, -12, 18)
+\end{aligned}
+$$
+
+Al pasar los términos al otro lado cambian de signo: $c_1 = -2c_2 - c_3 = -3$.
+:::
+
+::: {.error-comun}
+En el ejercicio 11(a), alguien obtiene $c_1 = 7$ y $c_2 = -1$, pero los pone al revés,
+$[\mathbf{x}]_{\mathcal{B}} = (-1, 7)$. Multiplicando:
+
+$$
+\begin{aligned}
+-(1, 2) + 7(3, 5) &= (4, 9) && \text{Incorrecto: da } (20, 33)
+\end{aligned}
+$$
+
+La primera coordenada va con el primer vector de la base: $7(1, 2) - (3, 5) = (4, 9)$.
+:::
+
+::: {.error-comun}
+En el ejercicio 13, alguien toma las coordenadas de Lagrange, $(1, 0, 3)$, como los coeficientes y
+propone ${p(t) = 1 + 0t + 3t^2}$. En el punto $(1, 0)$:
+
+$$
+\begin{aligned}
+1 + 0(1) + 3(1)^2 &= 0 && \text{Incorrecto: da 4}
+\end{aligned}
+$$
+
+Las coordenadas de Lagrange son los valores de $p$ en los nodos; los coeficientes salen del sistema,
+$(1, -3, 2)$.
+:::

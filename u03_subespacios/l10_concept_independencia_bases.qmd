@@ -1,0 +1,729 @@
+---
+title: "Independencia lineal, bases, dimensión y coordenadas"
+unit: "III"
+lesson: 10
+type: concept
+tags: [independencia lineal, dependencia lineal, base, dimensión, coordenadas, polinomios, interpolación, demostración, numpy, sympy]
+difficulty: introductory
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Decidir** si un conjunto de vectores de $\mathbb{R}^m$, de polinomios o de funciones es linealmente independiente (por los pivotes de $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$, por los casos que se leen sin calcular o evaluando), y, si es dependiente, **escribir** una relación de dependencia lineal y un vector como combinación de los demás. *(Aplicar)*
+- **Demostrar** los hechos que hacen funcionar la independencia y las bases: un conjunto es dependiente si y solo si alguno de sus vectores es combinación de los demás, y quitarlo no cambia el espacio generado; las coordenadas en una base son únicas; en un espacio de dimensión $n$, más de $n$ vectores son dependientes. *(Analizar)*
+- **Hallar** una base y la dimensión de un subespacio dado por un conjunto generador o por ecuaciones, y **decidir** por sus pivotes si $n$ vectores forman una base de $\mathbb{R}^n$. *(Aplicar)*
+- **Calcular** las coordenadas de un vector o de un polinomio en una base, y el vector a partir de sus coordenadas; **hallar** el polinomio que pasa por unos puntos y sus coordenadas en dos bases. *(Aplicar)*
+- **Evaluar** si un argumento sobre independencia, bases o dimensión es válido, y si los datos determinan los pesos de un modelo. *(Evaluar)*
+
+> **Dónde encaja:** la L09 nombró los subespacios y los describió como espacios generados; esta
+> lección los mide. ¿Cuántos vectores hacen falta para generar un subespacio, y qué números
+> describen a cada uno de sus vectores?
+
+> **Práctica:** [Lab — Independencia, bases y coordenadas](l10_lab_independencia_bases.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u03_subespacios/l10_lab_independencia_bases.ipynb) ·
+> [Ejercicios resueltos](l10_exercises_independencia_bases.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+Dos situaciones que ya conoces, y una pregunta: **¿cuántos vectores necesita de verdad un
+conjunto?**
+
+- **La aleta en centímetros** (L07). El modelo
+  $\text{masa} = w_0 + w_1 \cdot \text{aleta}_{\text{mm}} + w_2 \cdot \text{aleta}_{\text{cm}}$ dio
+  las mismas 342 predicciones con $\mathbf{w} = (1940, 10, 0)$, con $(1940, 9, 10)$ y con
+  $(1940, 0, 100)$, y la L07 terminó: "En la Unidad III esta situación tiene nombre". La tercera
+  columna no añade nada: es $\frac{1}{10}$ de la segunda.
+- **El plano $H$** (L09), el de $x_1 - 2x_2 + x_3 = 0$, resultó ser
+  $\operatorname{Gen}\{(1, 1, 1), (1, 0, -1)\}$ y también
+  $\operatorname{Gen}\{(2, 1, 0), (-1, 0, 1)\}$; los cuatro vectores juntos también lo generan.
+  Bastan dos; uno no basta; tres o cuatro sobran.
+
+La pregunta tiene una respuesta precisa: la **independencia lineal**. Los conjuntos generadores más
+pequeños tienen nombre, **bases**, y el número de vectores que todos comparten mide el subespacio:
+su **dimensión**. Con una base fija, cada vector recibe una lista de números única, sus
+**coordenadas**; y eso son los pesos de un modelo cuando sus columnas son independientes.
+
+## 1. Independencia lineal
+
+En un conjunto **linealmente independiente** ningún vector sobra: ninguno es combinación lineal de
+los demás. Hay una manera de decirlo que no obliga a escoger un vector: **la única combinación de
+ellos que da $\mathbf{0}$ es la trivial**, la que tiene todos los coeficientes iguales a 0. En
+símbolos, $\mathbf{v}_1, \ldots, \mathbf{v}_k$ son linealmente independientes si
+
+$$
+c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_k\mathbf{v}_k = \mathbf{0}
+\quad \text{solo cuando} \quad c_1 = c_2 = \cdots = c_k = 0.
+$$
+
+Si hay una combinación **no trivial** (algún $c_i \neq 0$) que da $\mathbf{0}$, el conjunto es
+**linealmente dependiente**, y esa ecuación es una **relación de dependencia lineal**. Por ejemplo,
+si $\mathbf{v}_3 = \mathbf{v}_1 + \mathbf{v}_2$, entonces
+$\mathbf{v}_1 + \mathbf{v}_2 - \mathbf{v}_3 = \mathbf{0}$ es una relación de dependencia: sus
+coeficientes, $1$, $1$ y $-1$, no son todos cero.
+
+**La prueba por pivotes.** En $\mathbb{R}^m$, la combinación
+$c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k$ es el producto de la matriz
+$[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$, con los vectores como columnas, por el vector
+$\mathbf{c} = (c_1, \ldots, c_k)$ (L05). Así, la independencia pregunta si el sistema homogéneo
+$[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]\,\mathbf{c} = \mathbf{0}$ tiene solo la solución trivial, y
+la L07 contestó eso con los pivotes: hay soluciones no triviales si y solo si hay una variable
+libre.
+
+$$
+\begin{aligned}
+\mathbf{v}_1, \ldots, \mathbf{v}_k \text{ son independientes}
+&\iff [\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]\,\mathbf{c} = \mathbf{0} \text{ solo tiene la solución trivial} \\
+&\iff \text{cada columna de } [\mathbf{v}_1 \ \cdots \ \mathbf{v}_k] \text{ es columna pivote.}
+\end{aligned}
+$$
+
+Una variable libre da algo más que un veredicto: dándole el valor 1, la sustitución hacia atrás da
+una relación de dependencia.
+
+**Ninguno es múltiplo de otro, y son dependientes.** Sean $\mathbf{v}_1 = (1, 0, 1)$,
+$\mathbf{v}_2 = (0, 1, 1)$ y $\mathbf{v}_3 = (1, 1, 2)$. Ningún vector es múltiplo de otro. La matriz
+con los tres como columnas:
+
+$$
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Hay pivotes en las columnas 1 y 2, no en la 3: $c_3$ es libre, y los vectores son
+**dependientes**. Con $c_3 = 1$, la fila 2 dice $c_2 + c_3 = 0$ y la fila 1, $c_1 + c_3 = 0$, así que
+$c_1 = c_2 = -1$: la relación es $-\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}$, es decir,
+$\mathbf{v}_3 = \mathbf{v}_1 + \mathbf{v}_2$:
+
+$$
+\begin{aligned}
+(1, 0, 1) + (0, 1, 1) &= (1, 1, 2)
+\end{aligned}
+$$
+
+En cambio, $\mathbf{v}_1 = (1, 1, 1)$, $\mathbf{v}_2 = (1, 0, -1)$ y $\mathbf{e}_3 = (0, 0, 1)$ son
+**independientes**: la L09 redujo la matriz $[\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{e}_3]$ y encontró
+tres pivotes, uno en cada columna. Ninguna variable libre, ninguna relación.
+
+**Casos que se leen sin calcular.**
+
+- **Un vector** es independiente si y solo si no es $\mathbf{0}$. Si $c\mathbf{v} = \mathbf{0}$ con
+  $c \neq 0$, multiplicando por $\frac{1}{c}$ queda $\mathbf{v} = \mathbf{0}$.
+- **Dos vectores** son dependientes si y solo si uno es múltiplo del otro. Si
+  $c_1\mathbf{u} + c_2\mathbf{v} = \mathbf{0}$ con $c_1 \neq 0$, entonces
+  $\mathbf{u} = -\frac{c_2}{c_1}\mathbf{v}$ (si $c_1 = 0$, entonces $c_2 \neq 0$, y del mismo modo
+  $\mathbf{v} = -\frac{c_1}{c_2}\mathbf{u}$); y si $\mathbf{u} = a\mathbf{v}$, entonces
+  $1\mathbf{u} - a\mathbf{v} = \mathbf{0}$ es una relación, con el coeficiente $1 \neq 0$.
+- **Un conjunto que contiene a $\mathbf{0}$** es dependiente: $0(1, 2, 3) + 1 \cdot \mathbf{0} =
+  \mathbf{0}$ es una combinación no trivial. El coeficiente de $\mathbf{0}$ puede ser cualquier
+  número.
+- **Más de $m$ vectores de $\mathbb{R}^m$** son dependientes. La matriz
+  $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$ tiene $m$ filas y $k > m$ columnas: el sistema homogéneo
+  tiene más incógnitas que ecuaciones, y por el teorema de la L07 tiene soluciones no triviales.
+  Con $\mathbf{v}_1$, $\mathbf{v}_2$, $\mathbf{e}_3$ y un cuarto vector cualquiera, como $(2, 3, 5)$,
+  hay una relación aunque no se vea:
+  $-3\mathbf{v}_1 + \mathbf{v}_2 - \mathbf{e}_3 + (2, 3, 5) = \mathbf{0}$.
+
+$$
+\begin{aligned}
+-3(1, 1, 1) + (1, 0, -1) - (0, 0, 1) + (2, 3, 5) &= (0, 0, 0)
+\end{aligned}
+$$
+
+Con **tres o más** vectores, que ninguno sea múltiplo de otro **no basta**: $(1, 0, 1)$, $(0, 1, 1)$
+y $(1, 1, 2)$ lo mostraron. Para dos vectores sí basta, por el segundo caso.
+
+**Teorema.** Un conjunto de dos o más vectores es linealmente dependiente si y solo si alguno de
+sus vectores es combinación lineal de los demás.
+
+*Demostración.* Si el conjunto es dependiente, hay una relación
+$c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{0}$ con algún $c_j \neq 0$. Se pasa el término
+$c_j\mathbf{v}_j$ al otro lado y se divide entre $-c_j$:
+$\mathbf{v}_j = -\frac{c_1}{c_j}\mathbf{v}_1 - \cdots - \frac{c_k}{c_j}\mathbf{v}_k$, sin el término
+$j$. Es una combinación de los demás. Al revés, si
+$\mathbf{v}_j = a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k$ (sin el término $j$), entonces
+${a_1\mathbf{v}_1 + \cdots - 1\mathbf{v}_j + \cdots + a_k\mathbf{v}_k = \mathbf{0}}$ es una relación de
+dependencia: el coeficiente de $\mathbf{v}_j$ es $-1 \neq 0$. $\square$
+
+El teorema dice **alguno**, no **cada uno**: en $\{(1, 0, 0), (2, 0, 0), (0, 1, 0)\}$, el segundo
+vector es el doble del primero, y el tercero no es combinación de los otros dos (su segunda
+componente es 1, y la de toda combinación de los otros es 0).
+
+**Polinomios.** Una combinación de polinomios es el polinomio cero exactamente cuando cada uno de
+sus coeficientes es 0. Así, unos polinomios son independientes si y solo si lo son sus vectores de
+coeficientes $(a_0, a_1, \ldots, a_n)$, y la prueba por pivotes vale igual. Con $1 + t$, $t - t^2$ y
+$1 + t^2$, los vectores son $(1, 1, 0)$, $(0, 1, -1)$ y $(1, 0, 1)$, y la matriz tiene pivotes solo
+en las columnas 1 y 2. La relación se ve también a mano:
+
+$$
+\begin{aligned}
+(1 + t) - (t - t^2) &= 1 + t^2
+\end{aligned}
+$$
+
+**Funciones.** Una combinación de funciones es la función cero si vale 0 en **todo** $t$. Las
+funciones $\sin^2 t$, $\cos^2 t$ y $1$ son dependientes, porque
+$\sin^2 t + \cos^2 t - 1 = 0$ para todo $t$. Para mostrar que unas funciones son independientes se
+evalúa: si $a\sin t + b\cos t = 0$ para todo $t$, en $t = 0$ queda $b = 0$, y en $t = \pi/2$ queda
+$a = 0$. Así, $\sin t$ y $\cos t$ son independientes. Evaluar en unos puntos puede probar la
+independencia; para la dependencia hace falta una identidad que valga en todo $t$.
+
+## 2. Bases
+
+Una **base** de un subespacio $H$ es un conjunto que genera $H$ sin que le sobre ningún vector. En
+símbolos, $\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$ es una base de $H$ si cumple las dos
+condiciones
+
+$$
+\text{(1)}\ \mathbf{b}_1, \ldots, \mathbf{b}_n \text{ son linealmente independientes}, \qquad
+\text{(2)}\ \operatorname{Gen}\{\mathbf{b}_1, \ldots, \mathbf{b}_n\} = H.
+$$
+
+**Las bases canónicas.** En $\mathbb{R}^n$, los vectores canónicos $\mathbf{e}_1, \ldots,
+\mathbf{e}_n$ de la L05 forman la **base canónica**: la matriz $[\mathbf{e}_1 \ \cdots \
+\mathbf{e}_n]$ es $I$, con $n$ pivotes (independientes), y todo
+$\mathbf{x} = x_1\mathbf{e}_1 + \cdots + x_n\mathbf{e}_n$ (generan). En $\mathbb{P}_n$, la base
+canónica es $\{1, t, \ldots, t^n\}$: genera $\mathbb{P}_n$ por la definición de $\mathbb{P}_n$, y es
+independiente porque un polinomio es el cero solo si todos sus coeficientes son 0.
+
+**Teorema.** Si un vector de un conjunto es combinación lineal de los demás, quitarlo no cambia el
+espacio generado.
+
+*Demostración.* Es el ejercicio 10(b) de la L09, leído al revés: allá, añadir a
+$\{\mathbf{v}_1, \mathbf{v}_2\}$ un vector $\mathbf{w}$ de su espacio generado no lo cambiaba.
+Con más vectores es igual. Toda combinación de los demás es una combinación de todos (con
+coeficiente 0 para el que se quita). Y en una combinación de todos se sustituye el vector que se
+quita por su expresión en los demás: queda una combinación de los demás. $\square$
+
+**De un conjunto generador a una base.** El plano $H$ es
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3, \mathbf{v}_4\}$ con
+$\mathbf{v}_1 = (1, 1, 1)$, $\mathbf{v}_2 = (1, 0, -1)$, $\mathbf{v}_3 = (2, 1, 0)$ y
+$\mathbf{v}_4 = (-1, 0, 1)$. La forma escalonada reducida de
+$[\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{v}_3\ \mathbf{v}_4]$:
+
+$$
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 1 & 0 & 1 & 0 \\ 1 & -1 & 0 & 1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 0 & -1 & -1 & 1 \\ 0 & -2 & -2 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 0 & -1 & -1 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_2 \to -F_2}
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Los pivotes están en las columnas 1 y 2. La forma reducida dice además **cómo** dependen las otras:
+su columna 3 es $(1, 1, 0)$, una vez la columna 1 más una vez la columna 2, y su columna 4 es
+$(0, -1, 0)$, menos la columna 2. Las operaciones de fila no cambian las soluciones de
+$[\mathbf{v}_1 \ \cdots \ \mathbf{v}_4]\,\mathbf{c} = \mathbf{0}$, así que las mismas relaciones
+valen entre los vectores originales: $\mathbf{v}_3 = \mathbf{v}_1 + \mathbf{v}_2$ y
+$\mathbf{v}_4 = -\mathbf{v}_2$ (la L09 ya las había comprobado).
+
+$$
+\begin{aligned}
+(1, 1, 1) + (1, 0, -1) &= (2, 1, 0) \\
+-(1, 0, -1) &= (-1, 0, 1)
+\end{aligned}
+$$
+
+Por el teorema, se pueden quitar $\mathbf{v}_3$ y $\mathbf{v}_4$ sin cambiar el espacio generado, y
+$\mathbf{v}_1$, $\mathbf{v}_2$ son independientes (dos vectores, ninguno múltiplo del otro). Así,
+$\{\mathbf{v}_1, \mathbf{v}_2\}$ es una base de $H$. En general, **las columnas pivote de
+$[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$, tomadas de los vectores originales, son una base de
+$\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$**: cada columna que no es pivote es
+combinación de las columnas pivote (la forma reducida dice cuál), así que se puede quitar, y las
+columnas pivote no tienen variables libres entre ellas, así que son independientes.
+
+::: {.callout-warning}
+**Los vectores originales, no las columnas de la forma reducida.** Las columnas pivote de la forma
+reducida, $(1, 0, 0)$ y $(0, 1, 0)$, ni siquiera están en $H$: $(1, 0, 0)$ da
+$1 - 2(0) + 0 = 1 \neq 0$ en la ecuación del plano. Las operaciones de fila conservan las relaciones
+entre las columnas, no las columnas.
+:::
+
+**$n$ vectores de $\mathbb{R}^n$.** Para que $\mathbf{b}_1, \ldots, \mathbf{b}_n$ sean una base de
+$\mathbb{R}^n$, la matriz $[\mathbf{b}_1 \ \cdots \ \mathbf{b}_n]$ necesita un pivote en cada
+columna (independientes) y un pivote en cada fila (generan $\mathbb{R}^n$, L09). En una matriz de
+$n \times n$ las dos cosas son lo mismo: $n$ pivotes. Por el teorema de la matriz invertible (L08):
+
+$$
+\begin{aligned}
+\{\mathbf{b}_1, \ldots, \mathbf{b}_n\} \text{ es una base de } \mathbb{R}^n
+&\iff [\mathbf{b}_1 \ \cdots \ \mathbf{b}_n] \text{ tiene } n \text{ pivotes} \\
+&\iff [\mathbf{b}_1 \ \cdots \ \mathbf{b}_n] \text{ es invertible.}
+\end{aligned}
+$$
+
+Así, $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{e}_3\}$ es una base de $\mathbb{R}^3$ (tres pivotes, en
+la L09), y $\{(2, 1), (1, 2)\}$ una de $\mathbb{R}^2$:
+
+$$
+\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 \\ 0 & -3 \end{pmatrix}
+$$
+
+Dos pivotes. En cambio, tres vectores de $\mathbb{R}^3$ no siempre son una base:
+$(1, 0, 1)$, $(0, 1, 1)$ y $(1, 1, 2)$ tienen dos pivotes.
+
+## 3. Dimensión
+
+El plano $H$ tiene muchas bases: $\{\mathbf{v}_1, \mathbf{v}_2\}$ y
+$\{(2, 1, 0), (-1, 0, 1)\}$ son dos (la segunda viene de la forma paramétrica de la L09; más abajo se
+ve por qué es una base). Las dos tienen dos vectores, y no es casualidad.
+
+**Teorema.** Si un espacio vectorial $V$ tiene una base de $n$ vectores, todas sus bases tienen $n$
+vectores. (La demostración está en **Para leer después**.)
+
+Ese número común es la **dimensión** de $V$: el número de vectores de cualquiera de sus bases. Se
+escribe $\dim V$. Las bases canónicas dan
+
+$$
+\dim \mathbb{R}^n = n, \qquad \dim \mathbb{P}_n = n + 1, \qquad \dim\{\mathbf{0}\} = 0.
+$$
+
+El subespacio $\{\mathbf{0}\}$ no tiene ningún conjunto independiente (todo conjunto que contiene a
+$\mathbf{0}$ es dependiente), y por convención su base es el conjunto vacío, con 0 vectores. El plano
+$H$ tiene $\dim H = 2$: esta es la medida que la L09 prometió. Sus vectores tienen tres
+componentes, pero el plano tiene dos direcciones independientes.
+
+**Un subespacio dado por ecuaciones.** La L09 describió $H$ también por su ecuación,
+$x_1 - 2x_2 + x_3 = 0$. Para hallar una base, se escribe la forma paramétrica: $x_2$ y $x_3$ son
+libres, y $x_1 = 2x_2 - x_3$, así que
+
+$$
+\mathbf{x} = (2x_2 - x_3,\ x_2,\ x_3) = x_2(2, 1, 0) + x_3(-1, 0, 1).
+$$
+
+Los dos vectores generan $H$ (L09). Son independientes: en $c_1(2, 1, 0) + c_2(-1, 0, 1) =
+\mathbf{0}$, la segunda componente dice $c_1 = 0$ y la tercera $c_2 = 0$. Pasa siempre: cada vector
+de la forma paramétrica tiene un 1 en la posición de su variable libre, y los demás un 0 ahí. Así,
+**los vectores de la forma paramétrica son una base, y la dimensión es el número de variables
+libres**: aquí, una variable básica ($x_1$) y dos libres, y $\dim H = 2$.
+
+**En un espacio de dimensión $n$**, dos hechos se usan todo el tiempo (se demuestran en **Para leer
+después**):
+
+- **más de $n$ vectores son dependientes;** en $\mathbb{R}^n$ ya lo mostró la sección 1;
+- **$n$ vectores independientes forman una base:** no hace falta comprobar que generan.
+
+Por ejemplo, los vectores de coeficientes de $1$, $1 + t$ y $(1 + t)^2 = 1 + 2t + t^2$ son
+$(1, 0, 0)$, $(1, 1, 0)$ y $(1, 2, 1)$: la matriz es triangular, con tres pivotes. Son tres
+polinomios independientes en $\mathbb{P}_2$, de dimensión 3, así que forman una base de
+$\mathbb{P}_2$.
+
+**Los subespacios de $\mathbb{R}^3$.** Un subespacio de $\mathbb{R}^3$ tiene dimensión 0, 1, 2 o 3,
+porque más de tres vectores de $\mathbb{R}^3$ son dependientes. Según la dimensión, es:
+
+| $\dim H$ | una base | $H$ es |
+|---|---|---|
+| 0 | ninguna (el conjunto vacío) | $\{\mathbf{0}\}$ |
+| 1 | $\{\mathbf{v}\}$, con $\mathbf{v} \neq \mathbf{0}$ | la recta por el origen en la dirección de $\mathbf{v}$ |
+| 2 | $\{\mathbf{u}, \mathbf{v}\}$, independientes | el plano por el origen que contiene a $\mathbf{u}$ y $\mathbf{v}$ |
+| 3 | tres vectores independientes | todo $\mathbb{R}^3$ (tres vectores independientes de $\mathbb{R}^3$ lo generan) |
+
+Esa es la razón que la L09 prometió: en $\mathbb{R}^3$ no hay más subespacios que el origen, las
+rectas y los planos que pasan por el origen, y el propio $\mathbb{R}^3$. (Que todo subespacio tenga
+una base se demuestra en **Para leer después**.)
+
+## 4. Coordenadas
+
+**Teorema.** Si $\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$ es una base de $V$, cada
+$\mathbf{x}$ de $V$ se escribe **de una sola manera** como combinación
+$\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n$.
+
+*Demostración.* Alguna combinación existe, porque $\mathcal{B}$ genera $V$. Si además
+$\mathbf{x} = d_1\mathbf{b}_1 + \cdots + d_n\mathbf{b}_n$, restando las dos expresiones,
+$\mathbf{0} = (c_1 - d_1)\mathbf{b}_1 + \cdots + (c_n - d_n)\mathbf{b}_n$. Los $\mathbf{b}_i$ son
+independientes, así que todos esos coeficientes son 0: $c_i = d_i$ para cada $i$. $\square$
+
+Los números $c_1, \ldots, c_n$ son las **coordenadas** de $\mathbf{x}$ en la base $\mathcal{B}$, y
+juntos forman su **vector de coordenadas**:
+
+$$
+[\mathbf{x}]_{\mathcal{B}} = (c_1, \ldots, c_n)
+\quad \text{con} \quad
+\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n.
+$$
+
+El orden de la base importa: $c_1$ va con $\mathbf{b}_1$, $c_2$ con $\mathbf{b}_2$. Sin la
+independencia no habría coordenadas: con la aleta en mm y en cm, la misma predicción tenía
+infinitos $\mathbf{w}$.
+
+**Cómo se hallan.** En $\mathbb{R}^n$, buscar las coordenadas es resolver el sistema con matriz
+aumentada $[\mathbf{b}_1 \ \cdots \ \mathbf{b}_n \mid \mathbf{x}]$. Por la lectura por columnas
+(L05), con $P_{\mathcal{B}} = [\mathbf{b}_1 \ \cdots \ \mathbf{b}_n]$,
+
+$$
+\mathbf{x} = P_{\mathcal{B}}\,[\mathbf{x}]_{\mathcal{B}}.
+$$
+
+De las coordenadas al vector, se multiplica; del vector a las coordenadas, se resuelve. Con
+$\mathcal{B} = \{(2, 1), (1, 2)\}$ y $\mathbf{x} = (4, 5)$:
+
+$$
+\left(\begin{array}{cc|c} 2 & 1 & 4 \\ 1 & 2 & 5 \end{array}\right)
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{cc|c} 1 & 2 & 5 \\ 2 & 1 & 4 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 2 & 5 \\ 0 & -3 & -6 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_2 \to -\frac{1}{3}F_2}
+\left(\begin{array}{cc|c} 1 & 2 & 5 \\ 0 & 1 & 2 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\left(\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \end{array}\right)
+$$
+
+Así, $[\mathbf{x}]_{\mathcal{B}} = (1, 2)$. Comprobación, multiplicando:
+
+$$
+\begin{aligned}
+1(2, 1) + 2(1, 2) &= (4, 5)
+\end{aligned}
+$$
+
+![Un mismo vector, dos cuadrículas. A la izquierda, la de la base canónica; a la derecha, la de $\mathcal{B} = \{(2, 1), (1, 2)\}$.](assets/l10_coordenadas.svg){#fig-coordenadas width="100%" fig-alt="Dos paneles con ejes de 0 a 6. Izquierda: cuadrícula cuadrada; la flecha x llega al punto (4, 5), formada por la flecha 4e1 horizontal hasta (4, 0) y la flecha 5e2 vertical hasta (4, 5); título: base canónica, coordenadas (4, 5). Derecha: cuadrícula de paralelogramos inclinados, con líneas en las direcciones de b1 = (2, 1) y b2 = (1, 2); la flecha x llega al mismo punto (4, 5), formada por la flecha b1 hasta (2, 1) y la flecha 2b2 desde (2, 1) hasta (4, 5); también se dibuja b2; título: base B, coordenadas (1, 2)."}
+
+**Cómo leer la figura.** El punto $\mathbf{x}$ es el mismo en los dos paneles. En la cuadrícula
+canónica se llega a él con 4 pasos a la derecha y 5 hacia arriba: sus coordenadas canónicas son sus
+componentes, $(4, 5)$. En la cuadrícula de $\mathcal{B}$, hecha de paralelogramos, se llega con 1
+paso en la dirección de $\mathbf{b}_1$ y 2 en la de $\mathbf{b}_2$: $(1, 2)$. Las coordenadas
+dependen de la base; el vector, no.
+
+**Un vector de $H$, dos bases.** La L09 mostró que $\mathbf{b} = (3, 1, -1)$ está en $H$, con
+$\mathbf{b} = 1\mathbf{v}_1 + 2\mathbf{v}_2$. En la base $\mathcal{B}_1 = \{\mathbf{v}_1,
+\mathbf{v}_2\}$, entonces, $[\mathbf{b}]_{\mathcal{B}_1} = (1, 2)$. En la base
+$\mathcal{B}_2 = \{(2, 1, 0), (-1, 0, 1)\}$, una combinación $d_1(2, 1, 0) + d_2(-1, 0, 1)$ tiene
+segunda componente $d_1$ y tercera $d_2$, así que $d_1 = 1$ y $d_2 = -1$, y la primera componente
+lo confirma:
+
+$$
+\begin{aligned}
+1(2, 1, 0) - (-1, 0, 1) &= (3, 1, -1)
+\end{aligned}
+$$
+
+Así, $[\mathbf{b}]_{\mathcal{B}_2} = (1, -1)$. Un vector, dos listas de números. Y cada lista tiene
+**dos** números, aunque $\mathbf{b}$ tenga tres componentes: $\dim H = 2$, y en una base de $H$
+bastan dos coordenadas para ubicar un punto del plano.
+
+**Un polinomio.** Las coordenadas de $p(t) = 2 + 3t + t^2$ en la base
+$\mathcal{B} = \{1, 1 + t, (1 + t)^2\}$ de $\mathbb{P}_2$ son los $c_i$ con
+$c_1 + c_2(1 + t) + c_3(1 + 2t + t^2) = 2 + 3t + t^2$. Igualando coeficientes:
+
+$$
+\begin{aligned}
+c_3 &= 1 && \text{coeficiente de } t^2 \\
+c_2 + 2c_3 &= 3 && \text{coeficiente de } t \\
+c_1 + c_2 + c_3 &= 2 && \text{término constante}
+\end{aligned}
+$$
+
+Hacia atrás: $c_2 = 3 - 2(1) = 1$ y $c_1 = 2 - 1 - 1 = 0$. Así, $[p]_{\mathcal{B}} = (0, 1, 1)$: en efecto,
+$(1 + t) + (1 + t)^2 = 2 + 3t + t^2$. En la base canónica $\{1, t, t^2\}$, las coordenadas de $p$
+son sus coeficientes, $(2, 3, 1)$.
+
+**Las coordenadas respetan las operaciones.** Si $\mathbf{u} = \sum c_i\mathbf{b}_i$ y
+$\mathbf{w} = \sum d_i\mathbf{b}_i$, entonces ${\mathbf{u} + \mathbf{w} = \sum (c_i + d_i)\mathbf{b}_i}$
+y ${a\mathbf{u} = \sum (ac_i)\mathbf{b}_i}$. Por la unicidad, esas son las coordenadas:
+
+$$
+[\mathbf{u} + \mathbf{w}]_{\mathcal{B}} = [\mathbf{u}]_{\mathcal{B}} + [\mathbf{w}]_{\mathcal{B}},
+\qquad
+[a\mathbf{u}]_{\mathcal{B}} = a\,[\mathbf{u}]_{\mathcal{B}}.
+$$
+
+Con una base fija, calcular en $V$ es calcular con listas de $n$ números.
+
+## 5. Bases de polinomios: interpolación
+
+¿Qué polinomio de $\mathbb{P}_2$ pasa por los puntos $(-1, 1)$, $(0, 2)$ y $(1, 5)$? Se buscan
+$p(t) = a_0 + a_1 t + a_2 t^2$ con $p(-1) = 1$, $p(0) = 2$ y $p(1) = 5$: tres ecuaciones lineales en
+$a_0$, $a_1$, $a_2$. Cada fila de la matriz es $(1, t_i, t_i^2)$:
+
+$$
+\left(\begin{array}{ccc|c} 1 & -1 & 1 & 1 \\ 1 & 0 & 0 & 2 \\ 1 & 1 & 1 & 5 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\left(\begin{array}{ccc|c} 1 & -1 & 1 & 1 \\ 0 & 1 & -1 & 1 \\ 0 & 2 & 0 & 4 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{ccc|c} 1 & -1 & 1 & 1 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 2 & 2 \end{array}\right)
+$$
+
+Hacia atrás: $2a_2 = 2$, así que $a_2 = 1$; $a_1 - a_2 = 1$, así que $a_1 = 2$; y
+$a_0 - a_1 + a_2 = 1$, así que $a_0 = 2$. El polinomio es $p(t) = 2 + 2t + t^2$, y sus coordenadas en
+la base canónica son $(2, 2, 1)$. Pasa por los tres puntos:
+
+$$
+\begin{aligned}
+2 + 2(-1) + (-1)^2 &= 1 \\
+2 + 2(0) + 0^2 &= 2 \\
+2 + 2(1) + 1^2 &= 5
+\end{aligned}
+$$
+
+**La base de Lagrange.** Hay otra base de $\mathbb{P}_2$ en la que estas coordenadas no piden
+resolver nada. Para cada punto se busca un polinomio que **vale 1 en ese punto y 0 en los otros
+dos**: los **polinomios de Lagrange**. Con los nodos $t_1$, $t_2$, $t_3$, el polinomio $L_i$ cumple
+$L_i(t_j) = 1$ si $i = j$ y $L_i(t_j) = 0$ si $i \neq j$, y para tres puntos es un producto:
+
+$$
+L_1(t) = \frac{(t - t_2)(t - t_3)}{(t_1 - t_2)(t_1 - t_3)}, \qquad
+L_2(t) = \frac{(t - t_1)(t - t_3)}{(t_2 - t_1)(t_2 - t_3)}, \qquad
+L_3(t) = \frac{(t - t_1)(t - t_2)}{(t_3 - t_1)(t_3 - t_2)}.
+$$
+
+El numerador de $L_1$ se anula en $t_2$ y en $t_3$, y el denominador es el numerador evaluado en
+$t_1$, así que $L_1(t_1) = 1$. Con los nodos $-1$, $0$ y $1$:
+
+$$
+L_1(t) = \frac{t^2 - t}{2}, \qquad L_2(t) = 1 - t^2, \qquad L_3(t) = \frac{t^2 + t}{2}.
+$$
+
+Entonces $p = 1 \cdot L_1 + 2L_2 + 5L_3$: en $t = -1$ solo $L_1$ no se anula, y vale 1, así que
+la combinación vale 1; igual en los otros dos nodos. Los coeficientes son los valores $y_i$:
+
+$$
+\begin{aligned}
+\frac{t^2 - t}{2} + 2(1 - t^2) + 5 \cdot \frac{t^2 + t}{2} &= 2 + 2t + t^2
+\end{aligned}
+$$
+
+Los tres polinomios de Lagrange son independientes: si $c_1L_1 + c_2L_2 + c_3L_3 = 0$, evaluando en
+$t_1$ queda $c_1 = 0$, y en $t_2$ y $t_3$, $c_2 = c_3 = 0$. Son tres polinomios independientes en
+$\mathbb{P}_2$, de dimensión 3: una base.
+
+![La base de Lagrange para los nodos $-1$, $0$ y $1$, y el polinomio que pasa por los tres puntos.](assets/l10_lagrange.svg){#fig-lagrange width="100%" fig-alt="Dos paneles con el eje t de -1.6 a 1.6. Izquierda: las tres parábolas L1, L2 y L3, en naranja, verde y morado; cada una vale 1 en su nodo (L1 en -1, L2 en 0, L3 en 1), marcado con un punto en la altura 1, y vale 0 en los otros dos nodos, marcados con puntos grises en el eje. Derecha: la parábola p = 2 + 2t + t^2 en azul, que pasa por los puntos rojos (-1, 1), (0, 2) y (1, 5); en líneas punteadas, 1 por L1, 2 por L2 y 5 por L3, que suman p."}
+
+**Cómo leer la figura.** A la izquierda, cada $L_i$ vale 1 en su nodo y 0 en los otros dos. A la
+derecha, $p$ es la suma de las tres curvas punteadas: en cada nodo solo una de ellas no se anula, y
+vale exactamente el $y_i$ de ese punto. Por eso las coordenadas de $p$ en la base de Lagrange son
+$(1, 2, 5)$, los valores, mientras que en la base canónica son $(2, 2, 1)$, los coeficientes. Es el
+mismo polinomio con dos vectores de coordenadas: los canónicos dicen cómo se escribe $p$; los de
+Lagrange, por dónde pasa.
+
+**Exactamente uno.** Por tres puntos con abscisas distintas pasa **exactamente un** polinomio de
+$\mathbb{P}_2$. Un polinomio de grado a lo más 2 que no es el cero tiene a lo más dos raíces (un
+hecho del álgebra). Si $(a_0, a_1, a_2)$ resuelve el sistema homogéneo, el polinomio
+$a_0 + a_1t + a_2t^2$ se anula en los tres nodos, que son distintos: es el polinomio cero, y
+$(a_0, a_1, a_2) = \mathbf{0}$. Así, las columnas de la matriz son independientes, la matriz de
+$3 \times 3$ tiene tres pivotes, y por el teorema de la matriz invertible el sistema tiene
+exactamente una solución para cualesquiera $y_1$, $y_2$, $y_3$.
+
+La condición de las abscisas distintas hace falta. Con $(0, 1)$, $(0, 2)$ y $(1, 3)$, dos filas de la
+matriz son iguales, $(1, 0, 0)$, y el sistema pide $p(0) = 1$ y $p(0) = 2$ a la vez: ningún
+polinomio pasa por los tres puntos. Con $(0, 1)$, $(0, 1)$ y $(1, 3)$, en realidad hay solo dos
+puntos, y pasan infinitos: $p(t) = 1 + (2 - c)t + ct^2$ para cada $c$. La diferencia de dos de ellos
+es un múltiplo de $t^2 - t$, que se anula en 0 y en 1 sin ser el cero. Lo mismo vale con más
+puntos: por $k + 1$ puntos con abscisas distintas pasa exactamente un polinomio de $\mathbb{P}_k$.
+
+## Para leer después
+
+**Todas las bases tienen el mismo número de vectores.** La clave es un hecho que la sección 3
+enunció: si $V$ tiene una base $\mathcal{B}$ de $n$ vectores, más de $n$ vectores de $V$ son
+dependientes. Sean $\mathbf{u}_1, \ldots, \mathbf{u}_m$ en $V$, con $m > n$. Sus vectores de
+coordenadas $[\mathbf{u}_1]_{\mathcal{B}}, \ldots, [\mathbf{u}_m]_{\mathcal{B}}$ son $m$ vectores de
+$\mathbb{R}^n$, más de $n$, así que son dependientes (sección 1): hay números $a_1, \ldots, a_m$, no
+todos cero, con $a_1[\mathbf{u}_1]_{\mathcal{B}} + \cdots + a_m[\mathbf{u}_m]_{\mathcal{B}} =
+\mathbf{0}$. Como las coordenadas respetan las operaciones (sección 4), eso es
+$[a_1\mathbf{u}_1 + \cdots + a_m\mathbf{u}_m]_{\mathcal{B}} = \mathbf{0}$, y el único vector con
+coordenadas todas cero es $0\mathbf{b}_1 + \cdots + 0\mathbf{b}_n = \mathbf{0}$. Así,
+$a_1\mathbf{u}_1 + \cdots + a_m\mathbf{u}_m = \mathbf{0}$ es una relación de dependencia.
+
+Ahora, si $\mathcal{C}$ es otra base de $V$, con $m$ vectores, no puede ser $m > n$: serían
+dependientes, y una base es independiente. Cambiando los papeles de las dos bases, tampoco puede
+ser $n > m$. Así, $m = n$. $\square$
+
+**Un vector fuera del espacio generado.** Si $\mathbf{u}_1, \ldots, \mathbf{u}_j$ son independientes
+y $\mathbf{u}$ no está en $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_j\}$, entonces
+$\mathbf{u}_1, \ldots, \mathbf{u}_j, \mathbf{u}$ son independientes. En una combinación
+$c_1\mathbf{u}_1 + \cdots + c_j\mathbf{u}_j + c\mathbf{u} = \mathbf{0}$, si fuera $c \neq 0$, se
+podría despejar $\mathbf{u}$ como combinación de los otros; así que $c = 0$, y entonces los $c_i$
+son 0 porque los $\mathbf{u}_i$ son independientes.
+
+Con este hecho se demuestra lo que falta de la sección 3:
+
+- **$n$ vectores independientes en un espacio de dimensión $n$ forman una base.** Si no generaran
+  $V$, habría un $\mathbf{u}$ de $V$ fuera de su espacio generado, y con él serían $n + 1$ vectores
+  independientes: imposible, porque más de $n$ son dependientes.
+- **Todo subespacio $H$ de $\mathbb{R}^n$ tiene una base, de a lo más $n$ vectores.** Si
+  $H = \{\mathbf{0}\}$, su base es el conjunto vacío. Si no, se toma $\mathbf{u}_1 \neq \mathbf{0}$
+  en $H$. Mientras $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_j\}$ no sea todo $H$, se
+  añade un $\mathbf{u}_{j+1}$ de $H$ que no esté en él: el conjunto sigue independiente. El proceso
+  se detiene antes de pasar de $n$ vectores, porque más de $n$ vectores de $\mathbb{R}^n$ son
+  dependientes, y al detenerse los vectores generan $H$: son una base.
+- **Si $\dim H = n$, entonces $H = \mathbb{R}^n$.** Una base de $H$ son $n$ vectores independientes
+  de $\mathbb{R}^n$, y $n$ vectores independientes en $\mathbb{R}^n$, de dimensión $n$, forman una
+  base de $\mathbb{R}^n$: generan todo $\mathbb{R}^n$.
+
+Con $n = 3$, es la clasificación de la sección 3. Un espacio que contiene, para cada $n$, $n$
+vectores independientes no tiene una base finita: el de las funciones de $\mathbb{R}$ en
+$\mathbb{R}$ contiene a $1, t, \ldots, t^n$ para todo $n$. Esta lección no lo mide.
+
+**Los pingüinos: ¿qué pesos determinan los datos?** Por el teorema de la estructura de la L07, si
+$X\mathbf{w} = \mathbf{y}$ tiene solución, sus soluciones son $\mathbf{p} + \mathbf{h}$ con
+$X\mathbf{h} = \mathbf{0}$; la solución es única exactamente cuando $X\mathbf{h} = \mathbf{0}$ solo
+tiene la trivial, es decir, cuando **las columnas de $X$ son independientes**. Lo mismo vale para
+una predicción: los pesos que la dan quedan determinados si y solo si las columnas son
+independientes. En el laboratorio se decide con la forma escalonada reducida exacta de SymPy, con
+los 342 pingüinos:
+
+- **La aleta en mm y en cm,** $[\mathbf{1}\ \mathbf{a}_{\text{mm}}\ \mathbf{a}_{\text{cm}}]$: pivotes
+  solo en las columnas 1 y 2, y $\operatorname{Nul} = \operatorname{Gen}\{(0, -\frac{1}{10}, 1)\}$. El
+  vector $(0, -0.1, 1)$ de la L07 es una **relación de dependencia**:
+  $-\frac{1}{10}\mathbf{a}_{\text{mm}} + \mathbf{a}_{\text{cm}} = \mathbf{0}$. Las columnas son
+  dependientes, y por eso los pesos de la L07 no quedaban determinados. Esta es la situación que
+  "tiene nombre". (En punto flotante, $\mathbf{a}_{\text{mm}} - 10\,\mathbf{a}_{\text{cm}}$ sale
+  exactamente $\mathbf{0}$ con estos datos; aun así, el laboratorio decide en aritmética exacta,
+  como en la L07.)
+- **La parábola de la L09,** $[\mathbf{1}\ \mathbf{a}\ \mathbf{a}^2]$: tres pivotes. Las columnas son
+  independientes, así que forman una base de su espacio columna, un subespacio de dimensión 3 dentro
+  de $\mathbb{R}^{342}$, y cada predicción tiene un solo $\mathbf{w}$: sus coordenadas en esa base.
+- **La especie.** Una **variable indicadora** vale 1 en los pingüinos de una categoría y 0 en los
+  demás. Con una columna por especie (151 Adelie, 68 Chinstrap y 123 Gentoo), la matriz $[\mathbf{1}\ \text{Adelie}\ \text{Chinstrap}\ \text{Gentoo}]$ es
+  dependiente: cada pingüino es de exactamente una especie, así que las tres indicadoras suman
+  $\mathbf{1}$, y $-\mathbf{1} + \text{Adelie} + \text{Chinstrap} + \text{Gentoo} = \mathbf{0}$. Se
+  quita una indicadora (`pd.get_dummies(..., drop_first=True)` quita la de Adelie) y quedan tres
+  pivotes.
+
+**Independiente no es "lejos de dependiente".** Las aletas van de 172 a 231 mm, todas parecidas, y
+eso hace que $\mathbf{a}$ y $\mathbf{a}^2$ sean casi paralelas: $\cos(\mathbf{a}, \mathbf{a}^2) =
+0.9975$, y $\cos(\mathbf{1}, \mathbf{a}) = 0.9976$ (L03). Aun así, $[\mathbf{1}\ \mathbf{a}\
+\mathbf{a}^2]$ tiene tres pivotes: las columnas son independientes, y los pesos quedan determinados.
+Centrando la aleta, $\cos(\mathbf{a}_c, \mathbf{a}_c^2) = 0.243$. La independencia es un sí o un no;
+lo que cuesta que dos columnas sean casi paralelas lo mide la Unidad V.
+
+**El censo de Puerto Rico en tres bases.** Los censos de la Oficina del Censo de los Estados Unidos
+dan la población de Puerto Rico:
+
+| Año | 1990 | 2000 | 2010 | 2020 |
+|---|---|---|---|---|
+| Población | 3 522 037 | 3 808 610 | 3 725 789 | 3 285 874 |
+
+Subió y luego bajó: no es una recta. Con $s = (\text{año} - 2000)/10$, las décadas desde 2000, los
+años 1990, 2000 y 2010 son los nodos $-1$, $0$ y $1$ de la sección 5. La matriz del sistema, con
+filas $(1, s_i, s_i^2)$, se llama **matriz de Vandermonde**, y da la parábola
+
+$$
+p(s) = 3\,808\,610 + 101\,876\,s - 184\,697\,s^2,
+$$
+
+con coordenadas $(3\,808\,610,\ 101\,876,\ -184\,697)$ en $\{1, s, s^2\}$. En la base de Lagrange de
+esos nodos, la misma $L_1$, $L_2$, $L_3$ de la sección 5, sus coordenadas son los tres censos, sin
+resolver nada.
+
+Con los cuatro censos pasa exactamente un polinomio de $\mathbb{P}_3$. En la base $\{1, s, s^2,
+s^3\}$, sus coordenadas son $(3\,808\,610,\ 99\,826,\ -184\,697,\ 2050)$. En la base
+$\{1, \text{año}, \text{año}^2, \text{año}^3\}$, el **mismo** polinomio tiene coordenadas
+$(-23\,804\,036\,590,\ 31\,997\,862.6,\ -14\,146.97,\ 2.05)$: la primera es el valor del polinomio en
+el año 0, que no dice nada de Puerto Rico. En la primera base, $3\,808\,610$ es la población de 2000.
+Las coordenadas sirven o no según la base. Y en la base de Lagrange de los cuatro años, son otra vez
+los cuatro censos.
+
+Una sola comparación, con su control: la parábola por 1990, 2000 y 2010 vale $3\,273\,574$ en 2020,
+$12\,300$ por debajo del censo; la parábola por 2000, 2010 y 2020 vale $3\,534\,337$ en 1990,
+$12\,300$ por encima. Las dos diferencias son iguales, y no por casualidad. La cúbica menos la primera parábola es un
+polinomio de grado 3 que vale 0 en $s = -1, 0, 1$ y empieza con $2050s^3$: es
+$2050(s + 1)s(s - 1)$, y en $s = 2$ (el año 2020) vale $2050 \cdot 3 \cdot 2 \cdot 1 = 12\,300$. Con la
+segunda parábola, $2050s(s - 1)(s - 2)$ en $s = -1$ da $-12\,300$. Una parábola por tres censos no dice cuánto valdrá el siguiente;
+ajustar curvas a muchos datos es de la Unidad V.
+
+**SymPy.** `M.rref()[1]` da las columnas pivote: los vectores son independientes si están todas, y
+las columnas pivote, tomadas de los vectores originales, son una base de su espacio generado.
+`A.nullspace()` da las relaciones de dependencia, una por variable libre. `P.solve(x)` resuelve
+$P\mathbf{c} = \mathbf{x}$ cuando $P$ es cuadrada e invertible: da $[\mathbf{x}]_{\mathcal{B}}$.
+
+## Errores comunes
+
+- **"Ninguno es múltiplo de otro, así que son independientes"**, con tres vectores o más. Solo vale
+  para dos: $(1, 0, 1)$, $(0, 1, 1)$ y $(1, 1, 2)$ son dependientes.
+- **Tomar las columnas de la forma reducida como la base.** Las columnas pivote indican **cuáles**
+  vectores originales se quedan; las columnas de la forma reducida ni siquiera están, en general, en
+  el subespacio.
+- **"Son tres vectores de $\mathbb{R}^3$, así que forman una base".** Hacen falta tres pivotes.
+- **Contar los vectores del conjunto generador como la dimensión.** $H$ tiene cuatro generadores y
+  dimensión 2: primero se quitan los que sobran.
+- **Confundir $\mathbf{x}$ con $[\mathbf{x}]_{\mathcal{B}}$.** $(4, 5)$ es el vector;
+  $(1, 2)$, sus coordenadas en $\{(2, 1), (1, 2)\}$. Solo en la base canónica coinciden.
+- **Escribir las coordenadas en otro orden.** $c_1$ va con $\mathbf{b}_1$: $2(2, 1) + 1(1, 2) =
+  (5, 4)$, no $(4, 5)$.
+- **Tomar las coordenadas de Lagrange por los coeficientes.** $(1, 2, 5)$ son los valores de $p$ en
+  los nodos; $1 + 2t + 5t^2$ es otro polinomio.
+- **"El coseno es 0.9975, así que las columnas son dependientes".** Casi paralelas no es
+  dependientes: decide el número de pivotes.
+
+## Pregunta frecuente
+
+**Si las columnas son dependientes, ¿el modelo no sirve?** Las predicciones sí sirven: en la L07, el
+modelo con la aleta en mm y en cm predijo lo mismo que la recta de la L06, con cualquiera de sus
+infinitos $\mathbf{w}$. Lo que no sirve es **leer los pesos**: "cada milímetro de aleta añade 10 g"
+no significa nada si otro $\mathbf{w}$ igual de bueno dice 0&nbsp;g. Por eso, antes de interpretar los
+pesos de un modelo, se comprueba que sus columnas son independientes, y si no lo son se quita una
+columna que sea combinación de las otras: la aleta en cm, o una indicadora de especie.
+
+## Ejercicios
+
+- La [página de ejercicios](l10_exercises_independencia_bases.qmd) tiene conjuntos para decidir si
+  son independientes (uno guiado, con **Otros valores** para practicar con números nuevos),
+  polinomios y funciones, bases y dimensiones de subespacios, coordenadas (con una demostración
+  guiada), interpolación, argumentos para juzgar, los modelos de los pingüinos y una transferencia a
+  la mezcla de luces de colores.
+- En el [laboratorio](l10_lab_independencia_bases.md) escribes una función que decide la
+  independencia y da una relación, reduces un conjunto generador a una base, calculas coordenadas,
+  decides qué modelos de los pingüinos tienen pesos determinados y describes el censo de Puerto Rico
+  en tres bases.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\mathbf{v}_1, \ldots, \mathbf{v}_k}$ independientes | la única combinación que da $\mathbf{0}$ es la trivial: ningún vector es combinación de los demás | |
+| relación de dependencia | ${c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{0}}$ con algún ${c_i \neq 0}$ | `A.nullspace()` (SymPy) |
+| independientes en $\mathbb{R}^m$ | cada columna de ${[\mathbf{v}_1 \cdots \mathbf{v}_k]}$ es columna pivote | `A.rref()[1]` (SymPy) |
+| sin calcular | $\mathbf{0}$ en el conjunto, o más de $m$ vectores de $\mathbb{R}^m$: dependientes; dos vectores: dependientes si y solo si uno es múltiplo del otro | |
+| base $\mathcal{B}$ de $H$ | un conjunto independiente que genera $H$ | |
+| base canónica | ${\mathbf{e}_1, \ldots, \mathbf{e}_n}$ en $\mathbb{R}^n$; ${1, t, \ldots, t^n}$ en $\mathbb{P}_n$ | |
+| base de ${\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}}$ | los vectores originales de las columnas pivote | `A.rref()[1]` (SymPy) |
+| base de $\mathbb{R}^n$ | ${[\mathbf{b}_1 \cdots \mathbf{b}_n]}$ tiene $n$ pivotes: es invertible | |
+| ${\dim H}$ | el número de vectores de cualquier base de $H$ | |
+| ${\dim \mathbb{R}^n = n}$, ${\dim \mathbb{P}_n = n + 1}$ | las bases canónicas | |
+| dimensión $n$ | más de $n$ vectores son dependientes; $n$ independientes forman una base | |
+| ${[\mathbf{x}]_{\mathcal{B}}}$ | los únicos ${c_i}$ con ${\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n}$ | `P.solve(x)` (SymPy) |
+| ${\mathbf{x} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}}$ | de las coordenadas al vector, se multiplica; del vector a las coordenadas, se resuelve | `P @ c` |
+| ${L_i(t_j)}$ | el polinomio de Lagrange: 1 en su nodo, 0 en los demás; las coordenadas de $p$ en esa base son sus valores ${y_i}$ | |
+| interpolación | por $k + 1$ puntos con abscisas distintas pasa exactamente un polinomio de $\mathbb{P}_k$ | `np.linalg.solve(V, y)` |
+| pesos determinados | las columnas de $X$ son independientes | |
+
+## Ideas clave
+
+- Los vectores $\mathbf{v}_1, \ldots, \mathbf{v}_k$ son linealmente independientes si la única combinación que da $\mathbf{0}$ es la trivial; en $\mathbb{R}^m$, eso ocurre si y solo si cada columna de $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$ es columna pivote, y una variable libre da una relación de dependencia.
+- Una base de un subespacio $H$ es un conjunto linealmente independiente que genera $H$; todas las bases de $H$ tienen el mismo número de vectores, la dimensión $\dim H$, y de un conjunto generador se obtiene una base quedándose con los vectores de las columnas pivote.
+- Las coordenadas $[\mathbf{x}]_{\mathcal{B}}$ de $\mathbf{x}$ en una base $\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$ son los únicos coeficientes con $\mathbf{x} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n$; se hallan resolviendo un sistema, y el mismo vector, o el mismo polinomio, tiene coordenadas distintas en bases distintas.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 1.7
+  (independencia lineal), 4.3 (conjuntos linealmente independientes; bases), 4.4 (sistemas de
+  coordenadas) y 4.5 (la dimensión de un espacio vectorial).
+- **Strang**, *Introduction to Linear Algebra*, sección 3.4 (independencia, base y dimensión).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+  Los censos de Puerto Rico: U.S. Census Bureau, *Population change data* (decenales 1990-2020),
+  <https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html>, dominio público.
+- **Documentación:** SymPy, `Matrix.rref`, `Matrix.nullspace` y `Matrix.solve`; pandas,
+  `get_dummies`.
