@@ -1,0 +1,1001 @@
+---
+title: "Subespacios y espacio generado: ejercicios"
+unit: "III"
+lesson: 9
+type: exercises
+tags: [espacio vectorial, subespacio, espacio generado, espacio nulo, espacio columna, polinomios, demostraciones]
+difficulty: introductory
+---
+
+# Subespacios y espacio generado: ejercicios
+
+> **Página de conceptos:** [Espacios vectoriales, subespacios y espacio generado](l09_concept_subespacios_generado.qmd). Léela primero.
+
+Un subconjunto $H$ de un espacio vectorial es un subespacio si contiene el vector cero y es cerrado
+bajo la suma y bajo la multiplicación por escalares; un contraejemplo concreto basta para mostrar
+que no lo es. El espacio generado $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ es el
+conjunto de todas las combinaciones lineales, y $\mathbf{b}$ está en él si y solo si
+$[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k \mid \mathbf{b}]$ es consistente. Para una matriz $A$ de
+$m \times n$, $\operatorname{Nul} A$ es un subespacio de $\mathbb{R}^n$ y $\operatorname{Col} A$ uno
+de $\mathbb{R}^m$. Intenta cada ejercicio antes de abrir la solución. El ejercicio 3 es una
+demostración guiada: escoge la razón de cada paso. El ejercicio 6 tiene un recuadro **Inténtalo**:
+escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el
+mismo ejercicio con otros números.
+
+## Espacios vectoriales
+
+#### Ejercicio 1 (Básico)
+
+En $\mathbb{P}_2$, sean $p(t) = 2 - t + 3t^2$ y $q(t) = 1 + 4t - t^2$.
+
+**(a)** Calcula $p + q$, $3p$ y $p - 2q$.
+
+**(b)** ¿Cuál es el vector cero de $\mathbb{P}_2$? ¿Y el opuesto de $p$?
+
+**(c)** Con $f(t) = t^2$ y $g(t) = \cos t$, ¿cuánto vale la función $2f - g$ en $t = 0$? ¿Cuál es
+el vector cero del espacio de las funciones?
+
+::: {.solucion}
+**Respuesta:** (a) $p + q = 3 + 3t + 2t^2$, $3p = 6 - 3t + 9t^2$, $p - 2q = -9t + 5t^2$. (b) El
+polinomio cero, $0 + 0t + 0t^2$; $-p = -2 + t - 3t^2$. (c) $-1$; la función cero.
+
+Coeficiente a coeficiente:
+
+$$
+\begin{aligned}
+(2 - t + 3t^2) + (1 + 4t - t^2) &= 3 + 3t + 2t^2 \\
+3(2 - t + 3t^2) &= 6 - 3t + 9t^2 \\
+(2 - t + 3t^2) - 2(1 + 4t - t^2) &= -9t + 5t^2
+\end{aligned}
+$$
+
+El término constante de $p - 2q$ es $2 - 2 = 0$: el resultado tiene grado 2 y ningún término
+constante. El opuesto de $p$ cambia el signo de cada coeficiente, y $p + (-p)$ es el polinomio
+cero. Para las funciones, punto a punto: $(2f - g)(0) = 2 \cdot 0^2 - \cos 0 = -1$. La función cero
+vale 0 en todo $t$.
+:::
+
+## ¿Es un subespacio?
+
+#### Ejercicio 2 (Básico)
+
+Decide si cada conjunto es un subespacio. Si lo es, demuéstralo con las tres condiciones; si no, da
+un contraejemplo concreto.
+
+**(a)** Los $(x, y)$ de $\mathbb{R}^2$ con $y = 3x$.
+
+**(b)** Los $(x, y)$ de $\mathbb{R}^2$ con $y = 3x + 2$.
+
+**(c)** Los $(x, y)$ de $\mathbb{R}^2$ con $xy \geq 0$ (el primer y el tercer cuadrantes, con los
+ejes).
+
+**(d)** Los $(x_1, x_2, x_3)$ de $\mathbb{R}^3$ con $x_1 + x_2 + x_3 = 0$.
+
+**(e)** Los $(x_1, x_2, x_3)$ de $\mathbb{R}^3$ con $x_3 = x_1^2$.
+
+**(f)** Los $(x_1, x_2, x_3)$ de $\mathbb{R}^3$ con $x_1 = 0$ y $x_2 = 2x_3$.
+
+::: {.solucion}
+**Respuesta:** (a), (d) y (f) son subespacios; (b), (c) y (e) no.
+
+**(a)** Las tres condiciones. $\mathbf{0}$: $0 = 3 \cdot 0$. Si $y_1 = 3x_1$ y $y_2 = 3x_2$, la suma
+cumple $y_1 + y_2 = 3x_1 + 3x_2 = 3(x_1 + x_2)$. Y $cy_1 = c(3x_1) = 3(cx_1)$. Es la recta por el
+origen en la dirección de $(1, 3)$.
+
+**(b)** $\mathbf{0}$ no está: $0 \neq 3 \cdot 0 + 2$.
+
+**(c)** Contiene $\mathbf{0}$ y es cerrado bajo la multiplicación por escalares ($cx \cdot cy = c^2 xy \geq 0$), pero no
+bajo la suma: $(1, 2)$ y $(-2, -1)$ están ($1 \cdot 2 = 2$ y $(-2)(-1) = 2$), y su suma $(-1, 1)$ no:
+
+$$
+\begin{aligned}
+(1 + (-2))(2 + (-1)) &= -1
+\end{aligned}
+$$
+
+y $-1 < 0$.
+
+**(d)** Es $\operatorname{Nul}\begin{pmatrix} 1 & 1 & 1 \end{pmatrix}$, un espacio nulo, así que es un
+subespacio. Directamente: $0 + 0 + 0 = 0$; si $u_1 + u_2 + u_3 = 0$ y $v_1 + v_2 + v_3 = 0$, la suma
+de las componentes de $\mathbf{u} + \mathbf{v}$ es $0 + 0 = 0$, y la de $c\mathbf{u}$ es $c \cdot 0 = 0$.
+
+**(e)** $(1, 0, 1)$ está ($1 = 1^2$), pero $2(1, 0, 1) = (2, 0, 2)$ no: $2 \neq 2^2 = 4$. La ecuación no
+es lineal.
+
+**(f)** Las tres condiciones. $\mathbf{0}$: $0 = 0$ y $0 = 2 \cdot 0$. Si $u_1 = 0$, $u_2 = 2u_3$ y
+$v_1 = 0$, $v_2 = 2v_3$, la suma cumple $u_1 + v_1 = 0$ y $u_2 + v_2 = 2(u_3 + v_3)$; y $cu_1 = 0$,
+$cu_2 = 2(cu_3)$. Es la recta $\operatorname{Gen}\{(0, 2, 1)\}$, y también un espacio nulo:
+$\operatorname{Nul}\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & -2 \end{pmatrix}$.
+:::
+
+#### Ejercicio 3 (Básico)
+
+Sean $A$ y $B$ matrices de $m \times n$, y $H$ el conjunto de los $\mathbf{x}$ de $\mathbb{R}^n$ con
+$A\mathbf{x} = B\mathbf{x}$. Demuestra que $H$ es un subespacio de $\mathbb{R}^n$. En el recuadro,
+escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$\mathbf{0}$ está en $H$, porque
+
+- [$A\mathbf{0} = \mathbf{0} = B\mathbf{0}$]{.correcta}
+- $A = B$
+
+  No se sabe que $A = B$, y no hace falta: si $A = B$, $H$ sería todo $\mathbb{R}^n$.
+- todo conjunto de vectores contiene a $\mathbf{0}$
+
+  Falso: la recta $y = x/2 + 1$ no lo contiene. Hay que comprobarlo en cada conjunto.
+:::
+
+::: {.paso}
+Si $\mathbf{u}$ y $\mathbf{v}$ están en $H$, entonces $\mathbf{u} + \mathbf{v}$ también, porque
+
+- $\mathbf{u} + \mathbf{v} = \mathbf{0}$
+
+  No: $\mathbf{u}$ y $\mathbf{v}$ son vectores cualesquiera de $H$; su suma no tiene por qué ser
+  cero.
+- [$A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v} = B\mathbf{u} + B\mathbf{v} = B(\mathbf{u} + \mathbf{v})$]{.correcta}
+- con $\mathbf{u} = \mathbf{v} = \mathbf{0}$ se cumple
+
+  Un ejemplo que funciona no prueba que funcione para todo par de vectores de $H$.
+:::
+
+::: {.paso}
+Si $\mathbf{u}$ está en $H$ y $c$ es un número, $c\mathbf{u}$ también, porque
+
+- con $c = 1$, $c\mathbf{u} = \mathbf{u}$ está en $H$
+
+  Hay que probarlo para todo número $c$, no solo para $c = 1$.
+- $A\mathbf{u} = B\mathbf{u}$ implica $A = B$
+
+  No: dos matrices distintas pueden dar el mismo producto con un vector. Por ejemplo,
+  $\begin{pmatrix} 1 & 0 \end{pmatrix}$ y $\begin{pmatrix} 2 & 0 \end{pmatrix}$ con $(0, 1)$.
+- [$A(c\mathbf{u}) = c(A\mathbf{u}) = c(B\mathbf{u}) = B(c\mathbf{u})$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** las tres condiciones se cumplen por la linealidad del producto matriz-vector (L05).
+
+(a) $A\mathbf{0} = \mathbf{0}$ y $B\mathbf{0} = \mathbf{0}$, así que $A\mathbf{0} = B\mathbf{0}$. (b) Si
+$A\mathbf{u} = B\mathbf{u}$ y $A\mathbf{v} = B\mathbf{v}$, entonces $A(\mathbf{u} + \mathbf{v}) =
+A\mathbf{u} + A\mathbf{v} = B\mathbf{u} + B\mathbf{v} = B(\mathbf{u} + \mathbf{v})$. (c)
+$A(c\mathbf{u}) = c(A\mathbf{u}) = c(B\mathbf{u}) = B(c\mathbf{u})$. $\square$
+
+Otra forma: $A\mathbf{x} = B\mathbf{x}$ es lo mismo que $(A - B)\mathbf{x} = \mathbf{0}$, así que
+$H = \operatorname{Nul}(A - B)$, y todo espacio nulo es un subespacio.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Decide si cada conjunto es un subespacio, con una demostración o un contraejemplo.
+
+**(a)** Los $p$ de $\mathbb{P}_2$ con $p(0) = p(1)$.
+
+**(b)** Los $p$ de $\mathbb{P}_2$ cuyo coeficiente de $t$ es 1.
+
+**(c)** Los $p$ de $\mathbb{P}_2$ con $p(-t) = p(t)$ para todo $t$.
+
+**(d)** Las funciones $f$ de $\mathbb{R}$ en $\mathbb{R}$ con $f(1) = 2f(0)$.
+
+**(e)** Las funciones $f$ con $f(0) \geq 0$.
+
+::: {.solucion}
+**Respuesta:** (a), (c) y (d) son subespacios; (b) y (e) no.
+
+**(a)** El polinomio cero vale 0 en $t = 0$ y en $t = 1$. Si $p(0) = p(1)$ y $q(0) = q(1)$, entonces
+$(p + q)(0) = p(0) + q(0) = p(1) + q(1) = (p + q)(1)$, y $(cp)(0) = c\,p(0) = c\,p(1) = (cp)(1)$. Por
+ejemplo, $t - t^2$ está: vale 0 en los dos puntos.
+
+**(b)** El polinomio cero tiene coeficiente de $t$ igual a 0, no 1: no está. (También falla la suma:
+$t + t = 2t$ tiene coeficiente 2.)
+
+**(c)** Son los polinomios pares, $a_0 + a_2 t^2$. El cero está; si $p(-t) = p(t)$ y $q(-t) = q(t)$,
+entonces $(p + q)(-t) = p(t) + q(t)$ y $(cp)(-t) = c\,p(t)$.
+
+**(d)** La función cero cumple $0 = 2 \cdot 0$. Si $f(1) = 2f(0)$ y $g(1) = 2g(0)$, entonces
+$(f + g)(1) = 2f(0) + 2g(0) = 2(f + g)(0)$, y $(cf)(1) = c \cdot 2f(0) = 2(cf)(0)$.
+
+**(e)** La función constante $f(t) = 1$ está, y $(-1)f$ vale $-1$ en $t = 0$: no está. Falla la
+condición (c), como en el primer cuadrante.
+:::
+
+#### Ejercicio 5 (Avanzado)
+
+Sean $H$ y $K$ subespacios de un espacio vectorial $V$.
+
+**(a)** Demuestra que la intersección $H \cap K$ (los vectores que están en los dos) es un
+subespacio de $V$.
+
+**(b)** Muestra con un ejemplo en $\mathbb{R}^2$ que la unión $H \cup K$ (los vectores que están en
+alguno de los dos) puede no ser un subespacio.
+
+**(c)** Demuestra que si $H \cup K$ es un subespacio, entonces uno de los dos contiene al otro.
+
+::: {.solucion title="Pista para (c)"}
+Supón que no: hay un $\mathbf{h}$ en $H$ que no está en $K$ y un $\mathbf{k}$ en $K$ que no está en
+$H$. ¿Dónde está $\mathbf{h} + \mathbf{k}$?
+:::
+
+::: {.solucion}
+**Respuesta:** (a) las tres condiciones se heredan de $H$ y de $K$; (b) los dos ejes de
+$\mathbb{R}^2$; (c) por contradicción, con $\mathbf{h} + \mathbf{k}$.
+
+**(a)** $\mathbf{0}$ está en $H$ y en $K$, luego en $H \cap K$. Si $\mathbf{u}$, $\mathbf{v}$ están
+en $H \cap K$, su suma está en $H$ (porque $H$ es un subespacio) y en $K$ (por lo mismo), luego en
+$H \cap K$; igual con $c\mathbf{u}$.
+
+**(b)** $H$ el eje $x$ y $K$ el eje $y$, los dos subespacios. Su unión es la de la sección 2 de la
+página de conceptos: $(1, 0) + (0, 1) = (1, 1)$ no está.
+
+**(c)** Supón que ni $H \subseteq K$ ni $K \subseteq H$: hay $\mathbf{h} \in H$ con
+$\mathbf{h} \notin K$ y $\mathbf{k} \in K$ con $\mathbf{k} \notin H$. Si $H \cup K$ es un subespacio,
+$\mathbf{h} + \mathbf{k}$ está en $H \cup K$, es decir, en $H$ o en $K$. Si está en $H$, entonces
+$\mathbf{k} = (\mathbf{h} + \mathbf{k}) - \mathbf{h}$ está en $H$, porque $H$ es cerrado bajo
+combinaciones: contradicción. Si está en $K$, entonces $\mathbf{h} = (\mathbf{h} + \mathbf{k}) -
+\mathbf{k}$ está en $K$: contradicción. $\square$
+:::
+
+## El espacio generado
+
+#### Ejercicio 6 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, 2, -1)$, $\mathbf{v}_2 = (2, 3, 1)$ y $\mathbf{b} = (1, 3, -4)$. El vector
+$\mathbf{b}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$: escríbelo como $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$
+reduciendo $[\mathbf{v}_1\ \mathbf{v}_2 \mid \mathbf{b}]$ con $F_2 \to F_2 - 2F_1$, $F_3 \to F_3 + F_1$ y $F_3 \to F_3 + 3F_2$, y comprueba
+en el camino que el sistema es consistente.
+
+::: {.guiado}
+$(c_1, c_2) = ($[$3$]{.casilla}, [$-1$]{.casilla}$)$
+
+::: {.paso}
+$F_2 \to F_2 - 2F_1$: la fila 2 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 + F_1$: la fila 3 queda $($[$0$]{.casilla}, [$3$]{.casilla}, [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 + 3F_2$, con la fila 2 nueva: la fila 3 queda
+$($[$0$]{.casilla}, [$0$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+La fila de ceros dice que
+
+- el sistema es inconsistente: $\mathbf{b}$ no está en el espacio generado
+
+  La fila $(0, 0 \mid 0)$ dice $0 = 0$, que no es una contradicción. Lo sería $(0, 0 \mid c)$ con
+  $c \neq 0$.
+- [el sistema es consistente: $\mathbf{b}$ está en el espacio generado]{.correcta}
+- hay infinitas maneras de escribir $\mathbf{b}$ como combinación
+
+  Las dos columnas de coeficientes, la de $\mathbf{v}_1$ y la de $\mathbf{v}_2$, tienen pivote: no
+  hay variables libres, y los coeficientes son únicos.
+:::
+
+::: {.paso}
+Hacia atrás, en la forma escalonada: la fila 2 da $c_2 =$ [$-1$]{.casilla}, y con ese valor, la fila 1
+da $c_1 =$ [$3$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** sí, con $c_1 = 3$ y $c_2 = -1$: $3\mathbf{v}_1 - \mathbf{v}_2 = (1, 3, -4)$.
+
+$$
+\left(\begin{array}{cc|c} 1 & 2 & 1 \\ 2 & 3 & 3 \\ -1 & 1 & -4 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 2 & 1 \\ 0 & -1 & 1 \\ 0 & 3 & -3 \end{array}\right)
+\xrightarrow{F_3 \to F_3 + 3F_2}
+\left(\begin{array}{cc|c} 1 & 2 & 1 \\ 0 & -1 & 1 \\ 0 & 0 & 0 \end{array}\right)
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(2, 3, 3) - 2(1, 2, 1) &= (0, -1, 1) \\
+(-1, 1, -4) + (1, 2, 1) &= (0, 3, -3) \\
+(0, 3, -3) + 3(0, -1, 1) &= (0, 0, 0)
+\end{aligned}
+$$
+
+La última columna no es columna pivote: el sistema es consistente, y $\mathbf{b}$ está en el espacio
+generado. Hacia atrás, de $-c_2 = 1$ y $c_1 + 2c_2 = 1$:
+
+$$
+\begin{aligned}
+c_2 &= -1 \\
+c_1 &= 1 - 2(-1) \\
+&= 3
+\end{aligned}
+$$
+
+Comprobación: $3(1, 2, -1) - (2, 3, 1) = (1, 3, -4)$.
+:::
+::::
+
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, -1, 2)$, $\mathbf{v}_2 = (2, -3, 1)$ y $\mathbf{b} = (4, -7, -1)$. El vector
+$\mathbf{b}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$: escríbelo como $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$
+reduciendo $[\mathbf{v}_1\ \mathbf{v}_2 \mid \mathbf{b}]$ con $F_2 \to F_2 + F_1$, $F_3 \to F_3 - 2F_1$ y $F_3 \to F_3 - 3F_2$, y comprueba
+en el camino que el sistema es consistente.
+
+::: {.guiado}
+$(c_1, c_2) = ($[$-2$]{.casilla}, [$3$]{.casilla}$)$
+
+::: {.paso}
+$F_2 \to F_2 + F_1$: la fila 2 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - 2F_1$: la fila 3 queda $($[$0$]{.casilla}, [$-3$]{.casilla}, [$-9$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 - 3F_2$, con la fila 2 nueva: la fila 3 queda
+$($[$0$]{.casilla}, [$0$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+La fila de ceros dice que
+
+- el sistema es inconsistente: $\mathbf{b}$ no está en el espacio generado
+
+  La fila $(0, 0 \mid 0)$ dice $0 = 0$, que no es una contradicción. Lo sería $(0, 0 \mid c)$ con
+  $c \neq 0$.
+- [el sistema es consistente: $\mathbf{b}$ está en el espacio generado]{.correcta}
+- hay infinitas maneras de escribir $\mathbf{b}$ como combinación
+
+  Las dos columnas de coeficientes, la de $\mathbf{v}_1$ y la de $\mathbf{v}_2$, tienen pivote: no
+  hay variables libres, y los coeficientes son únicos.
+:::
+
+::: {.paso}
+Hacia atrás, en la forma escalonada: la fila 2 da $c_2 =$ [$3$]{.casilla}, y con ese valor, la fila 1
+da $c_1 =$ [$-2$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** sí, con $c_1 = -2$ y $c_2 = 3$: $-2\mathbf{v}_1 + 3\mathbf{v}_2 = (4, -7, -1)$.
+
+$$
+\left(\begin{array}{cc|c} 1 & 2 & 4 \\ -1 & -3 & -7 \\ 2 & 1 & -1 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - 2F_1]{F_2 \to F_2 + F_1}
+\left(\begin{array}{cc|c} 1 & 2 & 4 \\ 0 & -1 & -3 \\ 0 & -3 & -9 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 3F_2}
+\left(\begin{array}{cc|c} 1 & 2 & 4 \\ 0 & -1 & -3 \\ 0 & 0 & 0 \end{array}\right)
+$$
+
+$$
+\begin{aligned}
+(-1, -3, -7) + (1, 2, 4) &= (0, -1, -3) \\
+(2, 1, -1) - 2(1, 2, 4) &= (0, -3, -9) \\
+(0, -3, -9) - 3(0, -1, -3) &= (0, 0, 0)
+\end{aligned}
+$$
+
+El sistema es consistente. Hacia atrás, de $-c_2 = -3$ y $c_1 + 2c_2 = 4$:
+
+$$
+\begin{aligned}
+c_2 &= 3 \\
+c_1 &= 4 - 2(3) \\
+&= -2
+\end{aligned}
+$$
+
+Comprobación: $-2(1, -1, 2) + 3(2, -3, 1) = (4, -7, -1)$.
+:::
+::::
+
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, 3, -2)$, $\mathbf{v}_2 = (-1, -4, 3)$ y $\mathbf{b} = (-3, -11, 8)$. El vector
+$\mathbf{b}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$: escríbelo como $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$
+reduciendo $[\mathbf{v}_1\ \mathbf{v}_2 \mid \mathbf{b}]$ con $F_2 \to F_2 - 3F_1$, $F_3 \to F_3 + 2F_1$ y $F_3 \to F_3 + F_2$, y comprueba
+en el camino que el sistema es consistente.
+
+::: {.guiado}
+$(c_1, c_2) = ($[$-1$]{.casilla}, [$2$]{.casilla}$)$
+
+::: {.paso}
+$F_2 \to F_2 - 3F_1$: la fila 2 queda $($[$0$]{.casilla}, [$-1$]{.casilla}, [$-2$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 + 2F_1$: la fila 3 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$2$]{.casilla}$)$
+:::
+
+::: {.paso}
+$F_3 \to F_3 + F_2$, con la fila 2 nueva: la fila 3 queda
+$($[$0$]{.casilla}, [$0$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+La fila de ceros dice que
+
+- el sistema es inconsistente: $\mathbf{b}$ no está en el espacio generado
+
+  La fila $(0, 0 \mid 0)$ dice $0 = 0$, que no es una contradicción. Lo sería $(0, 0 \mid c)$ con
+  $c \neq 0$.
+- [el sistema es consistente: $\mathbf{b}$ está en el espacio generado]{.correcta}
+- hay infinitas maneras de escribir $\mathbf{b}$ como combinación
+
+  Las dos columnas de coeficientes, la de $\mathbf{v}_1$ y la de $\mathbf{v}_2$, tienen pivote: no
+  hay variables libres, y los coeficientes son únicos.
+:::
+
+::: {.paso}
+Hacia atrás, en la forma escalonada: la fila 2 da $c_2 =$ [$2$]{.casilla}, y con ese valor, la fila 1
+da $c_1 =$ [$-1$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** sí, con $c_1 = -1$ y $c_2 = 2$: $-\mathbf{v}_1 + 2\mathbf{v}_2 = (-3, -11, 8)$.
+
+$$
+\left(\begin{array}{cc|c} 1 & -1 & -3 \\ 3 & -4 & -11 \\ -2 & 3 & 8 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + 2F_1]{F_2 \to F_2 - 3F_1}
+\left(\begin{array}{cc|c} 1 & -1 & -3 \\ 0 & -1 & -2 \\ 0 & 1 & 2 \end{array}\right)
+\xrightarrow{F_3 \to F_3 + F_2}
+\left(\begin{array}{cc|c} 1 & -1 & -3 \\ 0 & -1 & -2 \\ 0 & 0 & 0 \end{array}\right)
+$$
+
+$$
+\begin{aligned}
+(3, -4, -11) - 3(1, -1, -3) &= (0, -1, -2) \\
+(-2, 3, 8) + 2(1, -1, -3) &= (0, 1, 2) \\
+(0, 1, 2) + (0, -1, -2) &= (0, 0, 0)
+\end{aligned}
+$$
+
+El sistema es consistente. Hacia atrás, de $-c_2 = -2$ y $c_1 - c_2 = -3$:
+
+$$
+\begin{aligned}
+c_2 &= 2 \\
+c_1 &= -3 + 2 \\
+&= -1
+\end{aligned}
+$$
+
+Comprobación: $-(1, 3, -2) + 2(-1, -4, 3) = (-3, -11, 8)$.
+:::
+::::
+:::::
+
+#### Ejercicio 7 (Intermedio)
+
+Con $\mathbf{v}_1 = (1, 2, -1)$ y $\mathbf{v}_2 = (2, 3, 1)$ (los del primer conjunto de valores del
+ejercicio 6):
+
+**(a)** ¿Está $\mathbf{c} = (1, 0, 2)$ en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$?
+
+**(b)** ¿Para qué valor de $h$ está $(2, h, 1)$ en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$?
+
+**(c)** Describe $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$ con una ecuación: ¿qué condición
+cumplen los $\mathbf{b} = (b_1, b_2, b_3)$ que están en él?
+
+::: {.solucion}
+**Respuesta:** (a) no; (b) $h = 3$; (c) $5b_1 - 3b_2 - b_3 = 0$.
+
+**(a)** Las mismas operaciones que en el primer conjunto del ejercicio 6:
+
+$$
+\left(\begin{array}{cc|c} 1 & 2 & 1 \\ 2 & 3 & 0 \\ -1 & 1 & 2 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 2 & 1 \\ 0 & -1 & -2 \\ 0 & 3 & 3 \end{array}\right)
+\xrightarrow{F_3 \to F_3 + 3F_2}
+\left(\begin{array}{cc|c} 1 & 2 & 1 \\ 0 & -1 & -2 \\ 0 & 0 & -3 \end{array}\right)
+$$
+
+La fila $(0, 0 \mid -3)$ dice $0 = -3$: inconsistente, y $\mathbf{c}$ no está.
+
+**(b)** Con $(2, h, 1)$ en la última columna:
+
+$$
+\left(\begin{array}{cc|c} 1 & 2 & 2 \\ 2 & 3 & h \\ -1 & 1 & 1 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 1 & 2 & 2 \\ 0 & -1 & h - 4 \\ 0 & 3 & 3 \end{array}\right)
+\xrightarrow{F_3 \to F_3 + 3F_2}
+\left(\begin{array}{cc|c} 1 & 2 & 2 \\ 0 & -1 & h - 4 \\ 0 & 0 & 3h - 9 \end{array}\right)
+$$
+
+Es consistente si y solo si $3h - 9 = 0$, es decir, $h = 3$.
+
+**(c)** Con $\mathbf{b}$ general, las mismas operaciones dejan en la última fila
+$b_3 + b_1 + 3(b_2 - 2b_1) = -5b_1 + 3b_2 + b_3$, y el sistema es consistente si y solo si eso es 0:
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$ es el plano $5b_1 - 3b_2 - b_3 = 0$. Comprobación
+con (a) y (b): $5(1) - 3(0) - 2 = 3 \neq 0$, y $5(2) - 3(3) - 1 = 0$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+En $\mathbb{P}_2$, decide si cada polinomio está en $\operatorname{Gen}\{1 + t + t^2,\ 2 - t\}$, y si
+está, escríbelo como combinación.
+
+**(a)** $3t + 2t^2$.
+
+**(b)** $1 + 5t + 2t^2$.
+
+::: {.solucion}
+**Respuesta:** (a) sí, con coeficientes $a = 2$ y $b = -1$; (b) no.
+
+$a(1 + t + t^2) + b(2 - t) = (a + 2b) + (a - b)t + at^2$. Igualando coeficientes en (a):
+
+$$
+\begin{aligned}
+a + 2b &= 0 && \text{término constante} \\
+a - b &= 3 && \text{coeficiente de } t \\
+a &= 2 && \text{coeficiente de } t^2
+\end{aligned}
+$$
+
+De la tercera, $a = 2$; de la segunda, $b = 2 - 3 = -1$; y la primera se cumple: $2 + 2(-1) = 0$.
+Así, $3t + 2t^2 = 2(1 + t + t^2) - (2 - t)$.
+
+En (b), la tercera da $a = 2$, la segunda $a - b = 5$, así que $b = -3$, y la primera pide
+$a + 2b = 1$, pero $2 + 2(-3) = -4$. No hay solución: no está.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+¿Generan $\mathbb{R}^3$ estos conjuntos?
+
+**(a)** $(1, 0, 1)$, $(0, 1, 1)$, $(1, 1, 0)$.
+
+**(b)** $(1, 2, 3)$, $(4, 5, 6)$, $(7, 8, 9)$.
+
+**(c)** $(1, 0, 0)$, $(0, 1, 0)$, $(1, 1, 0)$, $(2, -1, 0)$.
+
+::: {.solucion}
+**Respuesta:** (a) sí; (b) no; (c) no.
+
+**(a)** Con los vectores como columnas:
+
+$$
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 0 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & -1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & -2 \end{pmatrix}
+$$
+
+Un pivote en cada fila: generan $\mathbb{R}^3$.
+
+**(b)**
+
+$$
+\begin{pmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - 3F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 4 & 7 \\ 0 & -3 & -6 \\ 0 & -6 & -12 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 4 & 7 \\ 0 & -3 & -6 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+La tercera fila no tiene pivote: hay $\mathbf{b}$ que no se alcanzan. (Con tres vectores de
+$\mathbb{R}^3$ no basta contar.)
+
+**(c)** Cuatro vectores, pero todos tienen tercera componente 0, y también sus combinaciones:
+$(0, 0, 1)$ no está en el espacio generado. La matriz tiene la tercera fila llena de ceros, sin
+pivote. Más vectores no siempre generan más.
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+**(a)** Demuestra con las tres condiciones que $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$ es un
+subespacio de $V$, sin citar el teorema de la página de conceptos.
+
+**(b)** Demuestra que si $\mathbf{w}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$, entonces
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{w}\} = \operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$.
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{0} = 0\mathbf{v}_1 + 0\mathbf{v}_2$, y sumas y múltiplos de combinaciones son
+combinaciones; (b) cada conjunto contiene al otro: añadir una combinación de los generadores no
+agranda el espacio generado.
+
+**(a)** El cero: $\mathbf{0} = 0\mathbf{v}_1 + 0\mathbf{v}_2$, porque $0\mathbf{v} = \mathbf{0}$. La
+suma: $(a_1\mathbf{v}_1 + a_2\mathbf{v}_2) + (b_1\mathbf{v}_1 + b_2\mathbf{v}_2) = (a_1 + b_1)\mathbf{v}_1 + (a_2 +
+b_2)\mathbf{v}_2$, reordenando con los axiomas de la suma y la regla
+$(c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}$. Los múltiplos: $c(a_1\mathbf{v}_1 + a_2\mathbf{v}_2) =
+(ca_1)\mathbf{v}_1 + (ca_2)\mathbf{v}_2$, por $c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}$ y
+$c(d\mathbf{u}) = (cd)\mathbf{u}$. $\square$
+
+**(b)** Un conjunto está contenido en el otro en cada dirección.
+
+- $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\} \subseteq \operatorname{Gen}\{\mathbf{v}_1,
+  \mathbf{v}_2, \mathbf{w}\}$: $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = c_1\mathbf{v}_1 + c_2\mathbf{v}_2 +
+  0\mathbf{w}$.
+- Al revés: sea $\mathbf{w} = a_1\mathbf{v}_1 + a_2\mathbf{v}_2$. Entonces
+  $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{w} = (c_1 + c_3a_1)\mathbf{v}_1 + (c_2 +
+  c_3a_2)\mathbf{v}_2$, una combinación de $\mathbf{v}_1$ y $\mathbf{v}_2$. $\square$
+
+Otra forma, con el teorema de la página de conceptos: $\operatorname{Gen}\{\mathbf{v}_1,
+\mathbf{v}_2\}$ es un subespacio que contiene a $\mathbf{v}_1$, $\mathbf{v}_2$ y $\mathbf{w}$, así
+que contiene al menor que los contiene, $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2,
+\mathbf{w}\}$. La L10 usa este hecho para quitar vectores de un conjunto generador sin perder nada.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+Sean $\mathbf{u}$ y $\mathbf{v}$ vectores de un espacio $V$.
+
+**(a)** Demuestra que $\operatorname{Gen}\{\mathbf{u}, \mathbf{v}\} = \operatorname{Gen}\{\mathbf{u} +
+\mathbf{v},\ \mathbf{u} - \mathbf{v}\}$.
+
+**(b)** ¿Es siempre $\operatorname{Gen}\{\mathbf{u}, \mathbf{v}\} = \operatorname{Gen}\{\mathbf{u} +
+\mathbf{v},\ 2\mathbf{u} + 2\mathbf{v}\}$? Justifica.
+
+::: {.solucion}
+**Respuesta:** (a) sí, para todo $\mathbf{u}$, $\mathbf{v}$; (b) no: con $\mathbf{u} = (1, 0)$ y
+$\mathbf{v} = (0, 1)$, el primero es $\mathbb{R}^2$ y el segundo una recta.
+
+**(a)** $\mathbf{u} + \mathbf{v}$ y $\mathbf{u} - \mathbf{v}$ son combinaciones de $\mathbf{u}$ y
+$\mathbf{v}$, así que $\operatorname{Gen}\{\mathbf{u} + \mathbf{v}, \mathbf{u} - \mathbf{v}\}
+\subseteq \operatorname{Gen}\{\mathbf{u}, \mathbf{v}\}$ (el menor subespacio que los contiene). Al
+revés, $\mathbf{u} = \frac{1}{2}(\mathbf{u} + \mathbf{v}) + \frac{1}{2}(\mathbf{u} - \mathbf{v})$ y
+$\mathbf{v} = \frac{1}{2}(\mathbf{u} + \mathbf{v}) - \frac{1}{2}(\mathbf{u} - \mathbf{v})$, así que
+$\mathbf{u}$ y $\mathbf{v}$ están en $\operatorname{Gen}\{\mathbf{u} + \mathbf{v}, \mathbf{u} -
+\mathbf{v}\}$, y el mismo argumento da la otra inclusión.
+
+**(b)** $2\mathbf{u} + 2\mathbf{v} = 2(\mathbf{u} + \mathbf{v})$, así que el segundo es
+$\operatorname{Gen}\{\mathbf{u} + \mathbf{v}\}$, los múltiplos de un vector. Con $\mathbf{u} = (1, 0)$ y
+$\mathbf{v} = (0, 1)$, es la recta de los múltiplos de $(1, 1)$, y $(1, 0)$ no está en ella. Son
+iguales exactamente cuando $\operatorname{Gen}\{\mathbf{u}, \mathbf{v}\} = \operatorname{Gen}\{\mathbf{u} +
+\mathbf{v}\}$: cuando $\mathbf{u}$ y $\mathbf{v}$ están en una misma recta por el origen y
+$\mathbf{u} + \mathbf{v} \neq \mathbf{0}$, o cuando $\mathbf{u} = \mathbf{v} = \mathbf{0}$. (Con
+$\mathbf{v} = -\mathbf{u} \neq \mathbf{0}$, el primero es una recta y el segundo $\{\mathbf{0}\}$.)
+:::
+
+## Espacio nulo y espacio columna
+
+#### Ejercicio 12 (Básico)
+
+Escribe cada espacio nulo como un espacio generado, y comprueba un vector.
+
+**(a)** $A = \begin{pmatrix} 1 & 2 & 0 & -1 \\ 2 & 4 & 1 & 1 \end{pmatrix}$.
+
+**(b)** $B = \begin{pmatrix} 1 & -1 & 2 \\ 2 & -1 & 5 \\ 1 & 0 & 3 \end{pmatrix}$.
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Nul} A = \operatorname{Gen}\{(-2, 1, 0, 0), (1, 0, -3, 1)\}$, en
+$\mathbb{R}^4$; (b) $\operatorname{Nul} B = \operatorname{Gen}\{(-3, -1, 1)\}$, en $\mathbb{R}^3$.
+
+**(a)** Con $F_2 \to F_2 - 2F_1$, la forma escalonada reducida es
+
+$$
+\begin{pmatrix} 1 & 2 & 0 & -1 \\ 2 & 4 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 & 0 & -1 \\ 0 & 0 & 1 & 3 \end{pmatrix}.
+$$
+
+Las columnas pivote son la 1 y la 3; $x_2$ y $x_4$ son libres, $x_1 = -2x_2 + x_4$ y $x_3 = -3x_4$:
+$\mathbf{x} = x_2(-2, 1, 0, 0) + x_4(1, 0, -3, 1)$. Comprobación del segundo vector con las dos filas
+de $A$:
+
+$$
+\begin{aligned}
+1(1) + 2(0) + 0(-3) - 1(1) &= 0 \\
+2(1) + 4(0) + 1(-3) + 1(1) &= 0
+\end{aligned}
+$$
+
+**(b)**
+
+$$
+\begin{pmatrix} 1 & -1 & 2 \\ 2 & -1 & 5 \\ 1 & 0 & 3 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & -1 & 2 \\ 0 & 1 & 1 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow[F_1 \to F_1 + F_2]{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 3 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$x_3$ es libre, $x_1 = -3x_3$, $x_2 = -x_3$: $\mathbf{x} = x_3(-3, -1, 1)$, una recta por el origen de
+$\mathbb{R}^3$.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+Con la matriz $B$ del ejercicio 12:
+
+**(a)** ¿Está $(1, 3, 2)$ en $\operatorname{Col} B$? Si está, da un $\mathbf{x}$ con
+$B\mathbf{x} = (1, 3, 2)$.
+
+**(b)** ¿Está $(1, 1, 1)$ en $\operatorname{Col} B$?
+
+**(c)** Describe $\operatorname{Col} B$ con una ecuación.
+
+::: {.solucion}
+**Respuesta:** (a) sí, por ejemplo $\mathbf{x} = (2, 1, 0)$; (b) no; (c) $b_1 - b_2 + b_3 = 0$.
+
+Con $\mathbf{b}$ general en la última columna, $F_2 \to F_2 - 2F_1$, $F_3 \to F_3 - F_1$ y después
+$F_3 \to F_3 - F_2$ dejan la última fila $(0, 0, 0 \mid b_1 - b_2 + b_3)$, porque
+$(b_3 - b_1) - (b_2 - 2b_1) = b_1 - b_2 + b_3$. El sistema es consistente si y solo si
+$b_1 - b_2 + b_3 = 0$: eso es (c).
+
+**(a)** $1 - 3 + 2 = 0$: está. La forma escalonada reducida de $[B \mid (1, 3, 2)]$ es
+$\left(\begin{array}{ccc|c} 1 & 0 & 3 & 2 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{array}\right)$, y con
+$x_3 = 0$ queda $\mathbf{x} = (2, 1, 0)$: $2(1, 2, 1) + 1(-1, -1, 0) + 0(2, 5, 3) = (1, 3, 2)$.
+
+Hay infinitas soluciones, $(2, 1, 0) + x_3(-3, -1, 1)$: una solución particular más
+$\operatorname{Nul} B$ (L07).
+
+**(b)** $1 - 1 + 1 = 1 \neq 0$: no está.
+:::
+
+#### Ejercicio 14 (Intermedio)
+
+Sea $C = \begin{pmatrix} 1 & 0 & 2 & 0 & 1 \\ 0 & 1 & -1 & 0 & 2 \\ 1 & 1 & 1 & 1 & 0 \end{pmatrix}$.
+
+**(a)** ¿De qué espacio $\mathbb{R}^k$ es subespacio $\operatorname{Nul} C$? ¿Y $\operatorname{Col} C$?
+
+**(b)** ¿Está $(-2, 1, 1, 0, 0)$ en $\operatorname{Nul} C$? ¿Y $(1, 1, 1, 1, 1)$?
+
+**(c)** ¿Puede $\operatorname{Nul} C$ ser $\{\mathbf{0}\}$? Responde sin reducir la matriz.
+
+**(d)** ¿Es $\operatorname{Col} C = \mathbb{R}^3$?
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Nul} C \subseteq \mathbb{R}^5$, $\operatorname{Col} C \subseteq
+\mathbb{R}^3$; (b) el primero sí, el segundo no; (c) no; (d) sí.
+
+**(a)** $C$ es de $3 \times 5$: los $\mathbf{x}$ tienen 5 componentes y los $C\mathbf{x}$, 3.
+
+**(b)** Para saber si un vector está en un espacio nulo, basta multiplicar:
+
+$$
+\begin{aligned}
+-2 + 0 + 2(1) + 0 + 0 &= 0 \\
+0 + 1 - 1 + 0 + 0 &= 0 \\
+-2 + 1 + 1 + 0 + 0 &= 0
+\end{aligned}
+$$
+
+así que $C(-2, 1, 1, 0, 0) = \mathbf{0}$: está. Con $(1, 1, 1, 1, 1)$, la primera fila da
+$1 + 0 + 2 + 0 + 1 = 4 \neq 0$: no está.
+
+**(c)** No: 5 incógnitas y 3 ecuaciones, así que hay variables libres y soluciones no triviales
+(L07). Además, (b) ya dio una.
+
+**(d)** La forma escalonada reducida de $C$ es
+$\begin{pmatrix} 1 & 0 & 2 & 0 & 1 \\ 0 & 1 & -1 & 0 & 2 \\ 0 & 0 & 0 & 1 & -3 \end{pmatrix}$ (con
+$F_3 \to F_3 - F_1 - F_2$): un pivote en cada fila, así que todo $\mathbf{b}$ de $\mathbb{R}^3$ es una
+combinación de las columnas.
+:::
+
+#### Ejercicio 15 (Avanzado)
+
+**(a)** Sea $A$ de $n \times n$. Demuestra que $\operatorname{Col} A = \mathbb{R}^n$ si y solo si
+$\operatorname{Nul} A = \{\mathbf{0}\}$. Usa el teorema de la matriz invertible (L08).
+
+**(b)** Da una matriz de $3 \times 2$ con $\operatorname{Nul} A = \{\mathbf{0}\}$ y
+$\operatorname{Col} A \neq \mathbb{R}^3$, y una de $2 \times 3$ con $\operatorname{Col} A =
+\mathbb{R}^2$ y $\operatorname{Nul} A \neq \{\mathbf{0}\}$. ¿Por qué no contradicen (a)?
+
+::: {.solucion}
+**Respuesta:** (a) las dos condiciones son condiciones del teorema de la matriz invertible; (b) por
+ejemplo $\begin{pmatrix} 1 & 1 \\ 1 & 0 \\ 1 & -1 \end{pmatrix}$ y su transpuesta; (a) pide una
+matriz cuadrada.
+
+**(a)** $\operatorname{Col} A = \mathbb{R}^n$ dice que $A\mathbf{x} = \mathbf{b}$ tiene solución para
+todo $\mathbf{b}$, y $\operatorname{Nul} A = \{\mathbf{0}\}$ que $A\mathbf{x} = \mathbf{0}$ solo tiene
+la solución trivial. Para $A$ cuadrada, el teorema de la matriz invertible dice que las dos son
+equivalentes a que $A$ sea invertible, así que son equivalentes entre sí.
+
+**(b)** $A = [\mathbf{v}_1\ \mathbf{v}_2]$ de la página de conceptos tiene dos pivotes en dos
+columnas, así que $\operatorname{Nul} A = \{\mathbf{0}\}$, pero $\operatorname{Col} A$ es el plano
+$H$, no $\mathbb{R}^3$. Su transpuesta $A^T = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 0 & -1 \end{pmatrix}$
+tiene un pivote en cada fila, así que $\operatorname{Col} A^T = \mathbb{R}^2$, y tiene una variable
+libre: $(1, -2, 1)$ está en $\operatorname{Nul} A^T$. El teorema de la matriz invertible es solo para
+matrices cuadradas.
+:::
+
+## ¿Prueba o no prueba?
+
+#### Ejercicio 16 (Avanzado)
+
+Para cada argumento, decide si prueba lo que afirma. Si no, di qué le falta y corrígelo.
+
+**(a)** "El primer cuadrante contiene a $(0, 0)$, así que es un subespacio de $\mathbb{R}^2$."
+
+**(b)** "Sea $H$ el conjunto de los $(x, y)$ con $y = 3x$. Como $(1, 3) + (2, 6) = (3, 9)$ está en
+$H$, $H$ es cerrado bajo la suma."
+
+**(c)** "El primer cuadrante no es un subespacio: $(1, 2)$ está en él y $(-1)(1, 2) = (-1, -2)$ no."
+
+**(d)** "Probé con la computadora 1000 pares al azar del conjunto $K$ de los $(x, y, z)$ con $x = y$
+y $z = 2x$: todas las sumas y los múltiplos quedaron en $K$. Así que $K$ es un subespacio."
+
+**(e)** "Los $(x, y)$ con $x^2 = y^2$ no forman un subespacio: $(1, 1)$ y $(1, -1)$ están, y su suma
+$(2, 0)$ no."
+
+::: {.solucion}
+**Respuesta:** (c) y (e) prueban lo que afirman; (a), (b) y (d) no, aunque las conclusiones
+de (b) y (d) son ciertas.
+
+**(a)** No prueba nada: contener $\mathbf{0}$ es necesario, no suficiente. Y la conclusión es
+falsa: el argumento (c) lo muestra.
+
+**(b)** La conclusión es cierta, pero un par que funciona no prueba que todos funcionen. La prueba
+usa un par cualquiera: si $y_1 = 3x_1$ y $y_2 = 3x_2$, entonces $y_1 + y_2 = 3(x_1 + x_2)$.
+
+**(c)** Prueba: un contraejemplo concreto a la condición (c) basta.
+
+**(d)** La conclusión es cierta ($K = \operatorname{Nul}\begin{pmatrix} 1 & -1 & 0 \\ 2 & 0 & -1
+\end{pmatrix}$, un espacio nulo), pero 1000 pares no son todos los pares: una prueba con muestras
+solo puede mostrar que un conjunto **no** es un subespacio. La prueba es escribir $K$ como un espacio
+nulo, o comprobar las tres condiciones con letras.
+
+**(e)** Prueba: $1^2 = 1^2$ y $1^2 = (-1)^2$, pero la suma no cumple la ecuación:
+
+$$
+\begin{aligned}
+2^2 - 0^2 &= 4
+\end{aligned}
+$$
+
+y $4 \neq 0$. Un contraejemplo a la condición (b).
+
+El veredicto es sobre el argumento, no sobre el conjunto: (b) y (d) llegan a conclusiones ciertas y
+no las prueban, y (a) y (c) hablan del mismo conjunto con veredictos opuestos.
+:::
+
+#### Ejercicio 17 (Avanzado)
+
+Estos conjuntos vienen de los datos de los pingüinos, con $n = 342$. Decide si cada uno es un
+subespacio de $\mathbb{R}^{342}$, y di qué condición decide.
+
+**(a)** Las columnas centradas: los $\mathbf{x}$ con $\mathbf{1} \cdot \mathbf{x} = 0$.
+
+**(b)** Las columnas estandarizadas: los $\mathbf{z}$ centrados con $\|\mathbf{z}\|^2 = 341$.
+
+**(c)** Las predicciones $X\mathbf{w}$ de todas las rectas, con $X = [\mathbf{1}\ \mathbf{a}]$
+($\mathbf{a}$ la aleta).
+
+**(d)** Las predicciones $X\mathbf{w}$ con $w_0 \geq 0$ y $w_1 \geq 0$.
+
+**(e)** Los vectores cuya media es 5.
+
+Por último: un compañero suma la aleta centrada y la masa centrada, y vuelve a centrar el resultado
+"por si acaso". ¿Hace falta?
+
+::: {.solucion}
+**Respuesta:** (a) y (c) son subespacios; (b), (d) y (e) no. No hace falta volver a centrar.
+
+**(a)** Sí: es $\operatorname{Nul}\mathbf{1}^T$ (página de conceptos, sección 2).
+
+**(b)** No: $\mathbf{0}$ no cumple $\|\mathbf{0}\|^2 = 341$ (falla (a)), y el doble de una columna
+estandarizada tiene $\|2\mathbf{z}\|^2 = 1364$ (falla (c)).
+
+**(c)** Sí: es $\operatorname{Col} X$.
+
+**(d)** No. Es cerrado bajo la suma (los pesos se suman y siguen siendo $\geq 0$) y bajo los
+múltiplos con $c \geq 0$, pero no con $c = -1$: con $\mathbf{w} = (0, 1)$ la predicción es
+$\mathbf{a}$, y $-\mathbf{a}$ no está, porque $w_0 + w_1 a_i = -a_i$ en dos pingüinos con aletas
+distintas obliga a $w_1 = -1 < 0$. Falla (c), como el primer cuadrante.
+
+**(e)** No: el vector $\mathbf{0}$ tiene media 0. Es un conjunto trasladado: los vectores de media 5
+son $5 \cdot \mathbf{1}$ más una columna centrada, como las soluciones de $A\mathbf{x} = \mathbf{b}$
+son $\mathbf{p}$ más $\operatorname{Nul} A$.
+
+**Volver a centrar** no hace falta: las columnas centradas forman un subespacio, así que la suma de
+dos de ellas ya es centrada. (En punto flotante, sus componentes suman algo como $10^{-11}$, un cero
+redondeado; centrarla de nuevo no cambia nada que importe.)
+:::
+
+## Transferencia
+
+#### Ejercicio 18 (Intermedio)
+
+Un fondo invierte en cuatro activos. Una **cartera** da el porcentaje del dinero en cada activo, con
+pesos $(w_1, w_2, w_3, w_4)$ que suman 100 (todo el dinero invertido). Un **rebalanceo** cambia los
+pesos sin meter ni sacar dinero: sus cambios $(d_1, d_2, d_3, d_4)$, en puntos porcentuales, suman 0.
+
+**(a)** ¿Es el conjunto $P$ de las carteras un subespacio de $\mathbb{R}^4$? ¿Y el conjunto $R$ de los
+rebalanceos?
+
+**(b)** Escribe $R$ como un espacio generado.
+
+**(c)** Muestra que la diferencia de dos carteras es un rebalanceo, y que toda cartera es
+$\mathbf{p} + \mathbf{d}$ con $\mathbf{p} = (25, 25, 25, 25)$ y $\mathbf{d}$ en $R$.
+
+**(d)** El sistema del fondo solo ejecuta dos operaciones estándar y sus combinaciones:
+$\mathbf{s}_1 = (-10, 10, 0, 0)$ (pasar 10 puntos del activo 1 al 2) y $\mathbf{s}_2 = (0, 0, -5, 5)$.
+¿Puede ejecutar $\mathbf{d} = (-20, 20, 10, -10)$? ¿Y $\mathbf{d}' = (-10, 0, 10, 0)$? Si no, ¿basta
+añadir $\mathbf{s}_3 = (-10, 0, 0, 10)$?
+
+::: {.solucion}
+**Respuesta:** (a) $P$ no, $R$ sí; (b) $R = \operatorname{Gen}\{(-1, 1, 0, 0), (-1, 0, 1, 0),
+(-1, 0, 0, 1)\}$; (c) la suma de los pesos de la diferencia es $100 - 100 = 0$; (d)
+$\mathbf{d} = 2\mathbf{s}_1 - 2\mathbf{s}_2$ sí; $\mathbf{d}'$ no con $\mathbf{s}_1$ y $\mathbf{s}_2$, y
+sí con $\mathbf{s}_3$: $\mathbf{d}' = -2\mathbf{s}_2 + \mathbf{s}_3$.
+
+**(a)** $P$ no: el vector $\mathbf{0}$ tiene pesos que suman 0, no 100; y la suma de dos carteras
+tiene pesos que suman 200. $R$ sí: es $\operatorname{Nul}\begin{pmatrix} 1 & 1 & 1 & 1 \end{pmatrix}$.
+
+**(b)** $d_1 + d_2 + d_3 + d_4 = 0$ con $d_2$, $d_3$, $d_4$ libres: $d_1 = -d_2 - d_3 - d_4$, y
+$\mathbf{d} = d_2(-1, 1, 0, 0) + d_3(-1, 0, 1, 0) + d_4(-1, 0, 0, 1)$. Cada generador pasa dinero del
+activo 1 a otro.
+
+**(c)** Si los pesos de $\mathbf{w}$ y de $\mathbf{w}'$ suman 100, los de $\mathbf{w} - \mathbf{w}'$
+suman $100 - 100 = 0$. Con $\mathbf{w}' = \mathbf{p}$, toda cartera es $\mathbf{p} + (\mathbf{w} -
+\mathbf{p})$, y $\mathbf{w} - \mathbf{p}$ está en $R$. Es la estructura de la L07: un conjunto
+trasladado de un subespacio, como las soluciones de $A\mathbf{x} = \mathbf{b}$. Por ejemplo,
+$\mathbf{p} + \mathbf{s}_1 = (15, 35, 25, 25)$, con $\mathbf{s}_1$ de (d), es otra cartera.
+
+**(d)** $\mathbf{d} = 2\mathbf{s}_1 - 2\mathbf{s}_2$:
+
+$$
+\begin{aligned}
+2(-10, 10, 0, 0) - 2(0, 0, -5, 5) &= (-20, 20, 10, -10)
+\end{aligned}
+$$
+
+Para $\mathbf{d}'$, una combinación $a\mathbf{s}_1 + b\mathbf{s}_2$ tiene segunda componente $10a$, y
+$\mathbf{d}'$ pide 0, así que $a = 0$; pero entonces la primera componente es 0, y $\mathbf{d}'$ pide
+$-10$. No está en $\operatorname{Gen}\{\mathbf{s}_1, \mathbf{s}_2\}$: con esas dos operaciones, lo
+que sale del activo 1 siempre entra al activo 2. Con $\mathbf{s}_3$:
+
+$$
+\begin{aligned}
+-2(0, 0, -5, 5) + (-10, 0, 0, 10) &= (-10, 0, 10, 0)
+\end{aligned}
+$$
+:::
+
+## Casos especiales y errores comunes
+
+**Un conjunto con un solo vector.** $\{\mathbf{0}\}$ es un subespacio; $\{\mathbf{v}\}$ con
+$\mathbf{v} \neq \mathbf{0}$ no lo es ($2\mathbf{v}$ no está), pero $\operatorname{Gen}\{\mathbf{v}\}$,
+todos sus múltiplos, sí.
+
+**Un espacio generado por vectores repetidos.** $\operatorname{Gen}\{\mathbf{u}, 2\mathbf{u}\}$ es una
+recta, no un plano (ejercicio 11).
+
+::: {.error-comun}
+En el ejercicio 6 (primer conjunto de valores), alguien lee la forma escalonada reducida
+$\left(\begin{array}{cc|c} 1 & 0 & 3 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{array}\right)$ y escribe los
+coeficientes al revés, $\mathbf{b} = -\mathbf{v}_1 + 3\mathbf{v}_2$. La comprobación:
+
+$$
+\begin{aligned}
+-(1, 2, -1) + 3(2, 3, 1) &= (1, 3, -4) && \text{Incorrecto: da } (5, 7, 4)
+\end{aligned}
+$$
+
+La columna 1 es la de $\mathbf{v}_1$: su pivote da $c_1 = 3$, y el de la columna 2, $c_2 = -1$.
+:::
+
+::: {.error-comun}
+En el ejercicio 12(a), de la fila $(1, 2, 0, -1)$, alguien despeja $x_1 = 2x_2 - x_4$ (sin cambiar
+los signos) y propone $(2, 1, 0, 0)$ como generador de $\operatorname{Nul} A$. Con la primera fila
+de $A$:
+
+$$
+\begin{aligned}
+1(2) + 2(1) + 0(0) - 1(0) &= 0 && \text{Incorrecto: da 4}
+\end{aligned}
+$$
+
+Al despejar, los términos pasan al otro lado con el signo cambiado: $x_1 = -2x_2 + x_4$, y el
+generador es $(-2, 1, 0, 0)$.
+:::
+
+::: {.error-comun}
+Para mostrar que los polinomios de grado exactamente 2 son cerrados bajo la suma, alguien suma
+$t^2 + t$ y $-t^2 + 1$ sin cancelar:
+
+$$
+\begin{aligned}
+(t^2 + t) + (-t^2 + 1) &= 2t^2 + t + 1 && \text{Incorrecto: } t^2 - t^2 = 0
+\end{aligned}
+$$
+
+La suma es $t + 1$, de grado 1: el conjunto no es cerrado bajo la suma, y no es un subespacio.
+:::

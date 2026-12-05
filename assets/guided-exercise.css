@@ -34,9 +34,20 @@
 .opcion-retro { display: none; margin: .1rem 0 .3rem 1rem; font-size: .95em; }
 .opcion-retro > :last-child { margin-bottom: 0; }
 .opcion-fila.visto .opcion-retro { display: block; }
+/* "Try another" (decision 0035): the bar above an exercise's value sets */
+.variantes-barra { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+  margin: .2rem 0 .6rem; }
+.variantes-barra[hidden], .variante[hidden] { display: none; }
+.variantes-otra { font: inherit; border: 1px solid #2780e3; border-radius: .25rem;
+  background: #e7f1fc; padding: .2rem .7rem; cursor: pointer; }
+.variantes-otra:hover { background: #d3e6fb; }
+.variantes-otra:focus-visible { outline: 2px solid #2780e3; outline-offset: 2px; }
+.variantes-cual { color: #6c757d; font-size: .9em; }
 /* every step and value open: the visual check (screenshot.py) sets it */
 .guiado.guiado-todo .cerrado { display: block; }
 .guiado.guiado-todo li.cerrado { display: list-item; }
 .guiado.guiado-todo .casilla-valor { display: inline; padding: 0 .3rem; background: #fff3cd; }
 .guiado.guiado-todo .opcion[data-ok] { border-color: #3fb618; }
 .guiado.guiado-todo .opcion-retro { display: block; }
+.variantes.variantes-todo > .variante + .variante { border-top: 1px dashed #adb5bd;
+  margin-top: .8rem; padding-top: .6rem; }

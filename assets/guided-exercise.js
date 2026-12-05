@@ -5,7 +5,12 @@
    A slot (span.casilla) carries its reference: data-valor (a decimal), data-exacto (1: the
    answer must equal it; 0: it is rounded), data-dec (its decimals), data-min (the decimals the
    student must type). An answer is a number with a decimal point or comma, or a fraction a/b.
-   A rounded reference accepts an answer within half a unit of the last decimal of either. */
+   A rounded reference accepts an answer within half a unit of the last decimal of either.
+
+   "Try another" (decision 0035): a div.variantes holds 2-3 div.variante, all but the first
+   hidden, and a bar the script shows. Its button hides the current set and shows the next (the
+   last wraps to the first), from a fresh start: the set's guided blocks are reset (the
+   "guiado-reiniciar" event) and its solution closed. */
 (function () {
   "use strict";
   var EN = (document.documentElement.lang || "").slice(0, 2) === "en";
@@ -19,7 +24,8 @@
     number: "Write a number, such as 2.5 or 1/2.",
     decimals: function (n) { return "Write at least " + n + (n === 1 ? " decimal." : " decimals."); },
     done: "Steps done. Now give the final answer above, or compare with the solution.",
-    doneNoFinal: "Steps done. Compare with the solution."
+    doneNoFinal: "Steps done. Compare with the solution.",
+    which: function (i, n) { return "Set " + i + " of " + n; }
   } : {
     right: "Correcto.",
     wrong: "No es correcto.",
@@ -30,7 +36,8 @@
     number: "Escribe un número, por ejemplo 2,5 o 1/2.",
     decimals: function (n) { return "Escribe al menos " + n + (n === 1 ? " decimal." : " decimales."); },
     done: "Completaste los pasos. Ahora responde arriba, o compara con la solución.",
-    doneNoFinal: "Completaste los pasos. Compara con la solución."
+    doneNoFinal: "Completaste los pasos. Compara con la solución.",
+    which: function (i, n) { return "Valores " + i + " de " + n; }
   };
 
   function parse(text) {
@@ -75,6 +82,7 @@
     var list = box.querySelector(":scope > .guiado-pasos");
     var steps = list ? Array.prototype.slice.call(list.children) : [];
     var opener = box.querySelector(".guiado-abrir");
+    var stepsClosed = !!(list && list.classList.contains("cerrado"));   // behind a final answer
 
     function slotsOf(zone) {
       return Array.prototype.slice.call(zone.querySelectorAll(".casilla")).filter(function (s) {
@@ -200,10 +208,64 @@
       });
     });
     if (opener) opener.addEventListener("click", openSteps);
+
+    /* Back to the state the page loaded with (decision 0035: a set shown again starts fresh). */
+    function reset() {
+      [intro].concat(steps).forEach(function (zone, i) {
+        if (!zone) return;
+        delete zone.dataset.intentos;
+        say(zone, "", "");
+        if (zone !== intro) zone.classList.toggle("cerrado", i > 1);
+        var button = zone.querySelector(":scope > .guiado-acciones > .guiado-comprobar");
+        if (button) button.disabled = false;
+        slotsOf(zone).forEach(function (s) {
+          s.classList.remove("bien", "mal", "revelado");
+          delete s.dataset.intentos;
+          var input = s.querySelector("input");
+          input.value = "";
+          input.disabled = false;
+        });
+        optionsOf(zone).forEach(function (o) {
+          o.classList.remove("bien", "mal", "revelado");
+          o.disabled = false;
+          o.closest(".opcion-fila").classList.remove("visto");
+        });
+      });
+      if (list) list.classList.toggle("cerrado", stepsClosed);
+      if (opener) { opener.disabled = false; opener.classList.remove("sugerido"); }
+    }
+    box.addEventListener("guiado-reiniciar", reset);
+  }
+
+  function switcher(group) {
+    var sets = Array.prototype.slice.call(group.children).filter(function (c) {
+      return c.classList.contains("variante");
+    });
+    var bar = group.querySelector(":scope > .variantes-barra");
+    if (!bar || sets.length < 2) return;
+    var button = bar.querySelector(".variantes-otra");
+    var which = bar.querySelector(".variantes-cual");
+    var current = 0;
+    which.textContent = T.which(1, sets.length);
+    bar.hidden = false;
+    button.addEventListener("click", function () {
+      sets[current].hidden = true;
+      current = (current + 1) % sets.length;
+      var shown = sets[current];
+      Array.prototype.forEach.call(shown.querySelectorAll(".guiado"), function (g) {
+        g.dispatchEvent(new CustomEvent("guiado-reiniciar"));
+      });
+      Array.prototype.forEach.call(shown.querySelectorAll("details"), function (d) {
+        d.open = false;
+      });
+      shown.hidden = false;
+      which.textContent = T.which(current + 1, sets.length);
+    });
   }
 
   function start() {
     Array.prototype.forEach.call(document.querySelectorAll(".guiado"), setup);
+    Array.prototype.forEach.call(document.querySelectorAll(".variantes"), switcher);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

@@ -111,3 +111,17 @@ uno técnico propio, como *broadcasting*.
 | factorización LU | LU factorization | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | $A = LU$, el registro de la eliminación |
 | sustitución hacia adelante | forward substitution | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | Resolver $L\mathbf{y} = \mathbf{b}$ de arriba abajo |
 | matriz de permutación | permutation matrix | [L08](u02_matrices_sistemas/l08_concept_inversa_lu.qmd) | $I$ con sus filas reordenadas; $PA = LU$ |
+
+## Unidad III. Subespacios, bases y rango
+
+| Término | En inglés | Lección | Nota |
+|---|---|---|---|
+| espacio vectorial | vector space | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | Un conjunto con suma y multiplicación por escalares que cumplen los axiomas |
+| axiomas de espacio vectorial | vector space axioms | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | Las diez reglas de la suma y la multiplicación por escalares |
+| polinomio | polynomial | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | $\mathbb{P}_n$: los polinomios de grado a lo más $n$ |
+| subespacio | subspace | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | Contiene $\mathbf{0}$ y es cerrado bajo la suma y la multiplicación por escalares |
+| cerrado bajo la suma | closed under addition | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | La suma de dos elementos del conjunto está en el conjunto |
+| espacio generado | span | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$: todas las combinaciones lineales |
+| conjunto generador | spanning set | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | Vectores cuyo espacio generado es el subespacio |
+| espacio nulo | null space | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | $\operatorname{Nul} A$: las soluciones de $A\mathbf{x} = \mathbf{0}$ |
+| espacio columna | column space | [L09](u03_subespacios/l09_concept_subespacios_generado.qmd) | $\operatorname{Col} A$: las combinaciones de las columnas de $A$ |

@@ -35,6 +35,33 @@ Source (the exercise template documents it for authors; _tools/step_check.py che
     (a proof whose steps are justification choices), the steps start open.
   - The solution stays the `::: {.solucion}` block after the guided block (exercise-blocks.lua).
 
+"Try another" (decision 0035): an exercise may carry 2 or 3 value sets. Its statement, guided
+block and solution go in one `::: {.variante}` per set, inside one `::: {.variantes}` after the
+exercise's heading; the first set is the page's own. The page shows the first set and a button
+("Otros valores") that switches the whole exercise to the next set, from a fresh start. Every
+set is checked like the first (_tools/step_check.py, S10). Without JavaScript only the first
+set shows.
+
+  #### Ejercicio 1 (Básico)
+
+  ::: {.variantes}
+  ::: {.variante}
+  Halla el ángulo entre ... (the statement, with this set's numbers)
+
+  ::: {.guiado}
+  ...
+  :::
+
+  ::: {.solucion}
+  ...
+  :::
+  :::
+
+  ::: {.variante}
+  ... (the same exercise with other numbers)
+  :::
+  :::
+
 Everything is built here, at render time, so the math is real KaTeX typeset with the page;
 guided-exercise.js only opens steps, checks answers and gives feedback. Without JavaScript the
 final-answer part and the solution still show. The script and style are inlined only on pages
@@ -45,9 +72,9 @@ local lang = "es"
 
 local WORDS = {
   es = { title = "Inténtalo", check = "Comprobar", steps = "Paso a paso", answer = "Respuesta",
-         step = "Paso" },
+         step = "Paso", other = "Otros valores" },
   en = { title = "Try it", check = "Check", steps = "Step by step", answer = "Answer",
-         step = "Step" },
+         step = "Step", other = "Try another" },
 }
 
 local function words()
@@ -193,7 +220,40 @@ end
 
 local used = false
 
+-- "Try another" (decision 0035): the sets of one exercise, the first shown. Pandoc walks a
+-- filter bottom-up, so each set's guided block is already built when its .variantes arrives.
+local function variants(div)
+  used = true
+  local sets, stray = pandoc.List(), pandoc.List()
+  for _, b in ipairs(div.content) do
+    if b.t == "Div" and b.classes:includes("variante") then
+      sets:insert(b)
+    else
+      stray:insert(b)
+    end
+  end
+  if #stray > 0 then
+    warn("a .variantes block holds only .variante blocks; other content is shown above the sets")
+  end
+  if #sets < 2 or #sets > 3 then
+    warn("a .variantes block holds 2 or 3 .variante blocks, not " .. #sets)
+  end
+  local out = pandoc.List(stray)
+  out:insert(rawb('<div class="variantes" data-total="' .. #sets .. '">'))
+  out:insert(rawb('<div class="variantes-barra" hidden><button type="button" class="variantes-otra">'
+    .. words().other .. '</button><span class="variantes-cual" aria-live="polite"></span></div>'))
+  for i, set in ipairs(sets) do
+    out:insert(rawb('<div class="variante" data-variante="' .. i .. '"' .. (i > 1 and ' hidden' or '')
+      .. '>'))
+    out:extend(set.content)
+    out:insert(rawb('</div>'))
+  end
+  out:insert(rawb('</div>'))
+  return out
+end
+
 local function Div(div)
+  if div.classes:includes("variantes") then return variants(div) end
   if not div.classes:includes("guiado") then return nil end
   used = true
   local intro, steps = pandoc.List(), pandoc.List()

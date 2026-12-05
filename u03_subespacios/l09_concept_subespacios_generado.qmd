@@ -1,0 +1,561 @@
+---
+title: "Espacios vectoriales, subespacios y espacio generado"
+unit: "III"
+lesson: 9
+type: concept
+tags: [espacio vectorial, subespacio, espacio generado, combinación lineal, espacio nulo, espacio columna, polinomios, demostración, numpy, sympy]
+difficulty: introductory
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Demostrar** que un subconjunto de $\mathbb{R}^n$, de los polinomios $\mathbb{P}_n$ o de las funciones es un subespacio comprobando tres condiciones, o **mostrar** con un contraejemplo concreto que no lo es; y **demostrar** que un espacio generado y un espacio nulo son subespacios. *(Analizar)*
+- **Decidir** si un vector o un polinomio está en el espacio generado por otros reduciendo una matriz aumentada, **escribirlo** como combinación lineal de ellos, y **decidir** si un conjunto de vectores genera $\mathbb{R}^m$. *(Aplicar)*
+- **Escribir** el espacio nulo de una matriz como un espacio generado, **decidir** si un vector está en su espacio columna y **nombrar** el espacio donde vive cada uno. *(Aplicar)*
+- **Evaluar** si un argumento prueba que un conjunto es, o no es, un subespacio, y si un conjunto que viene de datos o de un modelo lo es. *(Evaluar)*
+
+> **Dónde encaja:** la Unidad II resolvió sistemas, uno a la vez. La Unidad III estudia los
+> **conjuntos** que esos sistemas definen: todas las soluciones de $A\mathbf{x} = \mathbf{0}$, todos
+> los $\mathbf{b}$ que se pueden alcanzar, todas las predicciones de un modelo. Esta lección los
+> nombra; la L10 los mide.
+
+> **Práctica:** [Lab — Subespacios y espacio generado](l09_lab_subespacios_generado.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u03_subespacios/l09_lab_subespacios_generado.ipynb) ·
+> [Ejercicios resueltos](l09_exercises_subespacios_generado.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 4. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+Cuatro conjuntos de vectores que ya conoces, y una pregunta: **¿se pueden sumar dos de sus
+vectores, o multiplicar uno por un número, sin salir del conjunto?**
+
+- **Los cambios de producción que no cambian los ingredientes** (L07): en la panadería con cajas
+  surtidas, las soluciones de $A\mathbf{t} = \mathbf{0}$ son los múltiplos de $(-1, -1, 0, 1)$. La
+  suma de dos de ellos, o el doble de uno, es otro múltiplo: **no sale**.
+- **Las soluciones de $A\mathbf{x} = \mathbf{b}$ con $\mathbf{b} \neq \mathbf{0}$** (L07): si
+  $A\mathbf{x} = \mathbf{b}$ y $A\mathbf{y} = \mathbf{b}$, entonces
+  $A(\mathbf{x} + \mathbf{y}) = 2\mathbf{b}$. La suma resuelve otro sistema: **sale**.
+- **Las columnas centradas** (L04): sus componentes suman 0. Las de la suma de dos columnas
+  centradas también, y las de cualquier múltiplo: **no sale**.
+- **Las columnas estandarizadas** (L04): cumplen $\|\mathbf{z}\|^2 = n - 1$; con los 342 pingüinos,
+  $341$. El doble cumple $\|2\mathbf{z}\|^2 = 4 \cdot 341 = 1364$: **sale**.
+
+Los conjuntos de los que no se sale sumando y multiplicando por números se llaman
+**subespacios**. Son el terreno natural del álgebra lineal: dentro de ellos, todo lo que se
+construye con combinaciones lineales se queda dentro. Esta unidad trata de ellos, y esta lección
+dice qué son, cómo se reconocen y cómo se construyen.
+
+## 1. Espacios vectoriales
+
+Para sumar vectores de $\mathbb{R}^n$ y multiplicarlos por números se usan, sin decirlo, unas
+pocas reglas. Las mismas reglas valen para otros objetos que también se suman y se multiplican por
+números, como los polinomios y las funciones. Un **espacio vectorial** es un conjunto $V$ con una
+suma y una multiplicación por escalares (números reales) que cumplen esas reglas. A sus elementos
+se les llama vectores, aunque sean polinomios o funciones.
+
+Las reglas, llamadas **axiomas**, son diez. Para todos $\mathbf{u}$, $\mathbf{v}$, $\mathbf{w}$ de
+$V$ y todos los escalares $c$, $d$:
+
+- **La suma:** $\mathbf{u} + \mathbf{v}$ está en $V$;
+  $\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}$;
+  $(\mathbf{u} + \mathbf{v}) + \mathbf{w} = \mathbf{u} + (\mathbf{v} + \mathbf{w})$; hay un **vector
+  cero** $\mathbf{0}$ en $V$ con $\mathbf{u} + \mathbf{0} = \mathbf{u}$; y cada $\mathbf{u}$ tiene un
+  **opuesto** $-\mathbf{u}$ en $V$ con $\mathbf{u} + (-\mathbf{u}) = \mathbf{0}$.
+- **La multiplicación por escalares:** $c\mathbf{u}$ está en $V$;
+  $c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}$;
+  $(c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}$; $c(d\mathbf{u}) = (cd)\mathbf{u}$; y
+  $1\mathbf{u} = \mathbf{u}$.
+
+En $\mathbb{R}^n$ todas se cumplen componente a componente (L01). Lo que importa de la lista no es
+memorizarla: es que cualquier resultado que se demuestre usando solo estas reglas vale en cualquier
+espacio vectorial a la vez. Dos consecuencias se usan enseguida: $0\mathbf{v} = \mathbf{0}$ y $(-1)\mathbf{v} = -\mathbf{v}$, para
+todo $\mathbf{v}$ (se demuestran con los axiomas en **Para leer después**).
+
+**Polinomios.** Un polinomio de grado a lo más $n$ es una expresión
+$p(t) = a_0 + a_1 t + \cdots + a_n t^n$ con coeficientes reales. Al conjunto de todos ellos se le
+llama
+
+$$
+\mathbb{P}_n = \{a_0 + a_1 t + \cdots + a_n t^n : a_0, \ldots, a_n \in \mathbb{R}\}.
+$$
+
+Se suman y se multiplican por números coeficiente a coeficiente. En $\mathbb{P}_2$:
+
+$$
+\begin{aligned}
+(1 + 2t - t^2) + (3 - t) &= 4 + t - t^2 \\
+2(1 + 2t - t^2) &= 2 + 4t - 2t^2
+\end{aligned}
+$$
+
+El vector cero de $\mathbb{P}_n$ es el **polinomio cero**, el que tiene todos los coeficientes
+iguales a 0, y el opuesto de $p$ es el polinomio con los coeficientes cambiados de signo. Los
+axiomas se cumplen porque se cumplen para los coeficientes, que son números: $\mathbb{P}_n$ es un
+espacio vectorial.
+
+**Funciones.** Las funciones de $\mathbb{R}$ en $\mathbb{R}$ se suman y se multiplican por números
+punto a punto: $f + g$ es la función con $(f + g)(t) = f(t) + g(t)$, y $cf$ la función con
+$(cf)(t) = c \cdot f(t)$. El vector cero es la **función cero**, la que vale 0 en todo $t$. De nuevo
+los axiomas se cumplen porque se cumplen en cada punto $t$, para números. Por ejemplo, con
+$f(t) = t^2$ y $g(t) = \sin t$, la función $f + 3g$ vale en $t = \pi/2$ lo que valen $f$ y $3g$ allí,
+sumados: $(\pi/2)^2 + 3\sin(\pi/2) = \pi^2/4 + 3$.
+
+## 2. Subespacios
+
+Un **subespacio** de un espacio vectorial $V$ es un subconjunto $H$ de $V$ del que no se sale
+sumando ni multiplicando por escalares, y que contiene al vector cero. En símbolos, $H \subseteq V$
+es un subespacio si cumple las tres condiciones
+
+$$
+\text{(a)}\ \mathbf{0} \in H, \qquad
+\text{(b)}\ \mathbf{u} + \mathbf{v} \in H, \qquad
+\text{(c)}\ c\mathbf{u} \in H \qquad
+\text{para todos } \mathbf{u}, \mathbf{v} \in H \text{ y } c \in \mathbb{R}.
+$$
+
+Se dice que $H$ es **cerrado bajo la suma**, la condición (b), y **cerrado bajo la multiplicación
+por escalares**, la condición (c); para abreviar, cerrado bajo los múltiplos.
+
+**Por qué bastan tres condiciones.** Un subespacio es un espacio vectorial por sí mismo, con las
+operaciones de $V$. Las reglas como $\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}$ valen para
+todos los vectores de $V$, así que valen dentro de $H$; lo único que puede fallar es que una
+operación saque de $H$, o que falte el cero. El opuesto tampoco falla: $-\mathbf{u} =
+(-1)\mathbf{u}$ (sección 1), que está en $H$ por (c).
+
+Las condiciones (b) y (c) juntas dicen que toda combinación lineal $c\mathbf{u} + d\mathbf{v}$ de
+vectores de $H$ está en $H$: por (c), $c\mathbf{u}$ y $d\mathbf{v}$ están en $H$, y por (b), su
+suma. Y al revés, con $c = d = 1$ sale (b), y con $d = 0$ sale (c). Por eso un subespacio es un
+conjunto **cerrado bajo combinaciones lineales**.
+
+Hay dos subespacios en todo espacio $V$: el propio $V$, y $\{\mathbf{0}\}$, el conjunto que solo
+tiene el vector cero ($\mathbf{0} + \mathbf{0} = \mathbf{0}$ y $c\mathbf{0} = \mathbf{0}$).
+
+**Un plano por el origen.** Sea $H$ el conjunto de los vectores de $\mathbb{R}^3$ que cumplen
+$x_1 - 2x_2 + x_3 = 0$. Es un plano que pasa por el origen, y es un subespacio de $\mathbb{R}^3$.
+
+*Demostración.* Se comprueban las tres condiciones.
+
+- **(a)** $\mathbf{0} = (0, 0, 0)$ cumple la ecuación: $0 - 2(0) + 0 = 0$.
+- **(b)** Si $\mathbf{u}$ y $\mathbf{v}$ están en $H$, entonces $u_1 - 2u_2 + u_3 = 0$ y
+  $v_1 - 2v_2 + v_3 = 0$. Las componentes de $\mathbf{u} + \mathbf{v}$ cumplen
+  $(u_1 + v_1) - 2(u_2 + v_2) + (u_3 + v_3) = (u_1 - 2u_2 + u_3) + (v_1 - 2v_2 + v_3) = 0 + 0 = 0$.
+- **(c)** Las de $c\mathbf{u}$ cumplen $cu_1 - 2cu_2 + cu_3 = c(u_1 - 2u_2 + u_3) = c \cdot 0 = 0$.
+  $\square$
+
+La demostración funciona porque la ecuación es **lineal** y su lado derecho es 0. El plano
+$x_1 - 2x_2 + x_3 = 4$ es paralelo a $H$ y no es un subespacio: $\mathbf{0}$ no lo cumple, porque
+$0 - 0 + 0 = 0 \neq 4$. Con un solo contraejemplo basta.
+
+**Cómo falla cada condición.** Cuatro subconjuntos de $\mathbb{R}^2$:
+
+![Cuatro subconjuntos de $\mathbb{R}^2$. Solo el primero es un subespacio; cada panel muestra la condición que falla en los otros.](assets/l09_cuatro_conjuntos.svg){#fig-cuatro width="85%" fig-alt="Cuatro paneles en una cuadrícula de 2 por 2, con ejes x y y de -3 a 3. Primero: la recta y = x/2, con las flechas u = (2, 1) y v = (-1, -0.5) y el punto u + v = (1, 0.5) sobre la recta; leyenda: subespacio. Segundo: la recta y = x/2 + 1, con un círculo vacío en el origen; leyenda: no, el 0 no está. Tercero: el primer cuadrante sombreado, la flecha (1, 2) dentro y la flecha -(1, 2) fuera; leyenda: no. Cuarto: los dos ejes, las flechas (1, 0) y (0, 1) y un círculo vacío en (1, 1); leyenda: no, la suma no está."}
+
+- La **recta $y = x/2$** pasa por el origen. Es un subespacio: es el conjunto de los múltiplos
+  $t(2, 1)$, y una suma o un múltiplo de múltiplos de $(2, 1)$ es otro múltiplo.
+- La **recta $y = x/2 + 1$** no pasa por el origen: falla (a). También fallan (b),
+  $(0, 1) + (0, 1) = (0, 2)$ y $2 \neq 0/2 + 1$, y (c), $0(0, 1) = \mathbf{0}$. No es casualidad: si un
+  conjunto tiene algún vector $\mathbf{u}$ y es cerrado bajo los múltiplos, contiene
+  $0\mathbf{u} = \mathbf{0}$. Por eso (a) es la primera prueba, la más rápida.
+- El **primer cuadrante**, los $(x, y)$ con $x \geq 0$ y $y \geq 0$, contiene $\mathbf{0}$ y es
+  cerrado bajo la suma (dos números no negativos suman uno no negativo), pero no bajo los múltiplos:
+  $(1, 2)$ está, y $(-1)(1, 2) = (-1, -2)$ no. Falla (c).
+- La **unión de los dos ejes**, los $(x, y)$ con $x = 0$ o $y = 0$, contiene $\mathbf{0}$ y es
+  cerrada bajo los múltiplos (un múltiplo de un punto de un eje sigue en ese eje), pero
+  $(1, 0) + (0, 1) = (1, 1)$ no está en ningún eje. Falla (b).
+
+En $\mathbb{R}^2$, los subespacios son $\{\mathbf{0}\}$, las rectas que pasan por el origen y el
+propio $\mathbb{R}^2$; en $\mathbb{R}^3$, además, los planos que pasan por el origen (la L10 da la
+razón).
+
+**En los polinomios.** El conjunto de los $p$ de $\mathbb{P}_2$ con $p(1) = 0$ es un subespacio de
+$\mathbb{P}_2$. (a) El polinomio cero vale 0 en $t = 1$. (b) Si $p(1) = 0$ y $q(1) = 0$, entonces
+$(p + q)(1) = p(1) + q(1) = 0$. (c) $(cp)(1) = c \cdot p(1) = 0$. Están en él, por ejemplo,
+$1 - t^2$ y $t - t^2$. En cambio:
+
+- los $p$ con $p(0) = 1$ no forman un subespacio: el polinomio cero vale 0, no 1, en $t = 0$;
+- los polinomios de grado **exactamente** 2 tampoco: $t^2 + t$ y $-t^2 + 1$ lo son, pero su suma,
+  $(t^2 + t) + (-t^2 + 1) = t + 1$, tiene grado 1. Y el polinomio cero no tiene grado 2.
+
+**En las funciones.** Las funciones con $f(0) = 0$ forman un subespacio (el mismo argumento que con
+$p(1) = 0$); las funciones con $f(0) = 1$, no.
+
+**En los datos.** Las columnas centradas de $\mathbb{R}^n$ son los vectores con
+$\mathbf{1} \cdot \mathbf{x} = 0$: sus componentes suman 0 (L04). Forman un subespacio de
+$\mathbb{R}^n$. (a) $\mathbf{1} \cdot \mathbf{0} = 0$. (b) Si $\mathbf{1} \cdot \mathbf{u} = 0$ y
+$\mathbf{1} \cdot \mathbf{v} = 0$, por la distributividad del producto punto (L02),
+$\mathbf{1} \cdot (\mathbf{u} + \mathbf{v}) = \mathbf{1} \cdot \mathbf{u} + \mathbf{1} \cdot
+\mathbf{v} = 0$. (c) $\mathbf{1} \cdot (c\mathbf{u}) = c(\mathbf{1} \cdot \mathbf{u}) = 0$. Así,
+cualquier combinación de columnas centradas es una columna centrada: no hace falta volver a
+centrarla. Las columnas estandarizadas, en cambio, no forman un subespacio: $\mathbf{0}$ no cumple
+$\|\mathbf{0}\|^2 = n - 1$, y el doble de una ya no la cumple.
+
+## 3. El espacio generado
+
+Con unos vectores $\mathbf{v}_1, \ldots, \mathbf{v}_k$ de un espacio $V$, el **espacio generado**
+por ellos es el conjunto de **todas** sus combinaciones lineales. Se escribe
+
+$$
+\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\} = \{c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k : c_1, \ldots, c_k \in \mathbb{R}\}.
+$$
+
+Si $H = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, se dice que
+$\mathbf{v}_1, \ldots, \mathbf{v}_k$ **generan** $H$, y que forman un **conjunto generador** de $H$.
+
+**Teorema.** $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ es un subespacio de $V$.
+Además, es el menor subespacio que contiene a $\mathbf{v}_1, \ldots, \mathbf{v}_k$: todo subespacio
+que los contiene, lo contiene.
+
+*Demostración.* (a) $\mathbf{0} = 0\mathbf{v}_1 + \cdots + 0\mathbf{v}_k$ es una combinación (se usa
+$0\mathbf{v} = \mathbf{0}$, de **Para leer después**). (b) Si
+$\mathbf{u} = c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k$ y
+$\mathbf{w} = d_1\mathbf{v}_1 + \cdots + d_k\mathbf{v}_k$, reordenando con los axiomas,
+$\mathbf{u} + \mathbf{w} = (c_1 + d_1)\mathbf{v}_1 + \cdots + (c_k + d_k)\mathbf{v}_k$: otra
+combinación. (c) $a\mathbf{u} = (ac_1)\mathbf{v}_1 + \cdots + (ac_k)\mathbf{v}_k$: otra combinación.
+Por último, un subespacio que contiene a los $\mathbf{v}_i$ es cerrado bajo combinaciones lineales,
+así que contiene todas las de los $\mathbf{v}_i$. $\square$
+
+**La geometría.** En $\mathbb{R}^3$, $\operatorname{Gen}\{\mathbf{v}\}$ con $\mathbf{v} \neq \mathbf{0}$
+es la recta por el origen en la dirección de $\mathbf{v}$. $\operatorname{Gen}\{\mathbf{u},
+\mathbf{v}\}$ es un plano por el origen **si ninguno es múltiplo del otro**; si $\mathbf{v} =
+2\mathbf{u}$, toda combinación $c\mathbf{u} + d\mathbf{v} = (c + 2d)\mathbf{u}$ es un múltiplo de
+$\mathbf{u}$, y $\operatorname{Gen}\{\mathbf{u}, \mathbf{v}\} = \operatorname{Gen}\{\mathbf{u}\}$ es
+solo una recta. Más vectores no siempre generan más.
+
+**¿Está $\mathbf{b}$ en el espacio generado?** Pertenecer a
+$\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ es que existan números $c_1, \ldots, c_k$
+con $c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{b}$. Por la lectura por columnas de la L06,
+eso es un sistema de ecuaciones cuya matriz aumentada es $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k \mid
+\mathbf{b}]$, y sus soluciones son los coeficientes:
+
+$$
+\mathbf{b} \in \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}
+\iff
+[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k \mid \mathbf{b}] \text{ es consistente.}
+$$
+
+Con $\mathbf{v}_1 = (1, 1, 1)$, $\mathbf{v}_2 = (1, 0, -1)$ y $\mathbf{b} = (3, 1, -1)$:
+
+$$
+\left(\begin{array}{cc|c} 1 & 1 & 3 \\ 1 & 0 & 1 \\ 1 & -1 & -1 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\left(\begin{array}{cc|c} 1 & 1 & 3 \\ 0 & -1 & -2 \\ 0 & -2 & -4 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{cc|c} 1 & 1 & 3 \\ 0 & -1 & -2 \\ 0 & 0 & 0 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_2 \to -F_2}
+\left(\begin{array}{cc|c} 1 & 1 & 3 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - F_2}
+\left(\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right)
+$$
+
+La última columna no es columna pivote: el sistema es consistente, con $c_1 = 1$ y $c_2 = 2$. Así,
+$\mathbf{b}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$:
+
+$$
+\begin{aligned}
+1(1, 1, 1) + 2(1, 0, -1) &= (3, 1, -1)
+\end{aligned}
+$$
+
+Con $\mathbf{c} = (1, 2, 4)$, las mismas operaciones dan otra cosa:
+
+$$
+\left(\begin{array}{cc|c} 1 & 1 & 1 \\ 1 & 0 & 2 \\ 1 & -1 & 4 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\left(\begin{array}{cc|c} 1 & 1 & 1 \\ 0 & -1 & 1 \\ 0 & -2 & 3 \end{array}\right)
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{cc|c} 1 & 1 & 1 \\ 0 & -1 & 1 \\ 0 & 0 & 1 \end{array}\right)
+$$
+
+La fila $(0, 0 \mid 1)$ dice $0 = 1$: el sistema es inconsistente, y $\mathbf{c}$ **no** está en
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$. Ninguna combinación de $\mathbf{v}_1$ y
+$\mathbf{v}_2$ da $\mathbf{c}$.
+
+**El mismo plano, tres veces.** $\mathbf{v}_1$ y $\mathbf{v}_2$ cumplen la ecuación del plano $H$ de
+la sección 2: $1 - 2(1) + 1 = 0$ y $1 - 2(0) + (-1) = 0$. Como $H$ es un subespacio que los contiene,
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\} \subseteq H$, por el teorema. También al revés:
+resolviendo $x_1 - 2x_2 + x_3 = 0$ con $x_2$ y $x_3$ libres (L07),
+$\mathbf{x} = x_2(2, 1, 0) + x_3(-1, 0, 1)$, así que $H = \operatorname{Gen}\{(2, 1, 0), (-1, 0, 1)\}$;
+y esos dos vectores son combinaciones de $\mathbf{v}_1$ y $\mathbf{v}_2$:
+
+$$
+\begin{aligned}
+(1, 1, 1) + (1, 0, -1) &= (2, 1, 0) \\
+-(1, 0, -1) &= (-1, 0, 1)
+\end{aligned}
+$$
+
+Entonces $H \subseteq \operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$, y los dos conjuntos son
+iguales. Un mismo subespacio tiene muchos conjuntos generadores, y se puede describir de dos
+maneras: **por una ecuación** que sus vectores cumplen, o **como un espacio generado**. Con la
+ecuación es fácil comprobar si un vector está: $\mathbf{c} = (1, 2, 4)$ da $1 - 4 + 4 = 1 \neq 0$,
+lo que la eliminación dijo con más trabajo.
+
+**¿Generan $\mathbb{R}^m$?** Unos vectores $\mathbf{v}_1, \ldots, \mathbf{v}_k$ de $\mathbb{R}^m$
+generan todo $\mathbb{R}^m$ cuando **todo** $\mathbf{b}$ está en su espacio generado, es decir,
+cuando el sistema con matriz $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k]$ es consistente para todo
+$\mathbf{b}$. Por la L07, eso pasa si y solo si esa matriz tiene un pivote en cada fila. Con dos
+vectores de $\mathbb{R}^3$ nunca basta: dos columnas tienen a lo más dos pivotes, y hay tres filas.
+Con $\mathbf{v}_3 = (0, 0, 1)$ añadido:
+
+$$
+\begin{pmatrix} 1 & 1 & 0 \\ 1 & 0 & 0 \\ 1 & -1 & 1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & 0 \\ 0 & -1 & 0 \\ 0 & -2 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 1 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+Hay un pivote en cada fila: $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\} =
+\mathbb{R}^3$. Tiene sentido: $\mathbf{v}_3$ no cumple la ecuación de $H$ ($0 - 0 + 1 = 1$), así que
+sale del plano.
+
+**Un espacio generado de polinomios.** ¿Está $2 + 3t - t^2$ en $\operatorname{Gen}\{1 + t,\ t -
+t^2\}$? Se buscan $a$ y $b$ con $a(1 + t) + b(t - t^2) = 2 + 3t - t^2$. El lado izquierdo es
+$a + (a + b)t - bt^2$, y dos polinomios son iguales cuando tienen los mismos coeficientes:
+
+$$
+\begin{aligned}
+a &= 2 && \text{término constante} \\
+a + b &= 3 && \text{coeficiente de } t \\
+-b &= -1 && \text{coeficiente de } t^2
+\end{aligned}
+$$
+
+De la primera y la tercera, $a = 2$ y $b = 1$, y la segunda se cumple: $2 + 1 = 3$. Sí está:
+$2 + 3t - t^2 = 2(1 + t) + 1(t - t^2)$. Con $1 + t + t^2$, la primera da $a = 1$, la tercera
+$b = -1$, y la segunda pide $a + b = 1$, pero $1 + (-1) = 0$: no está. Es el mismo trabajo que con
+vectores de $\mathbb{R}^3$: el sistema es el de $[(1, 1, 0)\ \ (0, 1, -1) \mid (2, 3, -1)]$, con los
+coeficientes en el lugar de las componentes.
+
+## 4. Dos subespacios de una matriz
+
+Una matriz $A$ de $m \times n$ trae dos subespacios, uno en cada lado de $A\mathbf{x} = \mathbf{b}$.
+
+**El espacio nulo.** El conjunto de las soluciones del sistema homogéneo $A\mathbf{x} = \mathbf{0}$
+se llama **espacio nulo** de $A$:
+
+$$
+\operatorname{Nul} A = \{\mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \mathbf{0}\}.
+$$
+
+**Teorema.** $\operatorname{Nul} A$ es un subespacio de $\mathbb{R}^n$.
+
+*Demostración.* Por la linealidad del producto matriz-vector (L05).
+
+- **(a)** $A\mathbf{0} = \mathbf{0}$.
+- **(b)** Si $A\mathbf{u} = \mathbf{0}$ y $A\mathbf{v} = \mathbf{0}$, entonces
+  $A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v} = \mathbf{0} + \mathbf{0} = \mathbf{0}$.
+- **(c)** $A(c\mathbf{u}) = cA\mathbf{u} = c\mathbf{0} = \mathbf{0}$. $\square$
+
+El plano $H$ de la sección 2 es un espacio nulo: $H = \operatorname{Nul}\begin{pmatrix} 1 & -2 & 1
+\end{pmatrix}$. Y los cambios de producción de la panadería con cajas, el primer conjunto de
+**Por qué importa**, son el espacio nulo de su matriz de $3 \times 4$.
+
+**El espacio nulo como espacio generado.** La definición de $\operatorname{Nul} A$ es una prueba:
+dado $\mathbf{x}$, se calcula $A\mathbf{x}$ y se ve si da $\mathbf{0}$. Para **listar** sus
+vectores, se resuelve $A\mathbf{x} = \mathbf{0}$: la forma paramétrica vectorial de la L07 escribe
+cada solución como combinación de un vector por cada variable libre, y eso es un conjunto
+generador. En la panadería con cajas, la L07 encontró $\mathbf{h} = t_4(-1, -1, 0, 1)$:
+
+$$
+\operatorname{Nul} A = \operatorname{Gen}\{(-1, -1, 0, 1)\},
+$$
+
+una recta por el origen de $\mathbb{R}^4$. Con dos variables libres salen dos vectores. Si la forma
+escalonada reducida de $A$ es
+$\begin{pmatrix} 1 & 0 & 4 & -1 \\ 0 & 1 & -2 & 3 \end{pmatrix}$, entonces $x_1 = -4x_3 + x_4$,
+$x_2 = 2x_3 - 3x_4$, y
+
+$$
+\operatorname{Nul} A = \operatorname{Gen}\{(-4, 2, 1, 0),\ (1, -3, 0, 1)\}.
+$$
+
+Si $A\mathbf{x} = \mathbf{0}$ solo tiene la solución trivial, $\operatorname{Nul} A = \{\mathbf{0}\}$.
+
+**El espacio columna.** El espacio generado por las columnas $\mathbf{a}_1, \ldots, \mathbf{a}_n$ de
+$A$ se llama **espacio columna** de $A$:
+
+$$
+\operatorname{Col} A = \operatorname{Gen}\{\mathbf{a}_1, \ldots, \mathbf{a}_n\}.
+$$
+
+Es un subespacio de $\mathbb{R}^m$, por el teorema de la sección 3. Como $A\mathbf{x}$ es la
+combinación de las columnas con coeficientes $x_1, \ldots, x_n$ (L05), $\operatorname{Col} A$ es el
+conjunto de todos los $A\mathbf{x}$, y
+
+$$
+\mathbf{b} \in \operatorname{Col} A \iff A\mathbf{x} = \mathbf{b} \text{ es consistente.}
+$$
+
+Con $A = [\mathbf{v}_1\ \mathbf{v}_2] = \begin{pmatrix} 1 & 1 \\ 1 & 0 \\ 1 & -1 \end{pmatrix}$, el
+espacio columna es el plano $H$, así que $\mathbf{b} \in \operatorname{Col} A$ exactamente cuando
+$b_1 - 2b_2 + b_3 = 0$: la sección 3 lo comprobó con $(3, 1, -1)$, que está, y con $(1, 2, 4)$, que
+no. La matriz de la panadería con cajas tiene un pivote en cada una de sus tres filas (L07), así que
+su espacio columna es todo $\mathbb{R}^3$: con harina, azúcar y mantequilla en cualquier cantidad,
+el sistema tiene solución (aunque quizá con tandas negativas, como advirtió la L07).
+
+**Dónde vive cada uno.** Para $A$ de $m \times n$, $\operatorname{Nul} A$ está en $\mathbb{R}^n$, el
+espacio de los $\mathbf{x}$, y $\operatorname{Col} A$ en $\mathbb{R}^m$, el de los $\mathbf{b}$. En
+la panadería con cajas, el espacio nulo está en $\mathbb{R}^4$ (producciones: pan, bizcocho,
+galletas, cajas) y el espacio columna en $\mathbb{R}^3$ (ingredientes).
+
+**En los datos.** Con la matriz de datos $X = [\mathbf{1}\ \mathbf{a}]$ de los pingüinos (una
+columna de unos y la aleta; L05), $X\mathbf{w}$ es la predicción de la masa con la recta
+$w_0 + w_1 \cdot \text{aleta}$. Así, $\operatorname{Col} X$ es el conjunto de las predicciones de
+**todas** las rectas: un subespacio de $\mathbb{R}^{342}$. Que una recta pase exactamente por los
+342 pingüinos es que la columna de las masas esté en $\operatorname{Col} X$, y la L07 mostró que no
+está.
+
+**Las soluciones de $A\mathbf{x} = \mathbf{b}$ no son un subespacio** si $\mathbf{b} \neq
+\mathbf{0}$: $A\mathbf{0} = \mathbf{0} \neq \mathbf{b}$, así que $\mathbf{0}$ no es solución. Son
+$\operatorname{Nul} A$ trasladado por una solución particular $\mathbf{p}$, las soluciones
+$\mathbf{p} + \mathbf{h}$ de la L07: en la figura de la L07, la recta $x + 2y = 4$ es la recta
+$x + 2y = 0$ trasladada, y solo la segunda pasa por el origen.
+
+## Para leer después
+
+**Los axiomas y tres consecuencias.** Tres hechos que en $\mathbb{R}^n$ parecen obvios se
+demuestran usando solo los axiomas, así que valen en todo espacio vectorial:
+
+- **$0\mathbf{v} = \mathbf{0}$.** Por la regla $(c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}$,
+  $0\mathbf{v} = (0 + 0)\mathbf{v} = 0\mathbf{v} + 0\mathbf{v}$. Sea $\mathbf{w} = -(0\mathbf{v})$, el
+  opuesto de $0\mathbf{v}$. Sumándolo a los dos lados, a la izquierda queda
+  $0\mathbf{v} + \mathbf{w} = \mathbf{0}$, y a la derecha, por la asociatividad,
+  $(0\mathbf{v} + 0\mathbf{v}) + \mathbf{w} = 0\mathbf{v} + (0\mathbf{v} + \mathbf{w}) = 0\mathbf{v} +
+  \mathbf{0} = 0\mathbf{v}$. Así, $\mathbf{0} = 0\mathbf{v}$.
+- **$c\mathbf{0} = \mathbf{0}$.** Por la regla $c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} +
+  c\mathbf{v}$, $c\mathbf{0} = c(\mathbf{0} + \mathbf{0}) = c\mathbf{0} + c\mathbf{0}$, y se sigue
+  igual.
+- **$(-1)\mathbf{v} = -\mathbf{v}$.** $\mathbf{v} + (-1)\mathbf{v} = 1\mathbf{v} + (-1)\mathbf{v} =
+  (1 + (-1))\mathbf{v} = 0\mathbf{v} = \mathbf{0}$, así que $(-1)\mathbf{v}$ es un opuesto de
+  $\mathbf{v}$. El opuesto es único (y el vector cero también; se enuncia sin demostración), de modo
+  que $(-1)\mathbf{v} = -\mathbf{v}$.
+
+La sección 2 usó la tercera: en un subespacio, el opuesto de $\mathbf{u}$ es $(-1)\mathbf{u}$, que
+está en $H$ por la condición (c).
+
+**Los pingüinos en $\mathbb{R}^{342}$.** Cada columna de la matriz de datos es un vector de
+$\mathbb{R}^{342}$, y cada modelo lineal de la masa es un espacio columna:
+
+- con una recta, $X = [\mathbf{1}\ \mathbf{a}]$, las predicciones son $\operatorname{Col} X$;
+- con una parábola, $Q = [\mathbf{1}\ \mathbf{a}\ \mathbf{a}^2]$, donde $\mathbf{a}^2$ es la aleta
+  al cuadrado, entrada por entrada, las predicciones $w_0 + w_1 \cdot \text{aleta} + w_2 \cdot
+  \text{aleta}^2$ son $\operatorname{Col} Q$.
+
+Toda recta es una parábola con $w_2 = 0$: $X(w_0, w_1) = Q(w_0, w_1, 0)$. Así,
+$\operatorname{Col} X \subseteq \operatorname{Col} Q$: el modelo más flexible tiene un espacio
+columna más grande. Pero la masa tampoco está en $\operatorname{Col} Q$: en el laboratorio, la forma
+escalonada reducida exacta de $[Q \mid \mathbf{m}]$ tiene pivote en la última columna.
+
+Hay una razón que no necesita calcular nada. Siete pingüinos tienen la aleta de 181 mm, con siete
+masas distintas, de 2850 g a 3750 g. En **cualquier** matriz construida solo con la aleta (recta,
+parábola o lo que sea), esas siete filas son iguales, así que todo vector de su espacio columna
+tiene iguales esas siete entradas. El vector de las masas no las tiene: no está en ningún espacio
+columna así. Ningún modelo que use solo la aleta pasa exactamente por los 342 pingüinos. (No es un
+caso raro: de los 55 valores distintos de la aleta, 48 los comparten pingüinos con masas
+distintas.) La Unidad V busca, dentro de $\operatorname{Col} X$, la predicción más cercana a la masa.
+
+Las columnas centradas también forman un subespacio de $\mathbb{R}^{342}$, el de los vectores con
+$\mathbf{1} \cdot \mathbf{x} = 0$; es un espacio nulo, $\operatorname{Nul}\mathbf{1}^T$, con
+$\mathbf{1}^T$ la matriz de $1 \times 342$ llena de unos. La aleta centrada más 3 veces la masa
+centrada está en él: sus componentes suman 0. En el laboratorio, en punto flotante, la suma sale
+$8.7 \times 10^{-11}$, un cero redondeado frente a componentes de tamaño $10^3$; con fracciones,
+sale 0 exacto.
+
+**Lo que una computadora puede mostrar, y lo que no.** Una función puede tomar muchos pares de
+vectores de un conjunto, sumarlos, multiplicarlos por números y ver si los resultados siguen en el
+conjunto. Si encuentra uno que no sigue, es un **contraejemplo**, y prueba que el conjunto no es un
+subespacio: en el laboratorio, con la unión de los ejes, lo encuentra enseguida. Si no encuentra
+ninguno, no prueba nada: los pares probados son finitos, y un subespacio tiene infinitos. Para el
+plano $H$, la prueba es la demostración de la sección 2. Hay una trampa más: en punto flotante,
+$(0.1, 0.2, 0.3)$ está en $H$, pero $0.1 - 2(0.2) + 0.3$ sale $-5.6 \times 10^{-17}$, no 0. Una
+prueba de pertenencia con `== 0` diría que no está; hace falta una tolerancia, como con los ceros
+redondeados de la L07.
+
+**SymPy.** `sp.Matrix.hstack(v1, v2, b)` pone vectores columna uno al lado del otro: es la matriz
+aumentada $[\mathbf{v}_1\ \mathbf{v}_2 \mid \mathbf{b}]$. `M.rref()[1]` da las columnas pivote
+(L07): $\mathbf{b}$ está en el espacio generado si la última columna no está en la lista.
+`A.nullspace()` da un conjunto generador de $\operatorname{Nul} A$, un vector por cada variable
+libre (L07).
+
+## Errores comunes
+
+- **Comprobar solo que $\mathbf{0}$ está.** Es necesario, no suficiente: el primer cuadrante y la
+  unión de los ejes contienen $\mathbf{0}$ y no son subespacios.
+- **Probar la suma con un par de vectores y concluir que el conjunto es cerrado.** Un ejemplo que
+  funciona no prueba nada: hay que mostrarlo para todo par (con letras, como en la sección 2). Un
+  ejemplo que **falla**, en cambio, sí prueba que no es un subespacio.
+- **Creer que toda recta es un subespacio.** Solo las que pasan por el origen.
+- **Decir que $\mathbb{R}^2$ es un subespacio de $\mathbb{R}^3$.** Los vectores de $\mathbb{R}^2$
+  tienen dos componentes: no son vectores de $\mathbb{R}^3$. El plano de los $(x_1, x_2, 0)$ sí es
+  un subespacio de $\mathbb{R}^3$.
+- **Creer que dos vectores siempre generan un plano.** Si uno es múltiplo del otro, generan una
+  recta.
+- **Buscar $\operatorname{Nul} A$ y $\operatorname{Col} A$ en el mismo espacio.** Para $A$ de
+  $m \times n$, $\operatorname{Nul} A$ está en $\mathbb{R}^n$ y $\operatorname{Col} A$ en
+  $\mathbb{R}^m$.
+- **Creer que $\mathbf{b}$ está en $\operatorname{Col} A$ solo si es una de las columnas.** Basta que
+  sea una combinación de ellas: $(3, 1, -1)$ no es una columna de $[\mathbf{v}_1\ \mathbf{v}_2]$ y
+  está en su espacio columna.
+- **Tomar las soluciones de $A\mathbf{x} = \mathbf{b}$, con $\mathbf{b} \neq \mathbf{0}$, por un
+  subespacio.** No contienen $\mathbf{0}$; son $\operatorname{Nul} A$ trasladado.
+
+## Pregunta frecuente
+
+**Si los datos son vectores de $\mathbb{R}^n$, ¿para qué polinomios y funciones?** Porque los
+modelos los usan. Una parábola que predice la masa a partir de la aleta es un polinomio de
+$\mathbb{P}_2$, y sus predicciones forman un espacio columna; la L10 usa bases de polinomios para
+ajustar relaciones que no son rectas. Y como los teoremas de esta unidad se demuestran con los
+axiomas, valen a la vez para vectores, polinomios y funciones: se demuestran una vez.
+
+## Ejercicios
+
+- La [página de ejercicios](l09_exercises_subespacios_generado.qmd) tiene operaciones con polinomios
+  y funciones, conjuntos para decidir si son subespacios (con una demostración guiada), espacios
+  generados (uno guiado, con **Otros valores** para practicar con números nuevos), espacios nulos y
+  columna, argumentos para juzgar y una transferencia a carteras de inversión.
+- En el [laboratorio](l09_lab_subespacios_generado.md) buscas contraejemplos con la computadora,
+  decides con SymPy si un vector está en un espacio generado, escribes espacios nulos como espacios
+  generados y comparas los espacios columna de una recta y de una parábola con los pingüinos.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $\mathbb{P}_n$ | los polinomios de grado a lo más $n$, sumados coeficiente a coeficiente | |
+| ${H \subseteq V}$ subespacio | ${\mathbf{0} \in H}$, y cerrado bajo la suma y bajo la multiplicación por escalares: cerrado bajo combinaciones lineales | |
+| un contraejemplo | un caso concreto que falla una condición: prueba que no es un subespacio | |
+| ${\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}}$ | todas las combinaciones lineales; el menor subespacio que contiene a los $\mathbf{v}_i$ | |
+| ${\mathbf{b} \in \operatorname{Gen}\{\ldots\}}$ | ${[\mathbf{v}_1 \cdots \mathbf{v}_k \mid \mathbf{b}]}$ es consistente; las soluciones son los coeficientes | `sp.Matrix.hstack(v1, v2, b).rref()[1]` |
+| generan $\mathbb{R}^m$ | ${[\mathbf{v}_1 \cdots \mathbf{v}_k]}$ tiene un pivote en cada fila | |
+| ${\operatorname{Nul} A}$ | las soluciones de ${A\mathbf{x} = \mathbf{0}}$: un subespacio de $\mathbb{R}^n$, generado por los vectores de la forma paramétrica | `A.nullspace()` (SymPy) |
+| ${\operatorname{Col} A}$ | las combinaciones de las columnas, todos los ${A\mathbf{x}}$: un subespacio de $\mathbb{R}^m$ | |
+| ${\mathbf{b} \in \operatorname{Col} A}$ | ${A\mathbf{x} = \mathbf{b}}$ es consistente | |
+| ${\operatorname{Col} X}$ | todas las predicciones ${X\mathbf{w}}$ de un modelo | `X @ w` |
+| pertenencia en punto flotante | se decide con una tolerancia, no con `== 0` | `abs(...) < 1e-9` |
+
+## Ideas clave
+
+- Un subconjunto $H$ de un espacio vectorial es un subespacio si contiene el vector cero y es cerrado bajo la suma y bajo la multiplicación por escalares; para mostrar que no lo es basta un contraejemplo concreto.
+- Un vector $\mathbf{b}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ si y solo si el sistema con matriz aumentada $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_k \mid \mathbf{b}]$ es consistente, y sus soluciones son los coeficientes de la combinación.
+- $\operatorname{Nul} A$, las soluciones de $A\mathbf{x} = \mathbf{0}$, es un subespacio de $\mathbb{R}^n$ generado por los vectores de la forma paramétrica; $\operatorname{Col} A$, las combinaciones de las columnas, es un subespacio de $\mathbb{R}^m$, y $\mathbf{b}$ está en $\operatorname{Col} A$ si y solo si $A\mathbf{x} = \mathbf{b}$ es consistente.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 1.3 (el
+  espacio generado en $\mathbb{R}^n$), 4.1 (espacios y subespacios vectoriales) y 4.2 (espacios
+  nulos, espacios columna).
+- **Strang**, *Introduction to Linear Algebra*, secciones 3.1 (espacios de vectores y subespacios)
+  y 3.2 (el espacio nulo).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia
+  CC0.
+- **Documentación:** SymPy, `Matrix.hstack`, `Matrix.rref` y `Matrix.nullspace`.

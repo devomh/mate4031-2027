@@ -56,5 +56,13 @@ website:
         href: u02_matrices_sistemas/l08_exercises_inversa_lu.qmd
       - text: <span class="nav-lnum">L08 · </span>Lab
         href: u02_matrices_sistemas/l08_lab_inversa_lu.md
+    - section: Unidad III — Subespacios, bases y rango (L09)
+      contents:
+      - text: L09 · Subespacios y espacio generado
+        href: u03_subespacios/l09_concept_subespacios_generado.qmd
+      - text: <span class="nav-lnum">L09 · </span>Ejercicios
+        href: u03_subespacios/l09_exercises_subespacios_generado.qmd
+      - text: <span class="nav-lnum">L09 · </span>Lab
+        href: u03_subespacios/l09_lab_subespacios_generado.md
     - text: Glosario
       href: glosario.qmd
