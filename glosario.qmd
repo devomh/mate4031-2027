@@ -140,3 +140,10 @@ uno técnico propio, como *broadcasting*.
 | espacio nulo izquierdo | left null space | [L11](u03_subespacios/l11_concept_subespacios_fundamentales.qmd) | $\operatorname{Nul} A^T$: los $\mathbf{y}$ con $\mathbf{y}^T A = \mathbf{0}^T$ |
 | subespacios fundamentales | fundamental subspaces | [L11](u03_subespacios/l11_concept_subespacios_fundamentales.qmd) | $\operatorname{Col} A$, $\operatorname{Nul} A$, $\operatorname{Fil} A$ y $\operatorname{Nul} A^T$ |
 | matriz de incidencia | incidence matrix | [L11](u03_subespacios/l11_exercises_subespacios_fundamentales.qmd) | Una fila por tramo de una red, con $-1$ en su salida y $1$ en su llegada |
+| rango | rank | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | $\operatorname{rango} A$: el número de pivotes; $\dim \operatorname{Col} A = \dim \operatorname{Fil} A$ |
+| rango completo | full rank | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | $\operatorname{rango} A = \min(m, n)$, el más grande posible |
+| nulidad | nullity | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | $\dim \operatorname{Nul} A$: el número de variables libres |
+| teorema de rango y nulidad | rank-nullity theorem | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | $\operatorname{rango} A + \dim \operatorname{Nul} A = n$ |
+| multicolinealidad | multicollinearity | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | Una columna de una matriz de datos es combinación lineal de otras |
+| variable redundante | redundant variable | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | Una columna que es combinación de las demás: no añade predicciones |
+| matriz de rango uno | rank-one matrix | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | $\mathbf{u}\mathbf{v}^T$ con $\mathbf{u} \neq \mathbf{0}$ y $\mathbf{v} \neq \mathbf{0}$ |

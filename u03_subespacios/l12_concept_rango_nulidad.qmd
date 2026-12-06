@@ -1,0 +1,604 @@
+---
+title: "Rango, el teorema de rango y nulidad y las variables redundantes"
+unit: "III"
+lesson: 12
+type: concept
+tags: [rango, nulidad, teorema de rango y nulidad, subespacios fundamentales, dimensión, teorema de la matriz invertible, multicolinealidad, variables redundantes, demostración, sympy]
+difficulty: introductory
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** el rango y la nulidad de una matriz a partir de una forma escalonada, y las dimensiones de sus cuatro subespacios fundamentales ($r$, $r$, $n - r$ y $m - r$), y **comprobar** el teorema de rango y nulidad para $A$ y para $A^T$. *(Aplicar)*
+- **Demostrar** el teorema de rango y nulidad; que $\operatorname{rango} A^T = \operatorname{rango} A$ y $\operatorname{rango} A \le \min(m, n)$; las condiciones nuevas del teorema de la matriz invertible; que $\operatorname{rango}(AB) \le \min(\operatorname{rango} A, \operatorname{rango} B)$ y $\operatorname{rango}(A^TA) = \operatorname{rango} A$; y que una matriz tiene rango uno exactamente cuando es $\mathbf{u}\mathbf{v}^T$ con $\mathbf{u} \neq \mathbf{0}$ y $\mathbf{v} \neq \mathbf{0}$. *(Analizar)*
+- **Decidir** con el rango, sin calcular, qué es posible para una matriz de una forma dada: que $A\mathbf{x} = \mathbf{b}$ tenga solución para todo $\mathbf{b}$, que tenga a lo más una, que $\operatorname{Col} A = \mathbb{R}^m$, que $\operatorname{Nul} A = \{\mathbf{0}\}$, o que no exista ninguna matriz así. *(Aplicar)*
+- **Explicar** qué dicen el rango y la nulidad de una matriz de datos: el rango es el número de columnas realmente distintas (la dimensión del conjunto de las predicciones), y la nulidad el número de redundancias independientes; cada vector de una base de $\operatorname{Nul} X$ es una relación entre las variables. *(Comprender)*
+- **Evaluar** un conjunto de columnas predictoras: qué columnas quitar para que los pesos queden determinados sin perder predicciones, si las correlaciones bastan para encontrar las redundancias, si una redundancia depende de la columna $\mathbf{1}$, y si redondear una columna derivada quita la redundancia. *(Evaluar)*
+
+> **Dónde encaja:** la L11 encontró una base de cada uno de los cuatro subespacios y vio que sus
+> tamaños dependen del número de pivotes; esta lección le da nombre a ese número y cuenta con él.
+> Con ella termina la Unidad III.
+
+> **Práctica:** [Lab — Rango, nulidad y variables redundantes](l12_lab_rango_nulidad.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u03_subespacios/l12_lab_rango_nulidad.ipynb) ·
+> [Ejercicios resueltos](l12_exercises_rango_nulidad.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 4. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa
+
+Para predecir la longitud de la aleta de un pingüino, alguien arma una tabla de predictores con los
+342 pingüinos de la L01. Tiene ocho columnas:
+
+- la columna de unos, $\mathbf{1}$;
+- las tres indicadoras de especie de la L10, Adelie, Chinstrap y Gentoo;
+- el largo y la profundidad del pico, en milímetros;
+- la masa, dos veces: $\mathbf{m}_{\text{g}}$ en gramos y $\mathbf{m}_{\text{kg}}$ en kilogramos.
+
+Ocho columnas. ¿Cuántas variables realmente distintas hay? ¿Cuántos pesos puede fijar un modelo
+con esta tabla? La L10 encontró redundancias de una en una: la aleta en milímetros y en
+centímetros, las tres especies junto a $\mathbf{1}$. Aquí hay más de una a la vez, y hace falta
+contarlas. La respuesta llega en la sección 4, con un número que esta lección nombra: el rango. La
+clase empieza con una matriz pequeña.
+
+## 1. El rango
+
+El número de pivotes de una matriz apareció en cada lección de esta unidad. En la L11 contó tres
+cosas a la vez: los vectores de una base de $\operatorname{Col} A$, los de una base de
+$\operatorname{Fil} A$, y, restado de $m$, los de una base de $\operatorname{Nul} A^T$. Un número
+que se usa tanto merece un nombre.
+
+**Definición.** El **rango** de una matriz $A$ es su número de pivotes: la dimensión de su espacio
+columna, que es también la dimensión de su espacio fila (L11). Se escribe
+
+$$
+\boxed{\operatorname{rango} A = \dim \operatorname{Col} A = \dim \operatorname{Fil} A}
+$$
+
+La **nulidad** de $A$ es la dimensión de su espacio nulo, $\dim \operatorname{Nul} A$: el número de
+variables libres de $A\mathbf{x} = \mathbf{0}$ (L11). No tiene un símbolo propio; se escribe
+$\dim \operatorname{Nul} A$.
+
+Los pivotes se cuentan en cualquier forma escalonada de $A$. Pasar de una forma escalonada a la
+reducida no mueve los pivotes (solo los convierte en 1 y pone ceros arriba de ellos), y la forma
+escalonada reducida es única (L06), así que todas las formas escalonadas tienen los pivotes en las
+mismas columnas.
+
+**Con la matriz de la L11.** La matriz $A$ y su forma escalonada reducida $R$ (L11, sección 2) son
+
+$$
+A = \begin{pmatrix} 1 & 1 & 2 & -1 \\ 1 & 0 & 1 & 0 \\ 1 & -1 & 0 & 1 \end{pmatrix},
+\qquad
+R = \begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}.
+$$
+
+Hay dos pivotes, en las columnas 1 y 2, así que $\operatorname{rango} A = 2$. Las columnas 3 y 4 son
+de variables libres, y $\dim \operatorname{Nul} A = 2$: la base de la L11 tiene dos vectores,
+$(-1, -1, 1, 0)$ y $(0, 1, 0, 1)$.
+
+**El rango de $A^T$ es el de $A$.** Las columnas de $A^T$ son las filas de $A$, así que
+$\operatorname{Col} A^T = \operatorname{Fil} A$ (L11). Por la definición, el rango de $A^T$ es
+$\dim \operatorname{Col} A^T$, que es $\dim \operatorname{Fil} A$, que es el rango de $A$:
+
+$$
+\boxed{\operatorname{rango} A^T = \operatorname{rango} A}
+$$
+
+$A^T$ es otra matriz, con otra reducción y otros pivotes, pero tiene tantos como $A$. Con la matriz
+de la L11, $A^T$ es de $4 \times 3$ y también tiene rango 2 (laboratorio, paso 1).
+
+**El rango no pasa de $\min(m, n)$.** Cada pivote ocupa su propia fila y su propia columna. Una
+matriz de $m \times n$ tiene $m$ filas y $n$ columnas, así que tiene a lo más $m$ pivotes y a lo
+más $n$:
+
+$$
+\operatorname{rango} A \le \min(m, n).
+$$
+
+La matriz $A$, de $3 \times 4$, podría tener rango 3; tiene 2. Cuando $\operatorname{rango} A =
+\min(m, n)$, el rango más grande posible, se dice que $A$ tiene **rango completo**.
+
+## 2. El teorema de rango y nulidad
+
+En la forma escalonada reducida $R$, cada columna tiene pivote o no lo tiene. Las columnas con
+pivote cuentan el rango; las otras, las variables libres. Esa cuenta es el teorema.
+
+**Teorema (de rango y nulidad).** Si $A$ es una matriz de $m \times n$, entonces
+
+$$
+\operatorname{rango} A + \dim \operatorname{Nul} A = n.
+$$
+
+*Demostración.* Cada una de las $n$ columnas de $A$ es una columna pivote o corresponde a una
+variable libre de $A\mathbf{x} = \mathbf{0}$, y ninguna es las dos cosas. Una base de
+$\operatorname{Col} A$ tiene una columna por cada pivote (L11), así que hay $\operatorname{rango} A$
+columnas pivote. Una base de $\operatorname{Nul} A$ tiene un vector por cada variable libre (L11),
+así que hay $\dim \operatorname{Nul} A$ variables libres. Las $n$ columnas se reparten en esos dos
+grupos: $\operatorname{rango} A + \dim \operatorname{Nul} A = n$. $\square$
+
+Con la matriz $A$ de la L11, $2 + 2 = 4$, el número de columnas.
+
+**El mismo teorema, aplicado a $A^T$.** $A^T$ es de $n \times m$: tiene $m$ columnas. El teorema
+dice $\operatorname{rango} A^T + \dim \operatorname{Nul} A^T = m$, y como $\operatorname{rango} A^T =
+\operatorname{rango} A$,
+
+$$
+\operatorname{rango} A + \dim \operatorname{Nul} A^T = m.
+$$
+
+En $R$ se lee en las filas: hay tantas filas no nulas como pivotes, y las otras
+$m - \operatorname{rango} A$ son filas de ceros. Con $A$: dos filas no nulas y una de ceros,
+$\dim \operatorname{Nul} A^T = 1$ (la base de la L11 es $\{(1, -2, 1)\}$), y $2 + 1 = 3$, el número
+de filas.
+
+![La forma escalonada reducida $R$ de la matriz $A$ de la L11, contada dos veces.](assets/l12_rango_nulidad.svg){#fig-rango-nulidad width="100%" fig-alt="La matriz R de 3 por 4, con filas (1, 0, 1, 0), (0, 1, 1, -1) y (0, 0, 0, 0). Los dos pivotes, el 1 de la fila 1 en la columna 1 y el 1 de la fila 2 en la columna 2, están rodeados por círculos azules. Las columnas 1 y 2 tienen fondo azul y una llave azul encima con la etiqueta columnas pivote, rango = 2. Las columnas 3 y 4 tienen fondo naranja y una llave naranja encima con la etiqueta variables libres, nulidad = 2. La fila de ceros tiene fondo gris. A la derecha, una llave verde abarca las filas 1 y 2 con la etiqueta filas no nulas, rango = 2, y una llave gris abarca la fila 3 con la etiqueta filas de ceros, m menos rango = 1. Debajo: por columnas, 2 + 2 = 4 = n; por filas, 2 + 1 = 3 = m."}
+
+Las llaves de arriba son el teorema para $A$: las columnas pivote más las variables libres son las
+$n$ columnas. Las llaves de la derecha son el teorema para $A^T$: las filas no nulas más las filas
+de ceros son las $m$ filas. Una sola reducción da las dos cuentas.
+
+**Las cuatro dimensiones.** Con $r = \operatorname{rango} A$, la tabla de la L11 se completa con
+números:
+
+| Subespacio | Vive en | Dimensión | Con la matriz $A$ ($3 \times 4$, $r = 2$) |
+|---|---|---|---|
+| $\operatorname{Col} A$ | $\mathbb{R}^m$ | $r$ | 2 |
+| $\operatorname{Fil} A$ | $\mathbb{R}^n$ | $r$ | 2 |
+| $\operatorname{Nul} A$ | $\mathbb{R}^n$ | $n - r$ | 2 |
+| $\operatorname{Nul} A^T$ | $\mathbb{R}^m$ | $m - r$ | 1 |
+
+Los dos subespacios de $\mathbb{R}^n$ tienen dimensiones que suman $n$, y los dos de
+$\mathbb{R}^m$, dimensiones que suman $m$. Basta conocer $m$, $n$ y el rango para conocer las
+cuatro.
+
+**Los casos extremos.** La matriz cero de $2 \times 3$ no tiene pivotes: su rango es 0. Todo
+$\mathbb{R}^3$ es su espacio nulo, de dimensión 3, y $0 + 3 = 3$; su espacio nulo izquierdo es todo
+$\mathbb{R}^2$, y $0 + 2 = 2$. En el otro extremo, una matriz de $n \times n$ con $n$ pivotes tiene
+nulidad $0$: es la matriz invertible de la sección 3.
+
+**Decidir sin calcular.** La L07 contó pivotes para decidir si un sistema tiene solución. Con el
+rango, sus dos resultados se escriben así, para $A$ de $m \times n$:
+
+- $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ de $\mathbb{R}^m$ si y solo si hay
+  un pivote en cada fila (L07), es decir, si y solo si $\operatorname{rango} A = m$. Eso es
+  $\operatorname{Col} A = \mathbb{R}^m$.
+- $A\mathbf{x} = \mathbf{b}$ tiene a lo más una solución para cada $\mathbf{b}$ si y solo si no hay
+  variables libres (L07), es decir, si y solo si $\dim \operatorname{Nul} A = 0$: por el teorema,
+  si y solo si $\operatorname{rango} A = n$. Eso es $\operatorname{Nul} A = \{\mathbf{0}\}$.
+
+Con eso, la forma y el rango deciden sin mirar ninguna entrada:
+
+- **$A$ de $5 \times 7$ con rango 5.** $\dim \operatorname{Nul} A = 7 - 5 = 2$ y
+  $\dim \operatorname{Nul} A^T = 5 - 5 = 0$. Como el rango es $m = 5$, hay solución para todo
+  $\mathbf{b}$; como la nulidad es 2, nunca hay una sola: cada sistema tiene infinitas.
+- **$A$ de $5 \times 7$ con rango 6.** No existe: $\operatorname{rango} A \le \min(5, 7) = 5$. El
+  teorema aplicado a $A^T$ lo dice también: daría $\dim \operatorname{Nul} A^T = 5 - 6 = -1$.
+- **$A$ de $6 \times 4$ con rango 4.** $\dim \operatorname{Nul} A = 4 - 4 = 0$, así que
+  $\operatorname{Nul} A = \{\mathbf{0}\}$ y cada sistema tiene a lo más una solución. Pero
+  $\dim \operatorname{Nul} A^T = 6 - 4 = 2$ y el rango no es 6: hay vectores $\mathbf{b}$ de
+  $\mathbb{R}^6$ sin solución. $\operatorname{Col} A$ es un subespacio de dimensión 4 dentro de
+  $\mathbb{R}^6$.
+
+## 3. El teorema de la matriz invertible, ampliado
+
+La L08 reunió en un teorema lo que la Unidad II sabía decir de una matriz cuadrada: las
+condiciones (a) a (i), todas equivalentes, entre ellas **(a)** $A$ es invertible y **(c)** $A$ tiene $n$
+pivotes. La Unidad III añade seis.
+
+**Teorema (de la matriz invertible, ampliado).** Para una matriz $A$ de $n \times n$, las
+condiciones (a) a (i) de la L08 y las siguientes son equivalentes:
+
+**(j)** Las columnas de $A$ forman una base de $\mathbb{R}^n$.
+
+**(k)** $\operatorname{Col} A = \mathbb{R}^n$.
+
+**(l)** $\operatorname{rango} A = n$.
+
+**(m)** $\operatorname{Nul} A = \{\mathbf{0}\}$.
+
+**(n)** $\dim \operatorname{Nul} A = 0$.
+
+**(o)** $\operatorname{Fil} A = \mathbb{R}^n$.
+
+*Demostración.* Basta unir cada condición nueva con (c), que ya es equivalente a (a)-(i).
+
+- **(c) $\Leftrightarrow$ (j).** $n$ vectores de $\mathbb{R}^n$ forman una base si y solo si la
+  matriz que tiene esos vectores por columnas tiene $n$ pivotes (L10). Esa matriz es $A$.
+- **(j) $\Rightarrow$ (k).** Una base de $\mathbb{R}^n$ genera $\mathbb{R}^n$, y
+  $\operatorname{Col} A$ es el espacio generado por las columnas.
+- **(k) $\Rightarrow$ (l).** $\operatorname{rango} A = \dim \operatorname{Col} A = \dim
+  \mathbb{R}^n = n$.
+- **(l) $\Leftrightarrow$ (c).** El rango es el número de pivotes.
+- **(l) $\Leftrightarrow$ (n).** Por el teorema de rango y nulidad, $\dim \operatorname{Nul} A =
+  n - \operatorname{rango} A$, que es 0 si y solo si $\operatorname{rango} A = n$.
+- **(n) $\Leftrightarrow$ (m).** El único subespacio de dimensión 0 es $\{\mathbf{0}\}$: un
+  subespacio con un vector $\mathbf{v} \neq \mathbf{0}$ contiene el conjunto independiente
+  $\{\mathbf{v}\}$, así que su dimensión es al menos 1 (L10).
+- **(o) $\Leftrightarrow$ (l).** $\operatorname{Fil} A = \operatorname{Col} A^T$, y $A^T$ también es
+  de $n \times n$. Por (k) $\Leftrightarrow$ (l) aplicado a $A^T$, $\operatorname{Col} A^T =
+  \mathbb{R}^n$ si y solo si $\operatorname{rango} A^T = n$, y $\operatorname{rango} A^T =
+  \operatorname{rango} A$ (sección 1). $\square$
+
+La equivalencia (k) $\Leftrightarrow$ (l) que usa el último punto se cierra con los anteriores: (l)
+$\Leftrightarrow$ (c) $\Leftrightarrow$ (j) $\Rightarrow$ (k) $\Rightarrow$ (l).
+
+**Una matriz que no cumple ninguna.** La matriz de entradas $1, \ldots, 9$ de la L08:
+
+$$
+\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - 7F_1]{F_2 \to F_2 - 4F_1}
+\begin{pmatrix} 1 & 2 & 3 \\ 0 & -3 & -6 \\ 0 & -6 & -12 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 2 & 3 \\ 0 & -3 & -6 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Dos pivotes: su rango es 2, no 3. Su nulidad es $3 - 2 = 1$, con $\operatorname{Nul} =
+\operatorname{Gen}\{(1, -2, 1)\}$: la primera columna, menos dos veces la segunda, más la tercera,
+es $\mathbf{0}$. Las columnas son dependientes y no forman una base; su espacio columna y su espacio
+fila son planos, de dimensión 2, no todo $\mathbb{R}^3$. Fallan las seis condiciones nuevas, como
+fallaban las nueve de la L08.
+
+**Una matriz que las cumple todas.** Con $C = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 1 & 1 \\ 0 & 1 & 3
+\end{pmatrix}$:
+
+$$
+\begin{pmatrix} 2 & 1 & 0 \\ 1 & 1 & 1 \\ 0 & 1 & 3 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 2 & 1 & 0 \\ 0 & 1 & 3 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -1 & -2 \\ 0 & 1 & 3 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -1 & -2 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+Tres pivotes: $\operatorname{rango} C = 3$, nulidad 0, y $C$ cumple las quince condiciones; en
+particular es invertible.
+
+::: {.callout-warning}
+**Solo para matrices cuadradas.** Fuera del caso $n \times n$ las condiciones se separan. Una matriz
+de $6 \times 4$ con rango 4 tiene $\operatorname{Nul} A = \{\mathbf{0}\}$, pero
+$\operatorname{Col} A$ es un subespacio de dimensión 4 dentro de $\mathbb{R}^6$, no todo
+$\mathbb{R}^6$, y la matriz no es invertible: la inversa solo se define para matrices cuadradas
+(L08).
+:::
+
+## 4. Variables redundantes y multicolinealidad
+
+**La tabla de los pingüinos.** Volvamos a la tabla de la sección **Por qué importa**, con los 342
+pingüinos (151 Adelie, 68 Chinstrap y 123 Gentoo) y las ocho columnas
+
+$$
+X = [\mathbf{1}\ \ \text{Adelie}\ \ \text{Chinstrap}\ \ \text{Gentoo}\ \ \boldsymbol{\ell}\ \
+\mathbf{d}\ \ \mathbf{m}_{\text{g}}\ \ \mathbf{m}_{\text{kg}}],
+$$
+
+donde $\boldsymbol{\ell}$ es el largo del pico y $\mathbf{d}$ su profundidad. Es de $342 \times 8$. El
+laboratorio (paso 2) la reduce con entradas exactas: **rango 6 y nulidad 2**, y $6 + 2 = 8$.
+
+- **El rango, 6, es el número de columnas realmente distintas.** Es la dimensión de
+  $\operatorname{Col} X$, el conjunto de todas las predicciones $X\mathbf{w}$ (L09). Las ocho
+  columnas producen un subespacio de dimensión 6.
+- **La nulidad, 2, es el número de redundancias.** Cada vector de una base de
+  $\operatorname{Nul} X$ es una relación de dependencia entre las columnas (L11). La base que da el
+  laboratorio tiene dos vectores, $(-1, 1, 1, 1, 0, 0, 0, 0)$ y
+  $(0, 0, 0, 0, 0, 0, -\tfrac{1}{1000}, 1)$, y cada uno se lee como una frase:
+
+$$
+\begin{aligned}
+-\mathbf{1} + \text{Adelie} + \text{Chinstrap} + \text{Gentoo} &= \mathbf{0}, \\
+-\tfrac{1}{1000}\,\mathbf{m}_{\text{g}} + \mathbf{m}_{\text{kg}} &= \mathbf{0}.
+\end{aligned}
+$$
+
+La primera es la relación de la L10: cada pingüino es de exactamente una especie, así que las tres
+indicadoras suman $\mathbf{1}$. La segunda es la nueva: la masa en kilogramos es la masa en gramos
+entre 1000. El teorema aplicado a $X^T$ da además $\dim \operatorname{Nul} X^T = 342 - 6 = 336$:
+las relaciones entre las 342 filas.
+
+**Multicolinealidad.** Cuando una columna de una matriz de datos es combinación lineal de otras, se
+dice que la matriz tiene **multicolinealidad**, y esa columna es una **variable redundante**: no
+añade ninguna predicción que las demás no den. En estadística la palabra se usa también cuando una
+columna es *casi* combinación de otras; esta lección trata el caso exacto, y **Para leer después**
+señala el otro.
+
+**Cuántas columnas quitar.** Los pesos $\mathbf{w}$ quedan determinados si y solo si las columnas
+son independientes (L10), es decir, si la nulidad es 0. Quitar una columna que es combinación de
+las demás no cambia el espacio generado (L10): no se pierde ninguna predicción y el rango sigue
+igual. Con una columna menos y el mismo rango, el teorema dice que la nulidad baja en 1. Así que, para
+llegar a nulidad 0 sin perder predicciones, hay que quitar exactamente $\dim \operatorname{Nul} X =
+2$ columnas, y cada una tiene que ser combinación de las que quedan.
+
+**Cuáles.** Una de cada relación. Cuatro propuestas; las tres primeras salen en el paso 2 del
+laboratorio:
+
+| Quitar | Columnas | Rango | Nulidad | ¿Sirve? |
+|---|---|---|---|---|
+| Gentoo y $\mathbf{m}_{\text{kg}}$ | 6 | 6 | 0 | sí |
+| $\mathbf{1}$ y $\mathbf{m}_{\text{g}}$ | 6 | 6 | 0 | sí |
+| Adelie y Chinstrap | 6 | 5 | 1 | no |
+| $\mathbf{m}_{\text{g}}$ y $\mathbf{m}_{\text{kg}}$ | 6 | 5 | 1 | no |
+
+Las dos primeras quitan una columna de cada relación, y cada una es combinación de las que quedan:
+$\text{Gentoo} = \mathbf{1} - \text{Adelie} - \text{Chinstrap}$ y $\mathbf{m}_{\text{kg}} =
+\tfrac{1}{1000}\mathbf{m}_{\text{g}}$; o bien $\mathbf{1} = \text{Adelie} + \text{Chinstrap} +
+\text{Gentoo}$ y $\mathbf{m}_{\text{g}} = 1000\,\mathbf{m}_{\text{kg}}$. Las otras dos quitan dos
+columnas de la misma relación. Quitada Adelie, la relación de las especies ya no está, y Chinstrap
+no es combinación de las que quedan: el rango baja a 5, se pierde una dimensión de predicciones, y
+la otra redundancia sigue ahí (nulidad 1). Lo mismo pasa al quitar las dos masas: el modelo se
+queda sin la masa. La nulidad dice cuántas columnas quitar; las relaciones dicen cuáles.
+
+**Las correlaciones ven una sola.** La matriz de correlaciones de las siete columnas sin
+$\mathbf{1}$ (laboratorio, paso 2) tiene un solo $r = 1$ fuera de la diagonal: el de
+$\mathbf{m}_{\text{g}}$ con $\mathbf{m}_{\text{kg}}$, porque un cambio de unidades no cambia la
+correlación (L04). Las tres parejas de especies tienen $r = -0.443$, $-0.666$ y $-0.373$, y la
+correlación más grande en valor absoluto después de la de las masas es $-0.837$, la de Adelie con
+el largo del pico. Ninguna pareja de especies tiene $r = \pm 1$, y aun así hay una relación entre
+ellas: une cuatro columnas, y cada correlación mira solo dos. La matriz de correlaciones ve una
+redundancia; el rango ve las dos.
+
+**Con y sin la columna $\mathbf{1}$.** Una correlación $r = \pm 1$ dice que una columna centrada es
+múltiplo de la otra (L04), es decir, que una columna es un múltiplo de la otra más una constante:
+$\mathbf{x} = a\mathbf{y} + b\mathbf{1}$. Con $b = 0$, como con las dos masas, ya es una
+redundancia entre las dos columnas. Con $b \neq 0$, la redundancia necesita la columna
+$\mathbf{1}$, o columnas que la formen, como las tres indicadoras. Cinco días con la
+temperatura en grados Celsius, $\mathbf{c} = (25, 27, 28, 30, 26)$, y en Fahrenheit,
+$\mathbf{f} = \tfrac{9}{5}\mathbf{c} + 32 \cdot \mathbf{1} = (77, 80.6, 82.4, 86, 78.8)$, tienen
+$r = 1$. La matriz $[\mathbf{c}\ \mathbf{f}]$ tiene rango 2: sus columnas son independientes, porque
+$\mathbf{f}$ no es un múltiplo de $\mathbf{c}$. La matriz $[\mathbf{1}\ \mathbf{c}\ \mathbf{f}]$
+también tiene rango 2, pero con tres columnas: nulidad 1, con $\operatorname{Nul} =
+\operatorname{Gen}\{(-32, -\tfrac{9}{5}, 1)\}$, que es la fórmula de conversión,
+$\mathbf{f} = 32 \cdot \mathbf{1} + \tfrac{9}{5}\mathbf{c}$. La misma pareja de columnas es
+redundante en un modelo y no en el otro: la redundancia es de la tabla entera, no de una pareja.
+
+## Para leer después
+
+**Con SymPy.** `A.rank()` da el rango exacto, y `len(A.nullspace())` la nulidad. Con la tabla de los
+pingüinos (laboratorio, paso 2; `X` y `NOMBRES` se definen allí):
+
+```python
+r = X.rank()
+relaciones = X.nullspace()
+print("X:", X.shape, "  rango", r, "  nulidad", len(relaciones))
+for h in relaciones:
+    print("relacion:", {NOMBRES[j]: h[j] for j in range(8) if h[j] != 0})
+```
+
+~~~text
+X: (342, 8)   rango 6   nulidad 2
+relacion: {'1': -1, 'Adelie': 1, 'Chinstrap': 1, 'Gentoo': 1}
+relacion: {'masa_g': -1/1000, 'masa_kg': 1}
+~~~
+
+Para una matriz con una letra, `At.subs(t, 1)` sustituye $t$ por 1 y devuelve una matriz nueva; el
+paso 1 del laboratorio la usa para ver cómo cambia el rango con $t$.
+
+**El rango de un producto.** Si $A$ es de $m \times n$ y $B$ de $n \times p$,
+
+$$
+\operatorname{rango}(AB) \le \min(\operatorname{rango} A, \operatorname{rango} B).
+$$
+
+La idea son dos inclusiones. La columna $j$ de $AB$ es $A\mathbf{b}_j$ (L05), una combinación de las
+columnas de $A$, así que $\operatorname{Col}(AB) \subseteq \operatorname{Col} A$. Y si
+$B\mathbf{x} = \mathbf{0}$, entonces $AB\mathbf{x} = A\mathbf{0} = \mathbf{0}$, así que
+$\operatorname{Nul} B \subseteq \operatorname{Nul}(AB)$. Convertir cada inclusión en una
+desigualdad entre dimensiones (la segunda, con el teorema de rango y nulidad) es un ejercicio de la
+página de ejercicios. Con
+
+$$
+P_1 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}, \qquad
+P_2 = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 1 \end{pmatrix},
+$$
+
+de rango 2 cada una,
+
+$$
+P_1P_2 = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 1 \\ 1 & 3 & 1 \end{pmatrix},
+$$
+
+de rango 2: aquí se alcanza el mínimo. La desigualdad puede ser estricta: el paso 1 del
+laboratorio encuentra dos matrices de rango 1 cuyo producto tiene rango 0.
+
+**Matrices de rango uno.** Si $\mathbf{u}$ está en $\mathbb{R}^m$ y $\mathbf{v}$ en $\mathbb{R}^n$,
+el producto $\mathbf{u}\mathbf{v}^T$ (L05) es una matriz de $m \times n$ cuya columna $j$ es
+$v_j\mathbf{u}$: todas sus columnas son múltiplos de $\mathbf{u}$. La matriz $A_2$ de la L11 es una:
+
+$$
+A_2 = \begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix} = \begin{pmatrix} 1 \\ 3 \end{pmatrix}
+\begin{pmatrix} 1 & 2 \end{pmatrix},
+$$
+
+de rango 1. Al revés también vale: una matriz tiene rango uno exactamente cuando es
+$\mathbf{u}\mathbf{v}^T$ con $\mathbf{u} \neq \mathbf{0}$ y $\mathbf{v} \neq \mathbf{0}$. La
+demostración es un ejercicio de la página de ejercicios. Una **matriz de rango uno** se guarda con
+$m + n$ números en lugar de $m \cdot n$; la Unidad VII escribe una matriz de datos como suma de
+matrices de rango uno.
+
+**$\operatorname{Nul}(A^TA) = \operatorname{Nul} A$, y el rango de la matriz de covarianzas.**
+
+**Teorema.** Para $A$ de $m \times n$, $\operatorname{Nul}(A^TA) = \operatorname{Nul} A$, y por eso
+$\operatorname{rango}(A^TA) = \operatorname{rango} A$.
+
+*Demostración.* Si $A\mathbf{x} = \mathbf{0}$, entonces $A^TA\mathbf{x} = A^T\mathbf{0} =
+\mathbf{0}$. Al revés, si $A^TA\mathbf{x} = \mathbf{0}$, se multiplica por $\mathbf{x}^T$ a la
+izquierda: $0 = \mathbf{x}^TA^TA\mathbf{x} = (A\mathbf{x})^T(A\mathbf{x}) = \lVert A\mathbf{x}
+\rVert^2$, usando $(A\mathbf{x})^T = \mathbf{x}^TA^T$ (L05) y $\lVert \mathbf{v} \rVert^2 =
+\mathbf{v} \cdot \mathbf{v}$ (L02). Un vector de norma 0 es $\mathbf{0}$, así que $A\mathbf{x} =
+\mathbf{0}$. Los dos espacios nulos son iguales. $A^TA$ es de $n \times n$ y $A$ es de $m \times n$:
+las dos tienen $n$ columnas y la misma nulidad, así que, por el teorema de rango y nulidad, tienen el
+mismo rango. $\square$
+
+En particular, $A^TA$ es invertible si y solo si $\operatorname{rango} A = n$, es decir, si y solo si
+las columnas de $A$ son independientes. Con la tabla de los pingüinos, $\operatorname{rango}(X^TX)
+= 6 = \operatorname{rango} X$, y $X^TX$, de $8 \times 8$, no es invertible.
+
+La matriz de covarianzas de la L05 es $X_c^TX_c/(n - 1)$, con $X_c$ la tabla de columnas centradas.
+Dividir entre $n - 1$ no cambia el espacio nulo, así que su rango es el de $X_c$. Las siete columnas
+de la tabla sin $\mathbf{1}$, centradas, tienen dos relaciones: las tres indicadoras centradas suman
+el vector cero (sin centrar sumaban $\mathbf{1}$, y $\mathbf{1}$ centrado es $\mathbf{0}$), y la masa
+en kilogramos centrada es la masa en gramos centrada entre 1000. Su rango exacto es 5, y la matriz de
+covarianzas, de $7 \times 7$, tiene rango 5: no es invertible. Es la historia de la L08, con la aleta
+en centímetros, en una tabla más grande. En el laboratorio (paso 3), `np.linalg.inv` la "invierte"
+sin dar error: devuelve entradas del orden de $10^{15}$, y $C C^{-1}$ queda lejos de $I$. La
+comprobación $C C^{-1} \approx I$ de la L08 es la que delata el problema.
+
+**Otra demostración del teorema de rango y nulidad.** La de la sección 2 cuenta pivotes. Esta no los
+usa. Sea $\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$ una base de $\operatorname{Nul} A$, con
+$k = \dim \operatorname{Nul} A$. El proceso de **Para leer después** de la L10 (añadir, mientras no
+generen, un vector que no esté en su espacio generado) la completa hasta una base de $\mathbb{R}^n$,
+$\{\mathbf{u}_1, \ldots, \mathbf{u}_k, \mathbf{w}_1, \ldots, \mathbf{w}_s\}$, con $k + s = n$. Los
+vectores $A\mathbf{w}_1, \ldots, A\mathbf{w}_s$ son una base de $\operatorname{Col} A$:
+
+- **Generan.** Todo vector de $\operatorname{Col} A$ es $A\mathbf{x}$ con $\mathbf{x} =
+  c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k + d_1\mathbf{w}_1 + \cdots + d_s\mathbf{w}_s$, y como
+  $A\mathbf{u}_i = \mathbf{0}$, $A\mathbf{x} = d_1A\mathbf{w}_1 + \cdots + d_sA\mathbf{w}_s$.
+- **Son independientes.** Si $d_1A\mathbf{w}_1 + \cdots + d_sA\mathbf{w}_s = \mathbf{0}$, entonces
+  $A(d_1\mathbf{w}_1 + \cdots + d_s\mathbf{w}_s) = \mathbf{0}$: ese vector está en
+  $\operatorname{Nul} A$, y es $c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k$ para algunos $c_i$.
+  Pasando todo a un lado, queda una combinación de la base de $\mathbb{R}^n$ igual a $\mathbf{0}$,
+  así que todos los coeficientes, los $d_j$ entre ellos, son 0.
+
+Así, $\operatorname{rango} A = s = n - k = n - \dim \operatorname{Nul} A$. La Unidad IV repite este
+argumento para una transformación lineal.
+
+**Punto flotante: `np.linalg.matrix_rank` y el redondeo.** SymPy calcula el rango exacto. NumPy
+trabaja en punto flotante, donde un cero calculado puede salir como un número diminuto, y
+`np.linalg.matrix_rank` decide con una tolerancia qué cuenta como cero (la Unidad VII explica cuál).
+Con la tabla de los pingüinos coinciden: los dos dan 6 (laboratorio, paso 3).
+
+Una tabla real rara vez trae la masa en kilogramos exacta: la redondea. El paso 3 del laboratorio
+la redondea a 0.1 kg y cuenta de nuevo. La celda empieza así:
+
+```python
+masa = np.array(masa_g)
+masa_kg_red = np.round(masa / 1000, 1)
+print("primeras cinco masas (g): ", masa[:5].tolist())
+print("redondeadas a 0.1 kg (kg):", masa_kg_red[:5].tolist())
+```
+
+~~~text
+primeras cinco masas (g):  [3750, 3800, 3250, 3450, 3650]
+redondeadas a 0.1 kg (kg): [3.8, 3.8, 3.2, 3.4, 3.6]
+~~~
+
+`np.round` lleva cada mitad al número par más cercano: 3.75 kg queda en 3.8, pero 3.25 queda en
+3.2. La celda arma después la tabla con esa columna en lugar de la exacta:
+
+```python
+X_red = sp.Matrix.hstack(*[sp.Matrix(c) for c in columnas[:7]],
+                         sp.Matrix([sp.Rational(str(v)) for v in masa_kg_red]))
+print("rango exacto:", X_red.rank(), "  relaciones:", [list(h) for h in X_red.nullspace()])
+```
+
+~~~text
+rango exacto: 7   relaciones: [[-1, 1, 1, 1, 0, 0, 0, 0]]
+~~~
+
+y termina con NumPy, la correlación y la diferencia más grande:
+
+```python
+rango_np = np.linalg.matrix_rank(np.array(X_red.tolist(), dtype=float))
+r_red = round(np.corrcoef(masa, masa_kg_red)[0, 1], 4)
+dif_max = np.abs(1000 * masa_kg_red - masa).max()
+print("np.linalg.matrix_rank:", rango_np)
+print("r(masa_g, masa_kg redondeada):", r_red)
+print("diferencia mas grande, en g:", dif_max)
+```
+
+~~~text
+np.linalg.matrix_rank: 7
+r(masa_g, masa_kg redondeada): 0.9992
+diferencia mas grande, en g: 50.0
+~~~
+
+Con la masa redondeada, el rango exacto sube a 7 y NumPy también da 7: la única relación que queda
+es la de las especies. La redundancia exacta de la masa desapareció, pero la columna redondeada
+nunca se aleja más de 50 g de la masa, y su correlación con $\mathbf{m}_{\text{g}}$ es 0.9992. La
+columna es casi combinación de las demás, y el rango no lo ve: el rango solo distingue "es
+combinación" de "no es". Cuánto es "casi", y qué le hace a los pesos, es una pregunta de la
+Unidad V.
+
+## Errores comunes
+
+- **"$\operatorname{rango} A + \dim \operatorname{Nul} A = m$".** Es $n$, el número de columnas:
+  cada columna es pivote o libre. Con $A$ de $3 \times 4$, $2 + 2 = 4$, no 3.
+- **"$\dim \operatorname{Nul} A^T = n - r$".** Es $m - r$, el número de filas de ceros de $R$. Con
+  $A$, $3 - 2 = 1$; $n - r = 2$ es $\dim \operatorname{Nul} A$.
+- **Contar las filas no nulas de $A$ en lugar de las de una forma escalonada.** La matriz de
+  entradas $1, \ldots, 9$ no tiene ninguna fila de ceros, y su rango es 2.
+- **"Más columnas que filas, así que hay solución para todo $\mathbf{b}$".** Hace falta
+  $\operatorname{rango} A = m$. La matriz cero de $2 \times 3$ tiene más columnas que filas, y
+  $A\mathbf{x} = (1, 0)$ no tiene solución.
+- **Usar el teorema de la matriz invertible con una matriz que no es cuadrada.** Una matriz de
+  $6 \times 4$ con rango 4 tiene $\operatorname{Nul} A = \{\mathbf{0}\}$, y aun así hay
+  $\mathbf{b}$ sin solución.
+- **"Ninguna pareja tiene $r = \pm 1$, así que no hay redundancia".** Las tres indicadoras de
+  especie no tienen ninguna correlación $\pm 1$, y con $\mathbf{1}$ forman una relación.
+- **Quitar dos columnas de la misma relación.** Quitar Adelie y Chinstrap deja rango 5: se pierde
+  una dimensión de predicciones y la redundancia de la masa sigue ahí.
+
+## Pregunta frecuente
+
+**¿Por qué no basta con mirar las correlaciones?** Porque una correlación compara dos columnas, y
+una redundancia puede unir tres o más: la de las especies une cuatro, y ninguna de sus parejas
+tiene $r = \pm 1$. Y al revés, $r = \pm 1$ entre dos columnas puede no ser una redundancia de la
+tabla: con las temperaturas, $\mathbf{c}$ y $\mathbf{f}$ tienen $r = 1$ y son independientes cuando
+la tabla no tiene la columna $\mathbf{1}$. Las correlaciones sirven para
+sospechar; el rango cuenta las redundancias, y una base de $\operatorname{Nul} X$ dice cuáles son.
+
+## Ejercicios
+
+- La [página de ejercicios](l12_exercises_rango_nulidad.qmd) tiene el rango y la nulidad de una
+  matriz (un ejercicio guiado, con **Otros valores** para practicar con números nuevos), preguntas de
+  "¿es posible?" sin calcular, una matriz con un parámetro, demostraciones (una guiada; el rango de un
+  producto y las matrices de rango uno), propuestas para quitar columnas de la tabla de los
+  pingüinos, temperaturas con y sin la columna $\mathbf{1}$, y una transferencia a una tabla de
+  alimentos.
+- En el [laboratorio](l12_lab_rango_nulidad.md) calculas el rango y la nulidad con SymPy y
+  compruebas las dos sumas del teorema, cuentas las redundancias de la tabla de los pingüinos,
+  decides qué columnas quitar, comparas el rango con la matriz de correlaciones y ves qué pasa en
+  punto flotante y al redondear una columna.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $\operatorname{rango} A$ | el número de pivotes; ${\dim \operatorname{Col} A = \dim \operatorname{Fil} A}$ | `A.rank()` (SymPy) |
+| $\dim \operatorname{Nul} A$ | la nulidad: el número de variables libres | `len(A.nullspace())` (SymPy) |
+| ${\operatorname{rango} A + \dim \operatorname{Nul} A = n}$ | el teorema de rango y nulidad: cada columna es pivote o libre | |
+| ${\operatorname{rango} A + \dim \operatorname{Nul} A^T = m}$ | el mismo teorema, aplicado a $A^T$: filas no nulas y filas de ceros | `len(A.T.nullspace())` |
+| ${\operatorname{rango} A^T = \operatorname{rango} A}$ | porque ${\operatorname{Col} A^T = \operatorname{Fil} A}$ | |
+| ${\operatorname{rango} A \le \min(m, n)}$ | a lo más un pivote por fila y por columna | |
+| $r$, $r$, ${n - r}$, ${m - r}$ | las dimensiones de $\operatorname{Col} A$, $\operatorname{Fil} A$, $\operatorname{Nul} A$, $\operatorname{Nul} A^T$ | |
+| ${\operatorname{rango} A = m}$ | $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ | |
+| ${\operatorname{rango} A = n}$ | a lo más una solución: ${\operatorname{Nul} A = \{\mathbf{0}\}}$ | |
+| ${\operatorname{rango} A = n}$, $A$ de ${n \times n}$ | $A$ es invertible (teorema ampliado) | |
+| $\operatorname{rango} X$ | las columnas realmente distintas; la dimensión de las predicciones | `X.rank()` (SymPy) |
+| $\dim \operatorname{Nul} X$ | las redundancias: cuántas columnas quitar, cada una combinación de las que quedan | `X.nullspace()` (SymPy) |
+| $r = \pm 1$ | una columna es múltiplo de la otra más una constante; no ve las redundancias de tres o más columnas | `np.corrcoef(F, rowvar=False)` |
+| ${\operatorname{rango}(AB) \le \min(\operatorname{rango} A, \operatorname{rango} B)}$ | ${\operatorname{Col}(AB) \subseteq \operatorname{Col} A}$ y ${\operatorname{Nul} B \subseteq \operatorname{Nul}(AB)}$ | |
+| $\mathbf{u}\mathbf{v}^T$ | una matriz de rango uno: cada columna es múltiplo de $\mathbf{u}$ | |
+| ${\operatorname{rango}(A^TA) = \operatorname{rango} A}$ | porque ${\operatorname{Nul}(A^TA) = \operatorname{Nul} A}$ | |
+| rango en punto flotante | decide con una tolerancia | `np.linalg.matrix_rank(A)` |
+| $A(t)$ | sustituir un valor en una matriz con una letra | `At.subs(t, 1)` (SymPy) |
+
+## Ideas clave
+
+- El rango de $A$ es su número de pivotes: $\operatorname{rango} A = \dim \operatorname{Col} A = \dim \operatorname{Fil} A$. Para $A$ de $m \times n$, el teorema de rango y nulidad dice $\operatorname{rango} A + \dim \operatorname{Nul} A = n$, y aplicado a $A^T$, $\operatorname{rango} A + \dim \operatorname{Nul} A^T = m$.
+- Sin calcular: si $A$ es de $m \times n$, $\operatorname{rango} A \le \min(m, n)$; $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ si y solo si $\operatorname{rango} A = m$, y a lo más una si y solo si $\operatorname{rango} A = n$. Para $A$ de $n \times n$, $\operatorname{rango} A = n$ y $\operatorname{Nul} A = \{\mathbf{0}\}$ son dos condiciones más del teorema de la matriz invertible.
+- Cada vector de una base de $\operatorname{Nul} X$ es una redundancia entre las columnas de $X$, y la nulidad cuenta cuántas hay. Para que los pesos queden determinados sin perder ninguna predicción se quitan $\dim \operatorname{Nul} X$ columnas, cada una combinación de las que quedan; una columna que no es combinación de las demás no se puede quitar sin bajar el rango.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 4.6
+  (rango).
+- **Strang**, *Introduction to Linear Algebra*, sección 3.5 (las dimensiones de los cuatro
+  subespacios).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** SymPy, `Matrix.rank`, `Matrix.nullspace` y `Matrix.subs`; NumPy,
+  `numpy.linalg.matrix_rank`.

@@ -1,0 +1,1135 @@
+---
+title: "Rango, el teorema de rango y nulidad y las variables redundantes: ejercicios"
+unit: "III"
+lesson: 12
+type: exercises
+tags: [rango, nulidad, teorema de rango y nulidad, teorema de la matriz invertible, multicolinealidad, variables redundantes, demostraciones]
+difficulty: introductory
+---
+
+# Rango, el teorema de rango y nulidad y las variables redundantes: ejercicios
+
+> **Página de conceptos:** [Rango, el teorema de rango y nulidad y las variables redundantes](l12_concept_rango_nulidad.qmd). Léela primero.
+
+Para $A$ de $m \times n$ con $r = \operatorname{rango} A$, el número de pivotes:
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = r$, $\dim \operatorname{Nul} A = n - r$ y
+$\dim \operatorname{Nul} A^T = m - r$. El teorema de rango y nulidad dice
+$\operatorname{rango} A + \dim \operatorname{Nul} A = n$, y aplicado a $A^T$,
+$\operatorname{rango} A + \dim \operatorname{Nul} A^T = m$. Intenta cada ejercicio antes de abrir la
+solución. El ejercicio 1 tiene un recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el
+**paso a paso**; con **Otros valores** practicas el mismo ejercicio con otros números. El ejercicio 6
+es una demostración guiada: escoge la razón de cada paso.
+
+## Rango y nulidad
+
+#### Ejercicio 1 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sea $A = \begin{pmatrix} 1 & 2 & 3 & 1 & 2 \\ 2 & 5 & 7 & 1 & 5 \\ -1 & -1 & -2 & -2 & -1 \end{pmatrix}$. Redúcela con $F_2 \to F_2 - 2F_1$, $F_3 \to F_3 + F_1$, $F_3 \to F_3 - F_2$ y
+$F_1 \to F_1 - 2F_2$. Da su rango, su nulidad y la dimensión de cada uno de sus cuatro subespacios
+fundamentales, y comprueba el teorema de rango y nulidad para $A$ y para $A^T$.
+
+::: {.guiado}
+$\operatorname{rango} A$ y $\dim \operatorname{Nul} A$: [$2$]{.casilla} y [$3$]{.casilla}
+
+::: {.paso}
+$F_2 \to F_2 - 2F_1$: la fila 2 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$1$]{.casilla}, [$-1$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $F_3 \to F_3 + F_1$ y $F_3 \to F_3 - F_2$ la fila 3 queda en ceros. Después, $F_1 \to F_1 - 2F_2$: la fila 1 de $R$ queda
+$($[$1$]{.casilla}, [$0$]{.casilla}, [$1$]{.casilla}, [$3$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+El rango de $A$ es
+
+- 3, porque $A$ no tiene ninguna fila de ceros
+
+  Los pivotes se cuentan en una forma escalonada, no en $A$: la fila 3 de $A$ es combinación de las
+  otras dos y la reducción la vuelve cero.
+- [2, porque hay pivotes en las columnas 1 y 2]{.correcta}
+- 3, porque las columnas 3, 4 y 5 no tienen pivote
+
+  Las columnas sin pivote son las de las variables libres: cuentan la nulidad, no el rango.
+:::
+
+::: {.paso}
+$\dim \operatorname{Col} A =$ [$2$]{.casilla}, $\dim \operatorname{Fil} A =$ [$2$]{.casilla},
+$\dim \operatorname{Nul} A =$ [$3$]{.casilla} y $\dim \operatorname{Nul} A^T =$ [$1$]{.casilla}
+:::
+
+::: {.paso}
+$\operatorname{rango} A + \dim \operatorname{Nul} A = 2 + 3 = 5$ es
+
+- [$n$, el número de columnas de $A$]{.correcta}
+- $m$, el número de filas de $A$
+
+  $A$ tiene $m = 3$ filas. Cada columna es pivote o libre, así que esta suma cuenta columnas.
+:::
+
+::: {.paso}
+$\operatorname{rango} A + \dim \operatorname{Nul} A^T = 2 + 1 = 3$ es
+
+- $n$, el número de columnas de $A$
+
+  $A$ tiene $n = 5$ columnas. $A^T$ tiene $m$ columnas: el teorema aplicado a $A^T$ da $m$.
+- [$m$, el número de filas de $A$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{rango} A = 2$ y $\dim \operatorname{Nul} A = 3$;
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = 2$ y $\dim \operatorname{Nul} A^T = 1$.
+Las dos sumas: $2 + 3 = 5 = n$ y $2 + 1 = 3 = m$.
+
+$$
+\begin{pmatrix} 1 & 2 & 3 & 1 & 2 \\ 2 & 5 & 7 & 1 & 5 \\ -1 & -1 & -2 & -2 & -1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 & 3 & 1 & 2 \\ 0 & 1 & 1 & -1 & 1 \\ 0 & 1 & 1 & -1 & 1 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 2 & 3 & 1 & 2 \\ 0 & 1 & 1 & -1 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & 1 & 3 & 0 \\ 0 & 1 & 1 & -1 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(2, 5, 7, 1, 5) - 2(1, 2, 3, 1, 2) &= (0, 1, 1, -1, 1) \\
+(-1, -1, -2, -2, -1) + (1, 2, 3, 1, 2) &= (0, 1, 1, -1, 1) \\
+(0, 1, 1, -1, 1) - (0, 1, 1, -1, 1) &= (0, 0, 0, 0, 0) \\
+(1, 2, 3, 1, 2) - 2(0, 1, 1, -1, 1) &= (1, 0, 1, 3, 0)
+\end{aligned}
+$$
+
+$R$ tiene pivotes en las columnas 1 y 2, así que $\operatorname{rango} A = 2$, y
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = 2$. Las columnas 3, 4 y 5 son de las
+variables libres $x_3$, $x_4$ y $x_5$. Con $m = 3$ filas y $n = 5$ columnas:
+
+$$
+\begin{aligned}
+5 - 2 &= 3 && \text{nulidad: } n - r \\
+3 - 2 &= 1 && \dim \operatorname{Nul} A^T = m - r \\
+2 + 3 &= 5 && \text{rango más nulidad: } n \\
+2 + 1 &= 3 && \text{rango más } \dim \operatorname{Nul} A^T\text{: } m
+\end{aligned}
+$$
+
+$R$ tiene dos filas no nulas y una de ceros: las dos sumas se leen en la misma reducción, una por
+columnas y otra por filas.
+:::
+::::
+
+:::: {.variante}
+Sea $A = \begin{pmatrix} 1 & -1 & 2 & 0 & 1 \\ 3 & -2 & 8 & 1 & 2 \\ 1 & -3 & -2 & -2 & 3 \end{pmatrix}$. Redúcela con $F_2 \to F_2 - 3F_1$, $F_3 \to F_3 - F_1$, $F_3 \to F_3 + 2F_2$ y
+$F_1 \to F_1 + F_2$. Da su rango, su nulidad y la dimensión de cada uno de sus cuatro subespacios
+fundamentales, y comprueba el teorema de rango y nulidad para $A$ y para $A^T$.
+
+::: {.guiado}
+$\operatorname{rango} A$ y $\dim \operatorname{Nul} A$: [$2$]{.casilla} y [$3$]{.casilla}
+
+::: {.paso}
+$F_2 \to F_2 - 3F_1$: la fila 2 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$2$]{.casilla}, [$1$]{.casilla}, [$-1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $F_3 \to F_3 - F_1$ y $F_3 \to F_3 + 2F_2$ la fila 3 queda en ceros. Después, $F_1 \to F_1 + F_2$: la fila 1 de $R$ queda
+$($[$1$]{.casilla}, [$0$]{.casilla}, [$4$]{.casilla}, [$1$]{.casilla}, [$0$]{.casilla}$)$
+:::
+
+::: {.paso}
+El rango de $A$ es
+
+- 3, porque $A$ no tiene ninguna fila de ceros
+
+  Los pivotes se cuentan en una forma escalonada, no en $A$: la fila 3 de $A$ es combinación de las
+  otras dos y la reducción la vuelve cero.
+- [2, porque hay pivotes en las columnas 1 y 2]{.correcta}
+- 3, porque las columnas 3, 4 y 5 no tienen pivote
+
+  Las columnas sin pivote son las de las variables libres: cuentan la nulidad, no el rango.
+:::
+
+::: {.paso}
+$\dim \operatorname{Col} A =$ [$2$]{.casilla}, $\dim \operatorname{Fil} A =$ [$2$]{.casilla},
+$\dim \operatorname{Nul} A =$ [$3$]{.casilla} y $\dim \operatorname{Nul} A^T =$ [$1$]{.casilla}
+:::
+
+::: {.paso}
+$\operatorname{rango} A + \dim \operatorname{Nul} A = 2 + 3 = 5$ es
+
+- [$n$, el número de columnas de $A$]{.correcta}
+- $m$, el número de filas de $A$
+
+  $A$ tiene $m = 3$ filas. Cada columna es pivote o libre, así que esta suma cuenta columnas.
+:::
+
+::: {.paso}
+$\operatorname{rango} A + \dim \operatorname{Nul} A^T = 2 + 1 = 3$ es
+
+- $n$, el número de columnas de $A$
+
+  $A$ tiene $n = 5$ columnas. $A^T$ tiene $m$ columnas: el teorema aplicado a $A^T$ da $m$.
+- [$m$, el número de filas de $A$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{rango} A = 2$ y $\dim \operatorname{Nul} A = 3$;
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = 2$ y $\dim \operatorname{Nul} A^T = 1$.
+Las dos sumas: $2 + 3 = 5 = n$ y $2 + 1 = 3 = m$.
+
+$$
+\begin{pmatrix} 1 & -1 & 2 & 0 & 1 \\ 3 & -2 & 8 & 1 & 2 \\ 1 & -3 & -2 & -2 & 3 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & -1 & 2 & 0 & 1 \\ 0 & 1 & 2 & 1 & -1 \\ 0 & -2 & -4 & -2 & 2 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 + 2F_2}
+\begin{pmatrix} 1 & -1 & 2 & 0 & 1 \\ 0 & 1 & 2 & 1 & -1 \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 + F_2}
+\begin{pmatrix} 1 & 0 & 4 & 1 & 0 \\ 0 & 1 & 2 & 1 & -1 \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(3, -2, 8, 1, 2) - 3(1, -1, 2, 0, 1) &= (0, 1, 2, 1, -1) \\
+(1, -3, -2, -2, 3) - (1, -1, 2, 0, 1) &= (0, -2, -4, -2, 2) \\
+(0, -2, -4, -2, 2) + 2(0, 1, 2, 1, -1) &= (0, 0, 0, 0, 0) \\
+(1, -1, 2, 0, 1) + (0, 1, 2, 1, -1) &= (1, 0, 4, 1, 0)
+\end{aligned}
+$$
+
+$R$ tiene pivotes en las columnas 1 y 2, así que $\operatorname{rango} A = 2$, y
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = 2$. Las columnas 3, 4 y 5 son de las
+variables libres $x_3$, $x_4$ y $x_5$. Con $m = 3$ filas y $n = 5$ columnas:
+
+$$
+\begin{aligned}
+5 - 2 &= 3 && \text{nulidad: } n - r \\
+3 - 2 &= 1 && \dim \operatorname{Nul} A^T = m - r \\
+2 + 3 &= 5 && \text{rango más nulidad: } n \\
+2 + 1 &= 3 && \text{rango más } \dim \operatorname{Nul} A^T\text{: } m
+\end{aligned}
+$$
+
+$R$ tiene dos filas no nulas y una de ceros: las dos sumas se leen en la misma reducción, una por
+columnas y otra por filas.
+:::
+::::
+
+:::: {.variante}
+Sea $A = \begin{pmatrix} 1 & 1 & -2 & 3 & 3 \\ -2 & -1 & 3 & -4 & -5 \\ 2 & 3 & -5 & 8 & 7 \end{pmatrix}$. Redúcela con $F_2 \to F_2 + 2F_1$, $F_3 \to F_3 - 2F_1$, $F_3 \to F_3 - F_2$ y
+$F_1 \to F_1 - F_2$. Da su rango, su nulidad y la dimensión de cada uno de sus cuatro subespacios
+fundamentales, y comprueba el teorema de rango y nulidad para $A$ y para $A^T$.
+
+::: {.guiado}
+$\operatorname{rango} A$ y $\dim \operatorname{Nul} A$: [$2$]{.casilla} y [$3$]{.casilla}
+
+::: {.paso}
+$F_2 \to F_2 + 2F_1$: la fila 2 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$-1$]{.casilla}, [$2$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $F_3 \to F_3 - 2F_1$ y $F_3 \to F_3 - F_2$ la fila 3 queda en ceros. Después, $F_1 \to F_1 - F_2$: la fila 1 de $R$ queda
+$($[$1$]{.casilla}, [$0$]{.casilla}, [$-1$]{.casilla}, [$1$]{.casilla}, [$2$]{.casilla}$)$
+:::
+
+::: {.paso}
+El rango de $A$ es
+
+- 3, porque $A$ no tiene ninguna fila de ceros
+
+  Los pivotes se cuentan en una forma escalonada, no en $A$: la fila 3 de $A$ es combinación de las
+  otras dos y la reducción la vuelve cero.
+- [2, porque hay pivotes en las columnas 1 y 2]{.correcta}
+- 3, porque las columnas 3, 4 y 5 no tienen pivote
+
+  Las columnas sin pivote son las de las variables libres: cuentan la nulidad, no el rango.
+:::
+
+::: {.paso}
+$\dim \operatorname{Col} A =$ [$2$]{.casilla}, $\dim \operatorname{Fil} A =$ [$2$]{.casilla},
+$\dim \operatorname{Nul} A =$ [$3$]{.casilla} y $\dim \operatorname{Nul} A^T =$ [$1$]{.casilla}
+:::
+
+::: {.paso}
+$\operatorname{rango} A + \dim \operatorname{Nul} A = 2 + 3 = 5$ es
+
+- [$n$, el número de columnas de $A$]{.correcta}
+- $m$, el número de filas de $A$
+
+  $A$ tiene $m = 3$ filas. Cada columna es pivote o libre, así que esta suma cuenta columnas.
+:::
+
+::: {.paso}
+$\operatorname{rango} A + \dim \operatorname{Nul} A^T = 2 + 1 = 3$ es
+
+- $n$, el número de columnas de $A$
+
+  $A$ tiene $n = 5$ columnas. $A^T$ tiene $m$ columnas: el teorema aplicado a $A^T$ da $m$.
+- [$m$, el número de filas de $A$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{rango} A = 2$ y $\dim \operatorname{Nul} A = 3$;
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = 2$ y $\dim \operatorname{Nul} A^T = 1$.
+Las dos sumas: $2 + 3 = 5 = n$ y $2 + 1 = 3 = m$.
+
+$$
+\begin{pmatrix} 1 & 1 & -2 & 3 & 3 \\ -2 & -1 & 3 & -4 & -5 \\ 2 & 3 & -5 & 8 & 7 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - 2F_1]{F_2 \to F_2 + 2F_1}
+\begin{pmatrix} 1 & 1 & -2 & 3 & 3 \\ 0 & 1 & -1 & 2 & 1 \\ 0 & 1 & -1 & 2 & 1 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 1 & -2 & 3 & 3 \\ 0 & 1 & -1 & 2 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & -1 & 1 & 2 \\ 0 & 1 & -1 & 2 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(-2, -1, 3, -4, -5) + 2(1, 1, -2, 3, 3) &= (0, 1, -1, 2, 1) \\
+(2, 3, -5, 8, 7) - 2(1, 1, -2, 3, 3) &= (0, 1, -1, 2, 1) \\
+(0, 1, -1, 2, 1) - (0, 1, -1, 2, 1) &= (0, 0, 0, 0, 0) \\
+(1, 1, -2, 3, 3) - (0, 1, -1, 2, 1) &= (1, 0, -1, 1, 2)
+\end{aligned}
+$$
+
+$R$ tiene pivotes en las columnas 1 y 2, así que $\operatorname{rango} A = 2$, y
+$\dim \operatorname{Col} A = \dim \operatorname{Fil} A = 2$. Las columnas 3, 4 y 5 son de las
+variables libres $x_3$, $x_4$ y $x_5$. Con $m = 3$ filas y $n = 5$ columnas:
+
+$$
+\begin{aligned}
+5 - 2 &= 3 && \text{nulidad: } n - r \\
+3 - 2 &= 1 && \dim \operatorname{Nul} A^T = m - r \\
+2 + 3 &= 5 && \text{rango más nulidad: } n \\
+2 + 1 &= 3 && \text{rango más } \dim \operatorname{Nul} A^T\text{: } m
+\end{aligned}
+$$
+
+$R$ tiene dos filas no nulas y una de ceros: las dos sumas se leen en la misma reducción, una por
+columnas y otra por filas.
+:::
+::::
+:::::
+
+#### Ejercicio 2 (Básico)
+
+Cada matriz tiene la forma escalonada que se da. Sin más cálculos, da su rango y la dimensión de sus
+cuatro subespacios fundamentales.
+
+**(a)** $A$ de $4 \times 6$, con forma escalonada
+$\begin{pmatrix} 2 & 1 & 0 & -1 & 3 & 1 \\ 0 & 0 & 3 & 1 & 0 & 2 \\ 0 & 0 & 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{pmatrix}$.
+
+**(b)** $B$ de $5 \times 3$, con forma escalonada
+$\begin{pmatrix} 1 & 4 & -2 \\ 0 & 2 & 1 \\ 0 & 0 & 5 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$.
+
+**(c)** $C$ de $3 \times 3$, con forma escalonada
+$\begin{pmatrix} 3 & -1 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$.
+
+**(d)** $A^T$. **(e)** $B^T$. **(f)** $C^T$.
+
+::: {.solucion}
+**Respuesta:** las cuatro últimas columnas dan la dimensión de cada subespacio de la matriz $M$ de la fila.
+
+| Matriz $M$ | Forma | Rango | $\operatorname{Col} M$ | $\operatorname{Fil} M$ | $\operatorname{Nul} M$ | $\operatorname{Nul} M^T$ |
+|---|---|---|---|---|---|---|
+| (a) $A$ | $4 \times 6$ | 3 | 3 | 3 | 3 | 1 |
+| (b) $B$ | $5 \times 3$ | 3 | 3 | 3 | 0 | 2 |
+| (c) $C$ | $3 \times 3$ | 1 | 1 | 1 | 2 | 2 |
+| (d) $A^T$ | $6 \times 4$ | 3 | 3 | 3 | 1 | 3 |
+| (e) $B^T$ | $3 \times 5$ | 3 | 3 | 3 | 2 | 0 |
+| (f) $C^T$ | $3 \times 3$ | 1 | 1 | 1 | 2 | 2 |
+
+**(a)** Los pivotes son el 2 de la fila 1 (columna 1), el 3 de la fila 2 (columna 3) y el 1 de la
+fila 3 (columna 5): $\operatorname{rango} A = 3$. Con $m = 4$ y $n = 6$:
+
+$$
+\begin{aligned}
+6 - 3 &= 3 && \dim \operatorname{Nul} A = n - r \\
+4 - 3 &= 1 && \dim \operatorname{Nul} A^T = m - r
+\end{aligned}
+$$
+
+**(b)** Tres pivotes, uno en cada columna: $\operatorname{rango} B = 3$, $\dim \operatorname{Nul} B =
+3 - 3 = 0$ y $\dim \operatorname{Nul} B^T = 5 - 3 = 2$.
+
+**(c)** Un solo pivote: $\operatorname{rango} C = 1$, $\dim \operatorname{Nul} C = 3 - 1 = 2$ y
+$\dim \operatorname{Nul} C^T = 3 - 1 = 2$.
+
+**(d)-(f)** No hace falta reducir las transpuestas: $\operatorname{rango} A^T = \operatorname{rango} A$.
+$A^T$ es de $6 \times 4$, así que tiene $n = 4$ columnas y $m = 6$ filas:
+$\dim \operatorname{Nul} A^T = 4 - 3 = 1$, y el espacio nulo de su transpuesta, que es
+$\operatorname{Nul} A$, tiene dimensión $6 - 3 = 3$. Los números de (d) son los de (a) con las dos
+últimas columnas intercambiadas, y lo mismo pasa con (e) y (b), y con (f) y (c).
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+¿Es posible? Para cada afirmación, decide si existe una matriz así. Si existe, da el rango y la
+nulidad que tendría y un ejemplo; si no, di qué cuenta lo impide.
+
+**(a)** $A$ de $4 \times 6$ tal que $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$
+de $\mathbb{R}^4$.
+
+**(b)** $A$ de $6 \times 4$ tal que $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$
+de $\mathbb{R}^6$.
+
+**(c)** $A$ de $3 \times 5$ con $\operatorname{Nul} A = \{\mathbf{0}\}$.
+
+**(d)** $A$ de $5 \times 3$ con $\operatorname{Nul} A = \{\mathbf{0}\}$ y
+$\dim \operatorname{Nul} A^T = 2$.
+
+**(e)** $A$ de $4 \times 7$ con $\dim \operatorname{Nul} A = 2$.
+
+**(f)** $A$ de $2 \times 4$ con $\dim \operatorname{Nul} A = 2$ y $\operatorname{Nul} A^T =
+\{\mathbf{0}\}$.
+
+::: {.solucion}
+**Respuesta:** (a) sí; (b) no; (c) no; (d) sí; (e) no; (f) sí.
+
+**(a)** Hace falta $\operatorname{rango} A = m = 4$, y $4 \le \min(4, 6)$. La nulidad sería
+$6 - 4 = 2$: cada sistema tendría infinitas soluciones. Ejemplo: $[I_4\ \ 0]$, la identidad de
+$4 \times 4$ seguida de dos columnas de ceros.
+
+**(b)** Haría falta $\operatorname{rango} A = 6$, pero $\operatorname{rango} A \le \min(6, 4) = 4$.
+Siempre hay $\mathbf{b}$ de $\mathbb{R}^6$ sin solución.
+
+**(c)** Haría falta nulidad 0, es decir, rango 5, pero el rango de una matriz de $3 \times 5$ es a lo
+más 3. La nulidad es al menos $5 - 3 = 2$.
+
+**(d)** Nulidad 0 es rango 3, y entonces $\dim \operatorname{Nul} A^T = 5 - 3 = 2$: las dos
+condiciones son la misma. Ejemplo: $I_3$ con dos filas de ceros debajo.
+
+**(e)** Nulidad 2 es rango $7 - 2 = 5$, y una matriz con 4 filas tiene a lo más 4 pivotes. La
+nulidad de una matriz de $4 \times 7$ es al menos 3.
+
+**(f)** $\operatorname{Nul} A^T = \{\mathbf{0}\}$ pide rango $m = 2$, y entonces la nulidad es
+$4 - 2 = 2$. Ejemplo: $[I_2\ \ 0]$.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Sea $A(t) = \begin{pmatrix} 1 & 1 & t \\ 1 & t & 1 \\ t & 1 & 1 \end{pmatrix}$, con $t$ un número
+real.
+
+**(a)** Reduce $A(t)$ con $F_2 \to F_2 - F_1$, $F_3 \to F_3 - tF_1$ y $F_3 \to F_3 + F_2$, y di para
+qué valores de $t$ el rango es 3, 2 o 1.
+
+**(b)** Para cada caso, da una base de $\operatorname{Nul} A(t)$ y comprueba el teorema de rango y
+nulidad.
+
+**(c)** ¿Para qué valores de $t$ tiene $A(t)\mathbf{x} = \mathbf{b}$ solución para todo $\mathbf{b}$
+de $\mathbb{R}^3$?
+
+::: {.solucion}
+**Respuesta:** (a) rango 3 si $t \neq 1$ y $t \neq -2$; rango 2 si $t = -2$; rango 1 si $t = 1$; (b)
+$\operatorname{Nul} A(t) = \{\mathbf{0}\}$ si $t \neq 1, -2$; $\{(1, 1, 1)\}$ es una base si
+$t = -2$; $\{(-1, 1, 0), (-1, 0, 1)\}$ si $t = 1$; (c) para $t \neq 1$ y $t \neq -2$.
+
+**(a)**
+
+$$
+\begin{pmatrix} 1 & 1 & t \\ 1 & t & 1 \\ t & 1 & 1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - tF_1]{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & t \\ 0 & t - 1 & 1 - t \\ 0 & 1 - t & 1 - t^2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_2}
+\begin{pmatrix} 1 & 1 & t \\ 0 & t - 1 & 1 - t \\ 0 & 0 & 2 - t - t^2 \end{pmatrix}
+$$
+
+La última entrada se factoriza:
+
+$$
+\begin{aligned}
+2 - t - t^2 &= (1 - t)(2 + t)
+\end{aligned}
+$$
+
+Si $t \neq 1$ y $t \neq -2$, las entradas $t - 1$ y $(1 - t)(2 + t)$ no son cero: hay tres pivotes y
+el rango es 3. Si $t = -2$, la forma escalonada es
+$\begin{pmatrix} 1 & 1 & -2 \\ 0 & -3 & 3 \\ 0 & 0 & 0 \end{pmatrix}$: dos pivotes, rango 2. Si
+$t = 1$, las filas 2 y 3 quedan en ceros: un pivote, rango 1.
+
+**(b)** Con rango 3, la nulidad es $3 - 3 = 0$. Con $t = -2$, la nulidad es $3 - 2 = 1$: la fila 2
+dice $x_2 = x_3$, y la fila 1, $x_1 = -x_2 + 2x_3 = x_3$; con $x_3 = 1$ sale $(1, 1, 1)$. Con
+$t = 1$, la nulidad es $3 - 1 = 2$: la única ecuación es $x_1 + x_2 + x_3 = 0$, con $x_2$ y $x_3$
+libres, y la base es $\{(-1, 1, 0), (-1, 0, 1)\}$. Los productos lo comprueban:
+
+$$
+\begin{aligned}
+(1 + 1 - 2, 1 - 2 + 1, -2 + 1 + 1) &= (0, 0, 0) \\
+(-1 + 1 + 0, -1 + 1 + 0, -1 + 1 + 0) &= (0, 0, 0)
+\end{aligned}
+$$
+
+El primero es $A(-2)(1, 1, 1)$; el segundo, $A(1)(-1, 1, 0)$. En los tres casos, rango más nulidad
+da $3 + 0 = 2 + 1 = 1 + 2 = 3$.
+
+**(c)** Hace falta $\operatorname{rango} A(t) = m = 3$: para $t \neq 1$ y $t \neq -2$.
+:::
+
+#### Ejercicio 5 (Avanzado)
+
+Una matriz $A$ con $\operatorname{Col} A = \operatorname{Nul} A$.
+
+**(a)** Encuentra una de $2 \times 2$.
+
+**(b)** Encuentra una de $4 \times 4$.
+
+**(c)** Demuestra que no hay ninguna de $3 \times 3$, y que no hay ninguna de $m \times n$ con
+$m \neq n$.
+
+::: {.solucion title="Pista"}
+$\operatorname{Col} A \subseteq \operatorname{Nul} A$ dice que cada columna de $A$ cumple
+$A\mathbf{a}_j = \mathbf{0}$, es decir, $AA = 0$. Para la igualdad hacen falta además las mismas
+dimensiones: $r = n - r$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, con
+$\operatorname{Col} = \operatorname{Nul} = \operatorname{Gen}\{(1, 0)\}$. (b)
+$\begin{pmatrix} 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{pmatrix}$, con
+$\operatorname{Col} = \operatorname{Nul} = \operatorname{Gen}\{\mathbf{e}_1, \mathbf{e}_2\}$. (c) En
+$3 \times 3$ haría falta $r = 3 - r$; con $m \neq n$ los dos espacios viven en lugares distintos.
+
+**(a)** Las columnas de $N_2 = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ son $(0, 0)$ y $(1, 0)$:
+$\operatorname{Col} N_2 = \operatorname{Gen}\{(1, 0)\}$. $N_2\mathbf{x} = (x_2, 0)$, que es cero si y
+solo si $x_2 = 0$: $\operatorname{Nul} N_2 = \operatorname{Gen}\{(1, 0)\}$.
+
+**(b)** Con $N_4$, las columnas no nulas son $\mathbf{e}_1$ y $\mathbf{e}_2$, y
+$N_4\mathbf{x} = (x_3, x_4, 0, 0)$, que es cero si y solo si $x_3 = x_4 = 0$. Los dos espacios son
+$\operatorname{Gen}\{\mathbf{e}_1, \mathbf{e}_2\}$, de dimensión 2.
+
+**(c)** Si $\operatorname{Col} A = \operatorname{Nul} A$, tienen la misma dimensión: $r = n - r$ por
+el teorema de rango y nulidad, así que $n = 2r$ es par. Con $n = 3$ no hay ningún $r$ entero que lo
+cumpla. Si $A$ es de $m \times n$ con $m \neq n$, $\operatorname{Col} A$ es un subconjunto de
+$\mathbb{R}^m$ y $\operatorname{Nul} A$ uno de $\mathbb{R}^n$: no pueden ser el mismo conjunto, ni
+siquiera cuando los dos son el vector cero, porque el cero de $\mathbb{R}^m$ no es el de
+$\mathbb{R}^n$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 6 (Básico)
+
+Demuestra el teorema de rango y nulidad: si $A$ es de $m \times n$, entonces
+$\operatorname{rango} A + \dim \operatorname{Nul} A = n$. En el recuadro, escoge la razón de cada
+paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Las $n$ columnas de $A$ se reparten en dos grupos que no se tocan, porque
+
+- cada fila de $R$ es una fila pivote o una fila libre, y ninguna es las dos cosas a la vez
+
+  Las variables libres corresponden a columnas, no a filas. Las filas de $R$ se reparten en no
+  nulas y de ceros, y esa cuenta da $m$, no $n$.
+- basta comprobarlo con la matriz $A$ de la página de conceptos, donde $2 + 2 = 4$
+
+  Un ejemplo muestra un caso, no todos: el teorema habla de cualquier matriz.
+- [cada columna de $A$ es pivote o de una variable libre, y no ambas]{.correcta}
+:::
+
+::: {.paso}
+El número de columnas pivote es $\operatorname{rango} A$, porque
+
+- [una base de $\operatorname{Col} A$ tiene una columna por cada pivote (L11)]{.correcta}
+- el rango es el número de filas de $A$ que no son cero, y cada una de ellas aporta una columna pivote
+
+  Las filas no nulas se cuentan en una forma escalonada, no en $A$: la matriz de entradas
+  $1, \ldots, 9$ no tiene ninguna fila de ceros, y su rango es 2.
+- $\operatorname{Col} A$ vive en $\mathbb{R}^m$
+
+  Es cierto, pero dice dónde está $\operatorname{Col} A$, no cuántas columnas pivote hay.
+:::
+
+::: {.paso}
+El número de variables libres es $\dim \operatorname{Nul} A$, porque
+
+- la nulidad es el número de filas de ceros que quedan en la forma escalonada reducida $R$
+
+  Las filas de ceros cuentan $m - \operatorname{rango} A = \dim \operatorname{Nul} A^T$. Con la matriz
+  $A$ de la página de conceptos hay una fila de ceros y la nulidad es 2.
+- [una base de $\operatorname{Nul} A$ tiene un vector por cada variable libre (L11)]{.correcta}
+- $\operatorname{Nul} A$ es un subespacio de $\mathbb{R}^n$
+
+  Es cierto, pero solo dice que la nulidad es a lo más $n$.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** cada una de las $n$ columnas es pivote o libre; hay $\operatorname{rango} A$ columnas
+pivote y $\dim \operatorname{Nul} A$ variables libres, así que las dos cuentas suman $n$.
+
+Sea $R$ la forma escalonada reducida de $A$. Cada columna de $R$ tiene un pivote o no lo tiene; las
+columnas sin pivote son las de las variables libres de $A\mathbf{x} = \mathbf{0}$. Así, cada una de
+las $n$ columnas de $A$ está en exactamente uno de dos grupos: las columnas pivote y las de las
+variables libres.
+
+La L11 dio una base de $\operatorname{Col} A$ formada por las columnas pivote de $A$, una por cada
+pivote: el primer grupo tiene $\dim \operatorname{Col} A = \operatorname{rango} A$ columnas. También
+dio una base de $\operatorname{Nul} A$ con un vector por cada variable libre (cada uno tiene un 1 en
+la posición de su variable y 0 en la de las otras libres, así que son independientes): el segundo
+grupo tiene $\dim \operatorname{Nul} A$ columnas. Los dos grupos juntos son las $n$ columnas:
+$\operatorname{rango} A + \dim \operatorname{Nul} A = n$. $\square$
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+Sea $A$ de $m \times n$.
+
+**(a)** Demuestra que $\operatorname{rango} A^T = \operatorname{rango} A$, y deduce que
+$\dim \operatorname{Nul} A^T - \dim \operatorname{Nul} A = m - n$.
+
+**(b)** Demuestra que $\operatorname{rango} A \le \min(m, n)$, y deduce que si $m > n$ hay vectores
+$\mathbf{b}$ de $\mathbb{R}^m$ para los que $A\mathbf{x} = \mathbf{b}$ no tiene solución.
+
+**(c)** La L07 demostró que un sistema homogéneo con más incógnitas que ecuaciones tiene soluciones no
+triviales. Demuéstralo otra vez, ahora contando con el teorema de rango y nulidad.
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Col} A^T = \operatorname{Fil} A$, y las dos sumas del teorema se
+restan; (b) cada pivote ocupa su propia fila y su propia columna; (c) la nulidad es al menos
+$n - m > 0$.
+
+**(a)** Las columnas de $A^T$ son las filas de $A$, así que $\operatorname{Col} A^T =
+\operatorname{Fil} A$, y $\operatorname{rango} A^T = \dim \operatorname{Col} A^T = \dim
+\operatorname{Fil} A = \operatorname{rango} A$ (L11). Con $r = \operatorname{rango} A$, el teorema
+da $\dim \operatorname{Nul} A = n - r$ y, aplicado a $A^T$, $\dim \operatorname{Nul} A^T = m - r$.
+La resta: $(m - r) - (n - r) = m - n$. Así que $\dim \operatorname{Nul} A^T - \dim
+\operatorname{Nul} A = m - n$.
+
+Con la matriz $A$ de la página de conceptos ($3 \times 4$), $1 - 2 = -1 = 3 - 4$.
+
+**(b)** En una forma escalonada, cada pivote es la primera entrada no cero de su fila, y debajo de un
+pivote hay ceros: dos pivotes nunca comparten fila ni columna. Con $m$ filas hay a lo más $m$
+pivotes, y con $n$ columnas a lo más $n$. Si $m > n$, entonces $\operatorname{rango} A \le n < m$, y
+$A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ solo si $\operatorname{rango} A = m$
+(L07). Como no es así, algún $\mathbf{b}$ no tiene solución.
+
+**(c)** Un sistema homogéneo con $m$ ecuaciones y $n$ incógnitas es $A\mathbf{x} = \mathbf{0}$ con
+$A$ de $m \times n$. Si $n > m$, por (b) $\operatorname{rango} A \le m$, y por el teorema
+$\dim \operatorname{Nul} A = n - \operatorname{rango} A \ge n - m > 0$. Un subespacio de dimensión
+positiva tiene vectores distintos de $\mathbf{0}$: hay soluciones no triviales. $\square$
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+**(a)** Sea $A$ de $n \times n$. Demuestra, usando solo el teorema de rango y nulidad y los
+resultados de la L10 sobre la dimensión, que $\operatorname{Nul} A = \{\mathbf{0}\}$ si y solo si
+$\operatorname{Col} A = \mathbb{R}^n$.
+
+**(b)** Con la matriz de entradas $1, \ldots, 9$ de la L08,
+$\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}$, cuyo rango es 2: da un vector
+no nulo de su espacio nulo y un $\mathbf{b}$ que no esté en su espacio columna. ¿Qué condiciones del
+teorema de la matriz invertible ampliado fallan?
+
+**(c)** Con la matriz $A(t)$ del ejercicio 4, sin hacer otra reducción: ¿para qué valores de $t$ son
+sus columnas una base de $\mathbb{R}^3$? ¿Para cuáles es invertible?
+
+::: {.solucion}
+**Respuesta:** (a) las dos condiciones son $\operatorname{rango} A = n$; (b) $(1, -2, 1)$ está en el
+espacio nulo, $(0, 0, 1)$ no está en el espacio columna, y fallan las seis condiciones nuevas; (c)
+para $t \neq 1$ y $t \neq -2$, en los dos casos.
+
+**(a)** $\operatorname{Nul} A = \{\mathbf{0}\}$ si y solo si $\dim \operatorname{Nul} A = 0$ (el
+único subespacio de dimensión 0 es $\{\mathbf{0}\}$). Por el teorema, eso pasa si y solo si
+$\operatorname{rango} A = n$, es decir, $\dim \operatorname{Col} A = n$. Un subespacio de
+$\mathbb{R}^n$ de dimensión $n$ es todo $\mathbb{R}^n$ (L10), y $\mathbb{R}^n$ tiene dimensión $n$:
+$\dim \operatorname{Col} A = n$ si y solo si $\operatorname{Col} A = \mathbb{R}^n$.
+
+**(b)** La nulidad es $3 - 2 = 1$. La relación entre las columnas es la primera, menos dos veces la
+segunda, más la tercera:
+
+$$
+\begin{aligned}
+(1 - 4 + 3, 4 - 10 + 6, 7 - 16 + 9) &= (0, 0, 0)
+\end{aligned}
+$$
+
+Para $\mathbf{b}$: la fila 1 menos dos veces la fila 2 más la fila 3 también da cero, así que
+$\mathbf{y} = (1, -2, 1)$ está en el espacio nulo izquierdo, y cada $\mathbf{b}$ del espacio columna
+cumple $\mathbf{y} \cdot \mathbf{b} = 0$ (L11). Con $\mathbf{b} = (0, 0, 1)$:
+
+$$
+\begin{aligned}
+1(0) - 2(0) + 1(1) &= 1
+\end{aligned}
+$$
+
+No da cero: $(0, 0, 1)$ no está en el espacio columna. Fallan (j) a (o): las columnas no son una
+base, el espacio columna no es $\mathbb{R}^3$, el rango es 2 y no 3, el espacio nulo no es
+$\{\mathbf{0}\}$ y tiene dimensión 1, y el espacio fila tiene dimensión 2, no 3.
+
+**(c)** El ejercicio 4 dio $\operatorname{rango} A(t) = 3$ exactamente cuando $t \neq 1$ y
+$t \neq -2$. Por el teorema ampliado, rango 3 equivale a que las columnas sean una base de
+$\mathbb{R}^3$ y a que $A(t)$ sea invertible. Con $t = -2$, el vector $(1, 1, 1)$ del ejercicio 4
+está en el espacio nulo y no es cero, y con $t = 1$ también hay vectores así: en esos dos valores
+fallan todas las condiciones a la vez.
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+Sean $A$ de $m \times n$ y $B$ de $n \times p$.
+
+**(a)** Demuestra que $\operatorname{rango}(AB) \le \operatorname{rango} A$.
+
+**(b)** Demuestra que $\operatorname{rango}(AB) \le \operatorname{rango} B$.
+
+**(c)** Da dos matrices de $2 \times 2$, cada una de rango 1, cuyo producto tenga rango 0.
+
+**(d)** Demuestra que si $A$ es de $n \times n$ e invertible, entonces $\operatorname{rango}(AB) =
+\operatorname{rango} B$.
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Col}(AB) \subseteq \operatorname{Col} A$; (b)
+$\operatorname{Nul} B \subseteq \operatorname{Nul}(AB)$ y el teorema; (c)
+$S_1 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ y $S_2 = \begin{pmatrix} 0 & 0 \\ 0 & 1
+\end{pmatrix}$; (d) (b) en las dos direcciones, con $B = A^{-1}(AB)$.
+
+**(a)** La columna $j$ de $AB$ es $A\mathbf{b}_j$ (L05), una combinación de las columnas de $A$, así
+que $\operatorname{Col}(AB) \subseteq \operatorname{Col} A$. Una base de $\operatorname{Col}(AB)$ es
+un conjunto independiente dentro de $\operatorname{Col} A$, que tiene dimensión
+$\operatorname{rango} A$, y en un espacio de dimensión $k$ más de $k$ vectores son dependientes
+(L10). La base tiene a lo más $\operatorname{rango} A$ vectores.
+
+**(b)** Si $B\mathbf{x} = \mathbf{0}$, entonces $AB\mathbf{x} = A\mathbf{0} = \mathbf{0}$: así que
+$\operatorname{Nul} B \subseteq \operatorname{Nul}(AB)$, y por la misma razón que en (a),
+$\dim \operatorname{Nul} B \le \dim \operatorname{Nul}(AB)$. $B$ y $AB$ tienen las dos $p$ columnas,
+y el teorema de rango y nulidad da
+$\operatorname{rango}(AB) = p - \dim \operatorname{Nul}(AB) \le p - \dim \operatorname{Nul} B =
+\operatorname{rango} B$.
+
+**(c)** $S_1$ y $S_2$ tienen una columna no nula cada una: rango 1. El producto es la matriz cero:
+la columna 1 de $S_1S_2$ es $S_1(0, 0) = (0, 0)$, y la columna 2 es $S_1(0, 1) = (0, 0)$. Su rango
+es 0, menor que $\min(1, 1)$: la desigualdad puede ser estricta. El paso 1 del laboratorio usa este
+mismo par.
+
+**(d)** Por (b), $\operatorname{rango}(AB) \le \operatorname{rango} B$. Como $A$ es invertible,
+$B = A^{-1}(AB)$, y (b) aplicado al producto de $A^{-1}$ por $AB$ da
+$\operatorname{rango} B \le \operatorname{rango}(AB)$. Las dos desigualdades dan la igualdad.
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+**(a)** Demuestra que si $\mathbf{u} \neq \mathbf{0}$ está en $\mathbb{R}^m$ y
+$\mathbf{v} \neq \mathbf{0}$ en $\mathbb{R}^n$, la matriz $\mathbf{u}\mathbf{v}^T$ tiene rango 1.
+
+**(b)** Demuestra que toda matriz de rango 1 es $\mathbf{u}\mathbf{v}^T$ para algún
+$\mathbf{u} \neq \mathbf{0}$ y algún $\mathbf{v} \neq \mathbf{0}$.
+
+**(c)** Escribe $O = \begin{pmatrix} 2 & -1 & 3 \\ -4 & 2 & -6 \\ 6 & -3 & 9 \end{pmatrix}$ como
+$\mathbf{u}\mathbf{v}^T$.
+
+::: {.solucion title="Pista"}
+Para (b): si el rango es 1, $\operatorname{Col} A$ tiene una base de un solo vector,
+$\{\mathbf{u}\}$. ¿Qué dice eso de cada columna de $A$?
+:::
+
+::: {.solucion}
+**Respuesta:** (a) cada columna es $v_j\mathbf{u}$, y alguna no es cero; (b) cada columna es un
+múltiplo $v_j\mathbf{u}$ de un mismo $\mathbf{u}$, y $\mathbf{v} = (v_1, \ldots, v_n)$; (c)
+$O = (1, -2, 3)(2, -1, 3)^T$.
+
+**(a)** La columna $j$ de $\mathbf{u}\mathbf{v}^T$ es $v_j\mathbf{u}$ (L05), así que
+$\operatorname{Col}(\mathbf{u}\mathbf{v}^T) \subseteq \operatorname{Gen}\{\mathbf{u}\}$, de
+dimensión 1. Como $\mathbf{v} \neq \mathbf{0}$, algún $v_j \neq 0$, y esa columna, $v_j\mathbf{u}$,
+no es cero: el espacio columna no es $\{\mathbf{0}\}$. Su dimensión es 1.
+
+**(b)** Si $\operatorname{rango} A = 1$, $\operatorname{Col} A$ tiene una base $\{\mathbf{u}\}$, con
+$\mathbf{u} \neq \mathbf{0}$. Cada columna $\mathbf{a}_j$ está en $\operatorname{Col} A$, así que
+$\mathbf{a}_j = v_j\mathbf{u}$ para algún número $v_j$. Con $\mathbf{v} = (v_1, \ldots, v_n)$, la
+columna $j$ de $\mathbf{u}\mathbf{v}^T$ es $v_j\mathbf{u} = \mathbf{a}_j$: $A = \mathbf{u}\mathbf{v}^T$.
+Y $\mathbf{v} \neq \mathbf{0}$, porque si no $A$ sería la matriz cero, de rango 0.
+
+**(c)** La primera columna es $\mathbf{u} = (2, -4, 6)$ o cualquier múltiplo; con
+$\mathbf{u} = (1, -2, 3)$, cada columna es un múltiplo:
+
+$$
+\begin{aligned}
+2(1, -2, 3) &= (2, -4, 6) \\
+-1(1, -2, 3) &= (-1, 2, -3) \\
+3(1, -2, 3) &= (3, -6, 9)
+\end{aligned}
+$$
+
+Los coeficientes forman $\mathbf{v} = (2, -1, 3)$, y $O = \mathbf{u}\mathbf{v}^T$.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+**Para leer después** de la página de conceptos demuestra que $\operatorname{Nul}(A^TA) =
+\operatorname{Nul} A$ y que $\operatorname{rango}(A^TA) = \operatorname{rango} A$.
+
+**(a)** Demuestra que $\operatorname{rango}(AA^T) = \operatorname{rango} A$, y deduce que $AA^T$ es
+invertible si y solo si $\operatorname{rango} A = m$.
+
+**(b)** Con la matriz $A = \begin{pmatrix} 1 & 1 & 2 & -1 \\ 1 & 0 & 1 & 0 \\ 1 & -1 & 0 & 1
+\end{pmatrix}$ de la página de conceptos, ¿qué rango tienen $A^TA$ y $AA^T$, sin calcularlas?
+¿Alguna es invertible? Calcula $AA^T$ y comprueba que $(1, -2, 1)$ está en su espacio nulo.
+
+::: {.solucion}
+**Respuesta:** (a) el teorema aplicado a $A^T$; (b) las dos tienen rango 2, ninguna es invertible, y
+$AA^T = \begin{pmatrix} 7 & 3 & -1 \\ 3 & 2 & 1 \\ -1 & 1 & 3 \end{pmatrix}$.
+
+**(a)** El teorema vale para cualquier matriz; con $A^T$ en el lugar de $A$ dice
+$\operatorname{rango}((A^T)^TA^T) = \operatorname{rango} A^T$. Como $(A^T)^T = A$ y
+$\operatorname{rango} A^T = \operatorname{rango} A$, queda $\operatorname{rango}(AA^T) =
+\operatorname{rango} A$. $AA^T$ es de $m \times m$, así que es invertible si y solo si su rango es $m$
+(teorema ampliado), es decir, si y solo si $\operatorname{rango} A = m$: las filas de $A$ son
+independientes.
+
+**(b)** $\operatorname{rango} A = 2$, así que $A^TA$ ($4 \times 4$) y $AA^T$ ($3 \times 3$) tienen rango
+2, y ninguna es invertible. La entrada $(i, j)$ de $AA^T$ es la fila $i$ de $A$ por la fila $j$ de
+$A$; la primera fila de $AA^T$:
+
+$$
+\begin{aligned}
+1 + 1 + 4 + 1 &= 7 \\
+1 + 0 + 2 + 0 &= 3 \\
+1 - 1 + 0 - 1 &= -1
+\end{aligned}
+$$
+
+Con las otras filas igual, y el producto por $(1, -2, 1)$:
+
+$$
+\begin{aligned}
+(7 - 6 - 1, 3 - 4 + 1, -1 - 2 + 3) &= (0, 0, 0)
+\end{aligned}
+$$
+
+$(1, -2, 1)$ es la base de $\operatorname{Nul} A^T$ de la página de conceptos: los dos espacios
+nulos coinciden, como dice (a).
+:::
+
+## Datos y juicio
+
+Los ejercicios 12 y 13 usan la tabla de los pingüinos de la sección 4 de la página de conceptos,
+$X = [\mathbf{1}\ \ \text{Adelie}\ \ \text{Chinstrap}\ \ \text{Gentoo}\ \ \boldsymbol{\ell}\ \
+\mathbf{d}\ \ \mathbf{m}_{\text{g}}\ \ \mathbf{m}_{\text{kg}}]$, de $342 \times 8$, con
+$\operatorname{rango} X = 6$ y $\dim \operatorname{Nul} X = 2$.
+
+#### Ejercicio 12 (Intermedio)
+
+El laboratorio (paso 2) da la base $\mathbf{h}_1 = (-1, 1, 1, 1, 0, 0, 0, 0)$,
+$\mathbf{h}_2 = (0, 0, 0, 0, 0, 0, -\tfrac{1}{1000}, 1)$ de $\operatorname{Nul} X$.
+
+**(a)** ¿Qué columnas aparecen en cada relación? Escribe cada una como una frase sobre los
+pingüinos.
+
+**(b)** Un compañero encuentra que $\mathbf{g} = (-1, 1, 1, 1, 0, 0, -1, 1000)$ también está en
+$\operatorname{Nul} X$ y concluye que hay tres redundancias. ¿Qué le dices?
+
+**(c)** ¿Qué cuenta $\dim \operatorname{Nul} X^T = 342 - 6 = 336$?
+
+**(d)** Sin la columna $\mathbf{1}$ quedan siete columnas. ¿Cuáles son el rango y la nulidad?
+
+**(e)** Se añade una novena columna, la masa en libras, $\mathbf{m}_{\text{lb}} =
+\mathbf{m}_{\text{g}} / 453.59237$. ¿Cuáles son el rango y la nulidad?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{h}_1$ junta $\mathbf{1}$ y las tres especies; $\mathbf{h}_2$, las dos
+masas; (b) $\mathbf{g} = \mathbf{h}_1 + 1000\,\mathbf{h}_2$ no es una tercera; (c) las relaciones
+independientes entre las 342 filas; (d) rango 6, nulidad 1; (e) rango 6, nulidad 3.
+
+**(a)** $\mathbf{h}_1$ dice $-\mathbf{1} + \text{Adelie} + \text{Chinstrap} + \text{Gentoo} =
+\mathbf{0}$: cada pingüino es de exactamente una especie. $\mathbf{h}_2$ dice
+$\mathbf{m}_{\text{kg}} = \tfrac{1}{1000}\mathbf{m}_{\text{g}}$: la masa en kilogramos es la masa en
+gramos entre 1000. El largo y la profundidad del pico no aparecen en ninguna.
+
+**(b)** Por componentes, $\mathbf{g}$ es $\mathbf{h}_1$ más 1000 veces $\mathbf{h}_2$; en las dos
+últimas:
+
+$$
+\begin{aligned}
+0 + 1000\left(-\tfrac{1}{1000}\right) &= -1 \\
+0 + 1000(1) &= 1000
+\end{aligned}
+$$
+
+y en las seis primeras $\mathbf{h}_2$ tiene ceros. $\mathbf{g}$ es una relación verdadera (la suma de
+las dos), pero no es nueva: $\dim \operatorname{Nul} X = 2$, y tres vectores en un espacio de
+dimensión 2 son dependientes (L10). La nulidad cuenta las redundancias **independientes**.
+
+**(c)** Por el teorema aplicado a $X^T$, $\dim \operatorname{Nul} X^T = 342 - 6$. Un vector
+$\mathbf{y}$ de $\operatorname{Nul} X^T$ cumple $\mathbf{y}^TX = \mathbf{0}^T$: es una relación de
+dependencia entre las filas, los pingüinos. Hay 342 filas en un espacio fila de dimensión 6, así que
+336 relaciones independientes entre ellas.
+
+**(d)** Las tres indicadoras suman $\mathbf{1}$, así que quitar $\mathbf{1}$ no cambia el espacio
+generado: el rango sigue en 6. Con siete columnas, la nulidad es $7 - 6 = 1$: solo queda la relación
+de las masas. La relación de las especies necesitaba la columna $\mathbf{1}$.
+
+**(e)** $\mathbf{m}_{\text{lb}}$ es un múltiplo de $\mathbf{m}_{\text{g}}$: no añade ninguna
+dirección y el rango sigue en 6. Con nueve columnas, la nulidad es $9 - 6 = 3$: la nueva relación es
+$\mathbf{m}_{\text{lb}} = \tfrac{1}{453.59237}\mathbf{m}_{\text{g}}$.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Para que los pesos de un modelo con la tabla $X$ queden determinados hay que quitar columnas.
+Para cada propuesta, decide si los pesos quedan determinados sin perder ninguna predicción, y da la
+razón.
+
+**(a)** Quitar Adelie y $\mathbf{m}_{\text{g}}$.
+
+**(b)** Quitar $\mathbf{1}$ y Gentoo.
+
+**(c)** Quitar Chinstrap y $\mathbf{m}_{\text{kg}}$.
+
+**(d)** Quitar $\mathbf{d}$ y $\mathbf{m}_{\text{kg}}$.
+
+**(e)** Quitar $\mathbf{1}$ y $\mathbf{m}_{\text{kg}}$.
+
+**(f)** Quitar, de las dos parejas con la correlación más alta en valor absoluto, una columna de
+cada una: $\mathbf{m}_{\text{kg}}$ (con $r = 1$ con $\mathbf{m}_{\text{g}}$) y $\boldsymbol{\ell}$
+(con $r = -0.837$ con Adelie).
+
+**(g)** Alguien afirma: "En la matriz de correlaciones solo las masas tienen $r = 1$, así que hay una
+sola redundancia y basta quitar una columna." ¿Es cierto?
+
+::: {.solucion}
+**Respuesta:** sirven (a), (c) y (e), con rango 6 de 6; no sirven (b), (d) y (f), que dejan rango 5
+y nulidad 1; (g) no: hay dos redundancias.
+
+La regla: hay que quitar una columna de cada relación, y cada una tiene que ser combinación de las
+que quedan.
+
+**(a)** Adelie $= \mathbf{1} - \text{Chinstrap} - \text{Gentoo}$ y
+$\mathbf{m}_{\text{g}} = 1000\,\mathbf{m}_{\text{kg}}$: una de cada relación. Rango 6 con 6
+columnas.
+
+**(b)** $\mathbf{1}$ y Gentoo están en la misma relación. Quitado $\mathbf{1}$, la relación de las
+especies ya no está, y Gentoo no es combinación de las que quedan: el rango baja a 5 y la relación de
+las masas sigue (nulidad $6 - 5 = 1$).
+
+**(c)** Chinstrap $= \mathbf{1} - \text{Adelie} - \text{Gentoo}$ y
+$\mathbf{m}_{\text{kg}} = \tfrac{1}{1000}\mathbf{m}_{\text{g}}$: sirve, rango 6 de 6.
+
+**(d)** $\mathbf{d}$ no está en ninguna relación: quitarlo baja el rango a 5, y la relación de las
+especies sigue (nulidad 1).
+
+**(e)** $\mathbf{1} = \text{Adelie} + \text{Chinstrap} + \text{Gentoo}$ y
+$\mathbf{m}_{\text{kg}} = \tfrac{1}{1000}\mathbf{m}_{\text{g}}$: sirve, rango 6 de 6. El modelo sigue
+teniendo una constante, a través de las tres especies.
+
+**(f)** $\mathbf{m}_{\text{kg}}$ está bien quitada, pero $\boldsymbol{\ell}$ no está en ninguna
+relación: una correlación de $-0.837$ no es una redundancia. El rango baja a 5 y la relación de las
+especies sigue. La correlación no dice qué columnas quitar.
+
+**(g)** La afirmación sobre las correlaciones es cierta, pero la conclusión no: la relación de las
+especies une cuatro columnas, y cada correlación mira solo dos. La nulidad es 2, así que hay que
+quitar dos columnas. Quitando solo $\mathbf{m}_{\text{kg}}$ quedan 7 columnas con rango 6: nulidad 1,
+y los pesos siguen sin quedar determinados.
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Cinco días nuevos, con la temperatura en grados Celsius, $\mathbf{c} = (20, 22, 25, 23, 18)$, y en
+Fahrenheit, $\mathbf{f} = \tfrac{9}{5}\mathbf{c} + 32 \cdot \mathbf{1} = (68, 71.6, 77, 73.4, 64.4)$.
+Los tres primeros días son laborables y los dos últimos de fin de semana: $\mathbf{s} =
+(1, 1, 1, 0, 0)$ y $\mathbf{w} = (0, 0, 0, 1, 1)$. Tres modelos usan las tablas
+$M_1 = [\mathbf{c}\ \ \mathbf{f}]$, $M_2 = [\mathbf{1}\ \ \mathbf{c}\ \ \mathbf{f}]$ y
+$M_3 = [\mathbf{s}\ \ \mathbf{w}\ \ \mathbf{c}\ \ \mathbf{f}]$.
+
+**(a)** Sin calcularla, ¿cuánto vale la correlación de $\mathbf{c}$ con $\mathbf{f}$?
+
+**(b)** Da el rango y la nulidad de cada tabla, y una base del espacio nulo cuando no sea
+$\{\mathbf{0}\}$. ¿En qué modelos quedan determinados los pesos?
+
+**(c)** Un colega propone: "$r = 1$, así que $\mathbf{f}$ sobra; hay que quitarla en los tres
+modelos." Evalúa la propuesta en cada modelo.
+
+::: {.solucion}
+**Respuesta:** (a) $r = 1$; (b) $M_1$: rango 2, nulidad 0; $M_2$: rango 2, nulidad 1, con base
+$\{(-32, -\tfrac{9}{5}, 1)\}$; $M_3$: rango 3, nulidad 1, con base $\{(-32, -32, -\tfrac{9}{5}, 1)\}$;
+los pesos quedan determinados solo en $M_1$; (c) en $M_2$ y $M_3$ sí, en $M_1$ no.
+
+**(a)** Un cambio de unidades con un factor positivo, más una constante, no cambia la correlación
+(L04): la columna centrada de $\mathbf{f}$ es $\tfrac{9}{5}$ por la de $\mathbf{c}$, así que
+$r = 1$.
+
+**(b)** En $M_1$, $\mathbf{f}$ no es múltiplo de $\mathbf{c}$ (el primer día daría el factor
+$68/20 = 3.4$, y el segundo, $71.6/22 \neq 3.4$): las columnas son independientes, rango 2, nulidad 0.
+En $M_2$, $\mathbf{f} = 32 \cdot \mathbf{1} + \tfrac{9}{5}\mathbf{c}$: rango 2 con tres columnas,
+nulidad 1. En $M_3$, $\mathbf{s} + \mathbf{w} = \mathbf{1}$, así que
+$\mathbf{f} = 32\,\mathbf{s} + 32\,\mathbf{w} + \tfrac{9}{5}\mathbf{c}$: rango 3 con cuatro columnas,
+nulidad 1. El primer día lo comprueba:
+
+$$
+\begin{aligned}
+32(1) + 32(0) + \tfrac{9}{5}(20) &= 68
+\end{aligned}
+$$
+
+**(c)** En $M_2$ y $M_3$, $\mathbf{f}$ es combinación de las demás: quitarla deja el rango igual (2
+y 3) y la nulidad en 0. En $M_1$ no: $\mathbf{f}$ no es combinación de $\mathbf{c}$ sola, y quitarla
+baja el rango de 2 a 1. Se pierden predicciones: con $M_1$ el modelo puede predecir la constante 32,
+porque $\mathbf{f} - \tfrac{9}{5}\mathbf{c} = 32 \cdot \mathbf{1}$, y con $\mathbf{c}$ sola no. Una
+correlación $r = \pm 1$ con una constante de por medio solo es una redundancia si la tabla puede
+formar $\mathbf{1}$.
+:::
+
+## Transferencia
+
+#### Ejercicio 15 (Avanzado)
+
+Una tabla de seis alimentos, con los gramos de proteína $p$, de carbohidratos $c$ y de grasa $g$ por
+porción, y las kilocalorías que trae la etiqueta (datos inventados y redondeados):
+
+| Alimento | $p$ | $c$ | $g$ | kcal |
+|---|---|---|---|---|
+| arroz | 3 | 28 | 0 | 124 |
+| habichuelas | 9 | 22 | 1 | 133 |
+| pollo | 27 | 0 | 4 | 144 |
+| aguacate | 2 | 9 | 15 | 179 |
+| plátano | 1 | 31 | 0 | 128 |
+| queso | 25 | 1 | 33 | 401 |
+
+Sea $T$ la tabla de $6 \times 4$ con las columnas $p$, $c$, $g$ y kcal.
+
+**(a)** Busca números $a$, $b$ y $d$ con kcal $= a\,p + b\,c + d\,g$ usando el arroz, el plátano y el
+pollo, y comprueba la fórmula con los otros tres alimentos. Demuestra que las columnas $p$, $c$ y $g$
+son independientes, y da el rango, la nulidad y una base de $\operatorname{Nul} T$.
+
+**(b)** Un modelo predice el precio de cada alimento con las cuatro columnas. ¿Quedan determinados
+los pesos? ¿Cuántas columnas hay que quitar, y cuáles sirven? ¿Cuál
+quitarías, y por qué?
+
+**(c)** Otra etiqueta redondea las kcal a múltiplos de 5: 125, 135, 145, 180, 130 y 400. Con esa
+columna, la tabla tiene rango 4 y nulidad 0. ¿Desapareció la redundancia?
+
+::: {.solucion}
+**Respuesta:** (a) kcal $= 4p + 4c + 9g$; rango 3, nulidad 1, con base $\{(-4, -4, -9, 1)\}$; (b) no;
+hay que quitar una columna, y cualquiera de las cuatro sirve; (c) la exacta sí, pero la columna
+sigue a 2 kcal o menos de la combinación.
+
+**(a)** El arroz y el plátano no tienen grasa: $3a + 28b = 124$ y $a + 31b = 128$. De la segunda,
+$a = 128 - 31b$, y en la primera:
+
+$$
+\begin{aligned}
+3(128 - 31b) + 28b &= 124 \\
+384 - 65b &= 124 \\
+b &= 4
+\end{aligned}
+$$
+
+Entonces $a = 128 - 124 = 4$. El pollo no tiene carbohidratos:
+
+$$
+\begin{aligned}
+4(27) + 4d &= 144 \\
+d &= 9
+\end{aligned}
+$$
+
+Los otros tres alimentos cumplen la fórmula:
+
+$$
+\begin{aligned}
+4(9) + 4(22) + 9(1) &= 133 \\
+4(2) + 4(9) + 9(15) &= 179 \\
+4(25) + 4(1) + 9(33) &= 401
+\end{aligned}
+$$
+
+Son los factores de Atwater: 4 kcal por gramo de proteína y de carbohidrato, y 9 por gramo de grasa.
+Las columnas $p$, $c$ y $g$ son independientes: si $a\,p + b\,c + d\,g = \mathbf{0}$, las mismas
+tres filas dan $3a + 28b = 0$, $a + 31b = 0$ y $27a + 4d = 0$, y el cálculo de arriba, con ceros a la
+derecha, da $65b = 0$, así que $b = 0$, $a = 0$ y $d = 0$. El rango es 3 (tres columnas
+independientes, y la cuarta es combinación de ellas) y la nulidad $4 - 3 = 1$. La relación
+$4p + 4c + 9g - \text{kcal} = \mathbf{0}$ da la base $\{(-4, -4, -9, 1)\}$: el espacio nulo encontró
+la regla de Atwater.
+
+**(b)** La nulidad es 1: los pesos no quedan determinados, y hay que quitar una columna. Cada una de
+las cuatro aparece en la relación con un coeficiente distinto de cero, así que cada una es
+combinación de las otras tres: quitar cualquiera deja rango 3 con 3 columnas. Cuál quitar es una
+decisión sobre el significado: lo natural es quitar las kcal, que se calculan de las otras.
+
+**(c)** La redundancia exacta, sí: la nueva columna ya no es combinación de $p$, $c$ y $g$, y el rango
+sube a 4. Pero la columna redondeada se aleja de $4p + 4c + 9g$ en $1$, $2$, $1$, $1$, $2$ y $-1$
+kcal: sigue siendo casi combinación de las otras. El rango solo distingue "es combinación" de "no
+es"; cuánto pesa ese "casi" es una pregunta de la Unidad V.
+:::
+
+## Casos especiales y errores comunes
+
+- **La matriz cero.** No tiene pivotes: rango 0. Su espacio nulo es todo $\mathbb{R}^n$ (nulidad
+  $n$) y su espacio nulo izquierdo es todo $\mathbb{R}^m$.
+- **Una sola fila o una sola columna.** Una matriz de $1 \times n$ que no es cero tiene rango 1 y
+  nulidad $n - 1$. Una matriz de $m \times 1$ que no es cero tiene rango 1 y nulidad 0. Las dos son
+  $\mathbf{u}\mathbf{v}^T$ (ejercicio 10).
+- **Más columnas que filas ($m < n$).** El rango es a lo más $m$, así que la nulidad es al menos
+  $n - m > 0$: siempre hay soluciones no triviales de $A\mathbf{x} = \mathbf{0}$ (ejercicio 7).
+- **Más filas que columnas ($m > n$).** El rango es a lo más $n$, así que
+  $\dim \operatorname{Nul} A^T \ge m - n > 0$: siempre hay $\mathbf{b}$ sin solución (ejercicio 7).
+- **El caso cuadrado.** Solo con $m = n$ se juntan las dos cosas: rango $n$ da a la vez solución para
+  todo $\mathbf{b}$ y a lo más una, y la matriz es invertible (teorema ampliado).
+
+::: {.error-comun}
+En el ejercicio 1 (primer conjunto de valores), $A$ es de $3 \times 5$ con rango 2. Alguien calcula
+la nulidad como $m - r = 3 - 2 = 1$ y comprueba el teorema:
+
+$$
+\begin{aligned}
+2 + 1 &= 5 && \text{Incorrecto: la suma da 3, no } n = 5 \text{; la nulidad es } n - r
+\end{aligned}
+$$
+
+La nulidad cuenta las columnas sin pivote: $5 - 2 = 3$, y $2 + 3 = 5$. El número $3 - 2 = 1$ es
+$\dim \operatorname{Nul} A^T$.
+:::
+
+::: {.error-comun}
+Con la misma matriz, alguien toma $\dim \operatorname{Nul} A^T = n - r = 3$ y comprueba la suma de
+$A^T$:
+
+$$
+\begin{aligned}
+2 + 3 &= 3 && \text{Incorrecto: la suma da 5; con } A^T \text{ tiene que dar } m = 3
+\end{aligned}
+$$
+
+$\dim \operatorname{Nul} A^T = m - r = 1$, el número de filas de ceros de $R$, y $2 + 1 = 3$.
+:::
+
+::: {.error-comun}
+En el ejercicio 4, con $t = 1$, alguien ve dos filas iguales en $A(1)$ y dice que el rango es 2. Pero
+las tres filas son iguales, $(1, 1, 1)$, y $(-1, 1, 0)$ y $(-1, 0, 1)$ son dos soluciones
+independientes de $A(1)\mathbf{x} = \mathbf{0}$, así que la nulidad es al menos 2. Con rango 2:
+
+$$
+\begin{aligned}
+2 + 2 &= 3 && \text{Incorrecto: rango más nulidad pasaría de } n = 3
+\end{aligned}
+$$
+
+La reducción deja una sola fila no nula: el rango es 1, y $1 + 2 = 3$.
+:::

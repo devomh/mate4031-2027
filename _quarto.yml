@@ -35,5 +35,6 @@ format:
       - assets/exercise-blocks.lua
       - assets/lab-figures.lua
       - assets/guided-exercise.lua
+      - assets/math-nowrap.lua
 execute:
   freeze: auto
