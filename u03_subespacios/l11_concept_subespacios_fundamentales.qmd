@@ -1,0 +1,671 @@
+---
+title: "Los cuatro subespacios fundamentales de una matriz y sus bases"
+unit: "III"
+lesson: 11
+type: concept
+tags: [espacio columna, espacio fila, espacio nulo, espacio nulo izquierdo, subespacios fundamentales, bases, dimensión, ortogonalidad, demostración, sympy]
+difficulty: introductory
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Decidir** si un vector dado está en cada uno de los cuatro subespacios fundamentales de una matriz $A$: $\operatorname{Col} A$, $\operatorname{Nul} A$, $\operatorname{Fil} A$ y $\operatorname{Nul} A^T$, y decir primero en qué espacio vive cada uno, $\mathbb{R}^m$ o $\mathbb{R}^n$. *(Aplicar)*
+- **Hallar** una base y la dimensión de cada uno de los cuatro subespacios a partir de la forma escalonada reducida, y **escribir** las ecuaciones de $\operatorname{Col} A$ con una base de $\operatorname{Nul} A^T$. *(Aplicar)*
+- **Demostrar** los hechos que sostienen las cuatro bases: las operaciones de fila no cambian $\operatorname{Fil} A$ y las filas no nulas de una forma escalonada son independientes; $\dim \operatorname{Col} A = \dim \operatorname{Fil} A$; cada vector de $\operatorname{Nul} A$ es ortogonal a cada vector de $\operatorname{Fil} A$, y $\mathbf{b} \in \operatorname{Col} A$ si y solo si $\mathbf{y} \cdot \mathbf{b} = 0$ para cada $\mathbf{y}$ de una base de $\operatorname{Nul} A^T$; y que, si $A$ es invertible, $\operatorname{Col} A = \operatorname{Fil} A = \mathbb{R}^n$ y $\operatorname{Nul} A = \operatorname{Nul} A^T = \{\mathbf{0}\}$. *(Analizar)*
+- **Explicar** qué significa cada uno de los cuatro subespacios de una matriz de datos: las predicciones, los cambios de pesos que ninguna predicción ve, las filas nuevas cuya predicción queda determinada y los vectores que certifican que una columna de datos no es una predicción. *(Comprender)*
+- **Evaluar** una base o un argumento propuesto sobre los cuatro subespacios, y **juzgar** si un modelo con columnas dependientes determina la predicción de una observación nueva, o si unas mediciones son consistentes. *(Evaluar)*
+
+> **Dónde encaja:** la L09 nombró dos subespacios de una matriz y la L10 aprendió a medirlos; esta
+> lección completa la lista. Una sola forma escalonada reducida da una base de cada uno de los
+> cuatro.
+
+> **Práctica:** [Lab — Los cuatro subespacios fundamentales](l11_lab_subespacios_fundamentales.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u03_subespacios/l11_lab_subespacios_fundamentales.ipynb) ·
+> [Ejercicios resueltos](l11_exercises_subespacios_fundamentales.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa
+
+Una matriz que ya viste tres veces: $X = [\mathbf{1}\ \mathbf{a}_{\text{mm}}\ \mathbf{a}_{\text{cm}}]$,
+los 342 pingüinos con la aleta en milímetros y en centímetros.
+
+- En la L07, los pesos $\mathbf{w} = (1940, 10, 0)$, $(1940, 9, 10)$ y $(1940, 0, 100)$ dieron las
+  mismas 342 predicciones.
+- En la L10, las columnas resultaron dependientes:
+  $-\frac{1}{10}\mathbf{a}_{\text{mm}} + \mathbf{a}_{\text{cm}} = \mathbf{0}$.
+- En la L09, $\operatorname{Col} X$ fue el conjunto de todas las predicciones, y la columna de las
+  masas no estaba en él: siete pingüinos con la aleta de 181 mm tienen siete masas distintas.
+
+Toda matriz contesta cuatro preguntas. Dos vienen de sus columnas y ya las conoces: qué vectores
+produce, $\operatorname{Col} A$ (L09), y cuáles envía a $\mathbf{0}$, $\operatorname{Nul} A$ (L09).
+Las otras dos vienen de sus filas: qué combinaciones de las filas hay, y cuáles combinaciones de las
+filas dan cero. Con los pingüinos, la tercera pregunta tiene una cara práctica. Un pingüino nuevo,
+medido como $(1, 200, 20)$, recibe 3940 g de los tres $\mathbf{w}$. Si al copiar sus datos alguien
+escribe $(1, 200, 21)$, los tres $\mathbf{w}$ le dan 3940, 3950 y 4040 g. ¿Qué filas nuevas tienen
+una predicción segura? La lección contesta con una matriz pequeña, y **Para leer después** vuelve a
+los pingüinos.
+
+## 1. Los cuatro subespacios
+
+Una matriz $A$ de $m \times n$ tiene $n$ columnas, cada una en $\mathbb{R}^m$, y $m$ filas, cada una
+con $n$ componentes. De las columnas salen los dos subespacios de la L09: el **espacio columna**
+$\operatorname{Col} A$, las combinaciones de las columnas, y el **espacio nulo**
+$\operatorname{Nul} A$, los coeficientes $\mathbf{x}$ que combinan las columnas en $\mathbf{0}$. Con
+las filas se hacen las mismas dos preguntas.
+
+**Combinaciones de las filas.** Las columnas de $A^T$ son las filas de $A$, escritas como columnas.
+Por la lectura por columnas del producto (L05), $A^T\mathbf{y}$ es la combinación de las filas de $A$
+con coeficientes $y_1, \ldots, y_m$:
+
+$$
+A^T\mathbf{y} = y_1(\text{fila 1 de } A) + y_2(\text{fila 2 de } A) + \cdots + y_m(\text{fila } m \text{ de } A).
+$$
+
+Transponiendo, con $(AB)^T = B^T A^T$ (L05), $(A^T\mathbf{y})^T = \mathbf{y}^T A$: la misma
+combinación, escrita como una fila. Así, $\mathbf{y}^T A = \mathbf{0}^T$ dice que los coeficientes
+$y_i$ combinan las filas de $A$ en la fila cero: es una relación de dependencia entre las filas.
+
+**Espacio fila.** Todas las combinaciones de las filas de $A$, escritas como vectores de
+$\mathbb{R}^n$:
+
+$$
+\operatorname{Fil} A = \operatorname{Gen}\{\text{fila } 1 \text{ de } A, \ldots, \text{fila } m \text{ de } A\} = \operatorname{Col} A^T.
+$$
+
+**Espacio nulo izquierdo.** Los $\mathbf{y}$ que combinan las filas de $A$ en la fila cero:
+
+$$
+\operatorname{Nul} A^T = \{\mathbf{y} \in \mathbb{R}^m : A^T\mathbf{y} = \mathbf{0}\}
+= \{\mathbf{y} \in \mathbb{R}^m : \mathbf{y}^T A = \mathbf{0}^T\}.
+$$
+
+Se llama **izquierdo** porque en $\mathbf{y}^T A$ el vector multiplica a $A$ por la izquierda.
+$\operatorname{Fil} A$ es un espacio columna y $\operatorname{Nul} A^T$ un espacio nulo (los de
+$A^T$), así que los dos son subespacios (L09). Con $\operatorname{Col} A$ y $\operatorname{Nul} A$,
+son los **cuatro subespacios fundamentales** de $A$.
+
+**El ejemplo de la lección.** La matriz de la L10, con las columnas $\mathbf{v}_1, \ldots,
+\mathbf{v}_4$ que generan el plano $H$ de la L09:
+
+$$
+A = [\mathbf{v}_1\ \mathbf{v}_2\ \mathbf{v}_3\ \mathbf{v}_4]
+= \begin{pmatrix} 1 & 1 & 2 & -1 \\ 1 & 0 & 1 & 0 \\ 1 & -1 & 0 & 1 \end{pmatrix}.
+$$
+
+Es de $3 \times 4$. Con $\mathbf{y} = (1, -2, 1)$, la fila 1, menos 2 veces la fila 2, más la fila
+3, da la fila cero, así que $(1, -2, 1)$ está en $\operatorname{Nul} A^T$:
+
+$$
+\begin{aligned}
+(1, 1, 2, -1) - 2(1, 0, 1, 0) + (1, -1, 0, 1) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+**Dónde vive cada uno.** Para $A$ de $m \times n$:
+
+| Subespacio | Qué contiene | Vive en |
+|---|---|---|
+| $\operatorname{Col} A$ | las combinaciones de las columnas de $A$ | $\mathbb{R}^m$ |
+| $\operatorname{Nul} A^T$ | las relaciones entre las filas: ${\mathbf{y}^T A = \mathbf{0}^T}$ | $\mathbb{R}^m$ |
+| $\operatorname{Fil} A$ | las combinaciones de las filas de $A$ | $\mathbb{R}^n$ |
+| $\operatorname{Nul} A$ | las relaciones entre las columnas: ${A\mathbf{x} = \mathbf{0}}$ | $\mathbb{R}^n$ |
+
+Con la matriz $A$, $\operatorname{Col} A$ y $\operatorname{Nul} A^T$ están en $\mathbb{R}^3$, y
+$\operatorname{Fil} A$ y $\operatorname{Nul} A$ en $\mathbb{R}^4$. Antes de probar si un vector está
+en uno de ellos, se cuentan sus componentes: preguntar si $(1, 1, 1, 1)$ está en
+$\operatorname{Col} A$ no tiene sentido, porque $\operatorname{Col} A$ está hecho de vectores de
+tres componentes.
+
+**Una prueba para cada uno.** Con la matriz $A$:
+
+- **$\operatorname{Col} A$:** $(3, 1, -1)$ está, porque es $\mathbf{v}_1 + 2\mathbf{v}_2$ (L09). En
+  cambio, $(1, 2, 4)$ no está: la sección 4 lo explica con un producto punto.
+- **$\operatorname{Nul} A$:** $\mathbf{x} = (-1, 0, 1, 1)$ está, porque
+  $A\mathbf{x} = -\mathbf{v}_1 + \mathbf{v}_3 + \mathbf{v}_4 = \mathbf{0}$.
+- **$\operatorname{Fil} A$:** $(2, 1, 3, -1)$ está: es la fila 1 más la fila 2, aunque no sea una
+  fila de $A$.
+- **$\operatorname{Nul} A^T$:** $(1, -2, 1)$ está, por la cuenta de arriba.
+
+$$
+\begin{aligned}
+(1, 1, 1) + 2(1, 0, -1) &= (3, 1, -1) \\
+-(1, 1, 1) + (2, 1, 0) + (-1, 0, 1) &= (0, 0, 0) \\
+(1, 1, 2, -1) + (1, 0, 1, 0) &= (2, 1, 3, -1)
+\end{aligned}
+$$
+
+## 2. Bases de $\operatorname{Col} A$ y de $\operatorname{Nul} A$
+
+La L10 llevó $A$ a su forma escalonada reducida $R$ (sección 2 de la L10):
+
+$$
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 1 & 0 & 1 & 0 \\ 1 & -1 & 0 & 1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 0 & -1 & -1 & 1 \\ 0 & -2 & -2 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 0 & -1 & -1 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_2 \to -F_2}
+\begin{pmatrix} 1 & 1 & 2 & -1 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+= R
+$$
+
+Los pivotes están en las columnas 1 y 2. De esta única reducción salen las cuatro bases; esta
+sección lee las dos de las columnas.
+
+**Una base de $\operatorname{Col} A$: las columnas pivote de $A$.** Es lo que mostró la L10: las
+columnas pivote, tomadas de la matriz original, son una base del espacio generado por todas las
+columnas. Aquí, $\{\mathbf{v}_1, \mathbf{v}_2\} = \{(1, 1, 1), (1, 0, -1)\}$, y
+$\dim \operatorname{Col} A = 2$. Las columnas pivote de $R$, $(1, 0, 0)$ y $(0, 1, 0)$, no sirven:
+ni siquiera están en $H$.
+
+**Una base de $\operatorname{Nul} A$: los vectores de la forma paramétrica.** Las operaciones de
+fila no cambian las soluciones de $A\mathbf{x} = \mathbf{0}$, así que se resuelve
+$R\mathbf{x} = \mathbf{0}$. Las variables libres son $x_3$ y $x_4$, y $R$ dice $x_1 = -x_3$ y
+$x_2 = -x_3 + x_4$:
+
+$$
+\mathbf{x} = (-x_3,\ -x_3 + x_4,\ x_3,\ x_4) = x_3(-1, -1, 1, 0) + x_4(0, 1, 0, 1).
+$$
+
+Los dos vectores generan $\operatorname{Nul} A$, y son independientes por la razón que dio la L10:
+cada vector de la forma paramétrica tiene un 1 en la posición de su variable libre, y los demás un
+0 ahí. Vale para cualquier matriz:
+
+> **Los vectores de la forma paramétrica de $A\mathbf{x} = \mathbf{0}$, uno por variable libre, son
+> una base de $\operatorname{Nul} A$, y $\dim \operatorname{Nul} A$ es el número de variables
+> libres.**
+
+Aquí, $\dim \operatorname{Nul} A = 2$. Si no hay variables libres, $\operatorname{Nul} A =
+\{\mathbf{0}\}$, de dimensión 0.
+
+**Los vectores de $\operatorname{Nul} A$ son las relaciones entre las columnas.** $A\mathbf{x} =
+\mathbf{0}$ dice $x_1\mathbf{v}_1 + \cdots + x_4\mathbf{v}_4 = \mathbf{0}$. Los dos vectores de la
+base son las dos relaciones que encontró la L10, $-\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 =
+\mathbf{0}$ y $\mathbf{v}_2 + \mathbf{v}_4 = \mathbf{0}$:
+
+$$
+\begin{aligned}
+-(1, 1, 1) - (1, 0, -1) + (2, 1, 0) &= (0, 0, 0) \\
+(1, 0, -1) + (-1, 0, 1) &= (0, 0, 0)
+\end{aligned}
+$$
+
+## 3. Una base de $\operatorname{Fil} A$
+
+Las operaciones de fila **cambian** las columnas (por eso $(1, 0, 0)$ no está en $H$), pero
+conservan las relaciones entre ellas. Con las filas pasa lo contrario: las filas cambian, y el
+espacio que generan no.
+
+**Teorema.** Si $B$ se obtiene de $A$ con una operación elemental de fila, entonces
+$\operatorname{Fil} B = \operatorname{Fil} A$. Por eso $\operatorname{Fil} A = \operatorname{Fil} R$.
+
+*Demostración.* Cada fila de $B$ es una fila de $A$, un múltiplo no nulo de una fila de $A$, o una
+fila de $A$ más un múltiplo de otra: en los tres casos, una combinación de las filas de $A$. Así,
+las filas de $B$ están en el subespacio $\operatorname{Fil} A$, y como $\operatorname{Fil} B$ es el
+menor subespacio que contiene a las filas de $B$ (L09), $\operatorname{Fil} B \subseteq
+\operatorname{Fil} A$. Cada operación de fila tiene una inversa del mismo tipo (L06), que lleva $B$
+de vuelta a $A$; el mismo argumento, con los papeles cambiados, da $\operatorname{Fil} A \subseteq
+\operatorname{Fil} B$. Una cadena de operaciones aplica esto en cada paso. $\square$
+
+**Teorema.** Las filas no nulas de una forma escalonada son linealmente independientes.
+
+*Demostración.* Sean $\mathbf{r}_1, \ldots, \mathbf{r}_k$ las filas no nulas, de arriba abajo, y
+$c_1\mathbf{r}_1 + \cdots + c_k\mathbf{r}_k = \mathbf{0}$. En la columna del pivote de
+$\mathbf{r}_1$, las filas de abajo tienen 0 (en una forma escalonada, cada pivote está a la derecha
+del de arriba, y debajo de un pivote solo hay ceros). Esa componente de la combinación es
+$c_1 \cdot (\text{pivote}) = 0$, y el pivote no es 0: $c_1 = 0$. Queda
+$c_2\mathbf{r}_2 + \cdots + c_k\mathbf{r}_k = \mathbf{0}$, y el mismo argumento en la columna del
+pivote de $\mathbf{r}_2$ da $c_2 = 0$; y así hasta $c_k = 0$. $\square$
+
+Juntando los dos teoremas:
+
+> **Las filas no nulas de la forma escalonada reducida $R$ son una base de $\operatorname{Fil} A$.**
+> Generan $\operatorname{Fil} R = \operatorname{Fil} A$ (las filas de ceros no añaden nada), y son
+> independientes. Las de cualquier forma escalonada de $A$ también sirven.
+
+Con la matriz $A$, $\operatorname{Fil} A = \operatorname{Gen}\{(1, 0, 1, 0), (0, 1, 1, -1)\}$, de
+dimensión 2, en $\mathbb{R}^4$. Cada fila de $A$ es una combinación de esas dos, y los coeficientes
+se leen en las columnas pivote: una combinación $c_1(1, 0, 1, 0) + c_2(0, 1, 1, -1)$ tiene $c_1$ en
+la componente 1 y $c_2$ en la componente 2. La fila $(1, 1, 2, -1)$ pide $c_1 = 1$ y $c_2 = 1$:
+
+$$
+\begin{aligned}
+(1, 0, 1, 0) + (0, 1, 1, -1) &= (1, 1, 2, -1) \\
+(1, 0, 1, 0) &= (1, 0, 1, 0) \\
+(1, 0, 1, 0) - (0, 1, 1, -1) &= (1, -1, 0, 1)
+\end{aligned}
+$$
+
+Si $R_1 = (1, 0, 1, 0)$ y $R_2 = (0, 1, 1, -1)$ son las filas no nulas de $R$, la fila 1 de $A$ es
+$R_1 + R_2$, la fila 2 es $R_1$ y la fila 3 es $R_1 - R_2$.
+
+**La trampa de las filas.** Las filas no nulas de $R$ están en las posiciones 1 y 2. ¿Sirven las
+filas 1 y 2 **de $A$**? Con esta $A$ sí: son dos vectores independientes (ninguno es múltiplo del
+otro) en un subespacio de dimensión 2, así que forman una base (L10). Pero no es una regla. Con
+
+$$
+B = \begin{pmatrix} 1 & -1 & 2 & 0 \\ -2 & 2 & -4 & 0 \\ 0 & 1 & 1 & 3 \end{pmatrix}, \qquad
+R_B = \begin{pmatrix} 1 & 0 & 3 & 3 \\ 0 & 1 & 1 & 3 \\ 0 & 0 & 0 & 0 \end{pmatrix},
+$$
+
+las filas no nulas de $R_B$ también son las 1 y 2, y una base de $\operatorname{Fil} B$ es
+$\{(1, 0, 3, 3), (0, 1, 1, 3)\}$. Pero la fila 2 de $B$ es $-2$ veces la fila 1: son dependientes, y
+no forman una base.
+
+$$
+\begin{aligned}
+-2(1, -1, 2, 0) &= (-2, 2, -4, 0)
+\end{aligned}
+$$
+
+La reducción movió las filas: la fila 2 de $R_B$ viene de la fila 3 de $B$. Por eso, para
+$\operatorname{Fil} A$ se toman las filas de $R$ y no las filas de $A$ que están en esas posiciones.
+
+::: {.callout-warning}
+**Columnas: las de $A$. Filas: las de $R$.** Para $\operatorname{Col} A$ se toman las columnas
+pivote **de la matriz original**: las operaciones de fila cambian las columnas. Para
+$\operatorname{Fil} A$ se toman las filas no nulas **de la forma escalonada**: las operaciones de
+fila no cambian el espacio fila, y las filas originales en esas posiciones pueden no ser una base.
+:::
+
+**Teorema.** $\dim \operatorname{Col} A = \dim \operatorname{Fil} A$, y las dos son el número de
+pivotes de $A$.
+
+*Demostración.* La base de $\operatorname{Col} A$ de la sección 2 tiene una columna por cada pivote.
+La base de $\operatorname{Fil} A$ de arriba tiene una fila no nula de $R$ por cada pivote (cada fila
+no nula de $R$ tiene exactamente un pivote). Las dos bases tienen tantos vectores como pivotes, y la
+dimensión es el número de vectores de cualquier base (L10). $\square$
+
+Con $A$, las dos dimensiones son 2; con $B$, también. El número de pivotes es tan importante que
+tiene nombre propio: la L12 se lo da.
+
+## 4. Una base de $\operatorname{Nul} A^T$
+
+**Reduciendo $A^T$.** $\operatorname{Nul} A^T$ es el espacio nulo de una matriz, y su base sale como
+en la sección 2, ahora con $A^T$, de $4 \times 3$:
+
+$$
+\begin{pmatrix} 1 & 1 & 1 \\ 1 & 0 & -1 \\ 2 & 1 & 0 \\ -1 & 0 & 1 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 + F_1]{\substack{F_2 \to F_2 - F_1 \\ F_3 \to F_3 - 2F_1}}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -1 & -2 \\ 0 & -1 & -2 \\ 0 & 1 & 2 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 + F_2]{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -1 & -2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_2 \to -F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$y_3$ es libre, $y_1 = y_3$ y $y_2 = -2y_3$. Con $y_3 = 1$: $\operatorname{Nul} A^T =
+\operatorname{Gen}\{(1, -2, 1)\}$, de dimensión 1. Es el vector de la sección 1.
+
+**Cuántos vectores.** $A^T$ tiene tantos pivotes como $A$: su número de pivotes es
+$\dim \operatorname{Col} A^T$ (sección 3, aplicada a $A^T$), y $\operatorname{Col} A^T =
+\operatorname{Fil} A$, de dimensión igual al número de pivotes de $A$. $A^T$ tiene $m$ columnas, cada
+una pivote o libre, así que
+
+$$
+\dim \operatorname{Nul} A^T = m - (\text{número de pivotes de } A).
+$$
+
+Aquí, $3 - 2 = 1$. No es $m - n$: con $A$ de $3 \times 4$, eso daría $-1$.
+
+**Las condiciones de $[A \mid \mathbf{b}]$.** Hay otra manera de llegar al mismo vector, y explica
+para qué sirve. ¿Para qué $\mathbf{b}$ es consistente $A\mathbf{x} = \mathbf{b}$? Se reduce
+$[A \mid \mathbf{b}]$ con $\mathbf{b}$ escrito con letras, con las tres primeras operaciones de la
+sección 2:
+
+$$
+\left(\begin{array}{cccc|c} 1 & 1 & 2 & -1 & b_1 \\ 1 & 0 & 1 & 0 & b_2 \\ 1 & -1 & 0 & 1 & b_3 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - F_1}
+\left(\begin{array}{cccc|c} 1 & 1 & 2 & -1 & b_1 \\ 0 & -1 & -1 & 1 & b_2 - b_1 \\ 0 & -2 & -2 & 2 & b_3 - b_1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{cccc|c} 1 & 1 & 2 & -1 & b_1 \\ 0 & -1 & -1 & 1 & b_2 - b_1 \\ 0 & 0 & 0 & 0 & b_1 - 2b_2 + b_3 \end{array}\right)
+$$
+
+Por el teorema de existencia de la L07, el sistema es consistente si y solo si la última fila no
+dice $0 = c$ con $c \neq 0$, es decir, si y solo si $b_1 - 2b_2 + b_3 = 0$. Es la ecuación del plano
+$H$ de la L09, y sus coeficientes son $(1, -2, 1)$: la **condición de consistencia es
+$\mathbf{y} \cdot \mathbf{b} = 0$, con $\mathbf{y}$ en $\operatorname{Nul} A^T$**. Con
+$(3, 1, -1)$ y con $(1, 2, 4)$:
+
+$$
+\begin{aligned}
+3 - 2(1) + (-1) &= 0 \\
+1 - 2(2) + 4 &= 1
+\end{aligned}
+$$
+
+El primero está en $\operatorname{Col} A$; el segundo no.
+
+**Teorema.** Sea $\{\mathbf{y}_1, \ldots, \mathbf{y}_k\}$ una base de $\operatorname{Nul} A^T$.
+Entonces $\mathbf{b} \in \operatorname{Col} A$ si y solo si $\mathbf{y}_i \cdot \mathbf{b} = 0$ para
+cada índice $i.$ Las ecuaciones $\mathbf{y}_i \cdot \mathbf{b} = 0$ son las **ecuaciones de
+$\operatorname{Col} A$**.
+
+*Demostración.* Si $\mathbf{b} \in \operatorname{Col} A$, entonces $\mathbf{b} = A\mathbf{x}$ para
+algún $\mathbf{x}$, y para cada $\mathbf{y}$ de $\operatorname{Nul} A^T$,
+$\mathbf{y} \cdot \mathbf{b} = \mathbf{y}^T A\mathbf{x} = \mathbf{0}^T\mathbf{x} = 0$. (Un producto
+punto es un producto fila por columna, L05: $\mathbf{y}^T\mathbf{b}$ multiplica una fila de $1 \times m$ por una
+columna de $m \times 1$ y da una matriz de $1 \times 1$ cuyo único número es $\mathbf{y} \cdot \mathbf{b}$.)
+
+Al revés, supongamos $\mathbf{y}_i \cdot \mathbf{b} = 0$ para cada $i$. Toda combinación
+$\mathbf{y}$ de los $\mathbf{y}_i$ cumple también $\mathbf{y} \cdot \mathbf{b} = 0$, así que basta
+mostrar que el sistema es consistente cuando $\mathbf{y} \cdot \mathbf{b} = 0$ para **todo**
+$\mathbf{y}$ de $\operatorname{Nul} A^T$. Las operaciones que llevan $A$ a una forma escalonada $U$
+son el producto de matrices elementales $E$, invertible, con $EA = U$ (L08), y llevan
+$[A \mid \mathbf{b}]$ a $[U \mid E\mathbf{b}]$. Sea $\mathbf{e}^T$ una fila de $E$ que queda frente
+a una fila de ceros de $U$. Como la fila $i$ de $EA$ es (la fila $i$ de $E$)$A$ (L08),
+$\mathbf{e}^T A = \mathbf{0}^T$: $\mathbf{e}$ está en $\operatorname{Nul} A^T$. Entonces la entrada
+de $E\mathbf{b}$ en esa fila, $\mathbf{e} \cdot \mathbf{b}$, es 0. Así, ninguna fila es
+$(0 \cdots 0 \mid c)$ con $c \neq 0$, y el sistema es consistente (L07). $\square$
+
+Las filas de $E$ frente a las filas de ceros de $U$ son, además, una base de $\operatorname{Nul} A^T$:
+están en él, son independientes ($E^T$ es invertible (L08), así que sus columnas, que son las filas de $E$,
+son independientes (L10)), y hay $m - (\text{pivotes})$
+de ellas, la dimensión de $\operatorname{Nul} A^T$; en un espacio de dimensión $k$, $k$ vectores
+independientes forman una base (L10). Por eso las condiciones de $[A \mid \mathbf{b}]$ salen
+siempre con los coeficientes de una base de $\operatorname{Nul} A^T$.
+
+Cuando $\operatorname{Nul} A^T$ tiene dimensión 2 o más, $\operatorname{Col} A$ tiene dos o más
+ecuaciones, y hay que comprobar **cada una**. El laboratorio (paso 2) lo hace con una matriz de
+$4 \times 3$ y dos ecuaciones.
+
+## 5. Ortogonalidad
+
+En $A\mathbf{x} = \mathbf{0}$, cada componente es el producto punto de una fila de $A$ con
+$\mathbf{x}$ (L05). Así que $A\mathbf{x} = \mathbf{0}$ dice que $\mathbf{x}$ es ortogonal a cada
+fila de $A$ (L03).
+
+**Teorema.** Cada vector de $\operatorname{Nul} A$ es ortogonal a cada vector de
+$\operatorname{Fil} A$. Cada vector de $\operatorname{Nul} A^T$ es ortogonal a cada vector de
+$\operatorname{Col} A$.
+
+*Demostración.* Sea $\mathbf{x} \in \operatorname{Nul} A$, y sea $\mathbf{r} = c_1\mathbf{r}_1 +
+\cdots + c_m\mathbf{r}_m$ un vector de $\operatorname{Fil} A$, con $\mathbf{r}_i$ las filas de $A$.
+Cada $\mathbf{r}_i \cdot \mathbf{x} = 0$, porque es la componente $i$ de $A\mathbf{x}$. Por las
+propiedades del producto punto (L02),
+
+$$
+\mathbf{r} \cdot \mathbf{x} = c_1(\mathbf{r}_1 \cdot \mathbf{x}) + \cdots + c_m(\mathbf{r}_m \cdot \mathbf{x}) = 0.
+$$
+
+La segunda parte es la primera aplicada a $A^T$: sus filas son las columnas de $A$,
+$\operatorname{Fil} A^T = \operatorname{Col} A$, y $\operatorname{Nul}(A^T)$ es
+$\operatorname{Nul} A^T$. $\square$
+
+Con la matriz $A$: la fila 1, $(1, 1, 2, -1)$, por los dos vectores de $\operatorname{Nul} A$, y las
+cuatro columnas por $(1, -2, 1){:}$
+
+$$
+\begin{aligned}
+1(-1) + 1(-1) + 2(1) - 1(0) &= 0 \\
+1(0) + 1(1) + 2(0) - 1(1) &= 0 \\
+1(1) - 2(1) + 1(1) &= 0 \\
+1(1) - 2(0) + 1(-1) &= 0 \\
+1(2) - 2(1) + 1(0) &= 0 \\
+1(-1) - 2(0) + 1(1) &= 0
+\end{aligned}
+$$
+
+En el laboratorio, las mismas cuentas salen como productos de matrices, $AN$ y $A^TY$, llenos de
+ceros.
+
+**Una matriz de $2 \times 2$ para verlo.** Con
+$A_2 = \begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$, la fila 2 es 3 veces la fila 1 y la columna 2
+es 2 veces la columna 1: un solo pivote. Sus cuatro subespacios son rectas por el origen:
+$\operatorname{Fil} A_2 = \operatorname{Gen}\{(1, 2)\}$ y
+$\operatorname{Nul} A_2 = \operatorname{Gen}\{(-2, 1)\}$, en el $\mathbb{R}^2$ de los $\mathbf{x}$;
+$\operatorname{Col} A_2 = \operatorname{Gen}\{(1, 3)\}$ y
+$\operatorname{Nul} A_2^T = \operatorname{Gen}\{(-3, 1)\}$, en el $\mathbb{R}^2$ de los
+$\mathbf{b}$.
+
+$$
+\begin{aligned}
+1(-2) + 2(1) &= 0 \\
+1(-3) + 3(1) &= 0
+\end{aligned}
+$$
+
+![Los cuatro subespacios de $A_2 = \begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$. A la izquierda, el espacio de los $\mathbf{x}$; a la derecha, el de los $\mathbf{b}$.](assets/l11_cuatro_subespacios.svg){#fig-cuatro-subespacios width="100%" fig-alt="Dos paneles cuadrados con ejes y cuadrícula. Izquierda, titulado R2 de los x, con ejes de -3 a 3: la recta Fil A2 en naranja, en la dirección de (1, 2), y la recta Nul A2 en verde, en la dirección de (-2, 1), con una marca de ángulo recto en el origen. La flecha azul x llega al punto (1, 1); desde ahí, la flecha morada h, paralela a Nul A2, llega al punto x + h = (-1, 2). Derecha, titulado R2 de los b, con ejes de -9 a 9: la recta Col A2 en azul, en la dirección de (1, 3), y la recta Nul A2 transpuesta en rojo, en la dirección de (-3, 1), con una marca de ángulo recto en el origen. La flecha azul llega al punto (3, 9), sobre Col A2, con la etiqueta A2 x = A2(x + h) = (3, 9)."}
+
+**Cómo leer la figura.** A la izquierda, la recta de $\operatorname{Fil} A_2$ y la de
+$\operatorname{Nul} A_2$ se cortan en ángulo recto; a la derecha, también las de
+$\operatorname{Col} A_2$ y $\operatorname{Nul} A_2^T$. Los dos pares viven en espacios distintos,
+aunque aquí los dos sean $\mathbb{R}^2$: los $\mathbf{x}$ a la izquierda, los $\mathbf{b}$ a la
+derecha. $A_2$ lleva $\mathbf{x} = (1, 1)$ a $(3, 9)$, sobre $\operatorname{Col} A_2$, como todo
+$A_2\mathbf{x}$. Sumarle a $\mathbf{x}$ un vector $\mathbf{h}$ de $\operatorname{Nul} A_2$ no cambia
+el producto $A_2\mathbf{x}$: $(-1, 2)$ también va a $(3, 9)$.
+
+$$
+\begin{aligned}
+1(1, 3) + 1(2, 6) &= (3, 9) \\
+-1(1, 3) + 2(2, 6) &= (3, 9)
+\end{aligned}
+$$
+
+**Los cuatro, en una tabla.** Para $A$ de $m \times n$ con forma escalonada reducida $R$:
+
+| Subespacio | Vive en | Una base | Dimensión | Con la matriz $A$ |
+|---|---|---|---|---|
+| $\operatorname{Col} A$ | $\mathbb{R}^m$ | las columnas pivote de $A$ | número de pivotes | $\{(1, 1, 1), (1, 0, -1)\}$ |
+| $\operatorname{Fil} A$ | $\mathbb{R}^n$ | las filas no nulas de $R$ | número de pivotes | $\{(1, 0, 1, 0), (0, 1, 1, -1)\}$ |
+| $\operatorname{Nul} A$ | $\mathbb{R}^n$ | los vectores de la forma paramétrica | número de variables libres | $\{(-1, -1, 1, 0), (0, 1, 0, 1)\}$ |
+| $\operatorname{Nul} A^T$ | $\mathbb{R}^m$ | reduciendo $A^T$, o las condiciones de ${[A \mid \mathbf{b}]}$ | $m$ menos el número de pivotes | $\{(1, -2, 1)\}$ |
+
+La ortogonalidad empareja la primera fila de la tabla con la cuarta y la segunda con la tercera. La
+Unidad V pregunta lo que falta: si **todo** vector ortogonal a las filas de $A$ está en
+$\operatorname{Nul} A$.
+
+## Para leer después
+
+**$[A \mid I] \to [R \mid E]$.** La L08 redujo $[A \mid I]$ para hallar $A^{-1}$. Con una matriz que
+no es invertible, la misma reducción da $[R \mid E]$, con $EA = R$, y las filas de $E$ frente a las
+filas de ceros de $R$ son una base de $\operatorname{Nul} A^T$ (sección 4). Con la matriz $A$, la
+forma escalonada reducida de $[A \mid I]$, calculada en el laboratorio (paso 2), da
+
+$$
+E = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 1 & -1 \\ 1 & -2 & 1 \end{pmatrix},
+$$
+
+y su tercera fila es otra vez $(1, -2, 1)$. Cumple $EA = R$, pero no es el producto de las operaciones
+de la sección 2: esas, hechas sobre $I$, dan
+
+$$
+\begin{pmatrix} 0 & 1 & 0 \\ 1 & -1 & 0 \\ 1 & -2 & 1 \end{pmatrix},
+$$
+
+que también cumple $EA = R$. Cuando $A$ no es invertible, $E$ no es única. Aquí la fila frente a la
+fila de ceros sale igual en las dos; en general puede cambiar, pero siempre está en
+$\operatorname{Nul} A^T$. La L08 ya lo había visto sin el nombre: con la matriz de
+entradas $1, \ldots, 9$, la fila de ceros quedó frente a $(1, -2, 1)$, y "1 vez la fila 1, menos 2
+veces la fila 2, más la fila 3 es la fila cero". Ese vector está en su espacio nulo izquierdo:
+
+$$
+\begin{aligned}
+(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**Una matriz invertible.** Si $A$ de $n \times n$ es invertible, sus cuatro subespacios son
+$\operatorname{Col} A = \operatorname{Fil} A = \mathbb{R}^n$ y
+$\operatorname{Nul} A = \operatorname{Nul} A^T = \{\mathbf{0}\}$. Se demuestra con el teorema de la
+matriz invertible de la L08 en el ejercicio 11 de la página de ejercicios.
+
+**Los pingüinos: los cuatro subespacios de $X = [\mathbf{1}\ \mathbf{a}_{\text{mm}}\
+\mathbf{a}_{\text{cm}}]$.** En el laboratorio (paso 3), SymPy reduce $X$, de $342 \times 3$, en
+aritmética exacta. Las filas no nulas de $R_X$ son $(1, 0, 0)$ y $(0, 1, \frac{1}{10})$, con pivotes
+en las columnas 1 y 2, y las cuatro dimensiones son 2, 2, 1 y 340:
+
+- **$\operatorname{Col} X$**, en $\mathbb{R}^{342}$, de dimensión 2: las predicciones posibles. Son
+  las mismas que las de la recta de la L09: $\mathbf{a}_{\text{cm}}$ no añade nada.
+- **$\operatorname{Nul} X = \operatorname{Gen}\{(0, -\frac{1}{10}, 1)\}$**, en $\mathbb{R}^3$: el
+  vector de la L07. Son los **cambios de pesos que ninguna predicción ve**: $X(\mathbf{w} +
+  \mathbf{h}) = X\mathbf{w}$.
+- **$\operatorname{Fil} X$**, en $\mathbb{R}^3$, de dimensión 2: las filas $(r_1, r_2, r_3)$ con
+  $r_3 = r_2/10$. No son los 342 pingüinos de la muestra, sino **todas** las filas que se pueden
+  formar combinando las suyas: las de los pingüinos posibles cuya aleta en centímetros es la de
+  milímetros entre 10.
+- **$\operatorname{Nul} X^T$**, en $\mathbb{R}^{342}$, de dimensión $342 - 2 = 340$: las relaciones
+  entre las 342 filas.
+
+**Un pingüino nuevo.** Una fila nueva $\mathbf{r}$ recibe la predicción $\mathbf{r} \cdot
+\mathbf{w}$. Si $\mathbf{r}$ está en $\operatorname{Fil} X$, todos los pesos que dan las mismas 342
+predicciones le dan la misma predicción. Esos pesos son $\mathbf{w} + \mathbf{h}$ con $\mathbf{h}$
+en $\operatorname{Nul} X$ (L07), y por la sección 5, $\mathbf{r} \cdot \mathbf{h} = 0$:
+
+$$
+\mathbf{r} \cdot (\mathbf{w} + \mathbf{h}) = \mathbf{r} \cdot \mathbf{w} + \mathbf{r} \cdot \mathbf{h}
+= \mathbf{r} \cdot \mathbf{w}.
+$$
+
+La fila $(1, 200, 20)$ cumple $r_3 = r_2/10$, y los tres $\mathbf{w}$ de la L07 le dan 3940 g. La
+fila $(1, 200, 21)$, con un error al copiar los centímetros, no la cumple, y recibe 3940, 3950 o
+4040 g según el $\mathbf{w}$:
+
+$$
+\begin{aligned}
+1940 + 10(200) + 0(21) &= 3940 \\
+1940 + 9(200) + 10(21) &= 3950 \\
+1940 + 0(200) + 100(21) &= 4040
+\end{aligned}
+$$
+
+Que una fila **fuera** de $\operatorname{Fil} X$ reciba siempre predicciones distintas aquí solo se
+ve en el ejemplo; el porqué general es de la Unidad V. La moraleja práctica es la de arriba: la
+predicción de una fila de $\operatorname{Fil} X$ la determinan los datos; la de una fila fuera de
+él depende de qué $\mathbf{w}$ se eligió.
+
+**Un certificado de que la masa no es una predicción.** La L09 argumentó con los siete pingüinos de
+aleta de 181 mm: sus filas de $X$ son iguales y sus masas no. En el laboratorio, el primer pingüino
+de los 342 (un macho de Torgersen, 3750 g) y el número 58 (una hembra de Biscoe, 2850 g) tienen la
+aleta de 181 mm. Con $\mathbf{y} = \mathbf{e}_1 - \mathbf{e}_{58}$, $X^T\mathbf{y}$ es la fila 1 de
+$X$ menos la fila 58, que es cero: $\mathbf{y} \in \operatorname{Nul} X^T$. Pero
+$\mathbf{y} \cdot \mathbf{m} = 3750 - 2850 = 900 \neq 0$. Por la sección 4, $\mathbf{m}$ no está en
+$\operatorname{Col} X$: ningún $\mathbf{w}$ da exactamente las 342 masas. Es el argumento de la L09,
+escrito como un vector del espacio nulo izquierdo, y vale también para la parábola
+$[\mathbf{1}\ \mathbf{a}\ \mathbf{a}^2]$, cuyas filas 1 y 58 también son iguales.
+
+**El diseño de las especies.** Con $D = [\mathbf{1}\ \text{Adelie}\ \text{Chinstrap}\
+\text{Gentoo}]$ (L10), $\operatorname{Nul} D = \operatorname{Gen}\{(-1, 1, 1, 1)\}$: cada pingüino
+es de exactamente una especie. $\operatorname{Fil} D$ son las filas con $r_1 = r_2 + r_3 + r_4$. Con
+$\mathbf{w} = (0, 3701, 3733, 5076)$, la masa media de cada especie redondeada al gramo (3700.7,
+3733.1 y 5076.0 g), y con $\mathbf{w} + 1000(-1, 1, 1, 1)$, un Adelie $(1, 1, 0, 0)$ recibe 3701 g
+de los dos. La fila $(1, 0, 0, 0)$, un pingüino de ninguna especie, no está en $\operatorname{Fil}
+D$, y recibe 0 g de un $\mathbf{w}$ y $-1000$ g del otro: los datos no pueden decir nada de él.
+
+**SymPy.** `A.columnspace()` da las columnas pivote de $A$; `A.rowspace()`, las filas no nulas de
+una forma **escalonada** de $A$, no necesariamente la reducida; `A.nullspace()`, los vectores de la
+forma paramétrica; y `A.T.nullspace()`, una base de $\operatorname{Nul} A^T$. En el laboratorio, la
+función `cuatro_subespacios` los imprime con su dimensión:
+
+```python
+A = sp.Matrix([[1, 1, 2, -1],
+               [1, 0, 1, 0],
+               [1, -1, 0, 1]])
+cuatro_subespacios(A)
+```
+
+~~~text
+Col A   (R^3), dim 2: [1, 1, 1] [1, 0, -1]
+Fil A   (R^4), dim 2: [1, 1, 2, -1] [0, -1, -1, 1]
+Nul A   (R^4), dim 2: [-1, -1, 1, 0] [0, 1, 0, 1]
+Nul A^T (R^3), dim 1: [1, -2, 1]
+~~~
+
+La base de $\operatorname{Fil} A$ que da SymPy no es la de $R$: $(1, 1, 2, -1) = R_1 + R_2$ y
+$(0, -1, -1, 1) = -R_2$. Es otra base del mismo subespacio, porque las filas no nulas de cualquier
+forma escalonada sirven (sección 3).
+
+## Errores comunes
+
+- **Tomar las columnas de $R$ como base de $\operatorname{Col} A$.** Las columnas pivote de $R$
+  dicen **cuáles** columnas de $A$ se toman; $(1, 0, 0)$ ni siquiera está en $\operatorname{Col} A$.
+- **Tomar las filas de $A$ en las posiciones de las filas no nulas de $R$ como base de
+  $\operatorname{Fil} A$.** Con $B$, las filas 1 y 2 son dependientes. Las filas de $R$ siempre
+  sirven.
+- **Escribir $\operatorname{Fil} A$ en $\mathbb{R}^m$.** Las filas de $A$ tienen $n$ componentes:
+  $\operatorname{Fil} A$ y $\operatorname{Nul} A$ viven en $\mathbb{R}^n$; $\operatorname{Col} A$ y
+  $\operatorname{Nul} A^T$, en $\mathbb{R}^m$.
+- **"$\dim \operatorname{Nul} A^T = m - n$".** Es $m$ menos el número de pivotes. Con $A$ de
+  $3 \times 4$, $m - n = -1$, que no es una dimensión.
+- **"$\operatorname{Nul} A$ y $\operatorname{Fil} A$ pueden compartir vectores no nulos".** Un
+  vector de los dos sería ortogonal a sí mismo, y el único es $\mathbf{0}$ (ejercicio 9).
+- **Comprobar un solo $\mathbf{y}$ cuando $\operatorname{Nul} A^T$ tiene dos o más vectores en su
+  base.** Cada vector de la base da una ecuación de $\operatorname{Col} A$, y $\mathbf{b}$ tiene que
+  cumplirlas todas.
+
+## Pregunta frecuente
+
+**¿Para qué sirve $\operatorname{Fil} A$, si ya tengo $\operatorname{Col} A$?** Responden preguntas
+distintas. $\operatorname{Col} X$ dice qué predicciones son posibles para los pingüinos que ya están
+en los datos. $\operatorname{Fil} X$ dice para qué pingüinos **nuevos** la predicción no depende de
+cuál de los infinitos $\mathbf{w}$ se escogió. Con columnas independientes, $\operatorname{Nul} X =
+\{\mathbf{0}\}$, el $\mathbf{w}$ es único y la pregunta no surge; con columnas dependientes, como la
+aleta en mm y en cm, sí. Un modelo con columnas dependientes da una predicción determinada para las
+filas de $\operatorname{Fil} X$, y una que depende del $\mathbf{w}$ escogido fuera de él.
+
+## Ejercicios
+
+- La [página de ejercicios](l11_exercises_subespacios_fundamentales.qmd) tiene los cuatro subespacios
+  de una matriz (un ejercicio guiado, con **Otros valores** para practicar con números nuevos),
+  pruebas de pertenencia, las ecuaciones de $\operatorname{Col} A$ y ${[A \mid I] \to [R \mid E]}$,
+  demostraciones (una guiada), argumentos para juzgar, los pingüinos y una transferencia a una red de
+  alturas.
+- En el [laboratorio](l11_lab_subespacios_fundamentales.md) calculas las cuatro bases con SymPy,
+  escribes las ecuaciones de $\operatorname{Col} A$ con letras, lees los cuatro subespacios de los
+  pingüinos y buscas otro certificado de que la masa no es una predicción.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $\operatorname{Col} A$ | las combinaciones de las columnas de $A$; en $\mathbb{R}^m$ | `A.columnspace()` (SymPy) |
+| $\operatorname{Nul} A$ | los $\mathbf{x}$ con ${A\mathbf{x} = \mathbf{0}}$: las relaciones entre las columnas; en $\mathbb{R}^n$ | `A.nullspace()` (SymPy) |
+| ${\operatorname{Fil} A = \operatorname{Col} A^T}$ | las combinaciones de las filas de $A$; en $\mathbb{R}^n$ | `A.rowspace()` (SymPy) |
+| $\operatorname{Nul} A^T$ | los $\mathbf{y}$ con ${\mathbf{y}^T A = \mathbf{0}^T}$: las relaciones entre las filas; en $\mathbb{R}^m$ | `A.T.nullspace()` (SymPy) |
+| ${A^T\mathbf{y}}$ | la combinación de las filas de $A$ con coeficientes ${y_i}$ | `A.T @ y` |
+| base de $\operatorname{Col} A$ | las columnas pivote de $A$, las originales | `A.rref()[1]` (SymPy) |
+| base de $\operatorname{Fil} A$ | las filas no nulas de $R$ (o de cualquier forma escalonada) | `A.rref()[0]` (SymPy) |
+| base de $\operatorname{Nul} A$ | los vectores de la forma paramétrica, uno por variable libre | `A.nullspace()` (SymPy) |
+| base de $\operatorname{Nul} A^T$ | reduciendo $A^T$; o las condiciones de ${[A \mid \mathbf{b}]}$; o las filas de $E$ frente a las filas de ceros de $R$ | `A.T.nullspace()` (SymPy) |
+| ${\dim \operatorname{Col} A = \dim \operatorname{Fil} A}$ | el número de pivotes de $A$ | `len(A.rref()[1])` |
+| ${\dim \operatorname{Nul} A}$, ${\dim \operatorname{Nul} A^T}$ | las variables libres; $m$ menos el número de pivotes | |
+| ${\mathbf{b} \in \operatorname{Col} A}$ | ${\mathbf{y} \cdot \mathbf{b} = 0}$ para cada $\mathbf{y}$ de una base de $\operatorname{Nul} A^T$: las ecuaciones de $\operatorname{Col} A$ | `y.T @ b` |
+| ortogonalidad | cada vector de $\operatorname{Nul} A$ es ortogonal a $\operatorname{Fil} A$; cada vector de $\operatorname{Nul} A^T$, a $\operatorname{Col} A$ | `A @ N`, `A.T @ Y` |
+| fila nueva en $\operatorname{Fil} X$ | su predicción ${\mathbf{r} \cdot \mathbf{w}}$ es la misma con todos los pesos que dan las mismas predicciones | |
+| $\mathbf{y} \in \operatorname{Nul} X^T$ con ${\mathbf{y} \cdot \mathbf{m} \neq 0}$ | un certificado de que $\mathbf{m}$ no es una predicción | |
+
+## Ideas clave
+
+- Con la forma escalonada reducida $R$ de $A$: las columnas pivote de $A$ (las originales) son una base de $\operatorname{Col} A$; las filas no nulas de $R$, una de $\operatorname{Fil} A$; los vectores de la forma paramétrica de $A\mathbf{x} = \mathbf{0}$, una de $\operatorname{Nul} A$; y $\operatorname{Nul} A^T$ sale de reducir $A^T$. Además, $\dim \operatorname{Col} A = \dim \operatorname{Fil} A$ es el número de pivotes.
+- Para $A$ de $m \times n$, $\operatorname{Col} A$ y $\operatorname{Nul} A^T$ son subespacios de $\mathbb{R}^m$, y $\operatorname{Fil} A$ y $\operatorname{Nul} A$ de $\mathbb{R}^n$; $\mathbf{b}$ está en $\operatorname{Col} A$ si y solo si $\mathbf{y} \cdot \mathbf{b} = 0$ para cada $\mathbf{y}$ de una base de $\operatorname{Nul} A^T$, y cada vector de $\operatorname{Nul} A$ es ortogonal a cada fila de $A$.
+- Para $\operatorname{Col} A$ se toman las columnas pivote de $A$, no las de $R$: las operaciones de fila cambian las columnas. Para $\operatorname{Fil} A$ se toman las filas no nulas de $R$: las operaciones de fila no cambian el espacio fila, y las filas originales en esas posiciones pueden no ser una base.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 4.2
+  (espacios nulos, espacios columna) y 4.6 (rango: el espacio fila).
+- **Strang**, *Introduction to Linear Algebra*, sección 3.5 (las dimensiones de los cuatro
+  subespacios), y su artículo "The Fundamental Theorem of Linear Algebra", *The American
+  Mathematical Monthly* 100(9), 1993.
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** SymPy, `Matrix.columnspace`, `Matrix.rowspace`, `Matrix.nullspace` y
+  `Matrix.rref`.

@@ -1,0 +1,1352 @@
+---
+title: "Los cuatro subespacios fundamentales: ejercicios"
+unit: "III"
+lesson: 11
+type: exercises
+tags: [espacio columna, espacio fila, espacio nulo, espacio nulo izquierdo, bases, dimensión, ortogonalidad, demostraciones]
+difficulty: introductory
+---
+
+# Los cuatro subespacios fundamentales: ejercicios
+
+> **Página de conceptos:** [Los cuatro subespacios fundamentales de una matriz y sus bases](l11_concept_subespacios_fundamentales.qmd). Léela primero.
+
+Para $A$ de $m \times n$ con forma escalonada reducida $R$: $\operatorname{Col} A$ (en
+$\mathbb{R}^m$) tiene por base las columnas pivote de $A$; $\operatorname{Fil} A$ (en
+$\mathbb{R}^n$), las filas no nulas de $R$; $\operatorname{Nul} A$ (en $\mathbb{R}^n$), los vectores
+de la forma paramétrica de $A\mathbf{x} = \mathbf{0}$; y $\operatorname{Nul} A^T$ (en
+$\mathbb{R}^m$), los de $A^T\mathbf{y} = \mathbf{0}$. $\mathbf{b} \in \operatorname{Col} A$ si y solo
+si $\mathbf{y} \cdot \mathbf{b} = 0$ para cada $\mathbf{y}$ de una base de $\operatorname{Nul} A^T$.
+Intenta cada ejercicio antes de abrir la solución. El ejercicio 1 tiene un recuadro **Inténtalo**:
+escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 7 es una demostración guiada: escoge la razón de cada paso.
+
+## Los cuatro subespacios de una matriz
+
+#### Ejercicio 1 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sea $A = \begin{pmatrix} 1 & 2 & 3 & 1 \\ 2 & 5 & 8 & 3 \\ -1 & -1 & -1 & 0 \end{pmatrix}$. Redúcela con $F_2 \to F_2 - 2F_1$, $F_3 \to F_3 + F_1$, $F_3 \to F_3 - F_2$ y
+$F_1 \to F_1 - 2F_2$, y da una base y la dimensión de cada uno de sus cuatro subespacios fundamentales.
+Para $\operatorname{Nul} A^T$, reduce $[A \mid \mathbf{b}]$ con las tres primeras operaciones.
+
+::: {.guiado}
+$\dim \operatorname{Col} A$, $\dim \operatorname{Fil} A$, $\dim \operatorname{Nul} A$ y $\dim \operatorname{Nul} A^T$:
+[$2$]{.casilla}, [$2$]{.casilla}, [$2$]{.casilla} y [$1$]{.casilla}
+
+::: {.paso}
+$F_2 \to F_2 - 2F_1$: la fila 2 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$2$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con la fila 3 ya en ceros, $F_1 \to F_1 - 2F_2$: la fila 1 de $R$ queda $($[$1$]{.casilla}, [$0$]{.casilla}, [$-1$]{.casilla}, [$-1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Hay pivotes en las columnas 1 y 2. Una base de $\operatorname{Col} A$ es
+
+- las columnas 1 y 2 de $R$, $(1, 0, 0)$ y $(0, 1, 0)$
+
+  Las operaciones de fila cambian las columnas: $(1, 0, 0)$ no está en $\operatorname{Col} A$ (el paso 5 da la ecuación que lo comprueba).
+- [las columnas 1 y 2 de $A$, $(1, 2, -1)$ y $(2, 5, -1)$]{.correcta}
+- las filas 1 y 2 de $R$, que no son cero
+
+  Son vectores de $\mathbb{R}^4$: forman una base de $\operatorname{Fil} A$. $\operatorname{Col} A$
+  vive en $\mathbb{R}^3$.
+:::
+
+::: {.paso}
+$x_3$ y $x_4$ son libres. Con $x_3 = 1, x_4 = 0$ y con $x_3 = 0, x_4 = 1$, la base de
+$\operatorname{Nul} A$ es $($[$1$]{.casilla}, [$-2$]{.casilla}$, 1, 0)$ y
+$($[$1$]{.casilla}, [$-1$]{.casilla}$, 0, 1)$
+:::
+
+::: {.paso}
+La última fila de $[A \mid \mathbf{b}]$ queda $(0\ 0\ 0\ 0 \mid y_1b_1 + y_2b_2 + y_3b_3)$. La base
+de $\operatorname{Nul} A^T$ es $\mathbf{y} =$ $($[$3$]{.casilla}, [$-1$]{.casilla}, [$1$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{Col} A$, en $\mathbb{R}^3$: $\{(1, 2, -1), (2, 5, -1)\}$, con
+$\dim \operatorname{Col} A = 2$. $\operatorname{Fil} A$, en $\mathbb{R}^4$: $\{(1, 0, -1, -1), (0, 1, 2, 1)\}$, con
+$\dim \operatorname{Fil} A = 2$. $\operatorname{Nul} A$, en $\mathbb{R}^4$: $\{(1, -2, 1, 0), (1, -1, 0, 1)\}$, con
+$\dim \operatorname{Nul} A = 2$. $\operatorname{Nul} A^T$, en $\mathbb{R}^3$: $\{(3, -1, 1)\}$, con
+$\dim \operatorname{Nul} A^T = 1$.
+
+$$
+\begin{pmatrix} 1 & 2 & 3 & 1 \\ 2 & 5 & 8 & 3 \\ -1 & -1 & -1 & 0 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 & 3 & 1 \\ 0 & 1 & 2 & 1 \\ 0 & 1 & 2 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 2 & 3 & 1 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & -1 & -1 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(2, 5, 8, 3) - 2(1, 2, 3, 1) &= (0, 1, 2, 1) \\
+(-1, -1, -1, 0) + (1, 2, 3, 1) &= (0, 1, 2, 1) \\
+(0, 1, 2, 1) - (0, 1, 2, 1) &= (0, 0, 0, 0) \\
+(1, 2, 3, 1) - 2(0, 1, 2, 1) &= (1, 0, -1, -1)
+\end{aligned}
+$$
+
+Los pivotes están en las columnas 1 y 2. **$\operatorname{Col} A$:** las columnas 1 y 2 **de $A$**.
+**$\operatorname{Fil} A$:** las dos filas no nulas de $R$. **$\operatorname{Nul} A$:** $R\mathbf{x} = \mathbf{0}$
+dice $x_1 = x_3 + x_4$ y $x_2 = -2x_3 - x_4$, con $x_3$ y $x_4$ libres;
+cada variable libre igual a 1 y la otra igual a 0 da un vector de la base:
+
+$$
+\begin{aligned}
+\mathbf{n}_1 &= (1, -2, 1, 0) \\
+\mathbf{n}_2 &= (1, -1, 0, 1)
+\end{aligned}
+$$
+
+Son las relaciones entre las columnas de $A$:
+
+$$
+\begin{aligned}
+(1, 2, -1) - 2(2, 5, -1) + (3, 8, -1) &= (0, 0, 0) \\
+(1, 2, -1) - (2, 5, -1) + (1, 3, 0) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**$\operatorname{Nul} A^T$:** las mismas tres operaciones sobre $[A \mid \mathbf{b}]$:
+
+$$
+\left(\begin{array}{cccc|c} 1 & 2 & 3 & 1 & b_1 \\ 2 & 5 & 8 & 3 & b_2 \\ -1 & -1 & -1 & 0 & b_3 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cccc|c} 1 & 2 & 3 & 1 & b_1 \\ 0 & 1 & 2 & 1 & -2b_1 + b_2 \\ 0 & 1 & 2 & 1 & b_1 + b_3 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{cccc|c} 1 & 2 & 3 & 1 & b_1 \\ 0 & 1 & 2 & 1 & -2b_1 + b_2 \\ 0 & 0 & 0 & 0 & 3b_1 - b_2 + b_3 \end{array}\right)
+$$
+
+El sistema es consistente si y solo si $3b_1 - b_2 + b_3 = 0$. Sus coeficientes son una relación entre las
+filas de $A$, que da la fila cero:
+
+$$
+\begin{aligned}
+3(1, 2, 3, 1) - (2, 5, 8, 3) + (-1, -1, -1, 0) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+Los coeficientes de $b_1$, $b_2$ y $b_3$ en la última fila forman la base de $\operatorname{Nul} A^T$.
+El de $b_1$ junta dos aportes, uno por cada operación que cambió la fila 3:
+
+$$
+\begin{aligned}
+(2 + 1, -1, 1) &= (3, -1, 1)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $A = \begin{pmatrix} 1 & -1 & 2 & 3 \\ 3 & -2 & 7 & 7 \\ 1 & 1 & 4 & -1 \end{pmatrix}$. Redúcela con $F_2 \to F_2 - 3F_1$, $F_3 \to F_3 - F_1$, $F_3 \to F_3 - 2F_2$ y
+$F_1 \to F_1 + F_2$, y da una base y la dimensión de cada uno de sus cuatro subespacios fundamentales.
+Para $\operatorname{Nul} A^T$, reduce $[A \mid \mathbf{b}]$ con las tres primeras operaciones.
+
+::: {.guiado}
+$\dim \operatorname{Col} A$, $\dim \operatorname{Fil} A$, $\dim \operatorname{Nul} A$ y $\dim \operatorname{Nul} A^T$:
+[$2$]{.casilla}, [$2$]{.casilla}, [$2$]{.casilla} y [$1$]{.casilla}
+
+::: {.paso}
+$F_2 \to F_2 - 3F_1$: la fila 2 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$1$]{.casilla}, [$-2$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con la fila 3 ya en ceros, $F_1 \to F_1 + F_2$: la fila 1 de $R$ queda $($[$1$]{.casilla}, [$0$]{.casilla}, [$3$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Hay pivotes en las columnas 1 y 2. Una base de $\operatorname{Col} A$ es
+
+- las columnas 1 y 2 de $R$, $(1, 0, 0)$ y $(0, 1, 0)$
+
+  Las operaciones de fila cambian las columnas: $(1, 0, 0)$ no está en $\operatorname{Col} A$ (el paso 5 da la ecuación que lo comprueba).
+- [las columnas 1 y 2 de $A$, $(1, 3, 1)$ y $(-1, -2, 1)$]{.correcta}
+- las filas 1 y 2 de $R$, que no son cero
+
+  Son vectores de $\mathbb{R}^4$: forman una base de $\operatorname{Fil} A$. $\operatorname{Col} A$
+  vive en $\mathbb{R}^3$.
+:::
+
+::: {.paso}
+$x_3$ y $x_4$ son libres. Con $x_3 = 1, x_4 = 0$ y con $x_3 = 0, x_4 = 1$, la base de
+$\operatorname{Nul} A$ es $($[$-3$]{.casilla}, [$-1$]{.casilla}$, 1, 0)$ y
+$($[$-1$]{.casilla}, [$2$]{.casilla}$, 0, 1)$
+:::
+
+::: {.paso}
+La última fila de $[A \mid \mathbf{b}]$ queda $(0\ 0\ 0\ 0 \mid y_1b_1 + y_2b_2 + y_3b_3)$. La base
+de $\operatorname{Nul} A^T$ es $\mathbf{y} =$ $($[$5$]{.casilla}, [$-2$]{.casilla}, [$1$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{Col} A$, en $\mathbb{R}^3$: $\{(1, 3, 1), (-1, -2, 1)\}$, con
+$\dim \operatorname{Col} A = 2$. $\operatorname{Fil} A$, en $\mathbb{R}^4$: $\{(1, 0, 3, 1), (0, 1, 1, -2)\}$, con
+$\dim \operatorname{Fil} A = 2$. $\operatorname{Nul} A$, en $\mathbb{R}^4$: $\{(-3, -1, 1, 0), (-1, 2, 0, 1)\}$, con
+$\dim \operatorname{Nul} A = 2$. $\operatorname{Nul} A^T$, en $\mathbb{R}^3$: $\{(5, -2, 1)\}$, con
+$\dim \operatorname{Nul} A^T = 1$.
+
+$$
+\begin{pmatrix} 1 & -1 & 2 & 3 \\ 3 & -2 & 7 & 7 \\ 1 & 1 & 4 & -1 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & -1 & 2 & 3 \\ 0 & 1 & 1 & -2 \\ 0 & 2 & 2 & -4 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & -1 & 2 & 3 \\ 0 & 1 & 1 & -2 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 + F_2}
+\begin{pmatrix} 1 & 0 & 3 & 1 \\ 0 & 1 & 1 & -2 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(3, -2, 7, 7) - 3(1, -1, 2, 3) &= (0, 1, 1, -2) \\
+(1, 1, 4, -1) - (1, -1, 2, 3) &= (0, 2, 2, -4) \\
+(0, 2, 2, -4) - 2(0, 1, 1, -2) &= (0, 0, 0, 0) \\
+(1, -1, 2, 3) + (0, 1, 1, -2) &= (1, 0, 3, 1)
+\end{aligned}
+$$
+
+Los pivotes están en las columnas 1 y 2. **$\operatorname{Col} A$:** las columnas 1 y 2 **de $A$**.
+**$\operatorname{Fil} A$:** las dos filas no nulas de $R$. **$\operatorname{Nul} A$:** $R\mathbf{x} = \mathbf{0}$
+dice $x_1 = -3x_3 - x_4$ y $x_2 = -x_3 + 2x_4$, con $x_3$ y $x_4$ libres;
+cada variable libre igual a 1 y la otra igual a 0 da un vector de la base:
+
+$$
+\begin{aligned}
+\mathbf{n}_1 &= (-3, -1, 1, 0) \\
+\mathbf{n}_2 &= (-1, 2, 0, 1)
+\end{aligned}
+$$
+
+Son las relaciones entre las columnas de $A$:
+
+$$
+\begin{aligned}
+-3(1, 3, 1) - (-1, -2, 1) + (2, 7, 4) &= (0, 0, 0) \\
+-(1, 3, 1) + 2(-1, -2, 1) + (3, 7, -1) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**$\operatorname{Nul} A^T$:** las mismas tres operaciones sobre $[A \mid \mathbf{b}]$:
+
+$$
+\left(\begin{array}{cccc|c} 1 & -1 & 2 & 3 & b_1 \\ 3 & -2 & 7 & 7 & b_2 \\ 1 & 1 & 4 & -1 & b_3 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 3F_1}
+\left(\begin{array}{cccc|c} 1 & -1 & 2 & 3 & b_1 \\ 0 & 1 & 1 & -2 & -3b_1 + b_2 \\ 0 & 2 & 2 & -4 & -b_1 + b_3 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\left(\begin{array}{cccc|c} 1 & -1 & 2 & 3 & b_1 \\ 0 & 1 & 1 & -2 & -3b_1 + b_2 \\ 0 & 0 & 0 & 0 & 5b_1 - 2b_2 + b_3 \end{array}\right)
+$$
+
+El sistema es consistente si y solo si $5b_1 - 2b_2 + b_3 = 0$. Sus coeficientes son una relación entre las
+filas de $A$, que da la fila cero:
+
+$$
+\begin{aligned}
+5(1, -1, 2, 3) - 2(3, -2, 7, 7) + (1, 1, 4, -1) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+Los coeficientes de $b_1$, $b_2$ y $b_3$ en la última fila forman la base de $\operatorname{Nul} A^T$.
+El de $b_1$ junta dos aportes, uno por cada operación que cambió la fila 3:
+
+$$
+\begin{aligned}
+(6 - 1, -2, 1) &= (5, -2, 1)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $A = \begin{pmatrix} 1 & 1 & 3 & 2 \\ 3 & 4 & 7 & 7 \\ -2 & -1 & -8 & -3 \end{pmatrix}$. Redúcela con $F_2 \to F_2 - 3F_1$, $F_3 \to F_3 + 2F_1$, $F_3 \to F_3 - F_2$ y
+$F_1 \to F_1 - F_2$, y da una base y la dimensión de cada uno de sus cuatro subespacios fundamentales.
+Para $\operatorname{Nul} A^T$, reduce $[A \mid \mathbf{b}]$ con las tres primeras operaciones.
+
+::: {.guiado}
+$\dim \operatorname{Col} A$, $\dim \operatorname{Fil} A$, $\dim \operatorname{Nul} A$ y $\dim \operatorname{Nul} A^T$:
+[$2$]{.casilla}, [$2$]{.casilla}, [$2$]{.casilla} y [$1$]{.casilla}
+
+::: {.paso}
+$F_2 \to F_2 - 3F_1$: la fila 2 queda $($[$0$]{.casilla}, [$1$]{.casilla}, [$-2$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con la fila 3 ya en ceros, $F_1 \to F_1 - F_2$: la fila 1 de $R$ queda $($[$1$]{.casilla}, [$0$]{.casilla}, [$5$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Hay pivotes en las columnas 1 y 2. Una base de $\operatorname{Col} A$ es
+
+- las columnas 1 y 2 de $R$, $(1, 0, 0)$ y $(0, 1, 0)$
+
+  Las operaciones de fila cambian las columnas: $(1, 0, 0)$ no está en $\operatorname{Col} A$ (el paso 5 da la ecuación que lo comprueba).
+- [las columnas 1 y 2 de $A$, $(1, 3, -2)$ y $(1, 4, -1)$]{.correcta}
+- las filas 1 y 2 de $R$, que no son cero
+
+  Son vectores de $\mathbb{R}^4$: forman una base de $\operatorname{Fil} A$. $\operatorname{Col} A$
+  vive en $\mathbb{R}^3$.
+:::
+
+::: {.paso}
+$x_3$ y $x_4$ son libres. Con $x_3 = 1, x_4 = 0$ y con $x_3 = 0, x_4 = 1$, la base de
+$\operatorname{Nul} A$ es $($[$-5$]{.casilla}, [$2$]{.casilla}$, 1, 0)$ y
+$($[$-1$]{.casilla}, [$-1$]{.casilla}$, 0, 1)$
+:::
+
+::: {.paso}
+La última fila de $[A \mid \mathbf{b}]$ queda $(0\ 0\ 0\ 0 \mid y_1b_1 + y_2b_2 + y_3b_3)$. La base
+de $\operatorname{Nul} A^T$ es $\mathbf{y} =$ $($[$5$]{.casilla}, [$-1$]{.casilla}, [$1$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\operatorname{Col} A$, en $\mathbb{R}^3$: $\{(1, 3, -2), (1, 4, -1)\}$, con
+$\dim \operatorname{Col} A = 2$. $\operatorname{Fil} A$, en $\mathbb{R}^4$: $\{(1, 0, 5, 1), (0, 1, -2, 1)\}$, con
+$\dim \operatorname{Fil} A = 2$. $\operatorname{Nul} A$, en $\mathbb{R}^4$: $\{(-5, 2, 1, 0), (-1, -1, 0, 1)\}$, con
+$\dim \operatorname{Nul} A = 2$. $\operatorname{Nul} A^T$, en $\mathbb{R}^3$: $\{(5, -1, 1)\}$, con
+$\dim \operatorname{Nul} A^T = 1$.
+
+$$
+\begin{pmatrix} 1 & 1 & 3 & 2 \\ 3 & 4 & 7 & 7 \\ -2 & -1 & -8 & -3 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 + 2F_1]{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & 1 & 3 & 2 \\ 0 & 1 & -2 & 1 \\ 0 & 1 & -2 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 1 & 3 & 2 \\ 0 & 1 & -2 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & 5 & 1 \\ 0 & 1 & -2 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Las filas que cambiaron, paso a paso:
+
+$$
+\begin{aligned}
+(3, 4, 7, 7) - 3(1, 1, 3, 2) &= (0, 1, -2, 1) \\
+(-2, -1, -8, -3) + 2(1, 1, 3, 2) &= (0, 1, -2, 1) \\
+(0, 1, -2, 1) - (0, 1, -2, 1) &= (0, 0, 0, 0) \\
+(1, 1, 3, 2) - (0, 1, -2, 1) &= (1, 0, 5, 1)
+\end{aligned}
+$$
+
+Los pivotes están en las columnas 1 y 2. **$\operatorname{Col} A$:** las columnas 1 y 2 **de $A$**.
+**$\operatorname{Fil} A$:** las dos filas no nulas de $R$. **$\operatorname{Nul} A$:** $R\mathbf{x} = \mathbf{0}$
+dice $x_1 = -5x_3 - x_4$ y $x_2 = 2x_3 - x_4$, con $x_3$ y $x_4$ libres;
+cada variable libre igual a 1 y la otra igual a 0 da un vector de la base:
+
+$$
+\begin{aligned}
+\mathbf{n}_1 &= (-5, 2, 1, 0) \\
+\mathbf{n}_2 &= (-1, -1, 0, 1)
+\end{aligned}
+$$
+
+Son las relaciones entre las columnas de $A$:
+
+$$
+\begin{aligned}
+-5(1, 3, -2) + 2(1, 4, -1) + (3, 7, -8) &= (0, 0, 0) \\
+-(1, 3, -2) - (1, 4, -1) + (2, 7, -3) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**$\operatorname{Nul} A^T$:** las mismas tres operaciones sobre $[A \mid \mathbf{b}]$:
+
+$$
+\left(\begin{array}{cccc|c} 1 & 1 & 3 & 2 & b_1 \\ 3 & 4 & 7 & 7 & b_2 \\ -2 & -1 & -8 & -3 & b_3 \end{array}\right)
+\xrightarrow[F_3 \to F_3 + 2F_1]{F_2 \to F_2 - 3F_1}
+\left(\begin{array}{cccc|c} 1 & 1 & 3 & 2 & b_1 \\ 0 & 1 & -2 & 1 & -3b_1 + b_2 \\ 0 & 1 & -2 & 1 & 2b_1 + b_3 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{cccc|c} 1 & 1 & 3 & 2 & b_1 \\ 0 & 1 & -2 & 1 & -3b_1 + b_2 \\ 0 & 0 & 0 & 0 & 5b_1 - b_2 + b_3 \end{array}\right)
+$$
+
+El sistema es consistente si y solo si $5b_1 - b_2 + b_3 = 0$. Sus coeficientes son una relación entre las
+filas de $A$, que da la fila cero:
+
+$$
+\begin{aligned}
+5(1, 1, 3, 2) - (3, 4, 7, 7) + (-2, -1, -8, -3) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+Los coeficientes de $b_1$, $b_2$ y $b_3$ en la última fila forman la base de $\operatorname{Nul} A^T$.
+El de $b_1$ junta dos aportes, uno por cada operación que cambió la fila 3:
+
+$$
+\begin{aligned}
+(3 + 2, -1, 1) &= (5, -1, 1)
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 2 (Básico)
+
+Sea
+
+$$
+A = \begin{pmatrix} 1 & -1 & 0 & 2 \\ 2 & -1 & 1 & 3 \\ 1 & 0 & 1 & 1 \end{pmatrix}, \qquad
+R = \begin{pmatrix} 1 & 0 & 1 & 1 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{pmatrix},
+$$
+
+con $R$ su forma escalonada reducida. Para cada pregunta, di primero en qué espacio vive el
+subespacio, y después contesta.
+
+**(a)** ¿Está $\mathbf{y} = (1, -1, 1)$ en $\operatorname{Nul} A^T$?
+**(b)** ¿Está $(1, 3, 2)$ en $\operatorname{Col} A$?
+**(c)** ¿Está $(1, 0, 0)$ en $\operatorname{Col} A$?
+**(d)** ¿Está $(-1, -1, 1, 0)$ en $\operatorname{Nul} A$?
+**(e)** ¿Está $(3, -2, 1, 5)$ en $\operatorname{Fil} A$?
+**(f)** ¿Está $(1, 0, 0, 0)$ en $\operatorname{Fil} A$?
+**(g)** ¿Está $(1, -1, 1)$ en $\operatorname{Nul} A$?
+**(h)** ¿Está $(1, 1, 1, 1)$ en $\operatorname{Col} A$?
+
+::: {.solucion}
+**Respuesta:** (a) sí; (b) sí; (c) no; (d) sí; (e) sí; (f) no; (g) y (h) no tienen sentido:
+$\operatorname{Nul} A$ está hecho de vectores de $\mathbb{R}^4$, y $\operatorname{Col} A$ de vectores
+de $\mathbb{R}^3$.
+
+$A$ es de $3 \times 4$: $\operatorname{Col} A$ y $\operatorname{Nul} A^T$ viven en $\mathbb{R}^3$;
+$\operatorname{Fil} A$ y $\operatorname{Nul} A$, en $\mathbb{R}^4$.
+
+**(a)** $\mathbf{y}^T A$ es la fila 1, menos la fila 2, más la fila 3:
+
+$$
+\begin{aligned}
+(1, -1, 0, 2) - (2, -1, 1, 3) + (1, 0, 1, 1) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+Sí está. Como $A$ tiene dos pivotes, $\dim \operatorname{Nul} A^T = 3 - 2 = 1$, y $\{\mathbf{y}\}$ es
+una base: $\operatorname{Col} A$ tiene una sola ecuación, $b_1 - b_2 + b_3 = 0$.
+
+**(b)** y **(c)** Con esa ecuación:
+
+$$
+\begin{aligned}
+1 - 3 + 2 &= 0 \\
+1 - 0 + 0 &= 1
+\end{aligned}
+$$
+
+$(1, 3, 2)$ está en $\operatorname{Col} A$, y $(1, 0, 0)$ no. Comprobación de (b) con las columnas
+pivote:
+
+$$
+\begin{aligned}
+2(1, 2, 1) + (-1, -1, 0) &= (1, 3, 2)
+\end{aligned}
+$$
+
+**(d)** $A\mathbf{x}$ es la combinación de las columnas con coeficientes $-1, -1, 1, 0$:
+
+$$
+\begin{aligned}
+-(1, 2, 1) - (-1, -1, 0) + (0, 1, 1) &= (0, 0, 0)
+\end{aligned}
+$$
+
+Sí está: la columna 3 es la suma de las dos primeras.
+
+**(e)** y **(f)** Una combinación $c_1(1, 0, 1, 1) + c_2(0, 1, 1, -1)$ de las filas de $R$ tiene $c_1$
+en la componente 1 y $c_2$ en la componente 2. Para $(3, -2, 1, 5)$, los coeficientes tienen que ser
+$3$ y $-2$; para $(1, 0, 0, 0)$, $1$ y $0$:
+
+$$
+\begin{aligned}
+3(1, 0, 1, 1) - 2(0, 1, 1, -1) &= (3, -2, 1, 5) \\
+1(1, 0, 1, 1) + 0(0, 1, 1, -1) &= (1, 0, 1, 1)
+\end{aligned}
+$$
+
+$(3, -2, 1, 5)$ está en $\operatorname{Fil} A$, aunque no sea una fila de $A$. $(1, 0, 1, 1)$ no es
+$(1, 0, 0, 0)$, y no hay otros coeficientes posibles: $(1, 0, 0, 0)$ no está.
+
+**(g)** y **(h)** La pregunta no tiene sentido. $(1, -1, 1)$ tiene tres componentes, y $A\mathbf{x}$
+pide cuatro; $(1, 1, 1, 1)$ tiene cuatro, y las columnas de $A$ tienen tres.
+:::
+
+#### Ejercicio 3 (Básico)
+
+Halla una base y la dimensión de cada uno de los cuatro subespacios de
+
+$$
+C = \begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 2 & 3 & 1 \\ 1 & 4 & 3 \end{pmatrix},
+$$
+
+y di en qué espacio vive cada uno. Para $\operatorname{Nul} C^T$, reduce $C^T$.
+
+::: {.solucion}
+**Respuesta:** en $\mathbb{R}^4$, $\operatorname{Col} C = \operatorname{Gen}\{(1, 0, 2, 1), (2, 1, 3, 4)\}$,
+de dimensión 2. En $\mathbb{R}^3$, $\operatorname{Fil} C = \operatorname{Gen}\{(1, 0, -1), (0, 1, 1)\}$, de
+dimensión 2. En $\mathbb{R}^3$, $\operatorname{Nul} C = \operatorname{Gen}\{(1, -1, 1)\}$, de dimensión 1.
+En $\mathbb{R}^4$, $\operatorname{Nul} C^T = \operatorname{Gen}\{(-2, 1, 1, 0), (-1, -2, 0, 1)\}$, de
+dimensión 2.
+
+Ahora $\operatorname{Col} C$ vive en $\mathbb{R}^4$ y $\operatorname{Fil} C$ en $\mathbb{R}^3$: los
+papeles se cambian respecto del ejercicio 1, porque $C$ es de $4 \times 3$.
+
+$$
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 2 & 3 & 1 \\ 1 & 4 & 3 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 - F_1]{F_3 \to F_3 - 2F_1}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & -1 & -1 \\ 0 & 2 & 2 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 - 2F_2]{F_3 \to F_3 + F_2}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Pivotes en las columnas 1 y 2: la base de $\operatorname{Col} C$ son las columnas 1 y 2 de $C$, y la de
+$\operatorname{Fil} C$, las dos filas no nulas de $R$. La variable $x_3$ es libre, con
+$x_1 = x_3$ y $x_2 = -x_3$: con $x_3 = 1$, $(1, -1, 1)$, la relación columna 1 $-$ columna 2 $+$
+columna 3 $= \mathbf{0}$:
+
+$$
+\begin{aligned}
+(1, 0, 2, 1) - (2, 1, 3, 4) + (1, 1, 1, 3) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+Para $\operatorname{Nul} C^T$, se reduce $C^T$, de $3 \times 4$:
+
+$$
+\begin{pmatrix} 1 & 0 & 2 & 1 \\ 2 & 1 & 3 & 4 \\ 1 & 1 & 1 & 3 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 0 & 2 & 1 \\ 0 & 1 & -1 & 2 \\ 0 & 1 & -1 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 2 & 1 \\ 0 & 1 & -1 & 2 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Ya es reducida. $y_3$ y $y_4$ son libres, con $y_1 = -2y_3 - y_4$ y $y_2 = y_3 - 2y_4$. Las dos
+relaciones entre las filas de $C$:
+
+$$
+\begin{aligned}
+-2(1, 2, 1) + (0, 1, 1) + (2, 3, 1) &= (0, 0, 0) \\
+-(1, 2, 1) - 2(0, 1, 1) + (1, 4, 3) &= (0, 0, 0)
+\end{aligned}
+$$
+
+La dimensión de $\operatorname{Nul} C^T$ es $4 - 2 = 2$: $m$ menos el número de pivotes. Los dos
+vectores de la base, con $(y_3, y_4) = (1, 0)$ y con $(0, 1)$:
+
+$$
+\begin{aligned}
+(-2(1) - 0, 1 - 2(0), 1, 0) &= (-2, 1, 1, 0) \\
+(-2(0) - 1, 0 - 2(1), 0, 1) &= (-1, -2, 0, 1)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Con la matriz $C$ del ejercicio 3, reduce $[C \mid \mathbf{b}]$ con
+$\mathbf{b} = (b_1, b_2, b_3, b_4)$ escrito con letras y escribe las ecuaciones de
+$\operatorname{Col} C$. Compara sus coeficientes con la base de $\operatorname{Nul} C^T$ del
+ejercicio 3. Después decide si $(3, 1, 5, 5)$ y $(3, 1, 5, 4)$ están en $\operatorname{Col} C$.
+
+::: {.solucion}
+**Respuesta:** las ecuaciones son $-2b_1 + b_2 + b_3 = 0$ y $-b_1 - 2b_2 + b_4 = 0$; sus
+coeficientes son la base de $\operatorname{Nul} C^T$. El primer vector está en $\operatorname{Col} C$;
+el segundo no.
+
+$$
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & b_1 \\ 0 & 1 & 1 & b_2 \\ 2 & 3 & 1 & b_3 \\ 1 & 4 & 3 & b_4 \end{array}\right)
+\xrightarrow[F_4 \to F_4 - F_1]{F_3 \to F_3 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & b_1 \\ 0 & 1 & 1 & b_2 \\ 0 & -1 & -1 & b_3 - 2b_1 \\ 0 & 2 & 2 & b_4 - b_1 \end{array}\right)
+$$
+
+$$
+\xrightarrow[F_4 \to F_4 - 2F_2]{F_3 \to F_3 + F_2}
+\left(\begin{array}{ccc|c} 1 & 2 & 1 & b_1 \\ 0 & 1 & 1 & b_2 \\ 0 & 0 & 0 & -2b_1 + b_2 + b_3 \\ 0 & 0 & 0 & -b_1 - 2b_2 + b_4 \end{array}\right)
+$$
+
+Hay dos filas de ceros a la izquierda, y cada una da una condición. Los coeficientes son
+$(-2, 1, 1, 0)$ y $(-1, -2, 0, 1)$, la base del ejercicio 3. Con $(3, 1, 5, 5)$:
+
+$$
+\begin{aligned}
+-2(3) + 1 + 5 &= 0 \\
+-3 - 2(1) + 5 &= 0
+\end{aligned}
+$$
+
+Cumple las dos: está en $\operatorname{Col} C$. En efecto, es la suma de las dos primeras columnas:
+
+$$
+\begin{aligned}
+(1, 0, 2, 1) + (2, 1, 3, 4) &= (3, 1, 5, 5)
+\end{aligned}
+$$
+
+Con $(3, 1, 5, 4)$, la primera ecuación da $0$ y la segunda no:
+
+$$
+\begin{aligned}
+-2(3) + 1 + 5 &= 0 \\
+-3 - 2(1) + 4 &= -1
+\end{aligned}
+$$
+
+Basta con que falle una: no está en $\operatorname{Col} C$.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+Sea $A = \begin{pmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 3 & 2 \end{pmatrix}$.
+
+**(a)** Reduce $[A \mid I]$ hasta que la parte izquierda sea la forma escalonada reducida $R$, y
+llama $E$ a la parte derecha. Comprueba que $EA = R$.
+
+**(b)** ¿Qué fila de $E$ está en $\operatorname{Nul} A^T$, y por qué?
+
+**(c)** Usa esa fila para decidir si $(1, 1, 0)$ y $(1, 0, 0)$ están en $\operatorname{Col} A$.
+
+::: {.solucion}
+**Respuesta:** (a) $E = \begin{pmatrix} 5 & -2 & 0 \\ -2 & 1 & 0 \\ 1 & -1 & 1 \end{pmatrix}$; (b) la
+fila 3 de $E$, la que queda frente a la fila de ceros de $R$; (c) el primer vector está en
+$\operatorname{Col} A$ y el segundo no.
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\ 2 & 5 & 3 & 0 & 1 & 0 \\ 1 & 3 & 2 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\ 0 & 1 & 1 & -2 & 1 & 0 \\ 0 & 1 & 1 & -1 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\ 0 & 1 & 1 & -2 & 1 & 0 \\ 0 & 0 & 0 & 1 & -1 & 1 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\left(\begin{array}{ccc|ccc} 1 & 0 & -1 & 5 & -2 & 0 \\ 0 & 1 & 1 & -2 & 1 & 0 \\ 0 & 0 & 0 & 1 & -1 & 1 \end{array}\right)
+$$
+
+**(a)** La fila $i$ de $EA$ es la combinación de las filas de $A$ con los coeficientes de la fila $i$
+de $E$ (L08):
+
+$$
+\begin{aligned}
+5(1, 2, 1) - 2(2, 5, 3) &= (1, 0, -1) \\
+-2(1, 2, 1) + (2, 5, 3) &= (0, 1, 1) \\
+(1, 2, 1) - (2, 5, 3) + (1, 3, 2) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**(b)** La tercera fila de $EA$ es la fila de ceros de $R$, así que la tercera fila de $E$,
+$\mathbf{y} = (1, -1, 1)$, cumple $\mathbf{y}^T A = \mathbf{0}^T$. $A$ tiene dos pivotes, así que
+$\dim \operatorname{Nul} A^T = 3 - 2 = 1$, y $\{\mathbf{y}\}$ es una base.
+
+**(c)** $\operatorname{Col} A$ tiene la ecuación $b_1 - b_2 + b_3 = 0$:
+
+$$
+\begin{aligned}
+1 - 1 + 0 &= 0 \\
+1 - 0 + 0 &= 1
+\end{aligned}
+$$
+
+$(1, 1, 0)$ está en $\operatorname{Col} A$ (es 3 veces la columna 1 menos la columna 2) y $(1, 0, 0)$
+no.
+
+Cuando $A$ no es invertible, $E$ no es única. SymPy sigue reduciendo $[A \mid I]$ hasta su forma
+escalonada reducida (la fila 3 tiene un pivote en la columna 4), y su parte derecha es
+$\begin{pmatrix} 0 & 3 & -5 \\ 0 & -1 & 2 \\ 1 & -1 & 1 \end{pmatrix}$, que también cumple $EA = R$.
+La fila frente a la fila de ceros es la misma.
+:::
+
+#### Ejercicio 6 (Avanzado)
+
+**(a)** Construye una matriz $A$ de $3 \times 3$ con $\operatorname{Col} A = \operatorname{Gen}\{(1, 0, 1), (0, 1, 1)\}$
+y $\operatorname{Nul} A = \operatorname{Gen}\{(1, 1, 1)\}$.
+
+**(b)** ¿Existe una matriz $A$ de $3 \times 3$ con
+$\operatorname{Col} A = \operatorname{Gen}\{(1, 2, 3)\}$ y
+$\operatorname{Nul} A = \operatorname{Gen}\{(1, 0, -1)\}$? Construye una o muestra que no existe.
+
+::: {.solucion title="Pista"}
+En (a), $(1, 1, 1) \in \operatorname{Nul} A$ dice algo de la suma de las columnas. En (b), cuenta:
+cada columna de $A$ es columna pivote o corresponde a una variable libre.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) por ejemplo, $A = \begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & -1 \\ 1 & 1 & -2 \end{pmatrix}$; (b) no
+existe.
+
+**(a)** $A(1, 1, 1) = \mathbf{0}$ dice que las tres columnas suman $\mathbf{0}$. Se toman
+$\mathbf{a}_1 = (1, 0, 1)$, $\mathbf{a}_2 = (0, 1, 1)$ y $\mathbf{a}_3 = -\mathbf{a}_1 - \mathbf{a}_2$:
+
+$$
+\begin{aligned}
+(1, 0, 1) + (0, 1, 1) + (-1, -1, -2) &= (0, 0, 0)
+\end{aligned}
+$$
+
+$\mathbf{a}_1$ y $\mathbf{a}_2$ no son múltiplos, así que hay pivotes en las columnas 1 y 2, y la 3 es
+libre. Entonces $\operatorname{Col} A = \operatorname{Gen}\{\mathbf{a}_1, \mathbf{a}_2\}$, el
+subespacio pedido, y $\dim \operatorname{Nul} A = 1$: $\operatorname{Nul} A$ es la recta que contiene a
+$(1, 1, 1)$. Cualquier otra elección de dos vectores independientes de ese plano como
+$\mathbf{a}_1$, $\mathbf{a}_2$ también sirve.
+
+**(b)** $\dim \operatorname{Col} A = 1$ pide exactamente un pivote, y
+$\dim \operatorname{Nul} A = 1$ pide exactamente una variable libre. Pero cada una de las tres columnas
+es columna pivote o libre, y $1 + 1 = 2$, no 3. No existe tal matriz. Con un pivote habría dos
+variables libres, y $\operatorname{Nul} A$ sería un plano.
+:::
+
+## Demostraciones
+
+#### Ejercicio 7 (Básico)
+
+Demuestra que si $B$ se obtiene de $A$ con una operación elemental de fila, entonces
+$\operatorname{Fil} B = \operatorname{Fil} A$. En el recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Cada fila de $B$ está en $\operatorname{Fil} A$, porque
+
+- las operaciones de fila no cambian las columnas
+
+  Sí las cambian: por eso $(1, 0, 0)$, una columna de $R$, no estaba en $\operatorname{Col} A$.
+  Además, la afirmación es sobre las filas.
+- [cada fila nueva es una combinación de las filas de $A$]{.correcta}
+- basta comprobarlo en un ejemplo, como la matriz $A$ de la página de conceptos
+
+  Un ejemplo muestra un caso, no todos: el teorema habla de cualquier matriz y cualquier operación.
+:::
+
+::: {.paso}
+Entonces $\operatorname{Fil} B \subseteq \operatorname{Fil} A$, porque
+
+- [$\operatorname{Fil} A$ es un subespacio que contiene las filas de $B$, y $\operatorname{Gen}$ es el menor subespacio que las contiene (L09)]{.correcta}
+- las filas de $R$ son filas de $A$
+
+  No lo son: $(0, 1, 1, -1)$, una fila de $R$ en la página de conceptos, no es ninguna fila de $A$;
+  es una combinación de ellas.
+- $\operatorname{Fil} A$ y $\operatorname{Fil} B$ tienen la misma dimensión
+
+  Eso es una consecuencia de lo que se demuestra, no una razón: usarla aquí da por demostrado lo
+  que se busca.
+:::
+
+::: {.paso}
+Para la otra inclusión, $\operatorname{Fil} A \subseteq \operatorname{Fil} B$:
+
+- $A$ y $B$ tienen el mismo número de filas
+
+  Tener el mismo número de filas no hace que generen lo mismo: $(1, 0)$ y $(0, 0)$ no generan lo
+  que generan $(1, 0)$ y $(0, 1)$.
+- una operación de fila deja las filas iguales
+
+  Solo el intercambio deja las mismas filas (en otro orden); las otras dos operaciones las cambian.
+- [cada operación tiene una inversa del mismo tipo (L06), que lleva $B$ a $A$, y se aplica lo anterior]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** las filas de $B$ son combinaciones de las de $A$, así que
+$\operatorname{Fil} B \subseteq \operatorname{Fil} A$; la operación inversa lleva $B$ a $A$, y el
+mismo argumento da $\operatorname{Fil} A \subseteq \operatorname{Fil} B$.
+
+Con una operación de fila, cada fila de $B$ es una fila de $A$ (intercambio, o una fila que no
+cambia), $c$ veces una fila de $A$ (escalamiento), o una fila de $A$ más un múltiplo de otra
+(reemplazo). En los tres casos es una combinación de las filas de $A$, así que está en el subespacio
+$\operatorname{Fil} A$. Como $\operatorname{Fil} B = \operatorname{Gen}\{\text{filas de } B\}$ es el
+menor subespacio que contiene a las filas de $B$ (L09), $\operatorname{Fil} B \subseteq
+\operatorname{Fil} A$.
+
+Cada operación de fila es reversible, y su inversa es una operación del mismo tipo (L06): un
+intercambio se deshace con el mismo intercambio, $F_i \to cF_i$ con $F_i \to \frac{1}{c}F_i$, y
+$F_i \to F_i + kF_j$ con $F_i \to F_i - kF_j$. Esa inversa lleva $B$ a $A$, y el párrafo anterior,
+con los papeles cambiados, da $\operatorname{Fil} A \subseteq \operatorname{Fil} B$. Las dos
+inclusiones dan $\operatorname{Fil} B = \operatorname{Fil} A$. $\square$
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+**(a)** Demuestra que $\dim \operatorname{Col} A = \dim \operatorname{Fil} A$ para toda matriz $A$.
+
+**(b)** Explica por qué $A^T$ tiene tantos pivotes como $A$. Compruébalo con la matriz del ejercicio 1
+(primer conjunto de valores), reduciendo $A^T$.
+
+**(c)** La matriz $U = \begin{pmatrix} 2 & 1 & 0 & 3 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 4 \end{pmatrix}$
+está en forma escalonada. Demuestra, con el argumento de los pivotes de arriba abajo, que sus tres
+filas son independientes.
+
+::: {.solucion}
+**Respuesta:** (a) las dos bases de la forma escalonada reducida tienen un vector por pivote; (b) el
+número de pivotes de $A^T$ es $\dim \operatorname{Col} A^T = \dim \operatorname{Fil} A$, que es el
+número de pivotes de $A$. Con la matriz del ejercicio 1, los dos tienen dos pivotes; (c) en la
+combinación $c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3 = \mathbf{0}$, la columna de cada
+pivote obliga, de arriba abajo, a $c_1 = 0$, $c_2 = 0$ y $c_3 = 0$.
+
+**(a)** Las columnas pivote de $A$ son una base de $\operatorname{Col} A$: una por pivote. Las filas no
+nulas de $R$ son una base de $\operatorname{Fil} A$, y cada una tiene exactamente un pivote: una por
+pivote. Todas las bases de un subespacio tienen el mismo número de vectores (L10), así que las dos
+dimensiones son el número de pivotes. $\square$
+
+**(b)** Por (a) aplicado a $A^T$, el número de pivotes de $A^T$ es $\dim \operatorname{Col} A^T$. Pero
+$\operatorname{Col} A^T = \operatorname{Fil} A$, cuya dimensión, otra vez por (a), es el número de
+pivotes de $A$. Con la matriz del ejercicio 1:
+
+$$
+\begin{pmatrix} 1 & 2 & -1 \\ 2 & 5 & -1 \\ 3 & 8 & -1 \\ 1 & 3 & 0 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 - F_1]{\substack{F_2 \to F_2 - 2F_1 \\ F_3 \to F_3 - 3F_1}}
+\begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \\ 0 & 2 & 2 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow[F_4 \to F_4 - F_2]{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & -3 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Dos pivotes, como $A$. De paso, $y_3$ es libre, $y_1 = 3y_3$ y $y_2 = -y_3$: con $y_3 = 1$ sale
+$(3, -1, 1)$, la misma base de $\operatorname{Nul} A^T$ que dio la última fila de $[A \mid \mathbf{b}]$
+en el ejercicio 1.
+
+**(c)** Sean $\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3$ las filas de $U$, y supón
+$c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3 = \mathbf{0}$. Entrada por entrada, la
+combinación es $(2c_1,\ c_1,\ c_2,\ 3c_1 - c_2 + 4c_3)$. El pivote de la fila 1 está en la columna 1,
+donde las filas de abajo tienen 0: $2c_1 = 0$, así que $c_1 = 0$. El de la fila 2 está en la
+columna 3, donde la fila 3 tiene 0: con $c_1 = 0$, la entrada es $c_2 = 0$. El de la fila 3 está en
+la columna 4: con $c_1 = c_2 = 0$, queda $4c_3 = 0$, y $c_3 = 0$. Solo la combinación trivial da
+$\mathbf{0}$: las tres filas son independientes. Es el teorema de la sección 3 de la página de
+conceptos, en un caso. $\square$
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+**(a)** Demuestra, sin citar el teorema de la sección 5, que cada vector de $\operatorname{Nul} A$ es
+ortogonal a cada vector de $\operatorname{Fil} A$. Empieza por las filas de $A$.
+
+**(b)** Demuestra que el único vector que está a la vez en $\operatorname{Nul} A$ y en
+$\operatorname{Fil} A$ es $\mathbf{0}$. Compruébalo con la matriz del ejercicio 1 (primer conjunto de
+valores): cada vector de su base de $\operatorname{Nul} A$ es ortogonal a cada vector de su base de
+$\operatorname{Fil} A$.
+
+**(c)** Demuestra que si $\mathbf{b}$ está en $\operatorname{Col} A$ y $\mathbf{y}$ está en
+$\operatorname{Nul} A^T$, entonces $\mathbf{y} \cdot \mathbf{b} = 0$. Compruébalo con la matriz del
+ejercicio 1, $\mathbf{b} = A(1, 1, 0, 0)$ y $\mathbf{y} = (3, -1, 1)$.
+
+::: {.solucion}
+**Respuesta:** (a) $A\mathbf{x} = \mathbf{0}$ dice que $\mathbf{x}$ es ortogonal a cada fila, y
+entonces a cada combinación de filas; (b) un vector de los dos es ortogonal a sí mismo, y
+$\mathbf{x} \cdot \mathbf{x} = \|\mathbf{x}\|^2 = 0$ solo si $\mathbf{x} = \mathbf{0}$; (c)
+$\mathbf{y} \cdot \mathbf{b} = \mathbf{y} \cdot A\mathbf{x} = (A^T\mathbf{y}) \cdot \mathbf{x} =
+\mathbf{0} \cdot \mathbf{x} = 0$.
+
+**(a)** Sea $\mathbf{x}$ en $\operatorname{Nul} A$. La entrada $i$ de $A\mathbf{x}$ es el producto
+punto de la fila $i$ de $A$ con $\mathbf{x}$ (L05), y $A\mathbf{x} = \mathbf{0}$: $\mathbf{x}$ es
+ortogonal a cada fila $\mathbf{f}_1, \ldots, \mathbf{f}_m$ de $A$. Un vector de
+$\operatorname{Fil} A$ es una combinación $c_1\mathbf{f}_1 + \cdots + c_m\mathbf{f}_m$, y el producto
+punto se reparte sobre la suma (L02):
+$(c_1\mathbf{f}_1 + \cdots + c_m\mathbf{f}_m) \cdot \mathbf{x} = c_1(\mathbf{f}_1 \cdot \mathbf{x}) +
+\cdots + c_m(\mathbf{f}_m \cdot \mathbf{x}) = 0$. $\square$
+
+**(b)** Sea $\mathbf{x}$ en $\operatorname{Nul} A$ y en $\operatorname{Fil} A$. Por (a), $\mathbf{x}$ es
+ortogonal a todo vector de $\operatorname{Fil} A$, y en particular a sí mismo: $\mathbf{x} \cdot \mathbf{x} = 0$. Pero
+$\mathbf{x} \cdot \mathbf{x} = \|\mathbf{x}\|^2$, que es 0 solo cuando $\mathbf{x} = \mathbf{0}$
+(L02). $\square$
+
+Con la matriz del ejercicio 1, las bases son $\{(1, 0, -1, -1), (0, 1, 2, 1)\}$ y
+$\{(1, -2, 1, 0), (1, -1, 0, 1)\}$. Los cuatro productos punto:
+
+$$
+\begin{aligned}
+1(1) + 0(-2) - 1(1) - 1(0) &= 0 \\
+0(1) + 1(-2) + 2(1) + 1(0) &= 0 \\
+1(1) + 0(-1) - 1(0) - 1(1) &= 0 \\
+0(1) + 1(-1) + 2(0) + 1(1) &= 0
+\end{aligned}
+$$
+
+**(c)** Si $\mathbf{b}$ está en $\operatorname{Col} A$, hay un $\mathbf{x}$ con $A\mathbf{x} = \mathbf{b}$.
+Como $\mathbf{u} \cdot \mathbf{v} = \mathbf{u}^T\mathbf{v}$ (fila por columna, L05) y
+$(A^T\mathbf{y})^T = \mathbf{y}^TA$ (L05):
+$\mathbf{y} \cdot \mathbf{b} = \mathbf{y}^TA\mathbf{x} = (A^T\mathbf{y})^T\mathbf{x} =
+\mathbf{0}^T\mathbf{x} = 0$. $\square$
+
+Con la matriz del ejercicio 1, $\mathbf{b} = A(1, 1, 0, 0)$ es la suma de las columnas 1 y 2,
+$(3, 7, -2)$, y
+
+$$
+\begin{aligned}
+3(3) - 1(7) + 1(-2) &= 0
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+Demuestra que $\operatorname{Nul}(A^TA) = \operatorname{Nul} A$ para toda matriz $A$. Compruébalo en
+una entrada con la matriz del ejercicio 1 (primer conjunto de valores), para la que
+$A^TA = \begin{pmatrix} 6 & 13 & 20 & 7 \\ 13 & 30 & 47 & 17 \\ 20 & 47 & 74 & 27 \\ 7 & 17 & 27 & 10 \end{pmatrix}$.
+
+::: {.solucion title="Pista"}
+Una inclusión es inmediata. Para la otra, si $A^TA\mathbf{x} = \mathbf{0}$, multiplica por
+$\mathbf{x}^T$ por la izquierda y usa $\|\mathbf{v}\|^2 = \mathbf{v}^T\mathbf{v}$.
+:::
+
+::: {.solucion}
+**Respuesta:** si $A\mathbf{x} = \mathbf{0}$, entonces $A^TA\mathbf{x} = \mathbf{0}$; y si
+$A^TA\mathbf{x} = \mathbf{0}$, entonces $\|A\mathbf{x}\|^2 = \mathbf{x}^TA^TA\mathbf{x} = 0,$ así que
+$A\mathbf{x} = \mathbf{0}$.
+
+Si $A\mathbf{x} = \mathbf{0}$, entonces $A^TA\mathbf{x} = A^T\mathbf{0} = \mathbf{0}$: así,
+$\operatorname{Nul} A \subseteq \operatorname{Nul}(A^TA)$. Al revés, si $A^TA\mathbf{x} = \mathbf{0}$,
+entonces $\mathbf{x}^TA^TA\mathbf{x} = 0$. Por $(AB)^T = B^TA^T$ (L05),
+$\mathbf{x}^TA^T = (A\mathbf{x})^T$, así que $\mathbf{x}^TA^TA\mathbf{x} = (A\mathbf{x})^T(A\mathbf{x})
+= \|A\mathbf{x}\|^2$. Una norma es 0 solo para el vector cero (L02): $A\mathbf{x} = \mathbf{0}$, y
+$\operatorname{Nul}(A^TA) \subseteq \operatorname{Nul} A$. $\square$
+
+Con el primer vector de la base de $\operatorname{Nul} A$ del ejercicio 1, $(1, -2, 1, 0)$, la primera
+entrada de $A^TA\mathbf{x}$:
+
+$$
+\begin{aligned}
+6(1) + 13(-2) + 20(1) + 7(0) &= 0
+\end{aligned}
+$$
+
+Las otras tres también dan 0. La matriz $A^TA$ vuelve en la Unidad V, en las ecuaciones de los
+mínimos cuadrados; este ejercicio dice que tiene el mismo espacio nulo que $A$.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+Sea $A$ de $n \times n$ invertible. Demuestra que $\operatorname{Col} A = \operatorname{Fil} A =
+\mathbb{R}^n$ y $\operatorname{Nul} A = \operatorname{Nul} A^T = \{\mathbf{0}\}$.
+
+::: {.solucion title="Pista"}
+Usa el teorema de la matriz invertible de la L08 para $A$, y el ejercicio 8(b) para $A^T$.
+:::
+
+::: {.solucion}
+**Respuesta:** $A$ y $A^T$ tienen $n$ pivotes, así que las dos son invertibles; para cada una,
+$A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ y $A\mathbf{x} = \mathbf{0}$ solo
+tiene la trivial.
+
+Por el teorema de la matriz invertible (L08), $A\mathbf{x} = \mathbf{b}$ tiene solución para todo
+$\mathbf{b}$, así que $\operatorname{Col} A = \mathbb{R}^n$; y $A\mathbf{x} = \mathbf{0}$ solo tiene la
+solución trivial, así que $\operatorname{Nul} A = \{\mathbf{0}\}$. $A$ tiene $n$ pivotes, y por el
+ejercicio 8(b) también $A^T$, que es de $n \times n$: $A^T$ es invertible, por el mismo teorema.
+Entonces $\operatorname{Fil} A = \operatorname{Col} A^T = \mathbb{R}^n$ y
+$\operatorname{Nul} A^T = \{\mathbf{0}\}$. $\square$
+
+En las dimensiones: $n$, $n$, $0$ y $0$. Con $A$ de $n \times n$, basta una de las cuatro
+condiciones para tener las cuatro: si $\operatorname{Nul} A = \{\mathbf{0}\}$, $A$ es invertible
+(L08), y vale todo lo anterior.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 12 (Intermedio)
+
+Sea $X = [\mathbf{1}\ \mathbf{a}_{\text{mm}}\ \mathbf{a}_{\text{cm}}]$, de $342 \times 3$, el diseño
+de los pingüinos con la aleta en milímetros y en centímetros. Sus cuatro dimensiones son 2, 2, 1 y
+340. Para cada vector, di en cuál de los cuatro subespacios está y qué significa, en una oración
+sobre los pingüinos.
+
+**(a)** $X(1940, 10, 0)$, el vector de las 342 predicciones con $\mathbf{w} = (1940, 10, 0)$; sus
+tres primeras entradas son 3750, 3800 y 3890.
+
+**(b)** $\mathbf{h} = (0, -1, 10)$.
+
+**(c)** $\mathbf{r} = (1, 180, 18)$.
+
+**(d)** $\mathbf{y} = \mathbf{e}_1 - \mathbf{e}_6$, en $\mathbb{R}^{342}$. Los pingüinos 1 y 6 tienen
+la aleta de 181 mm, y pesan 3750 g y 3625 g.
+
+**(e)** Alguien escribe: "$\operatorname{Fil} X$ es el conjunto de los 342 pingüinos de la muestra".
+¿Qué está mal?
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Col} X$: una lista de predicciones posible; (b)
+$\operatorname{Nul} X$: un cambio de pesos que no cambia ninguna predicción; (c) $\operatorname{Fil} X$:
+un pingüino nuevo con predicción determinada; (d) $\operatorname{Nul} X^T$: un certificado de que la
+masa no es una predicción; (e) $\operatorname{Fil} X$ es un subespacio de dimensión 2, con infinitos
+vectores.
+
+**(a)** $X\mathbf{w}$ es una combinación de las columnas: está en $\operatorname{Col} X$, en
+$\mathbb{R}^{342}$. Es una de las listas de predicciones que el modelo puede dar, una por pingüino.
+La primera entrada es $1940 + 10(181) = 3750$.
+
+$$
+\begin{aligned}
+1940 + 10(181) + 0(18.1) &= 3750
+\end{aligned}
+$$
+
+**(b)** $X\mathbf{h} = -\mathbf{a}_{\text{mm}} + 10\,\mathbf{a}_{\text{cm}} = \mathbf{0}$: está en
+$\operatorname{Nul} X$, en $\mathbb{R}^3$. Es un múltiplo, por 10, del vector
+$(0, -\frac{1}{10}, 1)$ de la L07: quitar 1 g por milímetro y sumar 10 g por centímetro no cambia
+ninguna de las 342 predicciones.
+
+**(c)** $18 = 180/10$: está en $\operatorname{Fil} X$, en $\mathbb{R}^3$. Es un pingüino nuevo de aleta
+de 180 mm, bien escrito, y todos los $\mathbf{w}$ con las mismas 342 predicciones le dan la misma
+masa. Por ejemplo, con $(1940, 10, 0)$ y con $(1940, 9, 10)$:
+
+$$
+\begin{aligned}
+1940 + 10(180) + 0(18) &= 3740 \\
+1940 + 9(180) + 10(18) &= 3740
+\end{aligned}
+$$
+
+**(d)** $X^T\mathbf{y}$ es la fila 1 de $X$ menos la fila 6, que son iguales: $X^T\mathbf{y} =
+\mathbf{0}$, y $\mathbf{y}$ está en $\operatorname{Nul} X^T$, en $\mathbb{R}^{342}$. Como
+$\mathbf{y} \cdot \mathbf{m} = 3750 - 3625 = 125 \neq 0$, la masa $\mathbf{m}$ no está en
+$\operatorname{Col} X$: ningún $\mathbf{w}$ da exactamente las 342 masas.
+
+$$
+\begin{aligned}
+3750 - 3625 &= 125
+\end{aligned}
+$$
+
+**(e)** Confunde las filas de $X$ con su espacio fila. Las 342 filas son vectores de
+$\operatorname{Fil} X$, pero $\operatorname{Fil} X$ es todo lo que se obtiene combinándolas: un plano de
+$\mathbb{R}^3$, el de las filas $(r_1, r_2, r_3)$ con $r_3 = r_2/10$. La fila $(1, 177, 17.7)$ no es
+de ningún pingüino de la muestra (ninguno tiene la aleta de 177 mm), y $(0, 10, 1)$ no es la de
+ningún pingüino posible; las dos están en $\operatorname{Fil} X$, porque $17.7 = 177/10$ y
+$1 = 10/10$.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Las matrices
+
+$$
+M_1 = \begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 1 & 1 \\ 1 & 3 & 1 & 2 \end{pmatrix}, \qquad
+M_2 = \begin{pmatrix} 1 & 2 & 0 & 1 \\ 2 & 4 & 0 & 2 \\ 0 & 1 & 1 & 1 \end{pmatrix}
+$$
+
+tienen la **misma** forma escalonada reducida,
+$R = \begin{pmatrix} 1 & 0 & -2 & -1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}$. Decide si
+cada afirmación es correcta, y da la razón.
+
+**(a)** "Las filas no nulas de $R$ son la 1 y la 2, así que las filas 1 y 2 de $M_1$ son una base de
+$\operatorname{Fil} M_1$."
+
+**(b)** "Las filas no nulas de $R$ son la 1 y la 2, así que las filas 1 y 2 de $M_2$ son una base de
+$\operatorname{Fil} M_2$."
+
+**(c)** "$(1, 0, 0)$ y $(0, 1, 0)$, las columnas pivote de $R$, son una base de
+$\operatorname{Col} M_1$."
+
+**(d)** "$M_1$ tiene 3 filas y 4 columnas, así que $\dim \operatorname{Nul} M_1 = 4 - 3 = 1$."
+
+**(e)** "$\operatorname{Nul} M_2^T = \operatorname{Gen}\{(-2, 1, 0)\}$, y
+$(-2, 1, 0) \cdot (1, 2, 5) = 0$, así que $(1, 2, 5)$ está en $\operatorname{Col} M_2$."
+
+::: {.solucion}
+**Respuesta:** (a) la conclusión es cierta, pero el argumento no vale (la regla falla en (b)); (b)
+incorrecta; (c) incorrecta; (d) incorrecta: es 2; (e) correcta.
+
+**(a)** Las filas 1 y 2 de $M_1$, $(1, 2, 0, 1)$ y $(0, 1, 1, 1)$, no son múltiplos una de otra: son
+independientes. Son dos vectores independientes de $\operatorname{Fil} M_1$, de dimensión 2, así que
+forman una base (L10). La conclusión es correcta, pero no por la razón dada: la regla no vale en
+general, como muestra (b).
+
+**(b)** La fila 2 de $M_2$ es el doble de la fila 1:
+
+$$
+\begin{aligned}
+2(1, 2, 0, 1) &= (2, 4, 0, 2)
+\end{aligned}
+$$
+
+Son dependientes y no forman una base. La regla de (a) acierta con $M_1$ y falla con $M_2$; la que
+vale siempre es tomar las filas de $R$.
+
+**(c)** $\operatorname{Nul} M_1^T = \operatorname{Gen}\{(-1, -1, 1)\}$ (la fila 3 de $M_1$ es la suma
+de las dos primeras), y $\operatorname{Col} M_1$ tiene la ecuación $-b_1 - b_2 + b_3 = 0$. Con
+$(1, 0, 0)$:
+
+$$
+\begin{aligned}
+-1 - 0 + 0 &= -1
+\end{aligned}
+$$
+
+$(1, 0, 0)$ no está en $\operatorname{Col} M_1$: no puede estar en una base de él. La base son las
+columnas 1 y 2 **de $M_1$**, $(1, 0, 1)$ y $(2, 1, 3)$.
+
+**(d)** $\dim \operatorname{Nul} M_1$ es el número de variables libres, no columnas menos filas. $R$
+tiene pivotes en las columnas 1 y 2, así que $x_3$ y $x_4$ son libres:
+$\dim \operatorname{Nul} M_1 = 2$.
+
+**(e)** $M_2$ tiene dos pivotes, así que $\dim \operatorname{Nul} M_2^T = 3 - 2 = 1$, y
+$\{(-2, 1, 0)\}$ es una base: una sola ecuación basta. Es correcta. Comprobación, con las columnas
+pivote de $M_2$:
+
+$$
+\begin{aligned}
+-2(1) + 1(2) + 0(5) &= 0 \\
+-9(1, 2, 0) + 5(2, 4, 1) &= (1, 2, 5)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+**(a)** Los pesos $\mathbf{w}_1 = (1940, 10, 0)$, $\mathbf{w}_2 = (1940, 9, 10)$ y
+$\mathbf{w}_3 = (1940, 0, 100)$ dan las mismas 342 predicciones con
+$X = [\mathbf{1}\ \mathbf{a}_{\text{mm}}\ \mathbf{a}_{\text{cm}}]$. Llegan dos pingüinos nuevos, con
+filas $(1, 190, 19)$ y $(1, 190, 20)$. ¿Para cuál de los dos queda determinada la predicción? Calcula
+las tres predicciones de cada uno.
+
+**(b)** Con el diseño de las especies $D = [\mathbf{1}\ \text{Adelie}\ \text{Chinstrap}\
+\text{Gentoo}]$, $\operatorname{Nul} D = \operatorname{Gen}\{(-1, 1, 1, 1)\},$ y los pesos
+$\mathbf{w} = (0, 3701, 3733, 5076)$ y $\mathbf{w} + 1000(-1, 1, 1, 1)$ dan las mismas 342
+predicciones. ¿Queda determinada la predicción de las filas $(1, 0, 1, 0)$, $(1, 1, 1, 0)$ y
+$(0, 1, -1, 0)$? ¿Qué significa cada una?
+
+::: {.solucion}
+**Respuesta:** (a) la del primero, con 3840 g de los tres; el segundo recibe 3840, 3850 y 3940 g. (b)
+La primera fila (un Chinstrap) sí, 3733 g; la segunda (dos especies a la vez) no, 7434 o 8434 g; la
+tercera (la diferencia entre Adelie y Chinstrap) sí, $-32$ g.
+
+**(a)** $\operatorname{Fil} X$ son las filas con $r_3 = r_2/10$. $(1, 190, 19)$ la cumple y
+$(1, 190, 20)$ no. Las predicciones:
+
+$$
+\begin{aligned}
+1940 + 10(190) + 0(19) &= 3840 \\
+1940 + 9(190) + 10(19) &= 3840 \\
+1940 + 0(190) + 100(19) &= 3840 \\
+1940 + 10(190) + 0(20) &= 3840 \\
+1940 + 9(190) + 10(20) &= 3850 \\
+1940 + 0(190) + 100(20) &= 3940
+\end{aligned}
+$$
+
+La segunda fila parece igual de razonable, pero no está en $\operatorname{Fil} X$, y su predicción
+depende del $\mathbf{w}$: de 3840 a 3940 g, y con otros $\mathbf{w}$ cualquier valor. Lo que decide
+es la pertenencia a $\operatorname{Fil} X$, no el aspecto de la fila.
+
+**(b)** $\operatorname{Fil} D$ son las filas con $r_1 = r_2 + r_3 + r_4$; equivalentemente, las
+ortogonales a $\mathbf{h} = (-1, 1, 1, 1)$, y $\mathbf{r} \cdot (\mathbf{w} + 1000\mathbf{h}) =
+\mathbf{r} \cdot \mathbf{w} + 1000\,(\mathbf{r} \cdot \mathbf{h})$.
+
+$$
+\begin{aligned}
+-1 + 0 + 1 + 0 &= 0 \\
+-1 + 1 + 1 + 0 &= 1 \\
+0 + 1 - 1 + 0 &= 0
+\end{aligned}
+$$
+
+- $(1, 0, 1, 0)$ es un Chinstrap: está en $\operatorname{Fil} D$, y los dos pesos le dan
+  $0 + 3733 = 3733$ g.
+- $(1, 1, 1, 0)$ sería un pingüino Adelie y Chinstrap a la vez: no está, y recibe
+  $3701 + 3733 = 7434$ g de $\mathbf{w}$ y $7434 + 1000 = 8434$ g del otro. Los datos no dicen nada
+  de él.
+- $(0, 1, -1, 0)$ no es un pingüino: es la **diferencia** entre la predicción de un Adelie y la de
+  un Chinstrap. Está en $\operatorname{Fil} D$, y vale $3701 - 3733 = -32$ g con los dos pesos.
+  Los pesos no están determinados, pero la diferencia entre especies sí.
+
+$$
+\begin{aligned}
+3701 - 3733 &= -32 \\
+(3701 + 1000) - (3733 + 1000) &= -32
+\end{aligned}
+$$
+:::
+
+## Transferencia
+
+#### Ejercicio 15 (Avanzado)
+
+Una topógrafa mide alturas en una red de cuatro puntos, con alturas desconocidas
+$\mathbf{h} = (h_1, h_2, h_3, h_4)$, en metros. No mide alturas sino **diferencias**, a lo largo de
+cinco tramos: $1 \to 2$, $2 \to 3$, $3 \to 4$, $1 \to 3$ y $2 \to 4$. En cada tramo $i \to j$ mide
+$h_j - h_i$. Las cinco diferencias son $G\mathbf{h}$, con
+
+$$
+G = \begin{pmatrix} -1 & 1 & 0 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & 0 & -1 & 1 \\ -1 & 0 & 1 & 0 \\ 0 & -1 & 0 & 1 \end{pmatrix},
+$$
+
+una fila por tramo, con $-1$ en su punto de salida y $1$ en el de llegada (una **matriz de
+incidencia**). Su forma escalonada reducida tiene pivotes en las columnas 1, 2 y 3, y
+$\operatorname{Nul} G^T = \operatorname{Gen}\{(-1, -1, 0, 1, 0), (0, -1, -1, 0, 1)\}$.
+
+**(a)** Di qué significa cada uno de los cuatro subespacios de $G$ en la red, en una oración cada uno.
+
+**(b)** La topógrafa mide $(12, 18, -5, 30, 13)$ un día y $(12, 18, -5, 31, 13)$ otro. ¿Son
+consistentes? Si alguna no lo es y solo una medición está mal, ¿cuál puede ser?
+
+**(c)** ¿Qué cantidades quedan determinadas por las diferencias: $h_3 - h_2$, $h_1$,
+$h_1 + h_2 - h_3 - h_4$?
+
+**(d)** Para tener alturas, la topógrafa fija $h_1 = 0$: añade la fila $(1, 0, 0, 0)$. ¿Por qué eso
+basta?
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Nul} G$: sumar lo mismo a todas las alturas; $\operatorname{Nul}
+G^T$: los dos circuitos; $\operatorname{Col} G$: las mediciones consistentes; $\operatorname{Fil} G$:
+las combinaciones de alturas cuyos coeficientes suman 0. (b) La primera sí; la segunda no, y el error
+está en el tramo $1 \to 2$ o en el $1 \to 3$. (c) $h_3 - h_2 = 18$ y $h_1 + h_2 - h_3 - h_4 = -43$
+quedan determinadas; $h_1$ no. (d) la fila nueva no está en $\operatorname{Fil} G$.
+
+**(a)**
+
+- **$\operatorname{Nul} G = \operatorname{Gen}\{(1, 1, 1, 1)\}$**, en $\mathbb{R}^4$ (una variable
+  libre): sumar la misma cantidad a las cuatro alturas no cambia ninguna diferencia.
+- **$\operatorname{Nul} G^T$**, en $\mathbb{R}^5$, de dimensión 2: los dos circuitos. El vector
+  $(-1, -1, 0, 1, 0)$ dice que subir de 1 a 3 directamente es lo mismo que pasar por 2:
+  $-d_1 - d_2 + d_4 = 0$. El vector $(0, -1, -1, 0, 1)$ dice lo mismo del circuito $2 \to 3 \to 4$
+  contra $2 \to 4$.
+- **$\operatorname{Col} G$**, en $\mathbb{R}^5$, de dimensión 3: las mediciones que alguna lista de
+  alturas puede producir, las que cumplen las dos ecuaciones de los circuitos.
+- **$\operatorname{Fil} G$**, en $\mathbb{R}^4$, de dimensión 3: cada fila de $G$ suma 0, y por eso
+  también sus combinaciones. Los vectores de $\mathbb{R}^4$ cuyas componentes suman 0 son
+  $\operatorname{Nul}(1\ 1\ 1\ 1)$, de dimensión 3, y contienen a $\operatorname{Fil} G$, también de
+  dimensión 3; así que son iguales (una base de $\operatorname{Fil} G$ son 3 vectores independientes
+  en un espacio de dimensión 3, L10). $\operatorname{Fil} G$ son las combinaciones de alturas
+  cuyos coeficientes suman 0.
+
+**(b)** Las dos ecuaciones de los circuitos, con la primera medición:
+
+$$
+\begin{aligned}
+-12 - 18 + 30 &= 0 \\
+-18 - (-5) + 13 &= 0
+\end{aligned}
+$$
+
+Es consistente. Las alturas $(0, 12, 30, 25)$ la producen, y por $\operatorname{Nul} G$, también
+cualquier $(c, 12 + c, 30 + c, 25 + c)$:
+
+$$
+\begin{aligned}
+(12 - 0, 30 - 12, 25 - 30, 30 - 0, 25 - 12) &= (12, 18, -5, 30, 13)
+\end{aligned}
+$$
+
+Con la segunda medición, el primer circuito no cierra y el segundo sí:
+
+$$
+\begin{aligned}
+-12 - 18 + 31 &= 1 \\
+-18 - (-5) + 13 &= 0
+\end{aligned}
+$$
+
+No es consistente. Un solo error tiene que estar en el primer circuito ($1 \to 2$, $2 \to 3$ o
+$1 \to 3$) y no en el segundo ($2 \to 3$, $3 \to 4$, $2 \to 4$). El tramo $2 \to 3$ está en los
+dos, así que el error está en $1 \to 2$ o en $1 \to 3$. Los datos no dicen en cuál: para eso haría
+falta otro circuito que pase por uno solo de ellos.
+
+**(c)** Una cantidad $\mathbf{r} \cdot \mathbf{h}$ queda determinada si $\mathbf{r}$ está en
+$\operatorname{Fil} G$ (sección 5 de la página de conceptos), es decir, si los coeficientes suman 0
+(por (a)).
+$h_3 - h_2$ tiene coeficientes $(0, -1, 1, 0)$, que suman 0: determinada, $30 - 12 = 18$, el
+segundo tramo. $h_1$, con $(1, 0, 0, 0)$, no: sumar $c$ a todas las alturas la cambia.
+$h_1 + h_2 - h_3 - h_4$, con $(1, 1, -1, -1)$, sí:
+
+$$
+\begin{aligned}
+0 + 12 - 30 - 25 &= -43
+\end{aligned}
+$$
+
+Con $(c, 12 + c, 30 + c, 25 + c)$ da lo mismo: las cuatro $c$ se cancelan.
+
+**(d)** La fila $(1, 0, 0, 0)$ no está en $\operatorname{Fil} G$: añade a las filas de $G$ una
+dirección que las diferencias no tienen. La matriz de $6 \times 4$ con esa fila tiene cuatro pivotes,
+su espacio nulo es $\{\mathbf{0}\}$, y las alturas quedan determinadas: $(0, 12, 30, 25)$ con la
+primera medición. Es la estructura de los pingüinos en otro lugar: $\operatorname{Fil}$ dice qué
+cantidades determinan los datos, y $\operatorname{Nul} G^T$ da las comprobaciones.
+:::
+
+## Casos especiales y errores comunes
+
+**La matriz cero.** Si $A$ es la matriz cero de $m \times n$, no tiene pivotes:
+$\operatorname{Col} A = \operatorname{Fil} A = \{\mathbf{0}\}$, $\operatorname{Nul} A = \mathbb{R}^n$ y
+$\operatorname{Nul} A^T = \mathbb{R}^m$.
+
+**Una matriz invertible.** Al revés: $\operatorname{Col} A = \operatorname{Fil} A = \mathbb{R}^n$ y
+los dos espacios nulos son $\{\mathbf{0}\}$ (ejercicio 11).
+
+**Una sola fila.** Con $A = (1\ {-2}\ 1)$, de $1 \times 3$: $\operatorname{Fil} A =
+\operatorname{Gen}\{(1, -2, 1)\}$, una recta de $\mathbb{R}^3$; $\operatorname{Nul} A$ es el plano $H$
+de la L09, $x_1 - 2x_2 + x_3 = 0$, de dimensión 2; $\operatorname{Col} A = \mathbb{R}^1$ y
+$\operatorname{Nul} A^T = \{0\}$.
+
+**Una columna de ceros.** Si la columna $j$ de $A$ es cero, $\mathbf{e}_j$ está en
+$\operatorname{Nul} A$ ($A\mathbf{e}_j$ es esa columna) y la columna $j$ no es columna pivote.
+
+::: {.error-comun}
+En el ejercicio 1 (primer conjunto de valores), alguien toma las columnas pivote de $R$, $(1, 0, 0)$ y
+$(0, 1, 0)$, como base de $\operatorname{Col} A$. Con la ecuación $3b_1 - b_2 + b_3 = 0$:
+
+$$
+\begin{aligned}
+3(1) - 1(0) + 1(0) &= 0 && \text{Incorrecto: da 3; } (1, 0, 0) \text{ no está en } \operatorname{Col} A
+\end{aligned}
+$$
+
+Las columnas de $A$ sí la cumplen; la primera, $(1, 2, -1)$: $3(1) - 1(2) + 1(-1) = 0$.
+:::
+
+::: {.error-comun}
+En el ejercicio 1 (primer conjunto de valores), $R$ dice $x_1 - x_3 - x_4 = 0$. Alguien lee el
+coeficiente $-1$ de $x_3$ sin cambiarle el signo y propone $(-1, -2, 1, 0)$ para
+$\operatorname{Nul} A$. Como relación entre las columnas:
+
+$$
+\begin{aligned}
+-(1, 2, -1) - 2(2, 5, -1) + (3, 8, -1) &= (0, 0, 0) && \text{Incorrecto: da } (-2, -4, 2)
+\end{aligned}
+$$
+
+Al despejar, $x_1 = x_3 + x_4$: el vector es $(1, -2, 1, 0)$, y
+$(1, 2, -1) - 2(2, 5, -1) + (3, 8, -1) = (0, 0, 0)$.
+:::
+
+::: {.error-comun}
+En el ejercicio 4, alguien calcula $\dim \operatorname{Nul} C^T = m - n = 4 - 3 = 1$, comprueba solo la
+primera ecuación con $(3, 1, 5, 4)$ (da 0) y concluye que está en $\operatorname{Col} C$. Las filas 1 y
+2 de $[C \mid \mathbf{b}]$ dan $c_2 = 1$ y $c_1 = 1$:
+
+$$
+\begin{aligned}
+(1, 0, 2, 1) + (2, 1, 3, 4) &= (3, 1, 5, 4) && \text{Incorrecto: da } (3, 1, 5, 5)
+\end{aligned}
+$$
+
+$\dim \operatorname{Nul} C^T$ es $4 - 2 = 2$ ($m$ menos el número de pivotes), y la segunda ecuación da
+$-3 - 2(1) + 4 = -1$: $(3, 1, 5, 4)$ no está en $\operatorname{Col} C$.
+:::

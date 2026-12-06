@@ -136,3 +136,7 @@ uno técnico propio, como *broadcasting*.
 | polinomios de Lagrange | Lagrange polynomials | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | $L_i$ vale 1 en su nodo y 0 en los demás |
 | matriz de Vandermonde | Vandermonde matrix | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | Filas $(1, t_i, t_i^2, \ldots)$: el sistema de la interpolación |
 | variable indicadora | indicator variable, dummy variable | [L10](u03_subespacios/l10_concept_independencia_bases.qmd) | 1 en una categoría, 0 en las demás; en pandas, `pd.get_dummies` |
+| espacio fila | row space | [L11](u03_subespacios/l11_concept_subespacios_fundamentales.qmd) | $\operatorname{Fil} A = \operatorname{Col} A^T$: las combinaciones de las filas de $A$ |
+| espacio nulo izquierdo | left null space | [L11](u03_subespacios/l11_concept_subespacios_fundamentales.qmd) | $\operatorname{Nul} A^T$: los $\mathbf{y}$ con $\mathbf{y}^T A = \mathbf{0}^T$ |
+| subespacios fundamentales | fundamental subspaces | [L11](u03_subespacios/l11_concept_subespacios_fundamentales.qmd) | $\operatorname{Col} A$, $\operatorname{Nul} A$, $\operatorname{Fil} A$ y $\operatorname{Nul} A^T$ |
+| matriz de incidencia | incidence matrix | [L11](u03_subespacios/l11_exercises_subespacios_fundamentales.qmd) | Una fila por tramo de una red, con $-1$ en su salida y $1$ en su llegada |
