@@ -1,0 +1,721 @@
+---
+title: "Transformaciones lineales, su matriz estándar, núcleo e imagen"
+unit: "IV"
+lesson: 13
+type: concept
+tags: [transformación lineal, matriz estándar, rotación, reflexión, escalamiento, cizalla, proyección, núcleo, imagen, uno a uno, sobre, teorema de la matriz invertible, pingüinos, numpy, sympy, matplotlib]
+difficulty: introductory
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Determinar** si una transformación es lineal: demostrar las dos condiciones, o dar un contraejemplo ($T(\mathbf{0}) \neq \mathbf{0}$, o un par de vectores o un escalar en que falla). *(Aplicar)*
+- **Hallar** la matriz estándar de una transformación lineal a partir de una fórmula, de una descripción geométrica, de un dibujo de la imagen del cuadrado unitario o de las imágenes de una base que no es la canónica, y **usarla** para calcular imágenes. *(Aplicar)*
+- **Interpretar** las transformaciones geométricas del plano: reconocer en una matriz de $2 \times 2$ una rotación, una reflexión, un escalamiento, una cizalla o una proyección, describir lo que le hace al cuadrado y a la circunferencia unitarios, y deducir la matriz de una rotación de las imágenes de $\mathbf{e}_1$ y $\mathbf{e}_2$. *(Comprender)*
+- **Calcular** el núcleo y la imagen de $T(\mathbf{x}) = A\mathbf{x}$ (una base y la dimensión de cada uno) y **decidir** con el rango si $T$ es uno a uno y si es sobre $\mathbb{R}^m$. *(Aplicar)*
+- **Demostrar** que una transformación lineal cumple $T(\mathbf{0}) = \mathbf{0}$ y $T(c\mathbf{u} + d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v})$; el teorema de la matriz estándar; que el núcleo y la imagen son subespacios, iguales a $\operatorname{Nul} A$ y $\operatorname{Col} A$; que $T$ es uno a uno exactamente cuando su núcleo es $\{\mathbf{0}\}$; que una rotación conserva las normas; y que la reflexión sobre la recta de $\mathbf{w}$ es $2\mathbf{w}\mathbf{w}^T - I$. *(Analizar)*
+- **Evaluar** operaciones con datos como transformaciones: si cada una es lineal, sobre qué vectores (una columna de $\mathbb{R}^n$ o los puntos de una nube) y cuál es su matriz cuando lo es; y qué conserva y qué pierde una transformación de los datos (distancias, vecinos más cercanos, observaciones que dejan de distinguirse, pesos que dan las mismas predicciones). *(Evaluar)*
+
+> **Dónde encaja:** la Unidad III estudió los subespacios de una matriz; la Unidad IV mira la matriz
+> como algo que mueve vectores, y esos subespacios reaparecen con otro nombre. Es la primera lección
+> de la Unidad IV.
+
+> **Práctica:** [Lab — Transformaciones lineales](l13_lab_transformaciones_lineales.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u04_transformaciones/l13_lab_transformaciones_lineales.ipynb) ·
+> [Ejercicios resueltos](l13_exercises_transformaciones_lineales.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa
+
+Los 342 pingüinos de la L01, con la aleta y la masa estandarizadas (L04), forman una nube de puntos
+del plano: cada pingüino es un punto $\mathbf{z}$ de $\mathbb{R}^2$. La figura muestra la nube en gris
+y, en morado, cuatro imágenes suyas. Cada imagen sale de multiplicar cada punto por una misma matriz
+de $2 \times 2$: una gira la nube, otra la aplasta sobre una recta, otra la inclina y otra la refleja.
+
+![La nube de los pingüinos (gris) y su imagen (morada) por cuatro matrices.](assets/l13_nube_cuatro.svg){#fig-nube-cuatro width="100%" fig-alt="Cuatro paneles, (a) a (d), cada uno con la nube de 342 puntos grises, alargada en la dirección de la diagonal de pendiente positiva, y su imagen en morado; en el centro de cada panel, el cuadrado y la circunferencia unitarios en gris, su imagen en anaranjado y dos flechas, azul y roja. En (a) la nube morada está girada y queda vertical. En (b) la nube morada es un segmento sobre la diagonal. En (c) la nube morada está inclinada y estirada hacia la derecha. En (d) la nube morada está volteada y queda alargada en la diagonal de pendiente negativa."}
+
+Las cuatro matrices, en otro orden:
+
+$$
+\frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}, \qquad
+\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}, \qquad
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}.
+$$
+
+¿Cuál hizo cada dibujo? ¿Y qué conserva cada una: las distancias entre los pingüinos, sus vecinos
+más cercanos, la posibilidad de distinguirlos? En el dibujo aplastado, dos pingüinos que estaban a
+más de una unidad de distancia quedan casi en el mismo punto. La respuesta es esta lección: las
+columnas de una matriz dicen adónde van $\mathbf{e}_1$ y $\mathbf{e}_2$, y eso decide el dibujo
+entero. La sección 3 da el catálogo y la sección 5 vuelve a la nube. La clase empieza con la
+definición y un ejemplo pequeño.
+
+## 1. Transformaciones lineales
+
+Una **transformación** $T$ de $\mathbb{R}^n$ en $\mathbb{R}^m$ es una regla que asigna a cada vector
+$\mathbf{x}$ de $\mathbb{R}^n$ un vector $T(\mathbf{x})$ de $\mathbb{R}^m$. Se escribe
+$T: \mathbb{R}^n \to \mathbb{R}^m$. $\mathbb{R}^n$ es el **dominio**, $\mathbb{R}^m$ es el
+**codominio**, y $T(\mathbf{x})$ es la **imagen** de $\mathbf{x}$. Es una función, como las del
+cálculo, pero recibe un vector y devuelve otro, que puede tener otro número de componentes. Por
+ejemplo,
+
+$$
+T(x_1, x_2, x_3) = (x_1 + 2x_2 - x_3,\ 2x_1 + 4x_2 + x_3)
+$$
+
+va de $\mathbb{R}^3$ en $\mathbb{R}^2$, y la imagen de $(1, -1, 2)$ es
+$(1 - 2 - 2,\ 2 - 4 + 2) = (-3, 0)$.
+
+**Lineal quiere decir que respeta sumas y múltiplos:** transformar una suma da la suma de las
+transformadas, y transformar un múltiplo da el mismo múltiplo de la transformada.
+
+**Definición.** Una transformación $T: \mathbb{R}^n \to \mathbb{R}^m$ es **lineal** si para todos
+$\mathbf{u}$, $\mathbf{v}$ de $\mathbb{R}^n$ y todo escalar $c$,
+
+$$
+T(\mathbf{u} + \mathbf{v}) = T(\mathbf{u}) + T(\mathbf{v})
+\qquad \text{y} \qquad
+T(c\mathbf{u}) = cT(\mathbf{u}).
+$$
+
+**Multiplicar por una matriz es lineal.** Si $A$ es de $m \times n$, $T(\mathbf{x}) = A\mathbf{x}$ va
+de $\mathbb{R}^n$ en $\mathbb{R}^m$, y la L05 demostró que $A(c\mathbf{x} + d\mathbf{y}) =
+cA\mathbf{x} + dA\mathbf{y}$. Con $c = d = 1$ sale la primera condición, y con $d = 0$, la segunda.
+La L05 lo anunció: "En la Unidad IV, esta propiedad es la que define una transformación lineal".
+
+**Teorema.** Si $T$ es lineal, entonces $T(\mathbf{0}) = \mathbf{0}$, y
+$T(c\mathbf{u} + d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v})$ para todos $\mathbf{u}$,
+$\mathbf{v}$ y todos los escalares $c$, $d$.
+
+*Demostración.* Con $c = 0$ en la segunda condición, $T(\mathbf{0}) = T(0\mathbf{u}) =
+0\,T(\mathbf{u}) = \mathbf{0}$. Para la combinación, primero la suma y después cada múltiplo:
+$T(c\mathbf{u} + d\mathbf{v}) = T(c\mathbf{u}) + T(d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v})$.
+$\square$
+
+Repitiendo el argumento, $T(c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k) = c_1T(\mathbf{v}_1) +
+\cdots + c_kT(\mathbf{v}_k)$: una transformación lineal lleva una combinación lineal a la combinación
+de las imágenes, con los mismos coeficientes.
+
+**Cómo se ve que no es lineal.** Para probar que $T$ es lineal hay que demostrar las dos condiciones
+para todos los vectores: un ejemplo que las cumple no prueba nada. Para probar que no lo es basta un
+contraejemplo: $T(\mathbf{0}) \neq \mathbf{0}$, o un par $\mathbf{u}$, $\mathbf{v}$, o un escalar $c$
+en que una condición falla. Tres:
+
+- **Una traslación,** $T(\mathbf{x}) = \mathbf{x} + (1, 0)$ en $\mathbb{R}^2$:
+  $T(\mathbf{0}) = (1, 0) \neq \mathbf{0}$. No es lineal.
+- **El cuadrado de una componente,** $T(x_1, x_2) = (x_1^2, x_2)$, cumple $T(\mathbf{0}) =
+  \mathbf{0}$, y aun así no es lineal. Con $\mathbf{u} = (1, 2)$, $T(2\mathbf{u}) = T(2, 4) =
+  (4, 4)$, mientras que $2T(\mathbf{u}) = 2(1, 2) = (2, 4)$. También falla la suma: con
+  $\mathbf{v} = (3, -1)$, $T(\mathbf{u} + \mathbf{v}) = T(4, 1) = (16, 1)$, y
+  $T(\mathbf{u}) + T(\mathbf{v}) = (1, 2) + (9, -1) = (10, 1)$. Que $T(\mathbf{0}) = \mathbf{0}$ no
+  basta para que $T$ sea lineal.
+- **De grados Celsius a Fahrenheit.** Tres días con temperaturas $\mathbf{c} = (10, 20, 25)$ en
+  grados Celsius pasan a grados Fahrenheit con $F(\mathbf{c}) = \frac{9}{5}\mathbf{c} + 32\,\mathbf{1}$. Entonces
+  $F(\mathbf{0}) = (32, 32, 32)$, y $F(2\mathbf{c}) = (68, 104, 122)$ no es
+  $2F(\mathbf{c}) = (100, 136, 154)$. El $+32$ lo impide.
+
+**Con datos.** Pasar una columna de milímetros a centímetros, $\mathbf{x} \mapsto \frac{1}{10}\mathbf{x}$,
+es lineal: es multiplicar por un escalar. **Centrar** una columna de $n$ números,
+$\mathbf{x} \mapsto \mathbf{x} - \bar{x}\,\mathbf{1}$ (L04), también lo es, aunque reste algo: la
+media se calcula de la misma columna, la media de $\mathbf{x} + \mathbf{y}$ es $\bar{x} + \bar{y}$ y
+la de $c\mathbf{x}$ es $c\bar{x}$, así que centrar $\mathbf{x} + \mathbf{y}$ da la suma de los
+centrados, y centrar $c\mathbf{x}$ da $c$ veces el centrado. Con $n = 3$, centrar $(1, 2, 6)$, de media
+3, da $(-2, -1, 3)$; la sección 4 da su matriz. **Estandarizar** una columna, $\mathbf{x} \mapsto
+(\mathbf{x} - \bar{x}\,\mathbf{1})/s$, no es lineal: duplicar $\mathbf{x}$ duplica la columna
+centrada y también $s$, así que $z(2\mathbf{x}) = z(\mathbf{x})$, no $2z(\mathbf{x})$. Con
+$\mathbf{x} = (1, 2, 6)$, $z(\mathbf{x}) = (-2, -1, 3)/\sqrt{7}$, que no es $\mathbf{0}$, y
+$z(2\mathbf{x})$ es el mismo vector.
+
+## 2. La matriz estándar
+
+Toda transformación matricial es lineal. Lo contrario también vale, y es lo que hace útiles a las
+matrices: toda transformación lineal de $\mathbb{R}^n$ en $\mathbb{R}^m$ es multiplicar por una
+matriz, y esa matriz se lee de lo que $T$ les hace a los vectores canónicos.
+
+**Teorema (la matriz estándar).** Si $T: \mathbb{R}^n \to \mathbb{R}^m$ es lineal, hay una sola
+matriz $A$ de $m \times n$ con $T(\mathbf{x}) = A\mathbf{x}$ para todo $\mathbf{x}$ de
+$\mathbb{R}^n$: la matriz cuyas columnas son las imágenes de los vectores canónicos,
+
+$$
+A = [T(\mathbf{e}_1) \cdots T(\mathbf{e}_n)].
+$$
+
+Se llama la **matriz estándar** de $T$.
+
+*Demostración.* Todo $\mathbf{x}$ de $\mathbb{R}^n$ es $\mathbf{x} = x_1\mathbf{e}_1 + \cdots +
+x_n\mathbf{e}_n$. Como $T$ es lineal, lleva esa combinación a la combinación de las imágenes
+(sección 1):
+
+$$
+T(\mathbf{x}) = x_1T(\mathbf{e}_1) + \cdots + x_nT(\mathbf{e}_n).
+$$
+
+El lado derecho es la combinación de las columnas de $A$ con coeficientes $x_j$, que es
+$A\mathbf{x}$ por la lectura por columnas del producto (L05). Así, $T(\mathbf{x}) = A\mathbf{x}$.
+Queda ver que es la única. Si $B$ también cumple $T(\mathbf{x}) = B\mathbf{x}$ para todo
+$\mathbf{x}$, con $\mathbf{x} = \mathbf{e}_j$ queda $B\mathbf{e}_j = T(\mathbf{e}_j) =
+A\mathbf{e}_j$, y $B\mathbf{e}_j$ es la columna $j$ de $B$ (L05): las columnas de $B$ y de $A$
+coinciden, y $B = A$. $\square$
+
+**Un ejemplo.** Con la $T$ de la sección 1, $T(x_1, x_2, x_3) = (x_1 + 2x_2 - x_3,\ 2x_1 + 4x_2 +
+x_3)$:
+
+$$
+\begin{aligned}
+T(\mathbf{e}_1) &= T(1, 0, 0) = (1, 2), \\
+T(\mathbf{e}_2) &= T(0, 1, 0) = (2, 4), \\
+T(\mathbf{e}_3) &= T(0, 0, 1) = (-1, 1),
+\end{aligned}
+$$
+
+así que
+
+$$
+A = \begin{pmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \end{pmatrix}.
+$$
+
+Es de $2 \times 3$: tres columnas porque el dominio es $\mathbb{R}^3$, dos filas porque el codominio
+es $\mathbb{R}^2$. Con $\mathbf{x} = (1, -1, 2)$, el producto da lo mismo que la fórmula:
+
+$$
+\begin{pmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \end{pmatrix}
+\begin{pmatrix} 1 \\ -1 \\ 2 \end{pmatrix}
+= \begin{pmatrix} -3 \\ 0 \end{pmatrix}.
+$$
+
+En el laboratorio (paso 2), `matriz_estandar(T, n)` arma esta matriz a partir de una función de
+Python.
+
+**Una transformación lineal queda determinada por una base.** La demostración usó solo
+$T(\mathbf{e}_1), \ldots, T(\mathbf{e}_n)$: sabiendo esas $n$ imágenes, se sabe $T$ en todas partes.
+Lo mismo vale con cualquier base $\{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$: cada $\mathbf{x}$ es una
+combinación de los $\mathbf{b}_i$ (sus coordenadas, L10), y $T(\mathbf{x})$ es la misma combinación
+de los $T(\mathbf{b}_i)$. La imagen de un solo vector, en cambio, no basta. La rotación $R$ y la
+reflexión $H$ de la sección 3 llevan las dos el vector $(2, 1)$ a $(2/5, 11/5)$, y son distintas:
+$R\mathbf{e}_1 = (3/5, 4/5)$ y $H\mathbf{e}_1 = (-7/25, 24/25)$.
+
+## 3. Transformaciones geométricas del plano
+
+Con $n = m = 2$ se puede dibujar. Una matriz $A$ de $2 \times 2$ queda determinada por
+$A\mathbf{e}_1$ y $A\mathbf{e}_2$, sus dos columnas. El cuadrado unitario son los puntos
+$x_1\mathbf{e}_1 + x_2\mathbf{e}_2$ con $0 \le x_1 \le 1$ y $0 \le x_2 \le 1$, así que su imagen
+son los puntos $x_1A\mathbf{e}_1 + x_2A\mathbf{e}_2$: el paralelogramo de lados $A\mathbf{e}_1$ y
+$A\mathbf{e}_2$. La circunferencia unitaria son los puntos $(\cos t, \operatorname{sen} t)$, el punto
+al que se llega girando $\mathbf{e}_1$ un ángulo $t$ alrededor del origen.
+
+**La rotación.** Girar el plano un ángulo $\theta$ alrededor del origen, en contra de las agujas del
+reloj, es lineal: girar el paralelogramo de $\mathbf{u}$ y $\mathbf{v}$ lo gira entero, con su
+diagonal $\mathbf{u} + \mathbf{v}$, y girar $c\mathbf{u}$ da $c$ veces el girado de $\mathbf{u}$. Su
+matriz sale de la circunferencia. $\mathbf{e}_1$ está en el ángulo $0$ y va al punto del ángulo
+$\theta$, $(\cos\theta, \operatorname{sen}\theta)$. $\mathbf{e}_2$ está en el ángulo $90^\circ$ y va al
+del ángulo $\theta + 90^\circ$, que es $(-\operatorname{sen}\theta, \cos\theta)$: perpendicular al
+primero y del mismo largo. Esas son las columnas:
+
+$$
+\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}.
+$$
+
+Con $\cos\theta = 3/5$ y $\operatorname{sen}\theta = 4/5$ (el punto $(3/5, 4/5)$ está en la
+circunferencia porque $9/25 + 16/25 = 1$; el ángulo es $\theta \approx 53.13^\circ$):
+
+$$
+R = \begin{pmatrix} 3/5 & -4/5 \\ 4/5 & 3/5 \end{pmatrix}, \qquad
+R\begin{pmatrix} 2 \\ 1 \end{pmatrix}
+= 2\begin{pmatrix} 3/5 \\ 4/5 \end{pmatrix} + 1\begin{pmatrix} -4/5 \\ 3/5 \end{pmatrix}
+= \begin{pmatrix} 2/5 \\ 11/5 \end{pmatrix}.
+$$
+
+El largo se conserva: $\lVert (2/5, 11/5) \rVert^2 = (4 + 121)/25 = 5 = \lVert (2, 1) \rVert^2$. Con
+$\theta = 90^\circ$, $\cos\theta = 0$ y $\operatorname{sen}\theta = 1$: la matriz es
+$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, y $(2, 1)$ va a $(-1, 2)$.
+
+**Las reflexiones.** La reflexión sobre el eje $x$ deja $\mathbf{e}_1$ y voltea $\mathbf{e}_2$; la
+reflexión sobre el eje $y$, al revés; la reflexión sobre la recta $y = x$ intercambia $\mathbf{e}_1$
+y $\mathbf{e}_2$, es decir, intercambia las coordenadas:
+
+$$
+\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad
+\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+$$
+
+La tercera lleva $(2, 1)$ a $(1, 2)$. Las reflexiones también conservan los largos.
+
+La reflexión sobre la recta de $(3, 4)$, que **Para leer después** deduce, es la $H$ de la
+sección 2:
+
+$$
+H = \frac{1}{25}\begin{pmatrix} -7 & 24 \\ 24 & 7 \end{pmatrix}, \qquad
+H\begin{pmatrix} 2 \\ 1 \end{pmatrix}
+= \frac{1}{25}\begin{pmatrix} -14 + 24 \\ 48 + 7 \end{pmatrix}
+= \begin{pmatrix} 2/5 \\ 11/5 \end{pmatrix}.
+$$
+
+**El escalamiento.** $\begin{pmatrix} k_1 & 0 \\ 0 & k_2 \end{pmatrix}$ multiplica la primera
+coordenada por $k_1$ y la segunda por $k_2$ (la misma palabra que la operación de fila de la L06).
+Se escribe $\operatorname{diag}(k_1, k_2)$: la matriz diagonal con $k_1$ y $k_2$ en la diagonal y
+ceros fuera. Con $\operatorname{diag}(2, 1/2)$, el cuadrado se vuelve un rectángulo de
+$2 \times 1/2$ y la circunferencia, una elipse de semiejes 2 y $1/2$. El largo cambia: $(2, 1)$ va a
+$(4, 1/2)$, y $\lVert (4, 1/2) \rVert^2 = 65/4$, no 5.
+
+**La cizalla.** $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ deja $\mathbf{e}_1$ y lleva
+$\mathbf{e}_2$ a $(k, 1)$: cada punto se corre en horizontal $k$ veces su altura, $(x_1, x_2) \mapsto
+(x_1 + kx_2,\ x_2)$. Con $k = 1$, el cuadrado se inclina hasta el paralelogramo de esquinas
+$(0, 0)$, $(1, 0)$, $(2, 1)$ y $(1, 1)$, y la circunferencia se vuelve una elipse inclinada. $(2, 1)$
+va a $(3, 1)$, y $\lVert (3, 1) \rVert^2 = 10$.
+
+**La proyección sobre una recta.** La L03 proyectó un vector $\mathbf{x}$ sobre la recta de una
+dirección unitaria $\mathbf{w}$: $(\mathbf{w} \cdot \mathbf{x})\,\mathbf{w}$. Es lineal, porque
+$\mathbf{w} \cdot (\mathbf{u} + \mathbf{v}) = \mathbf{w} \cdot \mathbf{u} + \mathbf{w} \cdot
+\mathbf{v}$ y $\mathbf{w} \cdot (c\mathbf{u}) = c\,(\mathbf{w} \cdot \mathbf{u})$. Sus columnas son
+$(\mathbf{w} \cdot \mathbf{e}_1)\,\mathbf{w} = w_1\mathbf{w}$ y $(\mathbf{w} \cdot
+\mathbf{e}_2)\,\mathbf{w} = w_2\mathbf{w}$, así que su matriz es el producto de la columna
+$\mathbf{w}$ por la fila $\mathbf{w}^T$ (L05), de entradas $w_iw_j$:
+
+$$
+P = \mathbf{w}\mathbf{w}^T.
+$$
+
+Con $\mathbf{w} = (3/5, 4/5)$,
+
+$$
+P = \frac{1}{25}\begin{pmatrix} 9 & 12 \\ 12 & 16 \end{pmatrix}, \qquad
+P\begin{pmatrix} 2 \\ 1 \end{pmatrix} = (\mathbf{w} \cdot (2, 1))\,\mathbf{w} = 2\mathbf{w}
+= \begin{pmatrix} 6/5 \\ 8/5 \end{pmatrix}.
+$$
+
+$(3, 4) = 5\mathbf{w}$ queda donde estaba, y $(-4, 3)$, perpendicular a $\mathbf{w}$, va a
+$\mathbf{0}$. El cuadrado y la circunferencia se aplastan en un segmento de la recta de $\mathbf{w}$, y
+el largo baja: $\lVert (6/5, 8/5) \rVert^2 = 4$, menos que 5.
+
+![El cuadrado y la circunferencia unitarios (gris) y su imagen (anaranjado) por seis matrices; las flechas son $A\mathbf{e}_1$ (azul) y $A\mathbf{e}_2$ (roja).](assets/l13_catalogo.svg){#fig-catalogo width="100%" fig-alt="Seis paneles. Rotación con coseno 3/5: el cuadrado anaranjado está girado unos 53 grados y la circunferencia anaranjada coincide con la gris; las flechas azul y roja van a (3/5, 4/5) y (-4/5, 3/5). Reflexión sobre el eje x: el cuadrado anaranjado queda debajo del eje, la flecha roja apunta hacia abajo. Reflexión sobre y = x: la flecha azul apunta hacia arriba y la roja hacia la derecha; el cuadrado coincide con el gris. Escalamiento diag(2, 1/2): un rectángulo ancho y bajo y una elipse horizontal de semiejes 2 y 1/2. Cizalla: un paralelogramo inclinado a la derecha, de esquinas (0, 0), (1, 0), (2, 1), (1, 1), y una elipse inclinada. Proyección sobre w: las dos flechas, cortas, están sobre una recta de pendiente 4/3, y el cuadrado y la circunferencia se aplastan en un segmento de esa recta."}
+
+::: {.callout-note}
+**Las flechas son las columnas.** En cada panel, la flecha azul es la primera columna de la matriz y
+la roja, la segunda. Con las dos flechas se dibuja el paralelogramo, y con él la imagen de todo el
+plano: para leer una matriz de $2 \times 2$, basta mirar adónde van $\mathbf{e}_1$ y $\mathbf{e}_2$.
+:::
+
+Cómo leer la figura. La rotación y las dos reflexiones dejan la circunferencia sobre sí misma: no
+cambian ningún largo. El escalamiento y la cizalla la vuelven una elipse: estiran unas direcciones y
+encogen otras. La proyección la vuelve un segmento: pierde una dirección entera.
+
+| Transformación | Matriz | El cuadrado | La circunferencia |
+|---|---|---|---|
+| rotación por $\theta$ | $\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}$ | gira entero | queda sobre sí misma |
+| reflexión sobre el eje $x$ | $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ | pasa al otro lado del eje | queda sobre sí misma |
+| escalamiento, $k_1, k_2 > 0$ | $\begin{pmatrix} k_1 & 0 \\ 0 & k_2 \end{pmatrix}$ | un rectángulo de $k_1 \times k_2$ | una elipse de semiejes $k_1$ y $k_2$ |
+| cizalla, $k \neq 0$ | $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ | un paralelogramo inclinado | una elipse inclinada |
+| proyección sobre la recta de $\mathbf{w}$ | $\mathbf{w}\mathbf{w}^T$ | un segmento | un segmento |
+
+En el laboratorio (paso 1), `plot_transform` dibuja estas figuras para cualquier matriz de
+$2 \times 2$.
+
+## 4. Núcleo e imagen
+
+El **núcleo** de $T$ es el conjunto de los vectores del dominio que $T$ manda al vector cero:
+
+$$
+\operatorname{Nuc} T = \{\mathbf{x} \in \mathbb{R}^n : T(\mathbf{x}) = \mathbf{0}\}.
+$$
+
+La **imagen** de $T$ es el conjunto de todas las imágenes: los vectores del codominio que son
+$T(\mathbf{x})$ para algún $\mathbf{x}$,
+
+$$
+\operatorname{Im} T = \{T(\mathbf{x}) : \mathbf{x} \in \mathbb{R}^n\}.
+$$
+
+El núcleo está en el dominio, $\mathbb{R}^n$; la imagen, en el codominio, $\mathbb{R}^m$.
+
+**Teorema.** Si $T(\mathbf{x}) = A\mathbf{x}$ con $A$ de $m \times n$, entonces
+$\operatorname{Nuc} T = \operatorname{Nul} A$ e $\operatorname{Im} T = \operatorname{Col} A$. Por eso
+$\operatorname{Nuc} T$ es un subespacio de $\mathbb{R}^n$, $\operatorname{Im} T$ es un subespacio de
+$\mathbb{R}^m$, y
+
+$$
+\dim \operatorname{Nuc} T + \dim \operatorname{Im} T = n.
+$$
+
+*Demostración.* $T(\mathbf{x}) = \mathbf{0}$ es $A\mathbf{x} = \mathbf{0}$, así que el núcleo es el
+conjunto $\operatorname{Nul} A$ (L09). La imagen son los vectores $A\mathbf{x}$; cada $A\mathbf{x}$ es
+la combinación de las columnas de $A$ con coeficientes $x_j$ (L05), y cada combinación de las
+columnas es un $A\mathbf{x}$. Así, la imagen es $\operatorname{Gen}\{\mathbf{a}_1, \ldots,
+\mathbf{a}_n\} = \operatorname{Col} A$ (L09). Los dos son subespacios (L09). Por último,
+$\dim \operatorname{Nuc} T = \dim \operatorname{Nul} A$ y $\dim \operatorname{Im} T =
+\operatorname{rango} A$, que suman $n$ por el teorema de rango y nulidad (L12). $\square$
+
+**Uno a uno y sobre.** $T$ es **uno a uno** si cada $\mathbf{b}$ de $\mathbb{R}^m$ es imagen de a lo
+más un $\mathbf{x}$: vectores distintos tienen imágenes distintas. $T$ es **sobre** $\mathbb{R}^m$ si
+cada $\mathbf{b}$ de $\mathbb{R}^m$ es imagen de al menos un $\mathbf{x}$, es decir, si
+$\operatorname{Im} T = \mathbb{R}^m$.
+
+**Teorema.** Sea $T(\mathbf{x}) = A\mathbf{x}$, con $A$ de $m \times n$.
+
+- **(a)** $T$ es uno a uno si y solo si $\operatorname{Nuc} T = \{\mathbf{0}\}$, si y solo si
+  $\operatorname{rango} A = n$.
+- **(b)** $T$ es sobre $\mathbb{R}^m$ si y solo si $\operatorname{Im} T = \mathbb{R}^m$, si y solo si
+  $\operatorname{rango} A = m$.
+
+*Demostración.* (a) Si $T$ es uno a uno: $T(\mathbf{0}) = \mathbf{0}$ (sección 1), así que
+$\mathbf{0}$ es el único vector con imagen $\mathbf{0}$, y $\operatorname{Nuc} T = \{\mathbf{0}\}$. Al
+revés, si $\operatorname{Nuc} T = \{\mathbf{0}\}$ y $T(\mathbf{u}) = T(\mathbf{v})$, entonces
+$T(\mathbf{u} - \mathbf{v}) = T(\mathbf{u}) - T(\mathbf{v}) = \mathbf{0}$ por la linealidad, así que
+$\mathbf{u} - \mathbf{v}$ está en el núcleo: $\mathbf{u} - \mathbf{v} = \mathbf{0}$ y $\mathbf{u} =
+\mathbf{v}$. Y $\operatorname{Nul} A = \{\mathbf{0}\}$ si y solo si $\operatorname{rango} A = n$
+(L12). (b) La primera equivalencia es la definición. $\operatorname{Im} T = \operatorname{Col} A$, y
+$\operatorname{Col} A = \mathbb{R}^m$ si y solo si $A$ tiene un pivote en cada fila (L07), es decir,
+si y solo si $\operatorname{rango} A = m$ (L12). $\square$
+
+**Las soluciones de $T(\mathbf{x}) = \mathbf{b}$.** Por la L07, si $\mathbf{p}$ es una solución, las
+soluciones son exactamente $\mathbf{p} + \mathbf{h}$ con $\mathbf{h}$ en $\operatorname{Nuc} T$. Ser
+uno a uno es tener a lo más una solución para cada $\mathbf{b}$; ser sobre es tener al menos una.
+
+**El ejemplo de la sección 2.** $A = \begin{pmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \end{pmatrix}$:
+
+$$
+\begin{pmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 & -1 \\ 0 & 0 & 3 \end{pmatrix}
+\xrightarrow{F_2 \to \frac{1}{3}F_2}
+\begin{pmatrix} 1 & 2 & -1 \\ 0 & 0 & 1 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 + F_2}
+\begin{pmatrix} 1 & 2 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+$$
+
+Dos pivotes: $\operatorname{rango} A = 2 = m$, así que $T$ es sobre $\mathbb{R}^2$ e
+$\operatorname{Im} T = \mathbb{R}^2$. Pero $2 \neq 3 = n$: $T$ no es uno a uno. La variable libre es
+$x_2$, con $x_3 = 0$ y $x_1 = -2x_2$, así que $\operatorname{Nuc} T =
+\operatorname{Gen}\{(-2, 1, 0)\}$. Se ve también en las columnas: $T(\mathbf{e}_2) = (2, 4) =
+2T(\mathbf{e}_1)$, así que $T(-2\mathbf{e}_1 + \mathbf{e}_2) = \mathbf{0}$. La cuenta: $1 + 2 = 3$.
+
+**La proyección.** $P = \mathbf{w}\mathbf{w}^T$ con $\mathbf{w} = (3/5, 4/5)$ tiene rango 1: sus dos
+columnas son múltiplos de $\mathbf{w}$. $P\mathbf{x} = (\mathbf{w} \cdot \mathbf{x})\,\mathbf{w}$ es
+$\mathbf{0}$ exactamente cuando $\mathbf{w} \cdot \mathbf{x} = 0$, así que el núcleo es la recta
+perpendicular a $\mathbf{w}$ (L03), $\operatorname{Nuc} P = \operatorname{Gen}\{(-4, 3)\}$, y la
+imagen es la recta de $\mathbf{w}$, $\operatorname{Im} P = \operatorname{Gen}\{(3, 4)\}$. La cuenta:
+$1 + 1 = 2$. No es uno a uno ni sobre $\mathbb{R}^2$. Dos puntos que difieren en un vector del núcleo
+tienen la misma imagen: $\mathbf{p} = (2, 1)$ y $\mathbf{q} = (-2, 4)$ difieren en $(-4, 3)$, y los dos
+van a $(6/5, 8/5)$.
+
+![La proyección sobre la recta de $\mathbf{w} = (3/5, 4/5)$: su imagen, su núcleo y dos puntos con la misma imagen.](assets/l13_proyeccion.svg){#fig-proyeccion width="70%" fig-alt="En el plano, una recta azul por el origen de pendiente 4/3, marcada Im P, la recta de w, y una recta roja por el origen de pendiente -3/4, marcada Nuc P, la recta de (-4, 3). Los puntos negros p = (2, 1) y q = (-2, 4) están sobre una recta gris discontinua paralela a la roja, que corta a la azul en el cuadrado morado marcado Pp = Pq = (6/5, 8/5). Una flecha roja va de p a q, marcada q - p = (-4, 3)."}
+
+Cómo leer la figura. Cada punto baja a la recta azul en la dirección de la recta roja, la del núcleo.
+Todos los puntos de la recta gris, paralela al núcleo, van al mismo punto: son
+$(6/5, 8/5) + \mathbf{h}$ con $\mathbf{h}$ en $\operatorname{Nuc} P$, las soluciones de
+$P\mathbf{x} = (6/5, 8/5)$.
+
+**Tres más** (laboratorio, paso 3):
+
+- **La rotación $R$:** rango 2, núcleo $\{\mathbf{0}\}$, imagen $\mathbb{R}^2$. Es uno a uno y sobre:
+  cada $\mathbf{b}$ es la imagen de un solo vector, el que se obtiene al girar $\mathbf{b}$ hacia
+  atrás.
+- **$E(x_1, x_2) = (x_1, x_2, x_1 + x_2)$,** de $\mathbb{R}^2$ en $\mathbb{R}^3$, con matriz
+  $\begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}$: rango $2 = n$, así que es uno a uno; pero
+  $2 < 3 = m$, así que no es sobre $\mathbb{R}^3$. Su imagen es el plano $x_3 = x_1 + x_2$, y
+  $(1, 2, 4)$ no está en él, porque $1 + 2 \neq 4$.
+- **Centrar en $\mathbb{R}^3$.** La media de $\mathbf{x}$ es $\bar{x} = \frac{1}{3}(\mathbf{1}^T\mathbf{x})$,
+  así que restarla a cada componente da $\mathbf{x} - \bar{x}\mathbf{1} = \mathbf{x} -
+  \frac{1}{3}\mathbf{1}(\mathbf{1}^T\mathbf{x}) = (I - \frac{1}{3}\mathbf{1}\mathbf{1}^T)\mathbf{x}$.
+  Es $C\mathbf{x}$ con $C = I - \frac{1}{3}\mathbf{1}\mathbf{1}^T$:
+
+  $$
+  C = \frac{1}{3}\begin{pmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{pmatrix}, \qquad
+  \frac{1}{3}\begin{pmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{pmatrix}
+  \begin{pmatrix} 1 \\ 2 \\ 6 \end{pmatrix}
+  = \frac{1}{3}\begin{pmatrix} -6 \\ -3 \\ 9 \end{pmatrix}
+  = \begin{pmatrix} -2 \\ -1 \\ 3 \end{pmatrix}.
+  $$
+
+  $C\mathbf{x} = \mathbf{0}$ exactamente cuando todas las componentes son iguales a la media, así que
+  $\operatorname{Nuc} C = \operatorname{Gen}\{\mathbf{1}\}$. La imagen son los vectores cuyas
+  componentes suman 0, $\operatorname{Nul}\mathbf{1}^T$ (L09): un vector centrado suma 0 (L04), y si
+  $\mathbf{y}$ suma 0, su media es 0 y $C\mathbf{y} = \mathbf{y}$. La cuenta: $1 + 2 = 3$. No es uno a
+  uno ni sobre $\mathbb{R}^3$.
+
+**El caso cuadrado.** Si $A$ es de $n \times n$, el teorema dice que $T$ es uno a uno si y solo si
+$\operatorname{rango} A = n$, y que es sobre $\mathbb{R}^n$ si y solo si $\operatorname{rango} A = n$:
+para una matriz cuadrada, las dos cosas van juntas. La L08 anunció que la Unidad IV añadiría al
+teorema de la matriz invertible condiciones sobre transformaciones. Son estas dos.
+
+**Teorema (de la matriz invertible, con transformaciones).** Para $A$ de $n \times n$ y
+$T(\mathbf{x}) = A\mathbf{x}$, las condiciones (a) a (o) de la L08 y la L12 y las siguientes son
+equivalentes:
+
+**(p)** $T$ es uno a uno.
+
+**(q)** $T$ es sobre $\mathbb{R}^n$.
+
+*Demostración.* Por el teorema anterior, (p) equivale a $\operatorname{rango} A = n$, que es la
+condición (l) de la L12, y (q) también. $\square$
+
+Cuando $A$ es invertible, la única solución de $T(\mathbf{x}) = \mathbf{b}$ es
+$\mathbf{x} = A^{-1}\mathbf{b}$ (L08).
+
+## 5. La nube de pingüinos
+
+**La nube transformada es $ZA^T$.** $Z$ es la tabla de $342 \times 2$ de la aleta y la masa
+estandarizadas: la fila $i$ es el pingüino $\mathbf{z}_i$, escrito como fila, $\mathbf{z}_i^T$. Su
+imagen por $A$ es $A\mathbf{z}_i$, y escrita como fila es $(A\mathbf{z}_i)^T = \mathbf{z}_i^TA^T$ (L05).
+La fila $i$ de $ZA^T$ es la fila $i$ de $Z$ por $A^T$ (L08), que es justamente $\mathbf{z}_i^TA^T$.
+Así que la nube transformada es
+
+$$
+ZA^T,
+$$
+
+`Z @ A.T` en NumPy (laboratorio, paso 4).
+
+**La respuesta de la figura del principio.** Las flechas de cada panel son las columnas. En (a) van a
+$(1, 1)/\sqrt{2}$ y $(-1, 1)/\sqrt{2}$: la rotación por $45^\circ$,
+$\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$. En (b) las dos van a
+$(1/2, 1/2)$: la proyección sobre la recta de $\mathbf{u} = (1, 1)/\sqrt{2}$, con matriz
+$\mathbf{u}\mathbf{u}^T = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$. En (c),
+$\mathbf{e}_1$ se queda y $\mathbf{e}_2$ va a $(1, 1)$: la cizalla. En (d), $\mathbf{e}_2$ se voltea: la
+reflexión sobre el eje $x$.
+
+**La rotación conserva las distancias; la cizalla, no.** En el laboratorio (paso 4), la rotación por
+$45^\circ$ cambia la norma de un pingüino en a lo más $4.4 \times 10^{-16}$, y la distancia entre dos
+pingüinos en a lo más $1.8 \times 10^{-15}$: solo el redondeo. La razón: si $R$ conserva las normas,
+$\lVert R\mathbf{u} - R\mathbf{v} \rVert = \lVert R(\mathbf{u} - \mathbf{v}) \rVert = \lVert \mathbf{u}
+- \mathbf{v} \rVert$. Con las distancias se conservan los vecinos más cercanos (L02): ningún
+pingüino de los 342 cambia de vecinos más cercanos. La cizalla cambia los de 128, y el escalamiento
+$\operatorname{diag}(2, 1/2)$, los de 101: estiran unas direcciones más que otras. Un método que usa
+distancias da el mismo resultado después de una rotación y otro después de una cizalla.
+
+**La proyección pierde la componente del núcleo.** La proyección sobre la recta de
+$\mathbf{u} = (1, 1)/\sqrt{2}$ (la dirección de la L03) lleva cada pingüino a
+$(\mathbf{u} \cdot \mathbf{z})\,\mathbf{u}$. La nube proyectada tiene rango 1, contra 2 de $Z$: sus 342
+puntos están en una recta. Lo que se pierde es la componente de cada pingüino en la dirección
+perpendicular, $(-1, 1)/\sqrt{2}$, la del núcleo. Los pingüinos 6 y 337 (contados desde 0) tienen
+componentes $\mathbf{u} \cdot \mathbf{z}$ de $0.120$ y $0.128$, casi iguales, pero aletas de 195 y
+207 mm y masas de 4675 y 4000 g. Lo que los distingue es la componente perdida, $0.715$ contra
+$-0.484$. Antes de proyectar están a $1.199$ unidades uno del otro; después, casi en el mismo punto.
+Con la componente sobre $\mathbf{u}$ sola, ya no se pueden separar.
+
+**Los pesos y las predicciones.** Con una matriz de datos $X$ de $n \times p$, $\mathbf{w} \mapsto
+X\mathbf{w}$ es una transformación lineal de $\mathbb{R}^p$ (los pesos) en $\mathbb{R}^n$ (las
+predicciones). Su imagen es $\operatorname{Col} X$, el conjunto de las predicciones (L09), y su núcleo
+es $\operatorname{Nul} X$: los cambios de pesos que no cambian ninguna predicción (L11).
+
+- $X = [\mathbf{1}\ \mathbf{a}]$, la columna de unos y la aleta ($342 \times 2$): rango 2. Es uno a uno:
+  los pesos quedan determinados (L10). No es sobre $\mathbb{R}^{342}$: casi ningún vector de 342
+  masas es una predicción exacta (L07, L09).
+- $X = [\mathbf{1}\ \mathbf{a}_{\text{mm}}\ \mathbf{a}_{\text{cm}}]$, con la aleta en milímetros y en
+  centímetros ($342 \times 3$): rango 2, y $\operatorname{Nuc} = \operatorname{Gen}\{(0, -1/10,
+  1)\}$. No es uno a uno: $\mathbf{w}_1 = (-5800, 50, 0)$ y $\mathbf{w}_2 = (-5800, 40, 100)$ dan las
+  mismas 342 predicciones (la primera, 3250 g), porque $\mathbf{w}_2 - \mathbf{w}_1 = (0, -10, 100)$
+  está en el núcleo (laboratorio, paso 3). Los datos no pueden escoger entre los dos.
+
+Nada se ajusta aquí: escoger los pesos que mejor predicen es de la Unidad V.
+
+## Para leer después
+
+**La reflexión sobre cualquier recta.** Sea $\mathbf{w}$ unitario y $P = \mathbf{w}\mathbf{w}^T$.
+Todo $\mathbf{x}$ se parte en $\mathbf{x} = P\mathbf{x} + (\mathbf{x} - P\mathbf{x})$: la primera
+parte está sobre la recta de $\mathbf{w}$, y la segunda es perpendicular a ella, porque
+$\mathbf{w} \cdot (\mathbf{x} - (\mathbf{w} \cdot \mathbf{x})\,\mathbf{w}) = \mathbf{w} \cdot
+\mathbf{x} - (\mathbf{w} \cdot \mathbf{x})(\mathbf{w} \cdot \mathbf{w}) = 0$. Reflejar sobre la recta
+deja la primera parte y voltea la segunda:
+
+$$
+H\mathbf{x} = P\mathbf{x} - (\mathbf{x} - P\mathbf{x}) = 2P\mathbf{x} - \mathbf{x},
+\qquad H = 2\mathbf{w}\mathbf{w}^T - I.
+$$
+
+Con $\mathbf{w} = (3/5, 4/5)$,
+
+$$
+H = \frac{2}{25}\begin{pmatrix} 9 & 12 \\ 12 & 16 \end{pmatrix} - I
+= \frac{1}{25}\begin{pmatrix} -7 & 24 \\ 24 & 7 \end{pmatrix}.
+$$
+
+$H$ deja $(3, 4)$ donde estaba y lleva $(-4, 3)$ a $(4, -3)$. Y lleva $(2, 1)$ a $(2/5, 11/5)$, igual
+que la rotación $R$ de la sección 3: la coincidencia de la sección 2. El laboratorio (tu turno,
+ejercicio 1) la dibuja.
+
+**La rotación conserva las normas.** Escribe $c = \cos\theta$ y $s = \operatorname{sen}\theta$. Con
+$\mathbf{x} = (x_1, x_2)$, $R\mathbf{x} = (cx_1 - sx_2,\ sx_1 + cx_2)$, y la norma al cuadrado de
+$R\mathbf{x}$ es
+
+$$
+\begin{aligned}
+(cx_1 - sx_2)^2 + (sx_1 + cx_2)^2
+&= c^2x_1^2 - 2csx_1x_2 + s^2x_2^2 + s^2x_1^2 + 2csx_1x_2 + c^2x_2^2 \\
+&= (c^2 + s^2)x_1^2 + (c^2 + s^2)x_2^2.
+\end{aligned}
+$$
+
+Como $(c, s)$ está en la circunferencia unitaria, $c^2 + s^2 = 1$, y queda
+$\lVert R\mathbf{x} \rVert^2 = x_1^2 + x_2^2 = \lVert \mathbf{x} \rVert^2$. Por eso conserva las distancias (sección 5). Su inversa es la rotación por $-\theta$, que tiene
+$\cos(-\theta) = \cos\theta$ y $\operatorname{sen}(-\theta) = -\operatorname{sen}\theta$: su matriz
+es la transpuesta $R^T$. Con $\cos\theta = 3/5$, $R^T = \begin{pmatrix} 3/5 & 4/5 \\ -4/5 & 3/5
+\end{pmatrix}$, y $R^TR = I$ (L08). Las matrices con esa propiedad, la inversa igual a la
+transpuesta, son las matrices ortogonales de la Unidad V.
+
+**El cambio de unidades es un escalamiento.** La nube sin estandarizar, aleta en mm y masa en g, pasa
+a cm y kg con $\operatorname{diag}(1/10, 1/1000)$: el primer pingüino, $(181, 3750)$, va a
+$(18.1, 3.75)$. La nube estandarizada es la misma antes y después: estandarizar divide cada columna
+entre su desviación estándar, que el escalamiento multiplica por el mismo factor que la columna. Es
+lo que la L04 vio con las distancias, ahora como transformación.
+
+**La nube girada y su dispersión.** Las dos columnas de la nube girada $45^\circ$ tienen varianzas
+$1 - r = 0.129$ y $1 + r = 1.871$, con $r = 0.8712$: al girar los ejes $45^\circ$, casi toda la
+dispersión queda en uno de ellos. Las Unidades VI y VII buscan esos ejes.
+
+**Más allá de $\mathbb{R}^n$: la derivada.** La definición de transformación lineal sirve igual entre
+dos espacios vectoriales $V$ y $W$ (L09): $T: V \to W$ con las mismas dos condiciones. La derivada,
+$D(p) = p'$, va de $\mathbb{P}_3$ en $\mathbb{P}_2$ y es lineal: la derivada de una suma es la suma de
+las derivadas, y la de $cp$ es $cp'$. En las bases canónicas (L10), sus columnas son las coordenadas
+de $D(1) = 0$, $D(t) = 1$, $D(t^2) = 2t$ y $D(t^3) = 3t^2$:
+
+$$
+\begin{pmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \end{pmatrix}.
+$$
+
+Con $q = 5 - 2t + 4t^2 + t^3$, de coordenadas $(5, -2, 4, 1)$, la matriz da $(-2, 8, 3)$: $q' = -2 +
+8t + 3t^2$. El núcleo son los polinomios constantes (dimensión 1) y la imagen es todo
+$\mathbb{P}_2$ (dimensión 3): $1 + 3 = 4 = \dim \mathbb{P}_3$.
+
+**El teorema de rango y nulidad para $T: V \to W$.** La L12 prometió repetir su segunda demostración
+para una transformación lineal. Sea $V$ de dimensión $n$ y $\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$
+una base de $\operatorname{Nuc} T$. Se completa hasta una base $\{\mathbf{u}_1, \ldots,
+\mathbf{u}_k, \mathbf{v}_1, \ldots, \mathbf{v}_s\}$ de $V$, con $k + s = n$ (L10). Los vectores
+$T(\mathbf{v}_1), \ldots, T(\mathbf{v}_s)$ son una base de $\operatorname{Im} T$:
+
+- **Generan.** Todo $\mathbf{x}$ de $V$ es $c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k +
+  d_1\mathbf{v}_1 + \cdots + d_s\mathbf{v}_s$, y como $T(\mathbf{u}_i) = \mathbf{0}$,
+  $T(\mathbf{x}) = d_1T(\mathbf{v}_1) + \cdots + d_sT(\mathbf{v}_s)$.
+- **Son independientes.** Si $d_1T(\mathbf{v}_1) + \cdots + d_sT(\mathbf{v}_s) = \mathbf{0}$,
+  entonces $T(d_1\mathbf{v}_1 + \cdots + d_s\mathbf{v}_s) = \mathbf{0}$: ese vector está en
+  $\operatorname{Nuc} T$, y es $c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k$ para algunos $c_i$.
+  Pasando todo a un lado queda una combinación de la base de $V$ igual a $\mathbf{0}$, así que todos
+  los coeficientes, los $d_j$ entre ellos, son 0.
+
+Así, $\dim \operatorname{Im} T = s = n - k$, es decir, $\dim \operatorname{Nuc} T + \dim
+\operatorname{Im} T = \dim V$. Con la derivada: $1 + 3 = 4$.
+
+**Con NumPy y `plot_transform`.** En el laboratorio (paso 2), `matriz_estandar` arma la matriz
+estándar de una función de Python. Las filas de `np.eye(n)` son $\mathbf{e}_1, \ldots,
+\mathbf{e}_n$, y `np.column_stack` pone las imágenes como columnas:
+
+```python
+def matriz_estandar(T, n):
+    """La matriz cuyas columnas son T(e1), ..., T(en)."""
+    return np.column_stack([T(e) for e in np.eye(n)])
+
+
+def T(x):
+    return np.array([x[0] + 2 * x[1] - x[2], 2 * x[0] + 4 * x[1] + x[2]])
+
+
+A = matriz_estandar(T, 3)
+print(A)
+x = np.array([1, -1, 2])
+print("T(x) =", T(x), "  A @ x =", A @ x)
+```
+
+~~~text
+[[ 1.  2. -1.]
+ [ 2.  4.  1.]]
+T(x) = [-3  0]   A @ x = [-3.  0.]
+~~~
+
+`matriz_estandar` arma una matriz con cualquier función, sea lineal o no; si la función no es
+lineal, la matriz no la reproduce. `plot_transform(A, puntos=None, ax=None, titulo=None)` (paso 1)
+dibuja el cuadrado y la circunferencia unitarios y sus imágenes por $A$, con las flechas
+$A\mathbf{e}_1$ y $A\mathbf{e}_2$, y, si se le da una nube, la nube y su imagen `puntos @ A.T`.
+Devuelve el eje, para añadirle más cosas encima. Las figuras de esta página están hechas con ella.
+
+## Errores comunes
+
+- **Escribir las imágenes como filas.** Con la $T$ de la sección 2, poner $(1, 2)$, $(2, 4)$ y
+  $(-1, 1)$ como filas da una matriz de $3 \times 2$, que es $A^T$. La matriz estándar de
+  $T: \mathbb{R}^n \to \mathbb{R}^m$ es de $m \times n$: una columna por cada $\mathbf{e}_j$.
+- **Probar la linealidad con un ejemplo.** $T(x_1, x_2) = (x_1^2, x_2)$ cumple la suma con
+  $\mathbf{u} = (0, 1)$ y $\mathbf{v} = (0, 2)$: $T(\mathbf{u} + \mathbf{v}) = (0, 3) = T(\mathbf{u}) +
+  T(\mathbf{v})$. Y no es lineal.
+- **"$T(\mathbf{0}) = \mathbf{0}$, así que es lineal".** $T(\mathbf{0}) \neq \mathbf{0}$ prueba que
+  no lo es; $T(\mathbf{0}) = \mathbf{0}$ no prueba nada. $(x_1^2, x_2)$ otra vez.
+- **Poner el núcleo en el codominio.** $\operatorname{Nuc} T$ está en $\mathbb{R}^n$, el dominio.
+  Para la $T$ de la sección 2, $\operatorname{Nuc} T = \operatorname{Gen}\{(-2, 1, 0)\}$, en
+  $\mathbb{R}^3$, aunque $T$ llega a $\mathbb{R}^2$.
+- **Confundir uno a uno con sobre.** Uno a uno es $\operatorname{rango} A = n$, el número de
+  columnas; sobre es $\operatorname{rango} A = m$, el número de filas. La $A$ de $2 \times 3$ de la
+  sección 2 tiene rango 2: es sobre y no es uno a uno.
+- **"La imagen de un vector determina $T$".** $R$ y $H$ llevan $(2, 1)$ al mismo punto y son
+  distintas. Hacen falta las imágenes de una base.
+- **`Z @ A` en lugar de `Z @ A.T` para la nube.** `Z @ A` aplica $A^T$. Con la cizalla, el primer
+  pingüino, $(-1.416, -0.563)$, va a $(-1.98, -0.563)$ con `Z @ A.T`, y a $(-1.416, -1.98)$ con
+  `Z @ A`: una cizalla vertical.
+- **"Centrar resta algo, así que no es lineal".** Centrar una columna resta su propia media, que
+  cambia con la columna: es $C\mathbf{x}$, lineal. Lo que no es lineal es restar un vector fijo a cada
+  punto: eso es una traslación.
+
+## Pregunta frecuente
+
+**¿Por qué una traslación no es lineal, si mueve todo igual?** Porque lineal no quiere decir "mueve
+todo igual", sino "respeta sumas y múltiplos". Con $T(\mathbf{x}) = \mathbf{x} + \mathbf{b}$ y
+$\mathbf{b} \neq \mathbf{0}$, $T(\mathbf{u} + \mathbf{v}) = \mathbf{u} + \mathbf{v} + \mathbf{b}$, pero
+$T(\mathbf{u}) + T(\mathbf{v}) = \mathbf{u} + \mathbf{v} + 2\mathbf{b}$. Y mueve el origen:
+$T(\mathbf{0}) = \mathbf{b}$. Una transformación lineal deja el origen en su lugar; por eso las
+rotaciones de esta lección giran alrededor del origen, y las proyecciones y reflexiones son sobre
+rectas que pasan por él. Una transformación lineal seguida de una traslación se llama **afín**; este
+curso no la estudia.
+
+## Ejercicios
+
+- En el [laboratorio](l13_lab_transformaciones_lineales.md) dibujas con `plot_transform` lo que cada
+  matriz del catálogo le hace al plano, armas la matriz estándar de una función de Python y buscas
+  contraejemplos de linealidad, calculas con SymPy el núcleo y la imagen y decides si cada
+  transformación es uno a uno o sobre, y transformas la nube de los pingüinos para ver qué distancias,
+  vecinos y componentes se conservan.
+- En los [ejercicios resueltos](l13_exercises_transformaciones_lineales.qmd) decides si una
+  transformación es lineal, hallas matrices estándar a partir de una fórmula, de una descripción, de
+  un dibujo o de una base que no es la canónica, nombras las transformaciones del plano, calculas
+  núcleos e imágenes, demuestras las propiedades de la lección, y juzgas operaciones con datos y con
+  colores.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $T: \mathbb{R}^n \to \mathbb{R}^m$ | una transformación: a cada $\mathbf{x}$ del dominio, un $T(\mathbf{x})$ del codominio | una función de Python |
+| ${T(\mathbf{u} + \mathbf{v}) = T(\mathbf{u}) + T(\mathbf{v})}$, ${T(c\mathbf{u}) = cT(\mathbf{u})}$ | $T$ es lineal: respeta sumas y múltiplos; entonces ${T(\mathbf{0}) = \mathbf{0}}$ | |
+| ${T(\mathbf{0}) \neq \mathbf{0}}$ | un contraejemplo: $T$ no es lineal (al revés no vale) | |
+| ${A = [T(\mathbf{e}_1) \cdots T(\mathbf{e}_n)]}$ | la matriz estándar, de $m \times n$: ${T(\mathbf{x}) = A\mathbf{x}}$ | `np.column_stack([T(e) for e in np.eye(n)])` |
+| $\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}$ | la rotación por $\theta$: conserva normas y distancias | `np.cos`, `np.sin`, `np.radians` |
+| $\begin{pmatrix} k_1 & 0 \\ 0 & k_2 \end{pmatrix}$, $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ | escalamiento y cizalla: la circunferencia se vuelve una elipse | `np.diag([k1, k2])` |
+| $\mathbf{w}\mathbf{w}^T$ | la proyección ${(\mathbf{w} \cdot \mathbf{x})\,\mathbf{w}}$ sobre la recta de $\mathbf{w}$ unitario | `np.outer(w, w)` |
+| ${2\mathbf{w}\mathbf{w}^T - I}$ | la reflexión sobre la recta de $\mathbf{w}$ | |
+| $\operatorname{Nuc} T$ | el núcleo: los $\mathbf{x}$ con ${T(\mathbf{x}) = \mathbf{0}}$; es $\operatorname{Nul} A$, en $\mathbb{R}^n$ | `A.nullspace()` (SymPy) |
+| $\operatorname{Im} T$ | la imagen: todos los $T(\mathbf{x})$; es $\operatorname{Col} A$, en $\mathbb{R}^m$ | `A.columnspace()` (SymPy) |
+| ${\dim \operatorname{Nuc} T + \dim \operatorname{Im} T = n}$ | el teorema de rango y nulidad (L12) | |
+| uno a uno | ${\operatorname{Nuc} T = \{\mathbf{0}\}}$, ${\operatorname{rango} A = n}$ | `A.rank() == n` (SymPy) |
+| sobre $\mathbb{R}^m$ | ${\operatorname{Im} T = \mathbb{R}^m}$, ${\operatorname{rango} A = m}$ | `A.rank() == m` (SymPy) |
+| ${\mathbf{p} + \operatorname{Nuc} T}$ | las soluciones de ${T(\mathbf{x}) = \mathbf{b}}$, si $\mathbf{p}$ es una | |
+| ${I - \frac{1}{n}\mathbf{1}\mathbf{1}^T}$ | centrar una columna: núcleo $\operatorname{Gen}\{\mathbf{1}\}$, imagen las columnas que suman 0 | `np.eye(n) - np.ones((n, n)) / n` |
+| $ZA^T$ | la nube $Z$ (una observación por fila) transformada por $A$ | `Z @ A.T` |
+| ${\mathbf{w} \mapsto X\mathbf{w}}$ | de los pesos a las predicciones: imagen $\operatorname{Col} X$, núcleo $\operatorname{Nul} X$ | `X @ w` |
+| | el cuadrado y la circunferencia unitarios y sus imágenes por $A$ | `plot_transform(A, puntos=None, ax=None, titulo=None)` |
+
+## Ideas clave
+
+- La matriz estándar de una transformación lineal $T: \mathbb{R}^n \to \mathbb{R}^m$ tiene por columnas las imágenes de los vectores canónicos, $A = [T(\mathbf{e}_1) \cdots T(\mathbf{e}_n)]$, y $T(\mathbf{x}) = A\mathbf{x}$ para todo $\mathbf{x}$. Una transformación lineal queda determinada por lo que hace a los vectores de una base.
+- Para $T(\mathbf{x}) = A\mathbf{x}$, el núcleo es $\operatorname{Nul} A$ y la imagen es $\operatorname{Col} A$. $T$ es uno a uno si y solo si su núcleo es $\{\mathbf{0}\}$, es decir, $\operatorname{rango} A = n$; es sobre $\mathbb{R}^m$ si y solo si $\operatorname{rango} A = m$.
+- Lineal quiere decir que respeta sumas y múltiplos, y por eso $T(\mathbf{0}) = \mathbf{0}$. Pasar una columna de mm a cm y centrar una columna son transformaciones lineales de $\mathbb{R}^n$; estandarizarla y pasar de grados Celsius a Fahrenheit no lo son. Una proyección pierde la componente del núcleo: dos observaciones con la misma imagen pueden ser distintas.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 1.8 y 1.9
+  (transformaciones lineales y su matriz) y 4.2 (núcleo e imagen de una transformación lineal).
+- **Strang**, *Introduction to Linear Algebra*, capítulo 8 (transformaciones lineales).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** NumPy, `numpy.outer` y `numpy.radians`; Matplotlib, `Axes.set_aspect` y
+  `Axes.arrow`.

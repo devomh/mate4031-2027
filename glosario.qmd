@@ -147,3 +147,20 @@ uno técnico propio, como *broadcasting*.
 | multicolinealidad | multicollinearity | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | Una columna de una matriz de datos es combinación lineal de otras |
 | variable redundante | redundant variable | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | Una columna que es combinación de las demás: no añade predicciones |
 | matriz de rango uno | rank-one matrix | [L12](u03_subespacios/l12_concept_rango_nulidad.qmd) | $\mathbf{u}\mathbf{v}^T$ con $\mathbf{u} \neq \mathbf{0}$ y $\mathbf{v} \neq \mathbf{0}$ |
+
+## Unidad IV. Transformaciones lineales y geometría
+
+| Término | En inglés | Lección | Nota |
+|---|---|---|---|
+| transformación lineal | linear transformation | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | $T(\mathbf{u} + \mathbf{v}) = T(\mathbf{u}) + T(\mathbf{v})$ y $T(c\mathbf{u}) = cT(\mathbf{u})$ |
+| dominio, codominio | domain, codomain | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | En $T: \mathbb{R}^n \to \mathbb{R}^m$, el dominio es $\mathbb{R}^n$ y el codominio $\mathbb{R}^m$ |
+| imagen | image | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | $T(\mathbf{x})$ para un vector; $\operatorname{Im} T$, el conjunto de todas, para $T$ |
+| matriz estándar | standard matrix | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | $A = [T(\mathbf{e}_1) \cdots T(\mathbf{e}_n)]$, con $T(\mathbf{x}) = A\mathbf{x}$ |
+| núcleo | kernel | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | $\operatorname{Nuc} T$: los $\mathbf{x}$ con $T(\mathbf{x}) = \mathbf{0}$; para $T(\mathbf{x}) = A\mathbf{x}$ es $\operatorname{Nul} A$ |
+| uno a uno | one-to-one | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Vectores distintos tienen imágenes distintas; equivale a $\operatorname{Nuc} T = \{\mathbf{0}\}$ |
+| sobre | onto | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | $T$ es sobre $\mathbb{R}^m$ si $\operatorname{Im} T = \mathbb{R}^m$ |
+| rotación | rotation | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Gira el plano un ángulo $\theta$ alrededor del origen |
+| reflexión | reflection | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Refleja el plano sobre una recta por el origen |
+| escalamiento | scaling | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Multiplica cada coordenada por un número; su matriz es diagonal |
+| cizalla | shear | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Desliza cada punto en una dirección, en proporción a la otra coordenada |
+| proyección | projection | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Lleva cada vector a su sombra sobre una recta; $\mathbf{w}\mathbf{w}^T$ si $\lVert \mathbf{w} \rVert = 1$ |

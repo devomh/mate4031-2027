@@ -1,0 +1,1489 @@
+---
+title: "Transformaciones lineales, su matriz estándar, núcleo e imagen: ejercicios"
+unit: "IV"
+lesson: 13
+type: exercises
+tags: [transformación lineal, matriz estándar, rotación, reflexión, escalamiento, cizalla, proyección, núcleo, imagen, uno a uno, sobre, demostraciones]
+difficulty: introductory
+---
+
+# Transformaciones lineales, su matriz estándar, núcleo e imagen: ejercicios
+
+> **Página de conceptos:** [Transformaciones lineales, su matriz estándar, núcleo e imagen](l13_concept_transformaciones_lineales.qmd). Léela primero.
+
+Una transformación $T: \mathbb{R}^n \to \mathbb{R}^m$ es lineal si $T(\mathbf{u} + \mathbf{v}) =
+T(\mathbf{u}) + T(\mathbf{v})$ y $T(c\mathbf{u}) = cT(\mathbf{u})$. Su matriz estándar es
+$A = [T(\mathbf{e}_1) \cdots T(\mathbf{e}_n)]$, de $m \times n$, y $T(\mathbf{x}) = A\mathbf{x}$. Para
+$T(\mathbf{x}) = A\mathbf{x}$, $\operatorname{Nuc} T = \operatorname{Nul} A$ está en $\mathbb{R}^n$ e
+$\operatorname{Im} T = \operatorname{Col} A$ está en $\mathbb{R}^m$; $T$ es uno a uno si y solo si
+$\operatorname{rango} A = n$, y sobre $\mathbb{R}^m$ si y solo si $\operatorname{rango} A = m$.
+Intenta cada ejercicio antes de abrir la solución. El ejercicio 1 tiene un recuadro **Inténtalo**:
+escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 12 es una demostración guiada: escoge la razón de cada paso.
+
+## Linealidad y matriz estándar
+
+#### Ejercicio 1 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sea $T: \mathbb{R}^3 \to \mathbb{R}^2$ la transformación lineal
+$T(x_1, x_2, x_3) = (x_1 - x_2 + 3x_3,\ 2x_1 + x_2 - x_3)$. Halla su matriz estándar
+$A$, calcula la imagen de $\mathbf{x} = (2, 1, -1)$ con la fórmula y con $A\mathbf{x}$, y da la
+dimensión de $\operatorname{Nuc} T$.
+
+::: {.guiado}
+$T(2, 1, -1) = ($[$-2$]{.casilla}, [$6$]{.casilla}$)$
+
+::: {.paso}
+$T(\mathbf{e}_1) = ($[$1$]{.casilla}, [$2$]{.casilla}$)$, $T(\mathbf{e}_2) = ($[$-1$]{.casilla}, [$1$]{.casilla}$)$ y
+$T(\mathbf{e}_3) = ($[$3$]{.casilla}, [$-1$]{.casilla}$)$
+:::
+
+::: {.paso}
+La matriz estándar $A$ es
+
+- [la de $2 \times 3$ que tiene $T(\mathbf{e}_1)$, $T(\mathbf{e}_2)$ y $T(\mathbf{e}_3)$ como columnas]{.correcta}
+- la de $3 \times 2$ que tiene $T(\mathbf{e}_1)$, $T(\mathbf{e}_2)$ y $T(\mathbf{e}_3)$ como filas
+
+  Esa es $A^T$. $T$ recibe vectores de $\mathbb{R}^3$, así que $A\mathbf{x}$ necesita tres
+  columnas, una por cada $\mathbf{e}_j$; con tres filas, el producto ni siquiera está definido.
+- la de $3 \times 3$ que tiene las tres imágenes como columnas y una fila de ceros abajo, para que sea cuadrada
+
+  La matriz estándar de $T: \mathbb{R}^n \to \mathbb{R}^m$ es de $m \times n$ y no tiene que
+  ser cuadrada. Con una fila más, $A\mathbf{x}$ tendría tres componentes, y $T$ llega a $\mathbb{R}^2$.
+:::
+
+::: {.paso}
+$A\mathbf{x}$ es la combinación de las columnas con los coeficientes de $\mathbf{x}$:
+$2T(\mathbf{e}_1) = ($[$2$]{.casilla}, [$4$]{.casilla}$)$, $T(\mathbf{e}_2) = ($[$-1$]{.casilla}, [$1$]{.casilla}$)$ y
+$(-1)T(\mathbf{e}_3) = ($[$-3$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$\dim \operatorname{Nuc} T$ es
+
+- 0, porque las dos filas de $A$ no son proporcionales
+
+  Que las filas no sean proporcionales da dos pivotes: $\operatorname{rango} A = 2 = m$, y $T$ es
+  sobre $\mathbb{R}^2$. El núcleo está en $\mathbb{R}^3$, y su dimensión es $n - \operatorname{rango} A$.
+- 2, porque $T$ llega a $\mathbb{R}^2$
+
+  $\mathbb{R}^2$ es el codominio, y la imagen vive ahí. El núcleo vive en el dominio, $\mathbb{R}^3$.
+- [1, porque $\operatorname{rango} A = 2$ y $n = 3$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A = \begin{pmatrix} 1 & -1 & 3 \\ 2 & 1 & -1 \end{pmatrix}$, $T(2, 1, -1) = (-2, 6)$ y
+$\dim \operatorname{Nuc} T = 1$.
+
+Cada columna es la imagen de un vector canónico: se pone un 1 en una variable y 0 en las otras.
+
+$$
+\begin{aligned}
+T(\mathbf{e}_1) &= (1, 2) \\
+T(\mathbf{e}_2) &= (-1, 1) \\
+T(\mathbf{e}_3) &= (3, -1)
+\end{aligned}
+$$
+
+Una operación de fila basta para ver los pivotes:
+
+$$
+\begin{pmatrix} 1 & -1 & 3 \\ 2 & 1 & -1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & -1 & 3 \\ 0 & 3 & -7 \end{pmatrix}
+$$
+
+Hay pivotes en las columnas 1 y 2: $\operatorname{rango} A = 2$, y la columna 3 es de una variable
+libre. Con $n = 3$:
+
+$$
+\begin{aligned}
+3 - 2 &= 1 && \dim \operatorname{Nuc} T = n - \operatorname{rango} A
+\end{aligned}
+$$
+
+Con la matriz, $A\mathbf{x}$ es la combinación de sus columnas con los coeficientes de
+$\mathbf{x}$ (L05):
+
+$$
+\begin{aligned}
+2(1, 2) &= (2, 4) \\
+1(-1, 1) &= (-1, 1) \\
+(-1)(3, -1) &= (-3, 1) \\
+(2, 4) + (-1, 1) + (-3, 1) &= (-2, 6)
+\end{aligned}
+$$
+
+Con la fórmula sale lo mismo:
+
+$$
+\begin{aligned}
+T(2, 1, -1) &= (2 - 1 + 3 \cdot (-1),\ 2 \cdot 2 + 1 - (-1)) \\
+&= (-2, 6)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $T: \mathbb{R}^3 \to \mathbb{R}^2$ la transformación lineal
+$T(x_1, x_2, x_3) = (x_1 + 3x_2 - x_3,\ -2x_1 + x_2 + 4x_3)$. Halla su matriz estándar
+$A$, calcula la imagen de $\mathbf{x} = (1, -1, 2)$ con la fórmula y con $A\mathbf{x}$, y da la
+dimensión de $\operatorname{Nuc} T$.
+
+::: {.guiado}
+$T(1, -1, 2) = ($[$-4$]{.casilla}, [$5$]{.casilla}$)$
+
+::: {.paso}
+$T(\mathbf{e}_1) = ($[$1$]{.casilla}, [$-2$]{.casilla}$)$, $T(\mathbf{e}_2) = ($[$3$]{.casilla}, [$1$]{.casilla}$)$ y
+$T(\mathbf{e}_3) = ($[$-1$]{.casilla}, [$4$]{.casilla}$)$
+:::
+
+::: {.paso}
+La matriz estándar $A$ es
+
+- la de $3 \times 2$ que tiene $T(\mathbf{e}_1)$, $T(\mathbf{e}_2)$ y $T(\mathbf{e}_3)$ como filas
+
+  Esa es $A^T$. $T$ recibe vectores de $\mathbb{R}^3$, así que $A\mathbf{x}$ necesita tres
+  columnas, una por cada $\mathbf{e}_j$; con tres filas, el producto ni siquiera está definido.
+- [la de $2 \times 3$ que tiene $T(\mathbf{e}_1)$, $T(\mathbf{e}_2)$ y $T(\mathbf{e}_3)$ como columnas]{.correcta}
+- la de $3 \times 3$ que tiene las tres imágenes como columnas y una fila de ceros abajo, para que sea cuadrada
+
+  La matriz estándar de $T: \mathbb{R}^n \to \mathbb{R}^m$ es de $m \times n$ y no tiene que
+  ser cuadrada. Con una fila más, $A\mathbf{x}$ tendría tres componentes, y $T$ llega a $\mathbb{R}^2$.
+:::
+
+::: {.paso}
+$A\mathbf{x}$ es la combinación de las columnas con los coeficientes de $\mathbf{x}$:
+$T(\mathbf{e}_1) = ($[$1$]{.casilla}, [$-2$]{.casilla}$)$, $(-1)T(\mathbf{e}_2) = ($[$-3$]{.casilla}, [$-1$]{.casilla}$)$ y
+$2T(\mathbf{e}_3) = ($[$-2$]{.casilla}, [$8$]{.casilla}$)$
+:::
+
+::: {.paso}
+$\dim \operatorname{Nuc} T$ es
+
+- 0, porque las dos filas de $A$ no son proporcionales
+
+  Que las filas no sean proporcionales da dos pivotes: $\operatorname{rango} A = 2 = m$, y $T$ es
+  sobre $\mathbb{R}^2$. El núcleo está en $\mathbb{R}^3$, y su dimensión es $n - \operatorname{rango} A$.
+- 2, porque $T$ llega a $\mathbb{R}^2$
+
+  $\mathbb{R}^2$ es el codominio, y la imagen vive ahí. El núcleo vive en el dominio, $\mathbb{R}^3$.
+- [1, porque $\operatorname{rango} A = 2$ y $n = 3$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A = \begin{pmatrix} 1 & 3 & -1 \\ -2 & 1 & 4 \end{pmatrix}$, $T(1, -1, 2) = (-4, 5)$ y
+$\dim \operatorname{Nuc} T = 1$.
+
+Cada columna es la imagen de un vector canónico: se pone un 1 en una variable y 0 en las otras.
+
+$$
+\begin{aligned}
+T(\mathbf{e}_1) &= (1, -2) \\
+T(\mathbf{e}_2) &= (3, 1) \\
+T(\mathbf{e}_3) &= (-1, 4)
+\end{aligned}
+$$
+
+Una operación de fila basta para ver los pivotes:
+
+$$
+\begin{pmatrix} 1 & 3 & -1 \\ -2 & 1 & 4 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + 2F_1}
+\begin{pmatrix} 1 & 3 & -1 \\ 0 & 7 & 2 \end{pmatrix}
+$$
+
+Hay pivotes en las columnas 1 y 2: $\operatorname{rango} A = 2$, y la columna 3 es de una variable
+libre. Con $n = 3$:
+
+$$
+\begin{aligned}
+3 - 2 &= 1 && \dim \operatorname{Nuc} T = n - \operatorname{rango} A
+\end{aligned}
+$$
+
+Con la matriz, $A\mathbf{x}$ es la combinación de sus columnas con los coeficientes de
+$\mathbf{x}$ (L05):
+
+$$
+\begin{aligned}
+1(1, -2) &= (1, -2) \\
+(-1)(3, 1) &= (-3, -1) \\
+2(-1, 4) &= (-2, 8) \\
+(1, -2) + (-3, -1) + (-2, 8) &= (-4, 5)
+\end{aligned}
+$$
+
+Con la fórmula sale lo mismo:
+
+$$
+\begin{aligned}
+T(1, -1, 2) &= (1 + 3 \cdot (-1) - 2,\ -2 \cdot 1 + (-1) + 4 \cdot 2) \\
+&= (-4, 5)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $T: \mathbb{R}^3 \to \mathbb{R}^2$ la transformación lineal
+$T(x_1, x_2, x_3) = (x_1 + 2x_2 + 2x_3,\ 3x_1 - x_2 + x_3)$. Halla su matriz estándar
+$A$, calcula la imagen de $\mathbf{x} = (-1, 2, 1)$ con la fórmula y con $A\mathbf{x}$, y da la
+dimensión de $\operatorname{Nuc} T$.
+
+::: {.guiado}
+$T(-1, 2, 1) = ($[$5$]{.casilla}, [$-4$]{.casilla}$)$
+
+::: {.paso}
+$T(\mathbf{e}_1) = ($[$1$]{.casilla}, [$3$]{.casilla}$)$, $T(\mathbf{e}_2) = ($[$2$]{.casilla}, [$-1$]{.casilla}$)$ y
+$T(\mathbf{e}_3) = ($[$2$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+La matriz estándar $A$ es
+
+- la de $3 \times 2$ que tiene $T(\mathbf{e}_1)$, $T(\mathbf{e}_2)$ y $T(\mathbf{e}_3)$ como filas
+
+  Esa es $A^T$. $T$ recibe vectores de $\mathbb{R}^3$, así que $A\mathbf{x}$ necesita tres
+  columnas, una por cada $\mathbf{e}_j$; con tres filas, el producto ni siquiera está definido.
+- la de $3 \times 3$ que tiene las tres imágenes como columnas y una fila de ceros abajo, para que sea cuadrada
+
+  La matriz estándar de $T: \mathbb{R}^n \to \mathbb{R}^m$ es de $m \times n$ y no tiene que
+  ser cuadrada. Con una fila más, $A\mathbf{x}$ tendría tres componentes, y $T$ llega a $\mathbb{R}^2$.
+- [la de $2 \times 3$ que tiene $T(\mathbf{e}_1)$, $T(\mathbf{e}_2)$ y $T(\mathbf{e}_3)$ como columnas]{.correcta}
+:::
+
+::: {.paso}
+$A\mathbf{x}$ es la combinación de las columnas con los coeficientes de $\mathbf{x}$:
+$(-1)T(\mathbf{e}_1) = ($[$-1$]{.casilla}, [$-3$]{.casilla}$)$, $2T(\mathbf{e}_2) = ($[$4$]{.casilla}, [$-2$]{.casilla}$)$ y
+$T(\mathbf{e}_3) = ($[$2$]{.casilla}, [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$\dim \operatorname{Nuc} T$ es
+
+- 0, porque las dos filas de $A$ no son proporcionales
+
+  Que las filas no sean proporcionales da dos pivotes: $\operatorname{rango} A = 2 = m$, y $T$ es
+  sobre $\mathbb{R}^2$. El núcleo está en $\mathbb{R}^3$, y su dimensión es $n - \operatorname{rango} A$.
+- 2, porque $T$ llega a $\mathbb{R}^2$
+
+  $\mathbb{R}^2$ es el codominio, y la imagen vive ahí. El núcleo vive en el dominio, $\mathbb{R}^3$.
+- [1, porque $\operatorname{rango} A = 2$ y $n = 3$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A = \begin{pmatrix} 1 & 2 & 2 \\ 3 & -1 & 1 \end{pmatrix}$, $T(-1, 2, 1) = (5, -4)$ y
+$\dim \operatorname{Nuc} T = 1$.
+
+Cada columna es la imagen de un vector canónico: se pone un 1 en una variable y 0 en las otras.
+
+$$
+\begin{aligned}
+T(\mathbf{e}_1) &= (1, 3) \\
+T(\mathbf{e}_2) &= (2, -1) \\
+T(\mathbf{e}_3) &= (2, 1)
+\end{aligned}
+$$
+
+Una operación de fila basta para ver los pivotes:
+
+$$
+\begin{pmatrix} 1 & 2 & 2 \\ 3 & -1 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 3F_1}
+\begin{pmatrix} 1 & 2 & 2 \\ 0 & -7 & -5 \end{pmatrix}
+$$
+
+Hay pivotes en las columnas 1 y 2: $\operatorname{rango} A = 2$, y la columna 3 es de una variable
+libre. Con $n = 3$:
+
+$$
+\begin{aligned}
+3 - 2 &= 1 && \dim \operatorname{Nuc} T = n - \operatorname{rango} A
+\end{aligned}
+$$
+
+Con la matriz, $A\mathbf{x}$ es la combinación de sus columnas con los coeficientes de
+$\mathbf{x}$ (L05):
+
+$$
+\begin{aligned}
+(-1)(1, 3) &= (-1, -3) \\
+2(2, -1) &= (4, -2) \\
+1(2, 1) &= (2, 1) \\
+(-1, -3) + (4, -2) + (2, 1) &= (5, -4)
+\end{aligned}
+$$
+
+Con la fórmula sale lo mismo:
+
+$$
+\begin{aligned}
+T(-1, 2, 1) &= ((-1) + 2 \cdot 2 + 2 \cdot 1,\ 3 \cdot (-1) - 2 + 1) \\
+&= (5, -4)
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 2 (Básico)
+
+Decide si cada transformación es lineal. Si lo es, demuéstralo y da su matriz estándar; si no lo es,
+da un contraejemplo con números.
+
+**(a)** $T(x_1, x_2) = (3x_1 - x_2,\ x_1 + 2x_2)$.
+
+**(b)** $T(x_1, x_2, x_3) = (x_1 - x_3,\ x_2 + 2)$.
+
+**(c)** $T(x_1, x_2) = (x_1x_2,\ x_1)$.
+
+**(d)** $T(x_1, x_2, x_3) = x_1 + x_2 + x_3$, de $\mathbb{R}^3$ en $\mathbb{R}$.
+
+**(e)** $T(x_1, x_2) = (2x_2,\ 0,\ x_1 - x_2)$, de $\mathbb{R}^2$ en $\mathbb{R}^3$.
+
+**(f)** $T(x_1, x_2) = (x_1 + x_2,\ |x_2|)$.
+
+::: {.solucion}
+**Respuesta:** (a), (d) y (e) son lineales, con matrices
+$\begin{pmatrix} 3 & -1 \\ 1 & 2 \end{pmatrix}$, $\begin{pmatrix} 1 & 1 & 1 \end{pmatrix}$ y
+$\begin{pmatrix} 0 & 2 \\ 0 & 0 \\ 1 & -1 \end{pmatrix}$; (b), (c) y (f) no lo son.
+
+**(a)** Sean $\mathbf{u} = (u_1, u_2)$ y $\mathbf{v} = (v_1, v_2)$. La suma, componente por
+componente:
+
+$$
+\begin{aligned}
+3(u_1 + v_1) - (u_2 + v_2) &= (3u_1 - u_2) + (3v_1 - v_2) \\
+(u_1 + v_1) + 2(u_2 + v_2) &= (u_1 + 2u_2) + (v_1 + 2v_2)
+\end{aligned}
+$$
+
+Los lados izquierdos son las componentes de $T(\mathbf{u} + \mathbf{v})$ y los derechos, las de
+$T(\mathbf{u}) + T(\mathbf{v})$. El múltiplo:
+
+$$
+\begin{aligned}
+(3cu_1 - cu_2,\ cu_1 + 2cu_2) &= c(3u_1 - u_2,\ u_1 + 2u_2)
+\end{aligned}
+$$
+
+es decir, $T(c\mathbf{u}) = cT(\mathbf{u})$. Las dos condiciones valen para todos los vectores y
+escalares: $T$ es lineal. Sus columnas son $T(\mathbf{e}_1) = (3, 1)$ y $T(\mathbf{e}_2) = (-1, 2)$.
+
+**(b)** $T(0, 0, 0) = (0, 2)$, que no es $\mathbf{0}$: no es lineal.
+
+**(c)** $T(\mathbf{0}) = \mathbf{0}$, y aun así no es lineal. Con $\mathbf{u} = (1, 1)$, $T(2\mathbf{u})
+= T(2, 2)$ y $2T(\mathbf{u})$ son
+
+$$
+\begin{aligned}
+(2 \cdot 2,\ 2) &= (4, 2) \\
+2(1 \cdot 1,\ 1) &= (2, 2)
+\end{aligned}
+$$
+
+y no coinciden.
+
+**(d)** $T(\mathbf{x}) = \begin{pmatrix} 1 & 1 & 1 \end{pmatrix}\mathbf{x}$: multiplicar por una
+matriz de $1 \times 3$ es lineal (L05).
+
+**(e)** $T(\mathbf{x}) = A\mathbf{x}$ con $A$ de columnas $T(\mathbf{e}_1) = (0, 0, 1)$ y
+$T(\mathbf{e}_2) = (2, 0, -1)$: lineal por la misma razón. La componente que siempre es 0 no estorba:
+$0 = 0x_1 + 0x_2$.
+
+**(f)** $T(\mathbf{0}) = \mathbf{0}$, pero falla el múltiplo con $c = -1$ y $\mathbf{u} = (0, 1)$:
+$T(-\mathbf{u}) = T(0, -1)$ y $-T(\mathbf{u})$ son
+
+$$
+\begin{aligned}
+(0 - 1,\ |-1|) &= (-1, 1) \\
+-(0 + 1,\ |1|) &= (-1, -1)
+\end{aligned}
+$$
+
+El valor absoluto no respeta el signo de los múltiplos.
+:::
+
+#### Ejercicio 3 (Básico)
+
+Da la matriz estándar de cada transformación y la imagen de $(3, -2)$.
+
+**(a)** La reflexión sobre la recta $y = -x$.
+
+**(b)** El escalamiento que multiplica por 3 las dos coordenadas.
+
+**(c)** La proyección sobre el eje $x$.
+
+**(d)** La rotación por $180^\circ$.
+
+**(e)** $T: \mathbb{R}^2 \to \mathbb{R}^3$, que lleva $(x_1, x_2)$ al punto del plano $x_3 = 0$ de
+$\mathbb{R}^3$ con las mismas dos primeras coordenadas.
+
+::: {.solucion}
+**Respuesta:** (a) $\begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix}$, $(2, -3)$; (b)
+$\begin{pmatrix} 3 & 0 \\ 0 & 3 \end{pmatrix}$, $(9, -6)$; (c)
+$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$, $(3, 0)$; (d)
+$\begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}$, $(-3, 2)$; (e)
+$\begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{pmatrix}$, $(3, -2, 0)$.
+
+En cada caso, las columnas son las imágenes de $\mathbf{e}_1$ y $\mathbf{e}_2$.
+
+**(a)** La recta $y = -x$ es la de $(1, -1)$: ese vector se queda, y $(1, 1)$, perpendicular a ella,
+se voltea. $\mathbf{e}_1$ va a $(0, -1)$ y $\mathbf{e}_2$ va a $(-1, 0)$: la reflexión intercambia las
+coordenadas y les cambia el signo, y $(3, -2)$ va a $(2, -3)$.
+
+**(b)** $\mathbf{e}_1 \mapsto (3, 0)$ y $\mathbf{e}_2 \mapsto (0, 3)$; $3(3, -2) = (9, -6)$.
+
+**(c)** $\mathbf{e}_1$ se queda y $\mathbf{e}_2$, perpendicular al eje, va a $\mathbf{0}$. Es
+$\mathbf{w}\mathbf{w}^T$ con $\mathbf{w} = \mathbf{e}_1$.
+
+**(d)** Con $\theta = 180^\circ$, $\cos\theta = -1$ y $\operatorname{sen}\theta = 0$: cada vector va a
+su opuesto.
+
+**(e)** $\mathbf{e}_1 \mapsto (1, 0, 0)$ y $\mathbf{e}_2 \mapsto (0, 1, 0)$: una matriz de
+$3 \times 2$, porque el dominio es $\mathbb{R}^2$ y el codominio, $\mathbb{R}^3$.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Cada panel muestra el cuadrado y la circunferencia unitarios (gris) y su imagen (anaranjado) por una
+matriz $A$ de $2 \times 2$; la flecha azul es $A\mathbf{e}_1$ y la roja, $A\mathbf{e}_2$. Para cada
+panel, escribe $A$, da la esquina del paralelogramo opuesta al origen y calcula la imagen de
+$(2, -1)$.
+
+![Dos matrices dibujadas con `plot_transform`, sobre una cuadrícula de enteros.](assets/l13_ej4.svg){#fig-ej4 width="100%" fig-alt="Dos paneles. En el panel (a), la flecha azul va del origen al punto (2, 1) y la roja al punto (-1, 1); el cuadrado unitario se vuelve el paralelogramo de esquinas (0, 0), (2, 1), (1, 2) y (-1, 1), y la circunferencia, una elipse inclinada. En el panel (b), la flecha azul va al punto (0, 1) y la roja al punto (2, 1); el paralelogramo tiene esquinas (0, 0), (0, 1), (2, 2) y (2, 1)."}
+
+::: {.solucion}
+**Respuesta:** (a) $A = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}$, esquina $(1, 2)$, imagen
+$(5, 1)$; (b) $A = \begin{pmatrix} 0 & 2 \\ 1 & 1 \end{pmatrix}$, esquina $(2, 2)$, imagen $(-2, 1)$.
+
+**(a)** La flecha azul termina en $(2, 1)$ y la roja en $(-1, 1)$: esas son las columnas. La esquina
+opuesta es $A(1, 1) = A\mathbf{e}_1 + A\mathbf{e}_2$, y la imagen de $(2, -1)$ es la combinación de
+las columnas con coeficientes 2 y $-1$:
+
+$$
+\begin{aligned}
+(2, 1) + (-1, 1) &= (1, 2) \\
+2(2, 1) + (-1)(-1, 1) &= (5, 1)
+\end{aligned}
+$$
+
+**(b)** La flecha azul termina en $(0, 1)$ y la roja en $(2, 1)$:
+
+$$
+\begin{aligned}
+(0, 1) + (2, 1) &= (2, 2) \\
+2(0, 1) + (-1)(2, 1) &= (-2, 1)
+\end{aligned}
+$$
+
+En (b), $A\mathbf{e}_1$ queda a la izquierda de $A\mathbf{e}_2$, al revés que en el cuadrado: la
+figura sale volteada. Leer la matriz no cambia: la flecha azul es la columna 1.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+$T: \mathbb{R}^2 \to \mathbb{R}^2$ es lineal, con $T(1, 1) = (3, 1)$ y $T(1, -1) = (1, -1)$.
+
+**(a)** Halla la matriz estándar de $T$.
+
+**(b)** Calcula $T(5, 1)$ de dos maneras: con la matriz, y escribiendo $(5, 1)$ como combinación de
+$(1, 1)$ y $(1, -1)$.
+
+::: {.solucion title="Pista"}
+$\mathbf{e}_1$ y $\mathbf{e}_2$ son combinaciones de $(1, 1)$ y $(1, -1)$, y $T$ lleva cada
+combinación a la misma combinación de las imágenes.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $A = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$; (b) $T(5, 1) = (11, 1)$.
+
+**(a)** $\mathbf{e}_1 = \tfrac{1}{2}(1, 1) + \tfrac{1}{2}(1, -1)$ y $\mathbf{e}_2 = \tfrac{1}{2}(1, 1)
+- \tfrac{1}{2}(1, -1)$. Por la linealidad:
+
+$$
+\begin{aligned}
+\tfrac{1}{2}(3, 1) + \tfrac{1}{2}(1, -1) &= (2, 0) \\
+\tfrac{1}{2}(3, 1) - \tfrac{1}{2}(1, -1) &= (1, 1)
+\end{aligned}
+$$
+
+Son $T(\mathbf{e}_1)$ y $T(\mathbf{e}_2)$, las columnas de $A$. Comprobación con las imágenes dadas:
+
+$$
+\begin{aligned}
+(2, 0) + (1, 1) &= (3, 1) \\
+(2, 0) - (1, 1) &= (1, -1)
+\end{aligned}
+$$
+
+**(b)** Con la matriz:
+
+$$
+\begin{aligned}
+5(2, 0) + 1(1, 1) &= (11, 1)
+\end{aligned}
+$$
+
+Con la base: $(5, 1) = 3(1, 1) + 2(1, -1)$, así que $T(5, 1) = 3T(1, 1) + 2T(1, -1)$:
+
+$$
+\begin{aligned}
+3(1, 1) + 2(1, -1) &= (5, 1) \\
+3(3, 1) + 2(1, -1) &= (11, 1)
+\end{aligned}
+$$
+
+Las dos maneras dan lo mismo: $T$ queda determinada por las imágenes de una base cualquiera.
+:::
+
+## Geometría del plano
+
+#### Ejercicio 6 (Intermedio)
+
+Para cada matriz, di qué transformación es (rotación, reflexión, escalamiento, cizalla o proyección),
+qué le pasa al cuadrado unitario (da sus cuatro esquinas transformadas) y en qué se convierte la
+circunferencia unitaria.
+
+$$
+\text{(a)}\ \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix} \qquad
+\text{(b)}\ \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix} \qquad
+\text{(c)}\ \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}
+$$
+
+$$
+\text{(d)}\ \begin{pmatrix} 1 & 0 \\ -2 & 1 \end{pmatrix} \qquad
+\text{(e)}\ \frac{1}{2}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix} \qquad
+\text{(f)}\ \frac{1}{5}\begin{pmatrix} 4 & 3 \\ 3 & -4 \end{pmatrix}
+$$
+
+::: {.solucion title="Pista para (e) y (f)"}
+En (e), compara las dos columnas. En (f), las columnas tienen largo 1 y son perpendiculares, pero la
+matriz no tiene la forma de una rotación: busca un vector que no se mueva, por ejemplo $(3, 1)$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) la rotación por $180^\circ$; (b) la reflexión sobre la recta $y = -x$; (c) un
+escalamiento horizontal por 3; (d) una cizalla vertical; (e) la proyección sobre la recta
+$\operatorname{Gen}\{(1, -1)\}$; (f) la reflexión sobre la recta $\operatorname{Gen}\{(3, 1)\}$.
+
+Las esquinas son las imágenes de $(0, 0)$, $(1, 0)$, $(1, 1)$ y $(0, 1)$: $\mathbf{0}$, la columna 1,
+la suma de las columnas y la columna 2.
+
+- **(a)** Esquinas $(0, 0)$, $(-1, 0)$, $(-1, -1)$, $(0, -1)$: el cuadrado gira media vuelta. Es la
+  rotación con $\cos\theta = -1$ y $\operatorname{sen}\theta = 0$. La circunferencia queda sobre sí
+  misma.
+- **(b)** Esquinas $(0, 0)$, $(0, -1)$, $(-1, -1)$, $(-1, 0)$: el cuadrado pasa al otro lado de la
+  recta $y = -x$, que deja fija (ejercicio 3). La circunferencia queda sobre sí misma.
+- **(c)** Esquinas $(0, 0)$, $(3, 0)$, $(3, 1)$, $(0, 1)$: un rectángulo de $3 \times 1$. La
+  circunferencia se vuelve una elipse de semiejes 3 (horizontal) y 1 (vertical).
+- **(d)** Esquinas $(0, 0)$, $(1, -2)$, $(1, -1)$, $(0, 1)$: $\mathbf{e}_2$ se queda y cada punto baja
+  2 veces su primera coordenada, $(x_1, x_2) \mapsto (x_1,\ x_2 - 2x_1)$. Un paralelogramo inclinado;
+  la circunferencia se vuelve una elipse inclinada.
+- **(e)** Las columnas son $\tfrac{1}{2}(1, -1)$ y su opuesto: rango 1. Es $\mathbf{w}\mathbf{w}^T$ con
+  $\mathbf{w} = (1, -1)/\sqrt{2}$. Esquinas $(0, 0)$, $(\tfrac{1}{2}, -\tfrac{1}{2})$, $(0, 0)$,
+  $(-\tfrac{1}{2}, \tfrac{1}{2})$: el cuadrado se aplasta en un segmento de la recta de $(1, -1)$, y
+  la circunferencia, en el segmento de $-\mathbf{w}$ a $\mathbf{w}$.
+- **(f)** Con $(3, 1)$ y con $(-1, 3)$, perpendicular a él:
+
+  $$
+  \begin{aligned}
+  3\left(\tfrac{4}{5}, \tfrac{3}{5}\right) + 1\left(\tfrac{3}{5}, -\tfrac{4}{5}\right) &= (3, 1) \\
+  (-1)\left(\tfrac{4}{5}, \tfrac{3}{5}\right) + 3\left(\tfrac{3}{5}, -\tfrac{4}{5}\right) &= (1, -3)
+  \end{aligned}
+  $$
+
+  $(3, 1)$ se queda y $(-1, 3)$ va a su opuesto: es la reflexión sobre la recta de $(3, 1)$, es
+  decir, $2\mathbf{w}\mathbf{w}^T - I$ con $\mathbf{w} = (3, 1)/\sqrt{10}$. Esquinas $(0, 0)$,
+  $(\tfrac{4}{5}, \tfrac{3}{5})$, $(\tfrac{7}{5}, -\tfrac{1}{5})$, $(\tfrac{3}{5}, -\tfrac{4}{5})$. La
+  circunferencia queda sobre sí misma.
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+**(a)** Sin usar la fórmula de la rotación: ¿adónde van $\mathbf{e}_1$ y $\mathbf{e}_2$ al girar
+$30^\circ$ alrededor del origen? Escribe esas imágenes como columnas de una matriz y calcula con ella
+la imagen de $(\sqrt{3}, 1)$.
+
+**(b)** Lo mismo con $\theta = 135^\circ$ y el vector $(1, 1)$.
+
+**(c)** ¿Qué ángulo gira $\begin{pmatrix} 5/13 & 12/13 \\ -12/13 & 5/13 \end{pmatrix}$?
+
+**(d)** Halla la rotación que lleva $(3, 4)$ a $(0, 5)$.
+
+::: {.solucion}
+**Respuesta:** (a) $\begin{pmatrix} \sqrt{3}/2 & -1/2 \\ 1/2 & \sqrt{3}/2 \end{pmatrix}$, imagen
+$(1, \sqrt{3})$; (b) $\begin{pmatrix} -\sqrt{2}/2 & -\sqrt{2}/2 \\ \sqrt{2}/2 & -\sqrt{2}/2
+\end{pmatrix}$, imagen $(-\sqrt{2}, 0)$; (c) $\theta \approx -67.38^\circ$, es decir, $67.38^\circ$
+en el sentido de las agujas del reloj; (d) $\begin{pmatrix} 4/5 & -3/5 \\ 3/5 & 4/5 \end{pmatrix}$,
+con $\theta \approx 36.87^\circ$, que lleva $(3, 4)$ a $(0, 5)$.
+
+**(a)** $\mathbf{e}_1$ está en el ángulo $0$ y va al punto de la circunferencia unitaria en el
+ángulo $30^\circ$, $(\cos 30^\circ, \operatorname{sen} 30^\circ) = (\sqrt{3}/2, 1/2)$. $\mathbf{e}_2$
+está en el ángulo $90^\circ$ y va al punto del ángulo $120^\circ$, $(\cos 120^\circ,
+\operatorname{sen} 120^\circ) = (-1/2, \sqrt{3}/2)$. Esas dos imágenes son las columnas de la matriz
+(la matriz estándar):
+
+$$
+\begin{pmatrix} \sqrt{3}/2 & -1/2 \\ 1/2 & \sqrt{3}/2 \end{pmatrix}.
+$$
+
+La imagen de $(\sqrt{3}, 1)$ es la combinación de las columnas:
+
+$$
+\begin{aligned}
+\sqrt{3}\left(\tfrac{\sqrt{3}}{2}, \tfrac{1}{2}\right) + 1\left(-\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}\right) &= (1, \sqrt{3})
+\end{aligned}
+$$
+
+$(\sqrt{3}, 1)$ está a $30^\circ$ del eje $x$ y su imagen, a $60^\circ$; las dos tienen largo 2.
+
+**(b)** $\cos 135^\circ = -\sqrt{2}/2$ y $\operatorname{sen} 135^\circ = \sqrt{2}/2$:
+
+$$
+\begin{aligned}
+1\left(-\tfrac{\sqrt{2}}{2}, \tfrac{\sqrt{2}}{2}\right) + 1\left(-\tfrac{\sqrt{2}}{2}, -\tfrac{\sqrt{2}}{2}\right) &= (-\sqrt{2}, 0)
+\end{aligned}
+$$
+
+$(1, 1)$ está a $45^\circ$ y su imagen, a $180^\circ$; los dos largos son $\sqrt{2}$.
+
+**(c)** La primera columna, $(5/13, -12/13)$, es $(\cos\theta, \operatorname{sen}\theta)$, y la
+segunda es $(-\operatorname{sen}\theta, \cos\theta)$: sí es una rotación. Como $\operatorname{sen}\theta
+< 0$, gira hacia abajo:
+
+$$
+\begin{aligned}
+\theta &= -\arccos(5/13) \\
+&\approx -67.38^\circ
+\end{aligned}
+$$
+
+**(d)** Con $c = \cos\theta$ y $s = \operatorname{sen}\theta$, la imagen de $(3, 4)$ es
+$3(c, s) + 4(-s, c) = (3c - 4s,\ 3s + 4c)$. Igualando a $(0, 5)$: $3c - 4s = 0$ y $4c + 3s = 5$, con
+solución $c = 4/5$, $s = 3/5$. Comprobación:
+
+$$
+\begin{gathered}
+3\left(\tfrac{4}{5}, \tfrac{3}{5}\right) + 4\left(-\tfrac{3}{5}, \tfrac{4}{5}\right) = (0, 5) \\
+\theta = \arccos(4/5) \approx 36.87^\circ
+\end{gathered}
+$$
+
+Los largos coinciden, $\lVert (3, 4) \rVert = \lVert (0, 5) \rVert = 5$: si no, ninguna rotación
+serviría.
+:::
+
+#### Ejercicio 8 (Avanzado)
+
+La página de conceptos (**Para leer después**) dedujo la reflexión sobre la recta de un vector
+unitario $\mathbf{w}$: $H = 2\mathbf{w}\mathbf{w}^T - I$.
+
+**(a)** Halla la matriz de la reflexión sobre la recta $y = 2x$ y comprueba qué hace con $(1, 2)$ y
+con $(-2, 1)$.
+
+**(b)** Demuestra, sin coordenadas, que para todo $\mathbf{x}$ el vector $H\mathbf{x} - \mathbf{x}$
+es perpendicular a $\mathbf{w}$, y que el punto medio de $\mathbf{x}$ y $H\mathbf{x}$ está en la
+recta de $\mathbf{w}$.
+
+**(c)** La rotación $R$ con $\cos\theta = 3/5$, $\operatorname{sen}\theta = 4/5$ y la reflexión
+$H = \frac{1}{25}\begin{pmatrix} -7 & 24 \\ 24 & 7 \end{pmatrix}$ de la página llevan $(2, 1)$ al
+mismo punto. Halla **todos** los $\mathbf{x}$ con $R\mathbf{x} = H\mathbf{x}$.
+
+::: {.solucion title="Pista para (c)"}
+$R\mathbf{x} = H\mathbf{x}$ es $(R - H)\mathbf{x} = \mathbf{0}$: un espacio nulo.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $H = \frac{1}{5}\begin{pmatrix} -3 & 4 \\ 4 & 3 \end{pmatrix}$; $(1, 2)$ se queda y
+$(-2, 1)$ va a $(2, -1)$; (b) $H\mathbf{x} - \mathbf{x} = -2(\mathbf{x} - P\mathbf{x})$ y el punto
+medio es $P\mathbf{x}$; (c) los múltiplos de $(2, 1)$, $\operatorname{Gen}\{(2, 1)\}$.
+
+**(a)** La recta $y = 2x$ es la de $(1, 2)$, y $\mathbf{w} = (1, 2)/\sqrt{5}$. Entonces
+$\mathbf{w}\mathbf{w}^T = \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ y
+
+$$
+H = \frac{2}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix} - I
+= \frac{1}{5}\begin{pmatrix} -3 & 4 \\ 4 & 3 \end{pmatrix}.
+$$
+
+Las imágenes, como combinaciones de las columnas:
+
+$$
+\begin{aligned}
+1\left(-\tfrac{3}{5}, \tfrac{4}{5}\right) + 2\left(\tfrac{4}{5}, \tfrac{3}{5}\right) &= (1, 2) \\
+(-2)\left(-\tfrac{3}{5}, \tfrac{4}{5}\right) + 1\left(\tfrac{4}{5}, \tfrac{3}{5}\right) &= (2, -1)
+\end{aligned}
+$$
+
+El vector de la recta se queda y el perpendicular se voltea, como debe hacer una reflexión.
+
+**(b)** Sea $P = \mathbf{w}\mathbf{w}^T$, así que $H\mathbf{x} = 2P\mathbf{x} - \mathbf{x}$. Entonces
+$H\mathbf{x} - \mathbf{x} = 2P\mathbf{x} - 2\mathbf{x} = -2(\mathbf{x} - P\mathbf{x})$, y la página
+mostró que $\mathbf{x} - P\mathbf{x}$ es perpendicular a $\mathbf{w}$:
+$\mathbf{w} \cdot (\mathbf{x} - (\mathbf{w} \cdot \mathbf{x})\,\mathbf{w}) = \mathbf{w} \cdot
+\mathbf{x} - (\mathbf{w} \cdot \mathbf{x})(\mathbf{w} \cdot \mathbf{w}) = 0$, porque
+$\mathbf{w} \cdot \mathbf{w} = 1$. Un múltiplo de un vector perpendicular a $\mathbf{w}$ también lo
+es. El punto medio es $\tfrac{1}{2}(\mathbf{x} + H\mathbf{x}) = \tfrac{1}{2}(2P\mathbf{x}) =
+P\mathbf{x} = (\mathbf{w} \cdot \mathbf{x})\,\mathbf{w}$, un múltiplo de $\mathbf{w}$. Así, el
+segmento de $\mathbf{x}$ a $H\mathbf{x}$ cruza la recta en ángulo recto, por su punto medio: eso es
+reflejar. $\square$
+
+**(c)** Con $R = \begin{pmatrix} 3/5 & -4/5 \\ 4/5 & 3/5 \end{pmatrix}$:
+
+$$
+25(R - H) = \begin{pmatrix} 15 + 7 & -20 - 24 \\ 20 - 24 & 15 - 7 \end{pmatrix}
+= \begin{pmatrix} 22 & -44 \\ -4 & 8 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 22 & -44 \\ -4 & 8 \end{pmatrix}
+\xrightarrow{F_1 \to \frac{1}{22}F_1}
+\begin{pmatrix} 1 & -2 \\ -4 & 8 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + 4F_1}
+\begin{pmatrix} 1 & -2 \\ 0 & 0 \end{pmatrix}
+$$
+
+Multiplicar por 25 no cambia el espacio nulo. Queda $x_1 = 2x_2$ con $x_2$ libre:
+$\operatorname{Nul}(R - H) = \operatorname{Gen}\{(2, 1)\}$. $R$ y $H$ coinciden exactamente en la
+recta de $(2, 1)$, y en ningún otro vector: el $(2, 1)$ de la página no fue casualidad, pero tampoco
+es todo.
+:::
+
+## Núcleo e imagen
+
+#### Ejercicio 9 (Intermedio)
+
+Para $T(\mathbf{x}) = A\mathbf{x}$ con cada matriz, da una base de $\operatorname{Nuc} T$ y una de
+$\operatorname{Im} T$ con sus dimensiones, y decide si $T$ es uno a uno y si es sobre.
+
+$$
+\text{(a)}\ \begin{pmatrix} 1 & -1 & 2 \\ 2 & -1 & 5 \end{pmatrix} \qquad
+\text{(b)}\ \begin{pmatrix} 1 & 2 \\ 0 & 1 \\ 2 & 3 \end{pmatrix} \qquad
+\text{(c)}\ \begin{pmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 3 & 2 \end{pmatrix} \qquad
+\text{(d)}\ \begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 2 \end{pmatrix}
+$$
+
+::: {.solucion}
+**Respuesta:**
+
+- **(a)** $\operatorname{Nuc} T = \operatorname{Gen}\{(-3, -1, 1)\}$, $\operatorname{Im} T =
+  \mathbb{R}^2$, con base las columnas pivote de $A$, $(1, 2)$ y $(-1, -1)$; $1 + 2 = 3$; sobre, no
+  uno a uno.
+- **(b)** $\operatorname{Nuc} T = \{\mathbf{0}\}$, $\operatorname{Im} T = \operatorname{Gen}\{(1, 0, 2),
+  (2, 1, 3)\}$, el plano $-2b_1 + b_2 + b_3 = 0$; $0 + 2 = 2$; uno a uno, no sobre.
+- **(c)** $\operatorname{Nuc} T = \operatorname{Gen}\{(1, -1, 1)\}$, $\operatorname{Im} T =
+  \operatorname{Gen}\{(1, 2, 1), (2, 5, 3)\}$; $1 + 2 = 3$; ni uno a uno ni sobre.
+- **(d)** $\operatorname{Nuc} T = \{\mathbf{0}\}$, $\operatorname{Im} T = \mathbb{R}^3$, con base las tres
+  columnas de $A$, $(1, 1, 0)$, $(0, 1, 1)$ y $(1, 0, 2)$; $0 + 3 = 3$; uno a uno y sobre.
+
+**(a)**
+
+$$
+\begin{pmatrix} 1 & -1 & 2 \\ 2 & -1 & 5 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & -1 & 2 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 + F_2}
+\begin{pmatrix} 1 & 0 & 3 \\ 0 & 1 & 1 \end{pmatrix}
+$$
+
+Pivotes en las columnas 1 y 2: $\operatorname{rango} A = 2 = m$, así que $\operatorname{Im} T =
+\mathbb{R}^2$ y $T$ es sobre; una base de la imagen son las columnas pivote de $A$, $(1, 2)$ y
+$(-1, -1)$. $x_3$ es libre, con $x_1 = -3x_3$ y $x_2 = -x_3$: el núcleo es
+$\operatorname{Gen}\{(-3, -1, 1)\}$, en $\mathbb{R}^3$, y $T$ no es uno a uno porque $2 < 3 = n$.
+
+**(b)**
+
+$$
+\begin{pmatrix} 1 & 2 \\ 0 & 1 \\ 2 & 3 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_1}
+\begin{pmatrix} 1 & 2 \\ 0 & 1 \\ 0 & -1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_2}
+\begin{pmatrix} 1 & 2 \\ 0 & 1 \\ 0 & 0 \end{pmatrix}
+$$
+
+Dos pivotes: $\operatorname{rango} A = 2 = n$, así que $\operatorname{Nuc} T = \{\mathbf{0}\}$ y $T$ es
+uno a uno. La imagen la generan las dos columnas pivote, las de $A$. Las mismas operaciones sobre
+$\mathbf{b} = (b_1, b_2, b_3)$ dejan en la fila 3 $b_3 - 2b_1 + b_2$: hay solución si y solo si
+$-2b_1 + b_2 + b_3 = 0$. Ese plano es la imagen, y no es todo $\mathbb{R}^3$: $(1, 0, 0)$ no está en
+él. $T$ no es sobre.
+
+**(c)**
+
+$$
+\begin{pmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 3 & 2 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Rango 2, menor que 3 por los dos lados. $x_3$ es libre, con $x_1 = x_3$ y $x_2 = -x_3$. La imagen la
+generan las columnas 1 y 2 de $A$. Comprobación del vector del núcleo, por columnas:
+
+$$
+\begin{aligned}
+1(1, 2, 1) + (-1)(2, 5, 3) + 1(1, 3, 2) &= (0, 0, 0)
+\end{aligned}
+$$
+
+**(d)**
+
+$$
+\begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 2 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \\ 0 & 1 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 3 \end{pmatrix}
+$$
+
+Tres pivotes: rango $3 = m = n$. El núcleo es $\{\mathbf{0}\}$ y la imagen es $\mathbb{R}^3$, con base
+las tres columnas de $A$, que son columnas pivote. Es el caso
+cuadrado: uno a uno y sobre van juntos, y $A$ es invertible.
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+¿Es posible? Si lo es, da un ejemplo; si no, explica por qué con las dimensiones.
+
+**(a)** Una transformación lineal $T: \mathbb{R}^4 \to \mathbb{R}^3$ uno a uno.
+
+**(b)** Una transformación lineal $T: \mathbb{R}^2 \to \mathbb{R}^3$ sobre $\mathbb{R}^3$.
+
+**(c)** Una transformación lineal $T: \mathbb{R}^3 \to \mathbb{R}^3$ sobre $\mathbb{R}^3$ que no es uno a
+uno.
+
+**(d)** Una transformación lineal $T: \mathbb{R}^3 \to \mathbb{R}^2$ sobre $\mathbb{R}^2$.
+
+**(e)** Una transformación lineal $T: \mathbb{R}^2 \to \mathbb{R}^4$ uno a uno.
+
+**(f)** Una transformación lineal $T: \mathbb{R}^3 \to \mathbb{R}^3$ con $\dim \operatorname{Nuc} T = 1$.
+
+::: {.solucion}
+**Respuesta:** (a), (b) y (c) no son posibles; (d), (e) y (f) sí.
+
+Todo sale de $\dim \operatorname{Nuc} T + \dim \operatorname{Im} T = n$, con $\dim \operatorname{Im} T =
+\operatorname{rango} A \le \min(m, n)$.
+
+**(a)** $\operatorname{rango} A \le 3$, así que $\dim \operatorname{Nuc} T \ge 4 - 3 = 1$: el núcleo no
+es $\{\mathbf{0}\}$. Ninguna $T$ de $\mathbb{R}^4$ en $\mathbb{R}^3$ es uno a uno.
+
+**(b)** $\operatorname{rango} A \le 2 < 3$: la imagen es a lo más un plano de $\mathbb{R}^3$.
+
+**(c)** Con $m = n = 3$, sobre es $\operatorname{rango} A = 3$, y eso mismo es uno a uno (el teorema
+de la matriz invertible, condiciones (p) y (q)).
+
+**(d)** $T(x_1, x_2, x_3) = (x_1, x_2)$, de matriz $\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0
+\end{pmatrix}$: rango 2 $= m$. Su núcleo es el eje $x_3$.
+
+**(e)** $T(x_1, x_2) = (x_1, x_2, 0, 0)$: rango $2 = n$, núcleo $\{\mathbf{0}\}$.
+
+**(f)** $T(x_1, x_2, x_3) = (x_1, x_2, 0)$, de matriz $\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 &
+0 \end{pmatrix}$: el núcleo es el eje $x_3$, de dimensión 1, y la imagen es el plano $x_3 = 0$, de
+dimensión 2. $1 + 2 = 3$.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+**(a)** Con la $A$ de $2 \times 3$ del ejercicio 9(a), escribe todas las soluciones de
+$T(\mathbf{x}) = (1, 4)$ en la forma $\mathbf{p} + \mathbf{h}$, con $\mathbf{h}$ en
+$\operatorname{Nuc} T$.
+
+**(b)** Da una transformación lineal $T: \mathbb{R}^2 \to \mathbb{R}^2$ con
+$\operatorname{Nuc} T = \operatorname{Im} T$.
+
+**(c)** ¿Hay alguna transformación lineal $T: \mathbb{R}^3 \to \mathbb{R}^3$ con
+$\operatorname{Nuc} T = \operatorname{Im} T$?
+
+::: {.solucion title="Pista para (b)"}
+El núcleo y la imagen tendrían la misma dimensión, y suman 2. Prueba con una recta, la del eje $x$,
+y busca una matriz que mande $\mathbf{e}_1$ a $\mathbf{0}$ y $\mathbf{e}_2$ a $\mathbf{e}_1$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{x} = (3, 2, 0) + x_3(-3, -1, 1)$; (b) $A = \begin{pmatrix} 0 & 1 \\ 0 & 0
+\end{pmatrix}$; (c) no.
+
+**(a)**
+
+$$
+\left(\begin{array}{ccc|c} 1 & -1 & 2 & 1 \\ 2 & -1 & 5 & 4 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{ccc|c} 1 & -1 & 2 & 1 \\ 0 & 1 & 1 & 2 \end{array}\right)
+\xrightarrow{F_1 \to F_1 + F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 3 & 3 \\ 0 & 1 & 1 & 2 \end{array}\right)
+$$
+
+$x_1 = 3 - 3x_3$ y $x_2 = 2 - x_3$, con $x_3$ libre. Con $x_3 = 0$ sale $\mathbf{p} = (3, 2, 0)$, y el
+resto es $x_3(-3, -1, 1)$, el núcleo del ejercicio 9(a). Comprobación de $\mathbf{p}$, por columnas:
+
+$$
+\begin{aligned}
+3(1, 2) + 2(-1, -1) + 0(2, 5) &= (1, 4)
+\end{aligned}
+$$
+
+**(b)** $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, $T(x_1, x_2) = (x_2, 0)$. $T(\mathbf{x}) =
+\mathbf{0}$ es $x_2 = 0$, así que $\operatorname{Nuc} T = \operatorname{Gen}\{(1, 0)\}$. La imagen la
+generan las columnas, $(0, 0)$ y $(1, 0)$: $\operatorname{Im} T = \operatorname{Gen}\{(1, 0)\}$. Son
+la misma recta, y $1 + 1 = 2$.
+
+**(c)** No. Si $\operatorname{Nuc} T = \operatorname{Im} T$, los dos tienen la misma dimensión $k$, y
+$k + k = 3$, que no tiene solución entera. En $\mathbb{R}^2$ funcionó porque $1 + 1 = 2$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 12 (Básico)
+
+Demuestra el teorema de la matriz estándar: si $T: \mathbb{R}^n \to \mathbb{R}^m$ es lineal y
+$A = [T(\mathbf{e}_1) \cdots T(\mathbf{e}_n)]$, entonces $T(\mathbf{x}) = A\mathbf{x}$ para todo
+$\mathbf{x}$, y $A$ es la única matriz con esa propiedad. En el recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$\mathbf{x} = x_1\mathbf{e}_1 + \cdots + x_n\mathbf{e}_n$, porque
+
+- $T$ es lineal
+
+  En este paso $T$ no aparece: es un hecho sobre $\mathbf{x}$ solo, que vale para cualquier
+  $T$.
+- [sus componentes son sus coordenadas en la base canónica (L10)]{.correcta}
+- basta comprobarlo con $\mathbf{e}_1$, que es el primer vector de la base canónica de $\mathbb{R}^n$
+
+  Un vector es un caso, no todos: hay que escribir un $\mathbf{x}$ cualquiera.
+:::
+
+::: {.paso}
+$T(\mathbf{x}) = x_1T(\mathbf{e}_1) + \cdots + x_nT(\mathbf{e}_n)$, porque
+
+- [$T$ es lineal: lleva una combinación a la misma combinación de las imágenes]{.correcta}
+- $T(\mathbf{x})$ es $\mathbf{x}$ multiplicado por un número, el mismo para todos los vectores del dominio
+
+  Eso solo vale para un escalamiento igual en todas las direcciones. La rotación $R$ de la página
+  lleva $(2, 1)$ a $(2/5, 11/5)$, que no es un múltiplo de $(2, 1)$.
+- $A$ tiene a los $T(\mathbf{e}_j)$ como columnas
+
+  Es cierto, pero es la razón del paso siguiente. Aquí se trata de sacar los $x_j$ de la $T$.
+:::
+
+::: {.paso}
+$x_1T(\mathbf{e}_1) + \cdots + x_nT(\mathbf{e}_n) = A\mathbf{x}$, porque
+
+- $A$ es cuadrada, así que $A\mathbf{x}$ está definido para todo $\mathbf{x}$ de $\mathbb{R}^n$
+
+  $A$ es de $m \times n$, y no hace falta que sea cuadrada: la $A$ del ejercicio 1 es de $2 \times 3$.
+- la multiplicación de matrices es conmutativa, así que $A\mathbf{x}$ es igual a $\mathbf{x}A$
+
+  No lo es (L05), y aquí no se cambia el orden de nada.
+- [$A\mathbf{x}$ es la combinación de las columnas de $A$ con coeficientes $x_j$ (L05)]{.correcta}
+:::
+
+::: {.paso}
+Si $B$ también cumple $T(\mathbf{x}) = B\mathbf{x}$ para todo $\mathbf{x}$, entonces $B = A$,
+porque
+
+- un ejemplo basta: si $B\mathbf{x} = A\mathbf{x}$ con $\mathbf{x} = (1, 1, \ldots, 1)$, son
+  iguales
+
+  Un solo vector no basta: $R$ y $H$ coinciden en $(2, 1)$ y son distintas (ejercicio 8).
+- [con $\mathbf{x} = \mathbf{e}_j$, $B\mathbf{e}_j = A\mathbf{e}_j$: sus columnas coinciden]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\mathbf{x}$ es la combinación de los $\mathbf{e}_j$ con coeficientes $x_j$; $T$ la
+lleva a la combinación de los $T(\mathbf{e}_j)$, que es $A\mathbf{x}$; y una matriz queda
+determinada por las imágenes de los $\mathbf{e}_j$, sus columnas.
+
+Todo $\mathbf{x} = (x_1, \ldots, x_n)$ es $x_1\mathbf{e}_1 + \cdots + x_n\mathbf{e}_n$. Como $T$ es
+lineal, $T(\mathbf{x}) = x_1T(\mathbf{e}_1) + \cdots + x_nT(\mathbf{e}_n)$ (página de conceptos,
+sección 1). Por la lectura por columnas del producto (L05), esa combinación de las columnas de $A$
+es $A\mathbf{x}$. Para la unicidad, si $T(\mathbf{x}) = B\mathbf{x}$ para todo $\mathbf{x}$, en
+particular para $\mathbf{x} = \mathbf{e}_j$: $B\mathbf{e}_j = A\mathbf{e}_j$, y $B\mathbf{e}_j$ es la
+columna $j$ de $B$. Las $n$ columnas coinciden, y $B = A$. $\square$
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+Sea $T: \mathbb{R}^n \to \mathbb{R}^m$ lineal. Usa solo las dos condiciones de la definición, sin
+ninguna matriz.
+
+**(a)** Demuestra $T(\mathbf{0}) = \mathbf{0}$ usando solo la condición de la suma. (La página usó el
+múltiplo con $c = 0$.)
+
+**(b)** Demuestra que $\operatorname{Nuc} T$ es un subespacio de $\mathbb{R}^n$.
+
+**(c)** Demuestra que $\operatorname{Im} T$ es un subespacio de $\mathbb{R}^m$.
+
+**(d)** Si además $T(\mathbf{x}) = A\mathbf{x}$, ¿qué subespacios de $A$ son
+$\operatorname{Nuc} T$ e $\operatorname{Im} T$?
+
+**(e)** Demuestra que $T(c\mathbf{u} + d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v})$ para todos
+$\mathbf{u}$, $\mathbf{v}$ de $\mathbb{R}^n$ y todos los escalares $c$, $d$.
+
+::: {.solucion}
+**Respuesta:** (a) $T(\mathbf{0}) = T(\mathbf{0}) + T(\mathbf{0})$, y se resta $T(\mathbf{0})$; (b)
+y (c) cumplen las tres condiciones de subespacio de la L09; (d) $\operatorname{Nul} A$ y
+$\operatorname{Col} A$; (e) primero la condición de la suma, después la del múltiplo en cada sumando.
+
+**(a)** Como $\mathbf{0} + \mathbf{0} = \mathbf{0}$, la condición de la suma da $T(\mathbf{0}) =
+T(\mathbf{0} + \mathbf{0}) = T(\mathbf{0}) + T(\mathbf{0})$. Restando $T(\mathbf{0})$ de los dos
+lados, $\mathbf{0} = T(\mathbf{0})$. $\square$
+
+**(b)** Las tres condiciones de la L09:
+
+- $\mathbf{0}$ está en $\operatorname{Nuc} T$, por (a).
+- Si $\mathbf{u}$ y $\mathbf{v}$ están en $\operatorname{Nuc} T$, $T(\mathbf{u} + \mathbf{v}) =
+  T(\mathbf{u}) + T(\mathbf{v}) = \mathbf{0} + \mathbf{0} = \mathbf{0}$: la suma está.
+- Si $\mathbf{u}$ está y $c$ es un escalar, $T(c\mathbf{u}) = cT(\mathbf{u}) = c\mathbf{0} =
+  \mathbf{0}$: el múltiplo está. $\square$
+
+**(c)** Los elementos de $\operatorname{Im} T$ son los vectores de la forma $T(\mathbf{x})$.
+
+- $\mathbf{0} = T(\mathbf{0})$ es uno, por (a).
+- $T(\mathbf{u}) + T(\mathbf{v}) = T(\mathbf{u} + \mathbf{v})$: la suma de dos imágenes es la imagen de
+  $\mathbf{u} + \mathbf{v}$.
+- $cT(\mathbf{u}) = T(c\mathbf{u})$: un múltiplo de una imagen es la imagen de $c\mathbf{u}$. $\square$
+
+**(d)** $T(\mathbf{x}) = \mathbf{0}$ es $A\mathbf{x} = \mathbf{0}$, así que $\operatorname{Nuc} T =
+\operatorname{Nul} A$; los vectores $A\mathbf{x}$ son las combinaciones de las columnas de $A$, así
+que $\operatorname{Im} T = \operatorname{Col} A$. Las demostraciones de (b) y (c) no usaron ninguna
+matriz, y por eso valen igual para una $T: V \to W$ entre espacios vectoriales, como la derivada de la
+página.
+
+**(e)** $c\mathbf{u}$ y $d\mathbf{v}$ son dos vectores de $\mathbb{R}^n$. La condición de la suma, con
+ellos, da $T(c\mathbf{u} + d\mathbf{v}) = T(c\mathbf{u}) + T(d\mathbf{v})$. La condición del múltiplo
+da $T(c\mathbf{u}) = cT(\mathbf{u})$ y $T(d\mathbf{v}) = dT(\mathbf{v})$. Juntas:
+$T(c\mathbf{u} + d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v})$. $\square$ Repitiendo el argumento
+con $k$ sumandos, $T$ lleva cualquier combinación lineal a la misma combinación de las imágenes.
+:::
+
+#### Ejercicio 14 (Intermedio)
+
+Sea $T: \mathbb{R}^n \to \mathbb{R}^m$ lineal.
+
+**(a)** Demuestra, en las dos direcciones y sin ninguna matriz, que $T$ es uno a uno si y solo si
+$\operatorname{Nuc} T = \{\mathbf{0}\}$.
+
+**(b)** Demuestra que si $T$ es uno a uno y $\mathbf{v}_1, \ldots, \mathbf{v}_k$ son linealmente
+independientes, entonces $T(\mathbf{v}_1), \ldots, T(\mathbf{v}_k)$ también lo son. Muestra con la
+proyección $P = \mathbf{w}\mathbf{w}^T$, $\mathbf{w} = (3/5, 4/5)$, de la página, que sin "uno a uno"
+falla.
+
+**(c)** Demuestra lo contrario para la base canónica: si $T(\mathbf{e}_1), \ldots,
+T(\mathbf{e}_n)$ son linealmente independientes, entonces $T$ es uno a uno.
+
+**(d)** Sea $m = n$. Usando solo $\dim \operatorname{Nuc} T + \dim \operatorname{Im} T = n$, sin el
+rango, demuestra que $T$ es uno a uno si y solo si es sobre $\mathbb{R}^n$.
+
+::: {.solucion}
+**Respuesta:** (a) $\Rightarrow$: $T(\mathbf{0}) = \mathbf{0}$ y ningún otro vector va a
+$\mathbf{0}$; $\Leftarrow$: $T(\mathbf{u}) = T(\mathbf{v})$ da $T(\mathbf{u} - \mathbf{v}) =
+\mathbf{0}$; (b) una relación entre las imágenes es la imagen de una relación entre los
+$\mathbf{v}_i$, y esta cae en el núcleo; $P$ manda $\mathbf{e}_1$, $\mathbf{e}_2$ a dos vectores
+proporcionales; (c) $T(\mathbf{x})$ es la combinación de los $T(\mathbf{e}_j)$ con coeficientes
+$x_j$; (d) $\dim \operatorname{Nuc} T = 0$ si y solo si $\dim \operatorname{Im} T = n$.
+
+**(a)** $\Rightarrow$. Sea $T$ uno a uno. $T(\mathbf{0}) = \mathbf{0}$ (ejercicio 13(a)), así que
+$\mathbf{0}$ está en $\operatorname{Nuc} T$. Si $T(\mathbf{x}) = \mathbf{0} = T(\mathbf{0})$, como
+vectores distintos tienen imágenes distintas, $\mathbf{x} = \mathbf{0}$. Así,
+$\operatorname{Nuc} T = \{\mathbf{0}\}$.
+
+$\Leftarrow$. Sea $\operatorname{Nuc} T = \{\mathbf{0}\}$ y $T(\mathbf{u}) = T(\mathbf{v})$. Por la
+linealidad, $T(\mathbf{u} - \mathbf{v}) = T(\mathbf{u}) - T(\mathbf{v}) = \mathbf{0}$, así que
+$\mathbf{u} - \mathbf{v}$ está en el núcleo: $\mathbf{u} - \mathbf{v} = \mathbf{0}$ y $\mathbf{u} =
+\mathbf{v}$. Dos vectores con la misma imagen son iguales: $T$ es uno a uno. $\square$
+
+**(b)** Sea $c_1T(\mathbf{v}_1) + \cdots + c_kT(\mathbf{v}_k) = \mathbf{0}$. Por la linealidad, es
+$T(c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k) = \mathbf{0}$, así que $c_1\mathbf{v}_1 + \cdots +
+c_k\mathbf{v}_k$ está en $\operatorname{Nuc} T = \{\mathbf{0}\}$ (por (a)). Como los $\mathbf{v}_i$ son
+independientes, todos los $c_i$ son 0. $\square$
+
+Sin uno a uno: $\mathbf{e}_1$ y $\mathbf{e}_2$ son independientes, y $P\mathbf{e}_1 = (9/25, 12/25)$ y
+$P\mathbf{e}_2 = (12/25, 16/25)$ no lo son:
+
+$$
+\begin{aligned}
+\tfrac{4}{3}\left(\tfrac{9}{25}, \tfrac{12}{25}\right) &= \left(\tfrac{12}{25}, \tfrac{16}{25}\right)
+\end{aligned}
+$$
+
+El núcleo de $P$ es la recta de $(-4, 3)$, y $\tfrac{4}{3}\mathbf{e}_1 - \mathbf{e}_2$ está en ella:
+es la relación que $P$ crea.
+
+**(c)** Si $T(\mathbf{x}) = \mathbf{0}$, escribiendo $\mathbf{x} = x_1\mathbf{e}_1 + \cdots +
+x_n\mathbf{e}_n$, queda $x_1T(\mathbf{e}_1) + \cdots + x_nT(\mathbf{e}_n) = \mathbf{0}$. Como los
+$T(\mathbf{e}_j)$ son independientes, todos los $x_j$ son 0: $\mathbf{x} = \mathbf{0}$. Así,
+$\operatorname{Nuc} T = \{\mathbf{0}\}$ y, por (a), $T$ es uno a uno. $\square$ Los $T(\mathbf{e}_j)$ son las
+columnas de $A$: es la L10 (columnas independientes, $A\mathbf{x} = \mathbf{0}$ solo con
+$\mathbf{x} = \mathbf{0}$) dicha con transformaciones.
+
+**(d)** Por (a), $T$ es uno a uno si y solo si $\dim \operatorname{Nuc} T = 0$, y por la cuenta, si y solo si
+$\dim \operatorname{Im} T = n$. $\operatorname{Im} T$ es un subespacio de $\mathbb{R}^n$, y el único
+de dimensión $n$ es $\mathbb{R}^n$ (en un espacio de dimensión $n$, $n$ vectores independientes
+forman una base, L10). Así, $\dim \operatorname{Im} T = n$ si y solo si $T$ es sobre $\mathbb{R}^n$.
+$\square$ Con $m \neq n$ la cuenta no junta las dos cosas: el ejercicio 9(a) es sobre y no uno a uno.
+:::
+
+#### Ejercicio 15 (Avanzado)
+
+La página demostró, expandiendo, que una rotación conserva las normas. Aquí, dos propiedades más.
+
+**(a)** Sea $R$ la rotación por $\theta$. Demuestra que $R\mathbf{x} \cdot R\mathbf{y} = \mathbf{x}
+\cdot \mathbf{y}$ para todos $\mathbf{x}$, $\mathbf{y}$ de $\mathbb{R}^2$, y concluye que $R$ conserva
+el ángulo entre dos vectores.
+
+**(b)** Sea $\mathbf{w}$ unitario y $H = 2\mathbf{w}\mathbf{w}^T - I$, la reflexión sobre la recta de
+$\mathbf{w}$. Demuestra, sin coordenadas, que $\lVert H\mathbf{x} \rVert = \lVert \mathbf{x} \rVert$.
+
+**(c)** Muestra que la cizalla $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ con $k \neq 0$ no
+conserva las normas.
+
+::: {.solucion title="Pista para (b)"}
+$H\mathbf{x} = 2(\mathbf{w} \cdot \mathbf{x})\,\mathbf{w} - \mathbf{x}$. Expande
+$H\mathbf{x} \cdot H\mathbf{x}$ como un producto punto y usa $\mathbf{w} \cdot \mathbf{w} = 1$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) al expandir, los términos cruzados se cancelan y queda $(c^2 + s^2)(x_1y_1 +
+x_2y_2)$; (b) $\lVert H\mathbf{x} \rVert^2 = 4(\mathbf{w} \cdot \mathbf{x})^2 - 4(\mathbf{w} \cdot
+\mathbf{x})^2 + \lVert \mathbf{x} \rVert^2$; (c) $\lVert (k, 1) \rVert^2 = k^2 + 1 \neq 1 = \lVert
+\mathbf{e}_2 \rVert^2$.
+
+**(a)** Con $c = \cos\theta$ y $s = \operatorname{sen}\theta$, $R\mathbf{x} = (cx_1 - sx_2,\ sx_1 +
+cx_2)$ y $R\mathbf{y} = (cy_1 - sy_2,\ sy_1 + cy_2)$:
+
+$R\mathbf{x} \cdot R\mathbf{y}$ es la suma de dos productos:
+
+$$
+\begin{aligned}
+(cx_1 - sx_2)(cy_1 - sy_2) &= c^2x_1y_1 - csx_1y_2 - csx_2y_1 + s^2x_2y_2 \\
+(sx_1 + cx_2)(sy_1 + cy_2) &= s^2x_1y_1 + csx_1y_2 + csx_2y_1 + c^2x_2y_2
+\end{aligned}
+$$
+
+Al sumarlos, los términos con $cs$ se cancelan:
+
+$$
+\begin{aligned}
+c^2x_1y_1 + s^2x_2y_2 + s^2x_1y_1 + c^2x_2y_2 &= (c^2 + s^2)(x_1y_1 + x_2y_2)
+\end{aligned}
+$$
+
+y $c^2 + s^2 = 1$: $R\mathbf{x} \cdot R\mathbf{y} = \mathbf{x} \cdot \mathbf{y}$. Con
+$\mathbf{y} = \mathbf{x}$ sale la norma, que la página ya tenía. El coseno del ángulo entre
+$R\mathbf{x}$ y $R\mathbf{y}$ es $R\mathbf{x} \cdot R\mathbf{y} / (\lVert R\mathbf{x} \rVert\,
+\lVert R\mathbf{y} \rVert)$: el numerador y las dos normas son los de $\mathbf{x}$ y $\mathbf{y}$, así
+que el ángulo es el mismo. $\square$
+
+**(b)** Escribe $a = \mathbf{w} \cdot \mathbf{x}$, un número. Entonces $H\mathbf{x} = 2a\mathbf{w} -
+\mathbf{x}$, y por las propiedades del producto punto (L02):
+
+$$
+H\mathbf{x} \cdot H\mathbf{x} = 4a^2(\mathbf{w} \cdot \mathbf{w}) - 4a(\mathbf{w} \cdot \mathbf{x})
++ \mathbf{x} \cdot \mathbf{x},
+$$
+
+y con $\mathbf{w} \cdot \mathbf{w} = 1$ y $\mathbf{w} \cdot \mathbf{x} = a$, los dos primeros
+términos son $4a^2 - 4a^2 = 0$. Queda $\lVert H\mathbf{x}
+\rVert^2 = \lVert \mathbf{x} \rVert^2$. $\square$ No hizo falta saber en qué recta está $\mathbf{w}$:
+vale para toda reflexión sobre una recta que pasa por el origen.
+
+**(c)** Un contraejemplo basta. La cizalla lleva $\mathbf{e}_2$, de norma 1, a $(k, 1)$:
+
+$$
+\begin{aligned}
+k^2 + 1^2 &= k^2 + 1
+\end{aligned}
+$$
+
+que es mayor que 1 si $k \neq 0$. Con $k = 1$, $\lVert (1, 1) \rVert^2 = 2$, mientras que
+$\mathbf{e}_1$ se queda con norma 1: la cizalla cambia las normas, y no por igual en todas las
+direcciones. Por eso cambia los vecinos más cercanos de los pingüinos. Cambiar las normas no basta:
+$2Z$ cambia todas las normas, todas por el mismo factor, y no le cambia el vecino más cercano a ningún
+pingüino (ejercicio 17(b)).
+:::
+
+## Datos y juicio
+
+Los ejercicios 16 y 17 usan los 342 pingüinos con las cuatro medidas (L01), y $Z$, la aleta y la masa
+estandarizadas, de $342 \times 2$, como en la sección 5 de la página de conceptos.
+
+#### Ejercicio 16 (Intermedio)
+
+Para cada operación, decide si es una transformación lineal y de qué vectores (una columna de
+$\mathbb{R}^n$, o el punto de un pingüino en $\mathbb{R}^2$, o un vector de pesos). Si lo es, da su
+matriz con $n = 3$; si no, da un contraejemplo con números.
+
+**(a)** Pasar una columna de masas de gramos a kilogramos.
+
+**(b)** Pasar una columna de temperaturas de grados Celsius a grados Fahrenheit,
+$F(\mathbf{c}) = \tfrac{9}{5}\mathbf{c} + 32\,\mathbf{1}$. Usa $\mathbf{c} = (5, 15, 30)$.
+
+**(c)** Pasar una columna de **cambios** de temperatura (cuánto subió cada día) de grados Celsius a
+grados Fahrenheit.
+
+**(d)** Centrar una columna. Usa $\mathbf{x} = (2, 8, 5)$.
+
+**(e)** Estandarizar una columna. Usa el mismo $\mathbf{x}$.
+
+**(f)** Restar al punto (aleta, masa) de cada pingüino el vector de medias, calculado una vez con
+los 342 y fijo: $\mathbf{m} = (200.9, 4201.8)$.
+
+**(g)** Pasar de los pesos $\mathbf{w} = (w_0, w_1)$ a las predicciones $X\mathbf{w}$ de la masa,
+con $X = [\mathbf{1}\ \mathbf{a}]$ para los tres primeros pingüinos, de aletas 181, 186 y 195 mm.
+
+::: {.solucion}
+**Respuesta:** (a), (c), (d) y (g) son lineales; (b), (e) y (f) no.
+
+**(a)** $\mathbf{x} \mapsto \tfrac{1}{1000}\mathbf{x}$, en $\mathbb{R}^n$: un múltiplo, lineal. Con
+$n = 3$, la matriz es $\tfrac{1}{1000}I$.
+
+**(b)** No es lineal: $F(\mathbf{0}) = (32, 32, 32)$. Y con $\mathbf{c} = (5, 15, 30)$, $F(2\mathbf{c})$
+y $2F(\mathbf{c})$ son
+
+$$
+\begin{aligned}
+\tfrac{9}{5}(10, 30, 60) + (32, 32, 32) &= (50, 86, 140) \\
+2\left(\tfrac{9}{5}(5, 15, 30) + (32, 32, 32)\right) &= (82, 118, 172)
+\end{aligned}
+$$
+
+**(c)** Un cambio de temperatura es una diferencia, y el $+32$ se cancela en la resta: un cambio
+$\mathbf{d}$ en grados Celsius es $\tfrac{9}{5}\mathbf{d}$ en grados Fahrenheit. Es lineal, con matriz
+$\tfrac{9}{5}I$: subir 5 grados Celsius es subir 9 grados Fahrenheit. La misma fórmula
+física, aplicada a otros vectores, cambia el veredicto.
+
+**(d)** Lineal (página, secciones 1 y 4), con $C = I - \tfrac{1}{3}\mathbf{1}\mathbf{1}^T$. La media
+de $(2, 8, 5)$ es 5:
+
+$$
+\begin{aligned}
+(2, 8, 5) - 5(1, 1, 1) &= (-3, 3, 0)
+\end{aligned}
+$$
+
+**(e)** No es lineal. El centrado es $(-3, 3, 0)$, con $s = 3$, así que $z(\mathbf{x}) = (-1, 1, 0)$.
+Con $2\mathbf{x} = (4, 16, 10)$, el centrado es $(-6, 6, 0)$ y $s = 6$: $z(2\mathbf{x}) = (-1, 1, 0)$
+otra vez, y no $2z(\mathbf{x}) = (-2, 2, 0)$.
+
+$$
+\begin{aligned}
+\sqrt{\tfrac{(-3)^2 + 3^2 + 0^2}{2}} &= 3 \\
+\sqrt{\tfrac{(-6)^2 + 6^2 + 0^2}{2}} &= 6
+\end{aligned}
+$$
+
+**(f)** No es lineal: actúa sobre los puntos de $\mathbb{R}^2$ y manda $\mathbf{0}$ a $-\mathbf{m} =
+(-200.9, -4201.8)$. Es una traslación. Es la misma resta que centrar, vista de otra manera: centrar la
+columna de aletas es lineal en $\mathbb{R}^{342}$ porque la media se recalcula de la columna; aquí la
+media es un vector fijo y se resta a cada punto.
+
+**(g)** Lineal, de $\mathbb{R}^2$ en $\mathbb{R}^3$: es multiplicar por
+
+$$
+X = \begin{pmatrix} 1 & 181 \\ 1 & 186 \\ 1 & 195 \end{pmatrix},
+$$
+
+su propia matriz estándar. Su imagen es $\operatorname{Col} X$, y su núcleo es $\{\mathbf{0}\}$
+(rango 2): pesos distintos dan predicciones distintas.
+:::
+
+#### Ejercicio 17 (Avanzado)
+
+Decide si cada afirmación es verdadera o falsa, y da la razón. La función `vecinos` del laboratorio
+(paso 4) da, para la nube de la sección 5, los números entre paréntesis.
+
+**(a)** Reflejar la nube $Z$ sobre la recta $y = x$ (intercambiar sus dos columnas) no le cambia el
+vecino más cercano a ningún pingüino.
+
+**(b)** Multiplicar la nube por 2, $2Z$, cambia todas las distancias, así que cambia algunos vecinos
+más cercanos.
+
+**(c)** El escalamiento $\operatorname{diag}(1, 3)$ conserva los vecinos más cercanos, porque es una
+transformación lineal.
+
+**(d)** Si dos pingüinos tienen la misma imagen por la proyección sobre el eje de la aleta,
+$(z_1, z_2) \mapsto (z_1, 0)$, son el mismo pingüino.
+
+**(e)** Para predecir la aleta con la masa en gramos y en kilogramos, $X = [\mathbf{1}\
+\mathbf{m}_{\text{g}}\ \mathbf{m}_{\text{kg}}]$, de $342 \times 3$, los pesos $\mathbf{w}_1 = (137,
+0.015, 0)$ y $\mathbf{w}_2 = (137, 0.005, 10)$ dan las mismas 342 predicciones, y los datos no pueden
+escoger entre ellos.
+
+::: {.solucion}
+**Respuesta:** (a) verdadera; (b) falsa; (c) falsa; (d) falsa; (e) verdadera.
+
+**(a)** Verdadera. Una reflexión conserva las distancias, así que el orden de las distancias de cada
+pingüino a los demás no cambia (0 de 342 cambian de vecinos).
+
+**(b)** Falsa. $\lVert 2\mathbf{z}_i - 2\mathbf{z}_j \rVert = 2\lVert \mathbf{z}_i - \mathbf{z}_j
+\rVert$: todas las distancias se duplican, y el más cercano sigue siendo el más cercano (0 de 342
+cambian). Conservar las distancias basta para conservar los vecinos, pero no hace falta.
+
+**(c)** Falsa. Ser lineal no basta: $\operatorname{diag}(1, 3)$ estira la masa y no la aleta, y un
+pingüino que estaba cerca en la masa puede quedar más lejos que otro (113 de 342 cambian de
+vecinos).
+
+**(d)** Falsa. La proyección tiene núcleo, el eje de la masa, y dos pingüinos con la misma aleta
+tienen la misma imagen. Con 342 pingüinos y solo 55 largos de aleta distintos, hay muchos pares así:
+los pingüinos 38 y 63 (contados desde 0) miden los dos 184 mm de aleta, y pesan 4650 y 2850 g.
+Difieren en un vector del núcleo.
+
+**(e)** Verdadera. $\mathbf{m}_{\text{kg}} = \tfrac{1}{1000}\mathbf{m}_{\text{g}}$, así que
+$(0, -\tfrac{1}{1000}, 1)$ está en $\operatorname{Nul} X$, y $\mathbf{w}_2 - \mathbf{w}_1 = (0, -0.01,
+10)$ es 10 veces ese vector. Las predicciones de $\mathbf{w}_1$ y $\mathbf{w}_2$ para el primer
+pingüino, de 3750 g:
+
+$$
+\begin{aligned}
+137 + 0.015 \cdot 3750 + 0 \cdot 3.75 &= 193.25 \\
+137 + 0.005 \cdot 3750 + 10 \cdot 3.75 &= 193.25
+\end{aligned}
+$$
+
+y lo mismo con cada uno de los 342. $\mathbf{w} \mapsto X\mathbf{w}$ no es uno a uno: los datos no
+distinguen pesos que difieren en un vector del núcleo.
+:::
+
+## Transferencia
+
+#### Ejercicio 18 (Avanzado)
+
+Una foto en color es una tabla de píxeles, y cada píxel es un vector $(r, g, b)$ de $\mathbb{R}^3$, con
+componentes de 0 a 255. Una aplicación de fotos ofrece tres ediciones. El gris de un píxel es
+$y = 0.3r + 0.6g + 0.1b$ (los pesos redondeados de la norma ITU-R BT.601, que usa $0.299$, $0.587$ y
+$0.114$).
+
+**(a)** **Blanco y negro:** cada píxel pasa a $(y, y, y)$. ¿Es lineal? Da su matriz, su núcleo y su
+imagen, y la imagen del píxel $(200, 100, 50)$. ¿Qué colores no cambia?
+
+**(b)** **Cambiar rojo por azul:** $(r, g, b) \mapsto (b, g, r)$. ¿Es lineal? ¿Es uno a uno? ¿Conserva
+las distancias entre colores?
+
+**(c)** **Aclarar:** suma 20 a cada componente. ¿Es lineal?
+
+**(d)** Propón otra edición de colores que sea lineal, da su matriz y di qué significa su núcleo.
+
+::: {.solucion}
+**Respuesta:** (a) lineal, de rango 1; núcleo de dimensión 2, imagen los grises
+$\operatorname{Gen}\{(1, 1, 1)\}$; $(200, 100, 50) \mapsto (125, 125, 125)$; no cambia los
+grises; (b) lineal, uno a uno y sobre, y conserva las distancias; (c) no; (d) abierta.
+
+**(a)** Las tres componentes son $0.3r + 0.6g + 0.1b$: es $A\mathbf{x}$ con
+
+$$
+A = \begin{pmatrix} 0.3 & 0.6 & 0.1 \\ 0.3 & 0.6 & 0.1 \\ 0.3 & 0.6 & 0.1 \end{pmatrix},
+$$
+
+así que es lineal. Las tres filas son iguales: rango 1. La imagen la genera la columna
+$(0.3, 0.3, 0.3)$: son los grises, $\operatorname{Gen}\{(1, 1, 1)\}$. El núcleo son los
+$(r, g, b)$ con $0.3r + 0.6g + 0.1b = 0$, de dimensión $3 - 1 = 2$, con base $(2, -1, 0)$ y
+$(1, 0, -3)$:
+
+$$
+\begin{aligned}
+0.3 \cdot 2 + 0.6(-1) + 0.1 \cdot 0 &= 0 \\
+0.3 \cdot 1 + 0.6 \cdot 0 + 0.1(-3) &= 0 \\
+0.3 \cdot 200 + 0.6 \cdot 100 + 0.1 \cdot 50 &= 125
+\end{aligned}
+$$
+
+El núcleo es un plano de cambios de color que el blanco y negro no ve: dos píxeles que difieren en
+uno de ellos salen del mismo gris. Como $0.3 + 0.6 + 0.1 = 1$, un gris $(c, c, c)$ sale igual: $0.3c +
+0.6c + 0.1c = c$. No es uno a uno ni sobre.
+
+**(b)** Es multiplicar por $\begin{pmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{pmatrix}$: lineal.
+$(200, 100, 50) \mapsto (50, 100, 200)$. Sus columnas son $\mathbf{e}_3$, $\mathbf{e}_2$ y
+$\mathbf{e}_1$, independientes: rango 3, uno a uno y sobre $\mathbb{R}^3$. Solo cambia el orden de las
+componentes, así que la suma de sus cuadrados queda igual: conserva las normas, y con ellas las
+distancias entre colores.
+
+**(c)** No: manda $(0, 0, 0)$ a $(20, 20, 20)$. Es una traslación (y además la aplicación recorta en
+255).
+
+**(d)** Por ejemplo, quitar el azul: $(r, g, b) \mapsto (r, g, 0)$, con matriz
+$\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{pmatrix}$. Su núcleo es
+$\operatorname{Gen}\{(0, 0, 1)\}$: los cambios en el azul, que la edición no ve. Otra respuesta
+correcta da una matriz y lee su núcleo como los cambios de color que la edición borra.
+:::
+
+## Casos especiales y errores comunes
+
+- **La transformación cero y la identidad.** $T(\mathbf{x}) = \mathbf{0}$ es lineal, con la matriz
+  cero: su núcleo es todo $\mathbb{R}^n$ y su imagen, $\{\mathbf{0}\}$. $T(\mathbf{x}) = \mathbf{x}$
+  tiene matriz $I$: núcleo $\{\mathbf{0}\}$ e imagen $\mathbb{R}^n$.
+- **Una transformación de $\mathbb{R}^n$ en $\mathbb{R}$.** Su matriz es una fila de $1 \times n$
+  (ejercicio 2(d)). Si la fila no es cero, tiene rango 1: es sobre $\mathbb{R}$, y con $n \ge 2$
+  nunca es uno a uno.
+- **Más columnas que filas ($n > m$).** El rango es a lo más $m < n$: nunca es uno a uno
+  (ejercicio 10(a)).
+- **Más filas que columnas ($n < m$).** El rango es a lo más $n < m$: nunca es sobre
+  (ejercicio 10(b)).
+- **Una proyección sobre una recta de $\mathbb{R}^2$.** Tiene rango 1: no es uno a uno ni sobre
+  (ejercicio 6(e)).
+
+::: {.error-comun}
+En el ejercicio 5, alguien escribe $\mathbf{e}_1$ como la suma de los dos vectores de la base:
+
+$$
+\begin{aligned}
+(1, 1) + (1, -1) &= (1, 0) && \text{Incorrecto: la suma es } (2, 0) \text{, el doble de } \mathbf{e}_1
+\end{aligned}
+$$
+
+Con eso saldría $T(\mathbf{e}_1) = (3, 1) + (1, -1) = (4, 0)$, el doble de lo correcto. La
+combinación correcta lleva $\tfrac{1}{2}$:
+
+$$
+\begin{aligned}
+\tfrac{1}{2}(1, 1) + \tfrac{1}{2}(1, -1) &= (1, 0)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+Con $T(x_1, x_2) = (3x_1 - x_2,\ x_1 + 2x_2)$ del ejercicio 2(a), $T(\mathbf{e}_1) = (3, 1)$ y
+$T(\mathbf{e}_2) = (-1, 2)$. Alguien las pone como **filas** y calcula $T(1, 1)$ con esa matriz; el producto da $(4, 1)$:
+
+$$
+\begin{aligned}
+(3 \cdot 1 - 1,\ 1 + 2 \cdot 1) &= (3 + 1,\ -1 + 2) && \text{Incorrecto: imágenes como filas}
+\end{aligned}
+$$
+
+La fórmula da $(2, 3)$. Las imágenes van en columnas, y $A(1, 1)$ es la suma de las columnas:
+
+$$
+\begin{aligned}
+(3 \cdot 1 - 1,\ 1 + 2 \cdot 1) &= (3, 1) + (-1, 2)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+En el ejercicio 9(b), $A$ es de $3 \times 2$ con rango 2. Alguien pone el núcleo en el codominio y
+calcula su dimensión como $m - \operatorname{rango} A = 3 - 2 = 1$. Al comprobar la cuenta:
+
+$$
+\begin{aligned}
+1 + 2 &= 2 && \text{Incorrecto: la suma da 3, no } n = 2 \text{; } \dim \operatorname{Nuc} T = n - \operatorname{rango} A
+\end{aligned}
+$$
+
+El núcleo está en el dominio, $\mathbb{R}^2$: $\dim \operatorname{Nuc} T = 2 - 2 = 0$, y $0 + 2 = 2$.
+El número $3 - 2 = 1$ es $\dim \operatorname{Nul} A^T$.
+:::
