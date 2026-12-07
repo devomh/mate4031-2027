@@ -1,0 +1,871 @@
+---
+title: "Composición de transformaciones, cambio de base y matrices semejantes"
+unit: "IV"
+lesson: 14
+type: concept
+tags: [composición, transformación inversa, cambio de base, coordenadas, matriz de cambio de coordenadas, matriz de una transformación en una base, matrices semejantes, rotación, reflexión, pingüinos, numpy, sympy, matplotlib]
+difficulty: intermediate
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** la matriz estándar de una composición y de una transformación inversa, y **usarla** para calcular imágenes: a partir de las matrices de los factores, en el orden correcto ($T \circ S$ tiene matriz $AB$); a partir de descripciones geométricas de transformaciones del plano; y la inversa, $A^{-1}$, con la inversa de una composición en el orden contrario. *(Aplicar)*
+- **Cambiar** coordenadas entre una base $\mathcal{B}$ de $\mathbb{R}^n$ y la base canónica, en los dos sentidos, y de una base $\mathcal{B}$ a otra $\mathcal{C}$ con $P_{\mathcal{C} \leftarrow \mathcal{B}}$ (por sus columnas o como $P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$), y de vuelta con su inversa. *(Aplicar)*
+- **Hallar** la matriz $[T]_{\mathcal{B}}$ de una transformación lineal de $\mathbb{R}^n$ en una base $\mathcal{B}$, por columnas o como $P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$, y **usarla**, también al revés: construir una matriz estándar desde una base en la que $T$ es simple. *(Aplicar)*
+- **Interpretar** geométricamente la composición y el cambio de base: una composición como una transformación después de otra, una base como una cuadrícula sobre el mismo plano, y lo que $[T]_{\mathcal{B}}$ dice de $T$ en esa cuadrícula. *(Comprender)*
+- **Demostrar** que $T \circ S$ es lineal con matriz $AB$; que $T$ es invertible exactamente cuando su matriz lo es, con $T^{-1}(\mathbf{x}) = A^{-1}\mathbf{x}$; que $[\mathbf{x}]_{\mathcal{C}} = P_{\mathcal{C} \leftarrow \mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$ con $P_{\mathcal{C} \leftarrow \mathcal{B}} = P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$; que $[T]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$; y que las matrices semejantes tienen el mismo rango. *(Analizar)*
+- **Evaluar** con datos qué conserva y qué cambia un cambio de base: los puntos, las predicciones y el rango quedan; las coordenadas, los pesos (y lo que significa el intercepto) y el aspecto de la matriz cambian; las distancias calculadas con las coordenadas se conservan en unas bases y no en otras; y **escoger** una base en la que una transformación o una nube se lea fácilmente, diciendo por qué. *(Evaluar)*
+
+> **Dónde encaja:** la L13 miró una matriz como algo que mueve vectores; esta lección encadena dos
+> movimientos y cambia la cuadrícula con que se miran. Es la segunda lección de la Unidad IV; la L15
+> trae el determinante.
+
+> **Práctica:** [Lab — Composición de transformaciones, cambio de base y matrices semejantes](l14_lab_composicion_cambio_base.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u04_transformaciones/l14_lab_composicion_cambio_base.ipynb) ·
+> [Ejercicios resueltos](l14_exercises_composicion_cambio_base.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa
+
+Una aplicación de fotos ofrece dos botones: "girar $90^\circ$" y "voltear". La figura muestra lo que
+cada uno le hace al cuadrado unitario, con las flechas $\mathbf{e}_1$ en azul y $\mathbf{e}_2$ en rojo,
+como en la L13, y después lo que hacen los dos botones seguidos, en un orden y en el otro.
+
+![Girar, voltear, y los dos seguidos en los dos órdenes.](assets/l14_composicion.svg){#fig-composicion width="100%" fig-alt="Cuatro paneles, (a) a (d), cada uno con el cuadrado y la circunferencia unitarios en gris, su imagen en anaranjado y dos flechas, azul (la imagen de e1) y roja (la imagen de e2). (a) Rotación por 90 grados: la flecha azul apunta hacia arriba y la roja hacia la izquierda. (b) Reflexión sobre el eje x: la flecha azul queda a la derecha y la roja apunta hacia abajo. (c) Primero R, después F: la flecha azul apunta hacia abajo y la roja hacia la izquierda; una recta discontinua marca la diagonal de pendiente negativa. (d) Primero F, después R: la flecha azul apunta hacia arriba y la roja hacia la derecha; una recta discontinua marca la diagonal de pendiente positiva."}
+
+Los paneles (c) y (d) son distintos: cada uno es una reflexión, pero sobre rectas distintas. ¿Qué
+matriz da cada uno, y por qué importa el orden si cada paso es una matriz sencilla? La respuesta es
+la sección 1: aplicar una transformación después de otra es multiplicar sus matrices, y el producto
+no conmuta. La página hace después una segunda pregunta: si un mismo punto se puede escribir en otra
+cuadrícula, ¿puede una matriz que se ve complicada volverse simple? Las secciones 3 y 4 la contestan, y
+la sección 5 la lleva a la nube de los pingüinos, leída en la cuadrícula de sus dos diagonales. La
+clase empieza con la definición de composición.
+
+## 1. Composición
+
+**Componer es aplicar primero una transformación y después otra.** Si $S$ lleva $\mathbf{x}$ a
+$S(\mathbf{x})$, y $T$ toma ese resultado, el efecto conjunto es $\mathbf{x} \mapsto T(S(\mathbf{x}))$:
+primero $S$, después $T$.
+
+**Definición.** Sean $S: \mathbb{R}^p \to \mathbb{R}^n$ y $T: \mathbb{R}^n \to \mathbb{R}^m$. La
+**composición** $T \circ S: \mathbb{R}^p \to \mathbb{R}^m$ es
+
+$$
+(T \circ S)(\mathbf{x}) = T(S(\mathbf{x})).
+$$
+
+Se lee "$T$ compuesta con $S$", y actúa primero la de la derecha, $S$. Solo está definida cuando el
+codominio de $S$ es el dominio de $T$: $S$ tiene que entregar vectores que $T$ pueda recibir.
+
+**Teorema.** Si $S(\mathbf{x}) = B\mathbf{x}$ con $B$ de $n \times p$ y $T(\mathbf{y}) = A\mathbf{y}$
+con $A$ de $m \times n$, entonces $T \circ S$ es lineal y su matriz estándar es el producto $AB$:
+
+$$
+T(S(\mathbf{x})) = (AB)\mathbf{x} \quad \text{para todo } \mathbf{x} \text{ de } \mathbb{R}^p.
+$$
+
+*Demostración.* Sean $\mathbf{b}_1, \ldots, \mathbf{b}_p$ las columnas de $B$. Por la lectura por
+columnas (L05), $B\mathbf{x} = x_1\mathbf{b}_1 + \cdots + x_p\mathbf{b}_p$. Como multiplicar por $A$
+es lineal (L05),
+
+$$
+A(B\mathbf{x}) = x_1A\mathbf{b}_1 + \cdots + x_pA\mathbf{b}_p.
+$$
+
+Esa es la combinación de los vectores $A\mathbf{b}_1, \ldots, A\mathbf{b}_p$ con coeficientes $x_1,
+\ldots, x_p$, es decir, la matriz $[A\mathbf{b}_1 \ \cdots \ A\mathbf{b}_p]$ por $\mathbf{x}$. Y la
+columna $j$ de $AB$ es $A\mathbf{b}_j$ (L05), así que esa matriz es $AB$: $A(B\mathbf{x}) =
+(AB)\mathbf{x}$. Una transformación matricial es lineal (L13), y su matriz estándar es $AB$. $\square$
+
+**Un ejemplo con formas distintas.** Sean $S: \mathbb{R}^2 \to \mathbb{R}^3$ y $T: \mathbb{R}^3 \to
+\mathbb{R}^2$ con
+
+$$
+B = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ 0 & -1 \end{pmatrix}, \qquad
+A = \begin{pmatrix} 1 & -1 & 2 \\ 0 & 1 & 1 \end{pmatrix}.
+$$
+
+$T \circ S$ va de $\mathbb{R}^2$ en $\mathbb{R}^2$ y su matriz es $AB$, de $2 \times 2$; $S \circ T$ va
+de $\mathbb{R}^3$ en $\mathbb{R}^3$ y su matriz es $BA$, de $3 \times 3$:
+
+$$
+AB = \begin{pmatrix} -1 & -3 \\ 2 & 0 \end{pmatrix}, \qquad
+BA = \begin{pmatrix} 1 & -1 & 2 \\ 2 & -1 & 5 \\ 0 & -1 & -1 \end{pmatrix}.
+$$
+
+Con $\mathbf{x} = (1, 2)$, aplicando las transformaciones una después de otra, por columnas:
+
+$$
+\begin{aligned}
+1(1, 2, 0) + 2(0, 1, -1) &= (1, 4, -2) && \text{es } S(\mathbf{x}) = B\mathbf{x} \\
+1(1, 0) + 4(-1, 1) - 2(2, 1) &= (-7, 2) && \text{es } T(S(\mathbf{x}))
+\end{aligned}
+$$
+
+Y con la matriz de la composición, en un solo paso:
+
+$$
+\begin{aligned}
+(AB)\mathbf{x} = 1(-1, 2) + 2(-3, 0) &= (-7, 2)
+\end{aligned}
+$$
+
+Las columnas de $AB$, $(-1, 2)$ y $(-3, 0)$, son $T(S(\mathbf{e}_1))$ y $T(S(\mathbf{e}_2))$: lo que
+hace la composición con los vectores canónicos, como toda matriz estándar.
+
+**Dos transformaciones del plano, en los dos órdenes.** Sean $R$ la rotación por $90^\circ$ y $F$ la
+reflexión sobre el eje $x$ (L13):
+
+$$
+R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad
+F = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+$$
+
+"Primero $R$, después $F$" es $F \circ R$, con matriz $FR$. Se sigue a $\mathbf{e}_1$ y $\mathbf{e}_2$:
+$R$ lleva $\mathbf{e}_1$ a $\mathbf{e}_2$ y $F$ lleva $\mathbf{e}_2$ a $(0, -1)$; $R$ lleva
+$\mathbf{e}_2$ a $(-1, 0)$ y $F$ lo deja ahí. Las imágenes son las columnas:
+
+$$
+FR = \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix}, \qquad
+RF = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+$$
+
+$FR$ deja fijo $(1, -1)$ y voltea $(1, 1)$: es la reflexión sobre la recta $y = -x$, el panel (c) de la
+figura. En el otro orden, "primero $F$, después $R$", la matriz es $RF$, que deja fijo $(1, 1)$: la
+reflexión sobre $y = x$, el panel (d). El punto $(2, 1)$ va a $(-1, -2)$ con la primera y a $(1, 2)$
+con la segunda. $FR \neq RF$: el orden cambia el resultado, como cambia el producto (L05).
+
+::: {.callout-important title="La que actúa primero va a la derecha"}
+La matriz de $T \circ S$, primero $S$ y después $T$, es $AB$: la matriz de la que actúa primero va a
+la derecha, junto al vector, porque es la primera que lo toca: $AB\mathbf{x} = A(B\mathbf{x})$. Se
+escribe en el orden contrario al de la frase "primero $R$, después $F$": $FR$.
+:::
+
+**Tres transformaciones.** Con una tercera, $Q(\mathbf{x}) = C\mathbf{x}$, "primero $Q$, después $S$,
+después $T$" se puede agrupar de dos maneras, $(T \circ S) \circ Q$ y $T \circ (S \circ Q)$, y las dos
+aplican las tres en el mismo orden. Sus matrices son $(AB)C$ y $A(BC)$: la asociatividad del producto
+(L05) dice eso mismo.
+
+## 2. La transformación inversa
+
+**La transformación identidad** deja cada vector donde está: $I(\mathbf{x}) = \mathbf{x}$. Su matriz
+estándar es la matriz identidad $I$, y por eso se usa la misma letra.
+
+**La inversa de $T$ es la transformación que deshace $T$:** si $T$ lleva $\mathbf{x}$ a $\mathbf{y}$,
+la inversa lleva $\mathbf{y}$ de vuelta a $\mathbf{x}$.
+
+**Definición.** Una transformación $T: \mathbb{R}^n \to \mathbb{R}^n$ es **invertible** si existe
+$S: \mathbb{R}^n \to \mathbb{R}^n$ con
+
+$$
+S(T(\mathbf{x})) = \mathbf{x} \quad \text{y} \quad T(S(\mathbf{y})) = \mathbf{y}
+\qquad \text{para todos } \mathbf{x}, \mathbf{y} \text{ de } \mathbb{R}^n,
+$$
+
+es decir, $S \circ T = I$ y $T \circ S = I$. Esa $S$ es la **transformación inversa** de $T$, y se
+escribe $T^{-1}$.
+
+**Teorema.** Sea $T(\mathbf{x}) = A\mathbf{x}$, con $A$ de $n \times n$. $T$ es invertible si y solo si
+$A$ es invertible, y entonces $T^{-1}(\mathbf{x}) = A^{-1}\mathbf{x}$.
+
+*Demostración.* Si $A$ es invertible, sea $S(\mathbf{y}) = A^{-1}\mathbf{y}$. Entonces
+$S(T(\mathbf{x})) = A^{-1}A\mathbf{x} = \mathbf{x}$ y $T(S(\mathbf{y})) = AA^{-1}\mathbf{y} =
+\mathbf{y}$: $S$ es la inversa. Al revés, supón que $T$ tiene una inversa $S$. Si $A\mathbf{x} =
+\mathbf{0}$, entonces $\mathbf{x} = S(T(\mathbf{x})) = S(\mathbf{0}) = S(T(\mathbf{0})) = \mathbf{0}$:
+$A\mathbf{x} = \mathbf{0}$ solo tiene la solución trivial, y por el teorema de la matriz invertible
+(L08), $A$ es invertible. Por último, para cada $\mathbf{y}$, $T(A^{-1}\mathbf{y}) = \mathbf{y}$, así
+que $S(\mathbf{y}) = S(T(A^{-1}\mathbf{y})) = A^{-1}\mathbf{y}$. $\square$
+
+**La cizalla y su inversa.** La cizalla $H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ de la L13
+tiene $ad - bc = 1$, y la fórmula de la L08 da
+
+$$
+H^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}.
+$$
+
+$H$ desliza cada punto hacia la derecha tanto como su altura, y $H^{-1}$ lo desliza de vuelta hacia la
+izquierda. Con $(2, 1)$:
+
+$$
+\begin{aligned}
+2(1, 0) + 1(1, 1) &= (3, 1) && \text{es } H(2, 1) \\
+3(1, 0) + 1(-1, 1) &= (2, 1) && \text{es } H^{-1}(3, 1)
+\end{aligned}
+$$
+
+**La inversa de una composición deshace en el orden contrario.** Si $S$ y $T$ son invertibles,
+
+$$
+(T \circ S)^{-1} = S^{-1} \circ T^{-1},
+$$
+
+porque su matriz es $(AB)^{-1} = B^{-1}A^{-1}$ (L08): para deshacer "primero $S$, después $T$" se
+deshace primero $T$. Son las medias y los zapatos de la L08. Con la reflexión de la sección 1,
+$(FR)^{-1} = R^{-1}F^{-1}$. La inversa de $R$ es la rotación por $-90^\circ$, y $F$ es su propia inversa
+(voltear dos veces deja todo igual):
+
+$$
+R^{-1}F^{-1} = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}
+= \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix} = FR.
+$$
+
+$FR$ es una reflexión, y una reflexión se deshace a sí misma. El control del orden: $F^{-1}R^{-1} = RF$,
+la reflexión sobre $y = x$, que no deshace $FR$.
+
+**Una proyección sobre una recta no tiene inversa.** La proyección sobre la recta de
+$\mathbf{w} = (3/5, 4/5)$ (L13) tiene matriz $\mathbf{w}\mathbf{w}^T$, de rango 1: no es invertible.
+Se ve también sin la matriz: $(2, 1)$ y $(2, 1) + (-4, 3) = (-2, 4)$ van los dos a $(6/5, 8/5)$, porque
+difieren en un vector del núcleo (L13). Ninguna transformación puede devolver $(6/5, 8/5)$ a los dos a
+la vez. Una transformación invertible tiene que ser uno a uno.
+
+**El teorema de la matriz invertible gana una condición.** Para $A$ de $n \times n$ y
+$T(\mathbf{x}) = A\mathbf{x}$, "$T$ es invertible" es equivalente a las condiciones de la L08, la L12 y
+la L13.
+
+## 3. Cambio de coordenadas
+
+**De una base a la canónica, y de vuelta.** La L10 escribió $\mathbf{x} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$
+con $P_{\mathcal{B}} = [\mathbf{b}_1 \ \cdots \ \mathbf{b}_n]$: de las coordenadas al vector, se
+multiplica. Como las columnas de $P_{\mathcal{B}}$ forman una base de $\mathbb{R}^n$, $P_{\mathcal{B}}$
+es invertible (L10, L12), y del vector a las coordenadas se multiplica por la inversa:
+
+$$
+\mathbf{x} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}, \qquad
+[\mathbf{x}]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}\mathbf{x}.
+$$
+
+Las coordenadas canónicas de $\mathbf{x}$ son sus componentes. Con $\mathcal{E} = \{\mathbf{e}_1, \ldots,
+\mathbf{e}_n\}$, la base canónica, $P_{\mathcal{B}}$ pasa de coordenadas en $\mathcal{B}$ a
+coordenadas en $\mathcal{E}$: es la **matriz de cambio de coordenadas** de $\mathcal{B}$ a
+$\mathcal{E}$.
+
+**La base de la L10.** Con $\mathcal{B} = \{(2, 1), (1, 2)\}$, $P_{\mathcal{B}} = \begin{pmatrix} 2 & 1
+\\ 1 & 2 \end{pmatrix}$ tiene $ad - bc = 3$, y
+
+$$
+P_{\mathcal{B}}^{-1} = \frac{1}{3}\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}.
+$$
+
+Para $\mathbf{x} = (4, 5)$:
+
+$$
+\begin{aligned}
+[\mathbf{x}]_{\mathcal{B}} = \frac{1}{3}\big(4(2, -1) + 5(-1, 2)\big) &= (1, 2)
+\end{aligned}
+$$
+
+la respuesta que la L10 encontró reduciendo filas. Y al revés, si $[\mathbf{y}]_{\mathcal{B}} = (3, -1)$:
+
+$$
+\begin{aligned}
+\mathbf{y} = 3(2, 1) - 1(1, 2) &= (5, 1)
+\end{aligned}
+$$
+
+**Lo mismo en $\mathbb{P}_2$.** En un espacio de polinomios no hay columnas de números, pero la base
+canónica $\mathcal{E} = \{1, t, t^2\}$ las da: las coordenadas de un polinomio en ella son sus
+coeficientes (L10). Así, cada polinomio se cambia por su vector de coeficientes, y el cálculo es el de
+$\mathbb{R}^3$. Con la base $\mathcal{B} = \{1, 1 + t, (1 + t)^2\}$ de la L10, los vectores de
+coeficientes de la base son $(1, 0, 0)$, $(1, 1, 0)$ y $(1, 2, 1)$, porque $(1 + t)^2 = 1 + 2t + t^2$.
+Son las columnas de $P_{\mathcal{B}}$, y Gauss-Jordan (L08) da su inversa:
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & 1 & 1 & 1 & 0 & 0 \\ 0 & 1 & 2 & 0 & 1 & 0 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - F_3,\ F_2 \to F_2 - 2F_3}
+\left(\begin{array}{ccc|ccc} 1 & 1 & 0 & 1 & 0 & -1 \\ 0 & 1 & 0 & 0 & 1 & -2 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - F_2}
+\left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -1 & 1 \\ 0 & 1 & 0 & 0 & 1 & -2 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+$$
+
+Para $p(t) = 2 + 3t + t^2$, $[p]_{\mathcal{E}} = (2, 3, 1)$, y
+
+$$
+[p]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}[p]_{\mathcal{E}}
+= \begin{pmatrix} 1 & -1 & 1 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{pmatrix}
+\begin{pmatrix} 2 \\ 3 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 1 \\ 1 \end{pmatrix},
+$$
+
+las coordenadas que la L10 halló igualando coeficientes: $(1 + t) + (1 + t)^2 = 2 + 3t + t^2$.
+
+**De una base $\mathcal{B}$ a otra base $\mathcal{C}$.** Para pasar de coordenadas en $\mathcal{B}$ a
+coordenadas en $\mathcal{C}$ basta saber escribir cada vector de $\mathcal{B}$ en la base
+$\mathcal{C}$: la **matriz de cambio de coordenadas de $\mathcal{B}$ a $\mathcal{C}$** tiene por
+columnas las coordenadas en $\mathcal{C}$ de los vectores de $\mathcal{B}$,
+
+$$
+P_{\mathcal{C} \leftarrow \mathcal{B}} = \big[\,[\mathbf{b}_1]_{\mathcal{C}} \ \cdots \ [\mathbf{b}_n]_{\mathcal{C}}\,\big],
+\qquad
+[\mathbf{x}]_{\mathcal{C}} = P_{\mathcal{C} \leftarrow \mathcal{B}}[\mathbf{x}]_{\mathcal{B}}.
+$$
+
+La flecha se lee de derecha a izquierda, como la composición: la matriz recibe coordenadas en
+$\mathcal{B}$ y entrega coordenadas en $\mathcal{C}$. La $P_{\mathcal{B}}$ de la L10 es
+$P_{\mathcal{E} \leftarrow \mathcal{B}}$.
+
+**Teorema.** Sean $\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$ y $\mathcal{C}$ bases de un
+espacio vectorial $V$. Para todo $\mathbf{x}$ de $V$, $[\mathbf{x}]_{\mathcal{C}} =
+P_{\mathcal{C} \leftarrow \mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$. En $\mathbb{R}^n$,
+$P_{\mathcal{C} \leftarrow \mathcal{B}} = P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$. Además,
+$P_{\mathcal{C} \leftarrow \mathcal{B}}$ es invertible y $P_{\mathcal{B} \leftarrow \mathcal{C}} =
+(P_{\mathcal{C} \leftarrow \mathcal{B}})^{-1}$.
+
+*Demostración.* Sea $[\mathbf{x}]_{\mathcal{B}} = (c_1, \ldots, c_n)$, es decir, $\mathbf{x} =
+c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n$. Las coordenadas respetan sumas y múltiplos (L10), así que
+
+$$
+[\mathbf{x}]_{\mathcal{C}} = c_1[\mathbf{b}_1]_{\mathcal{C}} + \cdots + c_n[\mathbf{b}_n]_{\mathcal{C}},
+$$
+
+que por la lectura por columnas (L05) es $P_{\mathcal{C} \leftarrow \mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$.
+En $\mathbb{R}^n$, $[\mathbf{b}_j]_{\mathcal{C}} = P_{\mathcal{C}}^{-1}\mathbf{b}_j$, y la columna $j$ de
+$P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$ es $P_{\mathcal{C}}^{-1}\mathbf{b}_j$ (L05): las dos matrices
+tienen las mismas columnas. Por último, $P_{\mathcal{B} \leftarrow \mathcal{C}}P_{\mathcal{C}
+\leftarrow \mathcal{B}}$ lleva cada $[\mathbf{x}]_{\mathcal{B}}$ a $[\mathbf{x}]_{\mathcal{C}}$ y de
+vuelta a $[\mathbf{x}]_{\mathcal{B}}$, y todo vector $\mathbf{c}$ de $\mathbb{R}^n$ es
+$[\mathbf{x}]_{\mathcal{B}}$ para algún $\mathbf{x}$ (el de coordenadas $\mathbf{c}$). Así que el
+producto es $I$, y por la L08 cada factor es la inversa del otro. $\square$
+
+La fórmula $P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$ es una composición: primero de $\mathcal{B}$ a la base
+canónica, con $P_{\mathcal{B}}$, y después de la canónica a $\mathcal{C}$, con $P_{\mathcal{C}}^{-1}$.
+
+**Un ejemplo.** Con $\mathcal{B} = \{(2, 1), (1, 2)\}$ de la L10 y $\mathcal{C} = \{(1, 0), (1,
+1)\}$, las columnas de $P_{\mathcal{C} \leftarrow \mathcal{B}}$ son las coordenadas de $(2, 1)$ y de
+$(1, 2)$ en $\mathcal{C}$. Una combinación $d_1(1, 0) + d_2(1, 1)$ tiene segunda componente $d_2$, y se lee:
+
+$$
+\begin{aligned}
+1(1, 0) + 1(1, 1) &= (2, 1) \\
+-1(1, 0) + 2(1, 1) &= (1, 2)
+\end{aligned}
+$$
+
+Así, $[(2, 1)]_{\mathcal{C}} = (1, 1)$ y $[(1, 2)]_{\mathcal{C}} = (-1, 2)$. Con la fórmula, por
+$P_{\mathcal{C}}^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}$, sale la misma matriz:
+
+$$
+P_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{pmatrix} 1 & -1 \\ 1 & 2 \end{pmatrix}
+= \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}
+= P_{\mathcal{C}}^{-1}P_{\mathcal{B}}.
+$$
+
+El $\mathbf{x} = (4, 5)$ de antes, con $[\mathbf{x}]_{\mathcal{B}} = (1, 2)$, tiene en $\mathcal{C}$ las
+coordenadas
+
+$$
+\begin{aligned}
+[\mathbf{x}]_{\mathcal{C}} = 1(1, 1) + 2(-1, 2) &= (-1, 5)
+\end{aligned}
+$$
+
+Comprobación, multiplicando:
+
+$$
+\begin{aligned}
+-1(1, 0) + 5(1, 1) &= (4, 5)
+\end{aligned}
+$$
+
+De vuelta, $P_{\mathcal{B} \leftarrow \mathcal{C}} = (P_{\mathcal{C} \leftarrow \mathcal{B}})^{-1} =
+\frac{1}{3}\begin{pmatrix} 2 & 1 \\ -1 & 1 \end{pmatrix}$, con $ad - bc = 3$, devuelve las coordenadas
+en $\mathcal{B}$:
+
+$$
+\begin{aligned}
+\frac{1}{3}\big(-1(2, -1) + 5(1, 1)\big) &= (1, 2)
+\end{aligned}
+$$
+
+![Un mismo punto, tres cuadrículas. De izquierda a derecha, la de la base canónica, la de $\mathcal{B} = \{(2, 1), (1, 2)\}$ y la de $\mathcal{C} = \{(1, 0), (1, 1)\}$.](assets/l14_tres_cuadriculas.svg){#fig-tres-cuadriculas width="100%" fig-alt="Tres paneles con el mismo punto negro en (4, 5). Izquierda: cuadrícula cuadrada; una flecha azul de 4 unidades a la derecha y una roja de 5 hacia arriba llegan al punto; título: base canónica, (4, 5). Centro: cuadrícula de paralelogramos con lados en las direcciones (2, 1) y (1, 2); una flecha azul hasta (2, 1) y una roja de dos pasos en la dirección (1, 2) llegan al punto; título: base B, (1, 2). Derecha: cuadrícula de paralelogramos con lados horizontales y lados en la dirección (1, 1); una flecha azul de un paso hacia la izquierda, hasta (-1, 0), y una roja de cinco pasos en la dirección (1, 1) llegan al punto; título: base C, (-1, 5)."}
+
+**Cómo leer la figura.** El punto negro es el mismo en los tres paneles; lo que cambia es la
+cuadrícula con que se cuenta. En la canónica se llega con 4 pasos de $\mathbf{e}_1$ y 5 de
+$\mathbf{e}_2$; en la de $\mathcal{B}$, con 1 paso de $\mathbf{b}_1$ y 2 de $\mathbf{b}_2$; en la de
+$\mathcal{C}$, con un paso hacia atrás de $\mathbf{c}_1$ y 5 de $\mathbf{c}_2$. Cambiar de base
+cambia las coordenadas, no los vectores.
+
+## 4. La matriz de una transformación en una base
+
+**La idea.** En la sección 3 una base cambió cómo se escribe un vector. Ahora se escribe también lo
+que $T$ hace, en coordenadas de la base: la matriz que recibe $[\mathbf{x}]_{\mathcal{B}}$ y entrega
+$[T(\mathbf{x})]_{\mathcal{B}}$. Como la matriz estándar tiene por columnas las imágenes de los
+vectores canónicos, esta tiene por columnas las imágenes de los vectores de $\mathcal{B}$, escritas en
+coordenadas de $\mathcal{B}$.
+
+**Definición.** Sea $T: \mathbb{R}^n \to \mathbb{R}^n$ lineal y $\mathcal{B} = \{\mathbf{b}_1,
+\ldots, \mathbf{b}_n\}$ una base de $\mathbb{R}^n$. La **matriz de $T$ en la base $\mathcal{B}$** es
+
+$$
+[T]_{\mathcal{B}} = \big[\,[T(\mathbf{b}_1)]_{\mathcal{B}} \ \cdots \ [T(\mathbf{b}_n)]_{\mathcal{B}}\,\big],
+\qquad
+[T(\mathbf{x})]_{\mathcal{B}} = [T]_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}.
+$$
+
+La segunda igualdad sale como en el teorema de la sección 3: si $\mathbf{x} = c_1\mathbf{b}_1 + \cdots
++ c_n\mathbf{b}_n$, entonces $T(\mathbf{x}) = c_1T(\mathbf{b}_1) + \cdots + c_nT(\mathbf{b}_n)$, y las
+coordenadas respetan esa combinación. En la base canónica, $[T]_{\mathcal{E}}$ es la matriz estándar.
+
+**Teorema.** Si $A$ es la matriz estándar de $T$ y $P = P_{\mathcal{B}}$, entonces
+
+$$
+[T]_{\mathcal{B}} = P^{-1}AP, \qquad A = P\,[T]_{\mathcal{B}}\,P^{-1}.
+$$
+
+*Demostración.* Se sigue un vector por tres pasos, cada uno una multiplicación:
+
+$$
+[\mathbf{x}]_{\mathcal{B}}
+\;\overset{P}{\longmapsto}\; \mathbf{x}
+\;\overset{A}{\longmapsto}\; T(\mathbf{x})
+\;\overset{P^{-1}}{\longmapsto}\; [T(\mathbf{x})]_{\mathcal{B}}.
+$$
+
+De las coordenadas al vector se multiplica por $P$, $T$ es multiplicar por $A$, y del vector a las
+coordenadas se multiplica por $P^{-1}$ (sección 3). Por el teorema de la composición,
+$[T(\mathbf{x})]_{\mathcal{B}} = (P^{-1}AP)[\mathbf{x}]_{\mathcal{B}}$ para todo $\mathbf{x}$. Con
+$\mathbf{x} = \mathbf{b}_j$, $[\mathbf{x}]_{\mathcal{B}} = \mathbf{e}_j$, y la columna $j$ de
+$P^{-1}AP$ es $[T(\mathbf{b}_j)]_{\mathcal{B}}$, la columna $j$ de $[T]_{\mathcal{B}}$. Multiplicando
+$[T]_{\mathcal{B}} = P^{-1}AP$ por $P$ a la izquierda y por $P^{-1}$ a la derecha sale
+$A = P[T]_{\mathcal{B}}P^{-1}$. $\square$
+
+**Una matriz que se vuelve diagonal.** Sea $A = \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$ y
+$\mathcal{C} = \{(1, 0), (1, 1)\}$, la base de la sección 3. Por columnas: $A\mathbf{c}_1 = (2, 0) =
+2\mathbf{c}_1$ y $A\mathbf{c}_2 = (3, 3) = 3\mathbf{c}_2$, así que $[A\mathbf{c}_1]_{\mathcal{C}} =
+(2, 0)$, $[A\mathbf{c}_2]_{\mathcal{C}} = (0, 3)$ y
+
+$$
+[T]_{\mathcal{C}} = \begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix} = \operatorname{diag}(2, 3).
+$$
+
+Por la fórmula, con $P = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y $P^{-1} = \begin{pmatrix} 1 &
+-1 \\ 0 & 1 \end{pmatrix}$, primero $AP$ y después $P^{-1}(AP)$:
+
+$$
+AP = \begin{pmatrix} 2 & 3 \\ 0 & 3 \end{pmatrix}, \qquad
+P^{-1}(AP) = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 2 & 3 \\ 0 & 3 \end{pmatrix}
+= \begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}.
+$$
+
+Las columnas de $AP$ son $A\mathbf{c}_1$ y $A\mathbf{c}_2$ en coordenadas canónicas; $P^{-1}$ las pasa
+a coordenadas de $\mathcal{C}$. Para usarla, sea $[\mathbf{x}]_{\mathcal{C}} = (1, 2)$. En la base,
+$[T(\mathbf{x})]_{\mathcal{C}} = \operatorname{diag}(2, 3)(1, 2) = (2, 6)$, y de vuelta al plano:
+
+$$
+\begin{aligned}
+T(\mathbf{x}) = 2(1, 0) + 6(1, 1) &= (8, 6)
+\end{aligned}
+$$
+
+Sin la base: $\mathbf{x} = 1(1, 0) + 2(1, 1) = (3, 2)$, y por las columnas de $A$:
+
+$$
+\begin{aligned}
+A\mathbf{x} = 3(2, 0) + 2(1, 3) &= (8, 6)
+\end{aligned}
+$$
+
+![La matriz $A = \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$ vista en dos cuadrículas.](assets/l14_diagonal_en_base.svg){#fig-diagonal-en-base width="100%" fig-alt="Dos paneles. (a) Sobre una cuadrícula cuadrada, el cuadrado y la circunferencia unitarios en gris y sus imágenes en anaranjado: el cuadrado se vuelve un paralelogramo inclinado con vértices en (0, 0), (2, 0), (3, 3) y (1, 3), y la circunferencia una elipse inclinada; la flecha azul llega a (2, 0) y la roja a (1, 3). (b) Sobre una cuadrícula de paralelogramos con lados horizontales y lados en la dirección (1, 1), la celda de la base C en gris, con vértices (0, 0), (1, 0), (2, 1) y (1, 1), y su imagen en anaranjado, con vértices (0, 0), (2, 0), (5, 3) y (3, 3); la flecha azul llega a (2, 0), el doble de c1, y la roja a (3, 3), el triple de c2."}
+
+**Cómo leer la figura.** En la cuadrícula canónica (a), $A$ inclina el cuadrado y lo estira: parece
+una cizalla con un escalamiento. En la cuadrícula de $\mathcal{C}$ (b), la celda gris se vuelve la
+anaranjada, que es la misma celda 2 veces más larga en la dirección de $\mathbf{c}_1$ y 3 veces en la
+de $\mathbf{c}_2$. Eso dice $\operatorname{diag}(2, 3)$: en la cuadrícula de $\mathcal{C}$, $T$ solo
+estira, una dirección 2 veces y la otra 3. Una $[T]_{\mathcal{B}}$ diagonal dice que $T$ estira a lo
+largo de $\mathbf{b}_1$ y de $\mathbf{b}_2$.
+
+**Una base no le sirve a todas.** La rotación $R$ de la sección 1, en la misma $\mathcal{C}$:
+$R\mathbf{c}_1 = (0, 1)$ y $R\mathbf{c}_2 = (-1, 1)$, que en $\mathcal{C}$ se escriben
+
+$$
+\begin{aligned}
+-1(1, 0) + 1(1, 1) &= (0, 1) \\
+-2(1, 0) + 1(1, 1) &= (-1, 1)
+\end{aligned}
+$$
+
+así que
+
+$$
+[R]_{\mathcal{C}} = \begin{pmatrix} -1 & -2 \\ 1 & 1 \end{pmatrix}.
+$$
+
+Es la misma rotación, y su matriz no se parece a una rotación. La fórmula $P^{-1}RP$ da la misma
+matriz.
+
+**De vuelta: construir $A$ desde una base en la que $T$ es simple.** La reflexión sobre la recta de
+$(1, 2)$ deja fijo $(1, 2)$ y voltea su perpendicular $(-2, 1)$. En la base $\mathcal{B} = \{(1, 2),
+(-2, 1)\}$ su matriz es entonces $\operatorname{diag}(1, -1)$, sin cálculo. Con $P = \begin{pmatrix} 1
+& -2 \\ 2 & 1 \end{pmatrix}$, de $ad - bc = 5$,
+
+$$
+A = P\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}P^{-1}
+= \begin{pmatrix} 1 & 2 \\ 2 & -1 \end{pmatrix} \cdot \frac{1}{5}\begin{pmatrix} 1 & 2 \\ -2 & 1 \end{pmatrix}
+= \frac{1}{5}\begin{pmatrix} -3 & 4 \\ 4 & 3 \end{pmatrix}.
+$$
+
+Es la matriz que el ejercicio 8 de la L13 halló como $2\mathbf{w}\mathbf{w}^T - I$, con $\mathbf{w} =
+(1, 2)/\sqrt{5}$: dos caminos, la misma matriz. Y con $\operatorname{diag}(1, 0)$ en lugar de
+$\operatorname{diag}(1, -1)$ ("conservar la componente sobre la recta, borrar la otra"), sale la
+proyección: $P\operatorname{diag}(1, 0)P^{-1} = \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4
+\end{pmatrix} = \mathbf{w}\mathbf{w}^T$.
+
+**Matrices semejantes.** El teorema dice que la matriz estándar y la matriz en una base están
+relacionadas por un $P$ invertible.
+
+**Definición.** Dos matrices $A$ y $B$ de $n \times n$ son **semejantes** si existe una matriz $P$
+invertible con
+
+$$
+B = P^{-1}AP.
+$$
+
+Así, $A = \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$ y $\operatorname{diag}(2, 3)$ son semejantes,
+y también $\frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ y $\operatorname{diag}(1, 0)$.
+**La observación:** dos matrices semejantes son la misma transformación escrita en dos bases. Lo que
+depende solo de la transformación no cambia de una a otra. Por ejemplo, **tienen el mismo rango** (la
+demostración está en Para leer después): $A$ y $\operatorname{diag}(2, 3)$ tienen rango 2, y la
+proyección y $\operatorname{diag}(1, 0)$, rango 1. El rango de $T$ no depende de la base.
+
+**El mismo rango no basta.** Para toda $P$ invertible, $P^{-1}IP = P^{-1}P = I$: la única matriz
+semejante a $I$ es la propia $I$. La cizalla $H$ tiene rango 2, como $I$, y no es semejante a $I$.
+Las matrices semejantes comparten también el determinante (L15) y los valores propios (Unidad VI).
+
+## 5. Cambio de coordenadas con datos
+
+**La nube en la cuadrícula de sus diagonales.** $Z$ es la tabla de $342 \times 2$ de la aleta y la
+masa estandarizadas (L04, L13), con correlación $r = 0.8712$: la nube está alargada a lo largo de la
+diagonal $y = x$. La base
+
+$$
+\mathcal{U} = \left\{ \tfrac{1}{\sqrt{2}}(1, 1),\ \tfrac{1}{\sqrt{2}}(-1, 1) \right\}
+$$
+
+es la cuadrícula de las dos diagonales. Su matriz $P_{\mathcal{U}}$ es la rotación por $45^\circ$ de la
+L13, y su inversa es la rotación por $-45^\circ$, la transpuesta (L13):
+
+$$
+[\mathbf{z}]_{\mathcal{U}} = P_{\mathcal{U}}^{-1}\mathbf{z}
+= \left( \frac{z_1 + z_2}{\sqrt{2}},\ \frac{z_2 - z_1}{\sqrt{2}} \right).
+$$
+
+Pasar a coordenadas en $\mathcal{U}$ gira la nube $-45^\circ$. Para los 342 pingüinos a la vez,
+`np.linalg.solve(PU, Z.T).T` (laboratorio, paso 5).
+
+![La nube de los pingüinos en la base canónica y en la base $\mathcal{U}$.](assets/l14_nube_U.svg){#fig-nube-U width="100%" fig-alt="Dos paneles con ejes de -3.6 a 3.6. (a) La nube de 342 puntos grises, aleta estandarizada contra masa estandarizada, alargada a lo largo de la diagonal de pendiente positiva; las dos diagonales del plano en líneas discontinuas, y dos flechas desde el origen, azul hacia (1, 1) dividido entre raíz de 2 y roja hacia (-1, 1) dividido entre raíz de 2. Un cuadrado negro y un triángulo negro marcan dos pingüinos cerca del centro. (b) Las coordenadas en U: la misma nube en morado, ahora alargada a lo largo del eje horizontal; flechas azul y roja sobre los ejes; el cuadrado y el triángulo marcan los mismos dos pingüinos, con la primera coordenada casi igual y la segunda una positiva y otra negativa."}
+
+**Lo que dice la figura, con números.** En $Z$ las dos variables tienen varianza 1 y covarianza
+$r = 0.8712$. En $\mathcal{U}$ la matriz de covarianzas de las coordenadas (L05) es diagonal:
+
+$$
+\begin{pmatrix} 1 + r & 0 \\ 0 & 1 - r \end{pmatrix}
+= \begin{pmatrix} 1.8712 & 0 \\ 0 & 0.1288 \end{pmatrix}.
+$$
+
+La covarianza 0 tiene una razón exacta: las coordenadas son $(z_1 + z_2)/\sqrt{2}$ y $(z_2 -
+z_1)/\sqrt{2}$. La covarianza se reparte sobre sumas y restas en cada lado, como el producto punto con
+que se calcula (L04), y $\operatorname{cov}(z_i, z_i) = s_i^2$; así, $\operatorname{cov}(z_1 + z_2,\
+z_2 - z_1) = \operatorname{cov}(z_1, z_2) - s_1^2 + s_2^2 - \operatorname{cov}(z_2, z_1)$. Como
+$\operatorname{cov}(z_1, z_2) = \operatorname{cov}(z_2, z_1)$, con dos columnas estandarizadas queda
+$s_2^2 - s_1^2 = 1 - 1 = 0$. El factor $1/\sqrt{2}$ de cada coordenada solo divide entre 2 una
+covarianza que ya es 0. Las varianzas salen igual: $(1 + 1 + 2r)/2 = 1 + r$ y $(1 + 1 - 2r)/2 = 1 - r$. La
+nube girada $45^\circ$ de la L13 daba las mismas varianzas en el otro orden, $1 - r$ y $1 + r$, porque
+giraba en el otro sentido.
+
+**Por qué $\mathcal{U}$ es la base en que la nube se lee fácilmente.** En la base canónica, la
+información está repartida: cada pingüino tiene una aleta y una masa, que suben juntas (covarianza
+0.8712), y ninguna de las dos dice por sí sola dónde está el pingüino en la nube. En $\mathcal{U}$ cada
+coordenada dice una cosa:
+
+- La primera mide la posición a lo largo de la nube, el tamaño del pingüino: aleta y masa juntas.
+  Lleva el 93.56% de la varianza total, $1.8712 / 2$.
+- La segunda mide cuánto se aparta el pingüino de la diagonal: es positiva si pesa más de lo que su
+  aleta sugiere y negativa si pesa menos. Lleva el resto, $0.1288 / 2$.
+- No están correlacionadas: saber la primera no dice nada lineal de la segunda.
+
+Los pingüinos 6 y 337 de la L13 (marcados en la figura) tienen coordenadas $(0.120, 0.715)$ y
+$(0.128, -0.484)$ en $\mathcal{U}$. La primera coordenada es el puntaje proyectado de la L13, casi
+igual en los dos; la segunda es la componente que la proyección perdía. El pingüino 6, con aleta de
+195 mm (menos que la media, 200.92 mm) y 4675 g (más que la media, 4201.75 g), pesa más de lo que su
+aleta sugiere; el 337, con 207 mm y 4000 g, pesa menos.
+
+**Las transformaciones de la L13, en $\mathcal{U}$.** La proyección sobre $(1, 1)/\sqrt{2}$ se vuelve
+$\operatorname{diag}(1, 0)$, "conservar la primera coordenada", y la reflexión sobre $y = x$,
+$\operatorname{diag}(1, -1)$, "cambiar el signo de la segunda". La cizalla no se simplifica: en
+$\mathcal{U}$ es $\frac{1}{2}\begin{pmatrix} 3 & 1 \\ -1 & 1 \end{pmatrix}$. Una base le sirve a unas
+transformaciones y no a otras; $\mathcal{U}$ le sirve a la nube y a las transformaciones que respetan
+sus diagonales.
+
+**Las distancias calculadas con las coordenadas.** Un método de vecinos más cercanos (L02) calcula
+distancias con los números que recibe, es decir, con las coordenadas. ¿Da lo mismo la base?
+
+- **En $\mathcal{U}$, sí.** Pasar a $\mathcal{U}$ es una rotación, y una rotación conserva las
+  distancias (L13): ningún pingüino cambia de vecinos más cercanos, 0 de 342 (laboratorio, paso 5).
+- **En la base de unidades $\{(10, 0), (0, 1000)\}$, no.** Con la nube sin estandarizar, aleta en mm y
+  masa en g, las coordenadas en esta base son las medidas en centímetros y kilogramos: el primer
+  pingüino, $(181, 3750)$, tiene coordenadas $(18.1, 3.75)$. Calculados con esas coordenadas, los
+  vecinos más cercanos de 237 de los 342 pingüinos cambian (laboratorio, paso 5).
+
+Un ejemplo a mano muestra por qué. Tres puntos en (mm, g): $\mathbf{p}_1 = (180, 3700)$,
+$\mathbf{p}_2 = (190, 3700)$ y $\mathbf{p}_3 = (181, 3800)$. Con estas coordenadas, $\mathbf{p}_1$ está
+a 10 de $\mathbf{p}_2$ y a $\sqrt{10001} \approx 100.005$ de $\mathbf{p}_3$: su vecino es
+$\mathbf{p}_2$. En la base de unidades sus coordenadas son $(18, 3.7)$, $(19, 3.7)$ y $(18.1, 3.8)$, y
+$\mathbf{p}_1$ queda a 1 de $\mathbf{p}_2$ y a $\sqrt{0.02} \approx 0.141$ de $\mathbf{p}_3$: su vecino
+es $\mathbf{p}_3$. Los puntos no se movieron. Cambió la base, y la distancia calculada con las
+coordenadas mide otra cosa: un centímetro de aleta pesa ahora lo mismo que un kilogramo de masa, donde
+antes un milímetro pesaba lo mismo que un gramo. Estandarizar desde una base o desde la otra da la misma
+$Z$ (L13), y por eso la L04 estandarizaba antes de medir distancias.
+
+**Los pesos son coordenadas.** Las predicciones $X\mathbf{w}$, con $X = [\mathbf{1}\ \mathbf{a}]$
+(la columna de unos y la aleta), están en $\operatorname{Col} X$, y las columnas de $X$ son
+independientes (L10): forman una base $\{\mathbf{1}, \mathbf{a}\}$ de $\operatorname{Col} X$. Los pesos
+$\mathbf{w}$ son las coordenadas de la predicción $X\mathbf{w}$ en esa base. Con la aleta centrada,
+$\mathbf{a}_c = \mathbf{a} - \bar a\,\mathbf{1}$, la base $\{\mathbf{1}, \mathbf{a}_c\}$ genera el mismo
+espacio, y como $\mathbf{a} = \bar a\,\mathbf{1} + \mathbf{a}_c$,
+
+$$
+P_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{pmatrix} 1 & \bar a \\ 0 & 1 \end{pmatrix},
+$$
+
+una cizalla, con $\mathcal{B} = \{\mathbf{1}, \mathbf{a}\}$ y $\mathcal{C} = \{\mathbf{1},
+\mathbf{a}_c\}$. Primero a mano, con tres aletas $\mathbf{a} = (180, 200, 220)$, de media $\bar a = 200$,
+y los pesos $\mathbf{w} = (-5800, 50)$ de la L13:
+
+$$
+\begin{aligned}
+\mathbf{w}' = -5800(1, 0) + 50(200, 1) &= (4200, 50)
+\end{aligned}
+$$
+
+Las predicciones en las dos bases, con $\mathbf{a}_c = (-20, 0, 20)$:
+
+$$
+\begin{aligned}
+-5800(1, 1, 1) + 50(180, 200, 220) &= (3200, 4200, 5200) \\
+4200(1, 1, 1) + 50(-20, 0, 20) &= (3200, 4200, 5200)
+\end{aligned}
+$$
+
+Las mismas tres predicciones. Con los 342 pingüinos, $\bar a = 68\,713/342 \approx 200.9152$ mm, y los
+pesos pasan de $(-5800, 50)$ a $(-5800 + 50\bar a,\ 50) \approx (4245.76, 50)$: las mismas 342
+predicciones, la primera 3250 g (laboratorio, paso 5). La pendiente no cambia. El intercepto sí, y
+cambia lo que significa: $-5800$ g era la masa predicha para una aleta de 0 mm, que ningún pingüino
+tiene; $4245.76$ g es la masa predicha para un pingüino de aleta media. Con la aleta en centímetros,
+$\{\mathbf{1}, \mathbf{a}_{\text{cm}}\}$, los pesos son $(-5800, 500)$: 500 g por centímetro son 50 g
+por milímetro, la misma recta. Y $X$ tiene rango 2 en las tres bases. Nada se ajusta aquí: escoger los
+pesos que mejor predicen es de la Unidad V.
+
+## Para leer después
+
+**Dos rotaciones se componen en una rotación.** Girar $\varphi$ y después $\theta$ es girar
+$\theta + \varphi$, así que $R_\theta R_\varphi = R_{\theta + \varphi}$. Multiplicando,
+
+$$
+R_\theta R_\varphi = \begin{pmatrix}
+\cos\theta\cos\varphi - \operatorname{sen}\theta\operatorname{sen}\varphi &
+-(\operatorname{sen}\theta\cos\varphi + \cos\theta\operatorname{sen}\varphi) \\
+\operatorname{sen}\theta\cos\varphi + \cos\theta\operatorname{sen}\varphi &
+\cos\theta\cos\varphi - \operatorname{sen}\theta\operatorname{sen}\varphi
+\end{pmatrix},
+$$
+
+y comparando con la primera columna de $R_{\theta + \varphi}$ salen las fórmulas de la suma:
+$\cos(\theta + \varphi) = \cos\theta\cos\varphi - \operatorname{sen}\theta\operatorname{sen}\varphi$ y
+$\operatorname{sen}(\theta + \varphi) = \operatorname{sen}\theta\cos\varphi +
+\cos\theta\operatorname{sen}\varphi$. Con la rotación de la L13, $\cos\theta = 3/5$ y
+$\operatorname{sen}\theta = 4/5$, girar dos veces da
+
+$$
+R^2 = \frac{1}{25}\begin{pmatrix} -7 & -24 \\ 24 & -7 \end{pmatrix}:
+$$
+
+$\cos 2\theta = 9/25 - 16/25 = -7/25$ y $\operatorname{sen} 2\theta = 24/25$. Dos rotaciones conmutan:
+$R_\theta R_\varphi = R_{\theta + \varphi} = R_\varphi R_\theta$. El laboratorio (paso 2) compone
+$30^\circ$ y $45^\circ$.
+
+**Las matrices semejantes tienen el mismo rango.** Sea $B = P^{-1}AP$. Si $B\mathbf{x} = \mathbf{0}$,
+entonces $AP\mathbf{x} = P\mathbf{0} = \mathbf{0}$, y $P\mathbf{x}$ está en $\operatorname{Nul} A$; si
+$A\mathbf{y} = \mathbf{0}$, entonces $\mathbf{x} = P^{-1}\mathbf{y}$ cumple $B\mathbf{x} =
+P^{-1}A\mathbf{y} = \mathbf{0}$. Así, $\mathbf{x} \mapsto P\mathbf{x}$ lleva $\operatorname{Nul} B$
+sobre $\operatorname{Nul} A$, y es uno a uno porque $P$ es invertible. Lleva una base
+$\{\mathbf{x}_1, \dots, \mathbf{x}_k\}$ de $\operatorname{Nul} B$ a un conjunto
+$\{P\mathbf{x}_1, \dots, P\mathbf{x}_k\}$ independiente que genera $\operatorname{Nul} A$.
+Independiente, porque $c_1P\mathbf{x}_1 + \dots + c_kP\mathbf{x}_k = \mathbf{0}$ da
+$P(c_1\mathbf{x}_1 + \dots + c_k\mathbf{x}_k) = \mathbf{0}$, y como $P$ es invertible,
+$c_1\mathbf{x}_1 + \dots + c_k\mathbf{x}_k = \mathbf{0}$, así que todo $c_i = 0$. Genera, porque todo
+$\mathbf{y}$ de $\operatorname{Nul} A$ es $P\mathbf{x}$ con $\mathbf{x} = P^{-1}\mathbf{y}$ en
+$\operatorname{Nul} B$, y $\mathbf{x}$ es una combinación de la base, así que $\mathbf{y} = P\mathbf{x}$
+es la misma combinación de los $P\mathbf{x}_i$. Así que las dos dimensiones son iguales, y por el teorema de rango y nulidad (L12), $\operatorname{rango} B = n -
+\dim \operatorname{Nul} B = n - \dim \operatorname{Nul} A = \operatorname{rango} A$. Además, si $B$ es
+semejante a $A$, $A$ es semejante a $B$: $A = PBP^{-1} = (P^{-1})^{-1}B(P^{-1})$.
+
+**$[R]_{\mathcal{B}}^2 = -I$ en toda base.** Girar $90^\circ$ dos veces es girar $180^\circ$:
+$R^2 = -I$. Entonces, en cualquier base, $[R]_{\mathcal{B}}^2 = P^{-1}RP\,P^{-1}RP = P^{-1}R^2P =
+P^{-1}(-I)P = -I$. Con la $[R]_{\mathcal{C}}$ de la sección 4:
+
+$$
+\begin{pmatrix} -1 & -2 \\ 1 & 1 \end{pmatrix}^2 = \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}.
+$$
+
+**$P_{\mathcal{C} \leftarrow \mathcal{B}}$ reduciendo filas.** Las columnas de $P_{\mathcal{C}
+\leftarrow \mathcal{B}}$ resuelven $P_{\mathcal{C}}\mathbf{y} = \mathbf{b}_j$, todas con la misma
+matriz. Como en la L08 con $[A \mid I]$, se reducen todas a la vez: $[P_{\mathcal{C}} \mid
+P_{\mathcal{B}}]$ se reduce a $[I \mid P_{\mathcal{C} \leftarrow \mathcal{B}}]$. Con las bases de la
+sección 3:
+
+$$
+\left(\begin{array}{cc|cc} 1 & 1 & 2 & 1 \\ 0 & 1 & 1 & 2 \end{array}\right)
+\xrightarrow{F_1 \to F_1 - F_2}
+\left(\begin{array}{cc|cc} 1 & 0 & 1 & -1 \\ 0 & 1 & 1 & 2 \end{array}\right)
+$$
+
+**El censo en dos bases de $\mathbb{P}_2$.** La L10 pasó una parábola por los censos de Puerto Rico de
+1990, 2000 y 2010, con $s = -1, 0, 1$ (las décadas desde 2000): $3\,522\,037$, $3\,808\,610$ y
+$3\,725\,789$ habitantes (U.S. Census Bureau). En la base canónica $\{1, s, s^2\}$ sus coordenadas son
+$(3\,808\,610,\ 101\,876,\ -184\,697)$, y en la base de Lagrange de los nodos $-1$, $0$, $1$ son los
+tres censos (L10). La matriz de Vandermonde
+
+$$
+V = \begin{pmatrix} 1 & -1 & 1 \\ 1 & 0 & 0 \\ 1 & 1 & 1 \end{pmatrix}
+$$
+
+evalúa un polinomio en los tres nodos, así que lleva las coordenadas canónicas a las de Lagrange:
+$V = P_{\mathcal{L} \leftarrow \mathcal{E}}$. Su inversa, $V^{-1} = \frac{1}{2}\begin{pmatrix} 0 & 2 & 0
+\\ -1 & 0 & 1 \\ 1 & -2 & 1 \end{pmatrix}$, vuelve de los censos a los coeficientes. El laboratorio
+(Tu turno 2) hace las dos cuentas.
+
+**Más allá de $\mathbb{R}^n$: dos bases.** Una transformación lineal $T: V \to W$ entre dos espacios,
+con una base $\mathcal{B}$ de $V$ y una $\mathcal{C}$ de $W$, tiene una matriz $M$ con
+$[T(\mathbf{v})]_{\mathcal{C}} = M[\mathbf{v}]_{\mathcal{B}}$: sus columnas son las coordenadas en
+$\mathcal{C}$ de las imágenes de los vectores de $\mathcal{B}$. La matriz de la derivada de
+$\mathbb{P}_3$ en $\mathbb{P}_2$, en la Para leer después de la L13, era una de ellas, con las dos
+bases canónicas.
+
+**Dos vectores de longitud 1 no bastan.** La base $\{(1, 0), (1, 1)/\sqrt{2}\}$ tiene sus dos vectores
+de longitud 1, pero no son perpendiculares. Calculados con las coordenadas en ella, los vecinos más
+cercanos de 109 de los 342 pingüinos cambian. Por qué la base $\mathcal{U}$, de vectores unitarios y
+perpendiculares, conserva todas las distancias es de la Unidad V (bases ortonormales).
+
+**NumPy y SymPy.** Para las coordenadas, $P_{\mathcal{C} \leftarrow \mathcal{B}}$ y
+$[T]_{\mathcal{B}}$, el laboratorio resuelve en lugar de invertir: `np.linalg.solve(PB, x)` da
+$[\mathbf{x}]_{\mathcal{B}}$, `np.linalg.solve(PC, PB)` da $P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$, y
+`np.linalg.solve(P, A @ P)` da $P^{-1}AP$, como en la L08. SymPy da los mismos números exactos
+(laboratorio, paso 3):
+
+```python
+PB = np.array([[2, 1],
+               [1, 2]])       # columnas b1 = (2, 1) y b2 = (1, 2): la base de la L10
+PC = np.array([[1, 1],
+               [0, 1]])       # columnas c1 = (1, 0) y c2 = (1, 1)
+x = np.array([4, 5])
+xB = np.linalg.solve(PB, x)
+print("[x]_B =", xB, "  de vuelta, P_B [x]_B =", PB @ xB)
+print("si [y]_B = (3, -1), y =", PB @ np.array([3, -1]))
+PCB = np.linalg.solve(PC, PB)
+print("P_{C<-B} =", PCB.tolist())
+print("con SymPy:", sp.Matrix(PC).solve(sp.Matrix(PB)).tolist())
+```
+
+~~~text
+[x]_B = [1. 2.]   de vuelta, P_B [x]_B = [4. 5.]
+si [y]_B = (3, -1), y = [5 1]
+P_{C<-B} = [[1.0, -1.0], [1.0, 2.0]]
+con SymPy: [[1, -1], [1, 2]]
+~~~
+
+## Errores comunes
+
+- **Escribir el producto en el orden de la frase.** "Primero $R$, después $F$" no es $RF$: $RF$ es
+  primero $F$. La matriz de la que actúa primero va a la derecha: $FR$.
+- **"$(T \circ S)^{-1} = T^{-1} \circ S^{-1}$".** Se deshace en el orden contrario: $(T \circ S)^{-1} =
+  S^{-1} \circ T^{-1}$. Con $F$ y $R$, $F^{-1}R^{-1} = RF$, que no es $(FR)^{-1} = FR$.
+- **Multiplicar por $P_{\mathcal{B}}$ para hallar las coordenadas.** $P_{\mathcal{B}}$ va de las
+  coordenadas al vector. Con la base de la L10, $P_{\mathcal{B}}(4, 5) = (13, 14)$, que no es
+  $[\mathbf{x}]_{\mathcal{B}} = (1, 2)$: hace falta $P_{\mathcal{B}}^{-1}$.
+- **Armar $P_{\mathcal{C} \leftarrow \mathcal{B}}$ con las columnas $[\mathbf{c}_j]_{\mathcal{B}}$.**
+  Esa es $P_{\mathcal{B} \leftarrow \mathcal{C}}$, la inversa: en la sección 3,
+  $\frac{1}{3}\begin{pmatrix} 2 & 1 \\ -1 & 1 \end{pmatrix}$ en lugar de $\begin{pmatrix} 1 & -1 \\ 1 & 2
+  \end{pmatrix}$. Las columnas son los vectores de la base de partida, escritos en la de llegada.
+- **Tomar $AP$, o $PAP^{-1}$, por $[T]_{\mathcal{B}}$.** $AP = \begin{pmatrix} 2 & 3 \\ 0 & 3
+  \end{pmatrix}$ tiene las imágenes $A\mathbf{c}_j$ en coordenadas canónicas, y $PAP^{-1} =
+  \begin{pmatrix} 2 & 2 \\ 0 & 3 \end{pmatrix}$ pone $P$ del lado equivocado. $[T]_{\mathcal{C}} =
+  P^{-1}AP = \operatorname{diag}(2, 3)$.
+- **"Tienen el mismo rango, así que son semejantes".** La cizalla y $I$ tienen rango 2, y la única
+  matriz semejante a $I$ es $I$.
+- **Calcular distancias con las coordenadas en cualquier base.** En la base de unidades, 237 de los 342
+  pingüinos cambian de vecinos más cercanos; en $\mathcal{U}$, ninguno.
+
+## Pregunta frecuente
+
+**¿Cambiar de base es transformar? La L13 llamó escalamiento al cambio de unidades.** Las dos lecturas
+hacen la misma cuenta y dicen cosas distintas. Pasar la nube de (mm, g) a (cm, kg) multiplica cada
+punto por $\operatorname{diag}(1/10, 1/1000)$. Leído como transformación (L13), los puntos se mueven:
+el primer pingüino va del punto $(181, 3750)$ al punto $(18.1, 3.75)$, y la nube encoge. Leído como
+cambio de base (sección 5), el pingüino se queda donde está, y $(18.1, 3.75)$ son sus coordenadas en
+la base $\{(10, 0), (0, 1000)\}$: $\operatorname{diag}(1/10, 1/1000)$ es $P^{-1}$ para esa base. Los
+números son los mismos; lo que cambia es la afirmación. Por eso "cambiar de base cambia las
+coordenadas, no los vectores": un pingüino no engorda por pesarlo en kilogramos.
+
+## Ejercicios
+
+- En el [laboratorio](l14_lab_composicion_cambio_base.md) compones con `@` y dibujas con
+  `plot_transform` por qué el orden importa, deshaces transformaciones con `np.linalg.inv` y ves por
+  qué una proyección no se puede deshacer, cambias coordenadas con `np.linalg.solve` y con SymPy,
+  hallas la matriz de una transformación en una base y construyes una reflexión desde su base, y lees
+  la nube de los pingüinos en la base de sus diagonales, con sus vecinos más cercanos y los pesos de
+  una recta en dos bases. En tu turno trabajas con una cuadrícula hexagonal, con el censo en dos bases
+  de $\mathbb{P}_2$, y predices un dibujo antes de hacerlo.
+- En los [ejercicios resueltos](l14_exercises_composicion_cambio_base.qmd) compones transformaciones a
+  partir de sus matrices, de descripciones y de dibujos, deshaces composiciones en el orden contrario,
+  cambias coordenadas en $\mathbb{R}^2$, en $\mathbb{R}^3$ y en $\mathbb{P}_2$ y las lees en una
+  cuadrícula, hallas y construyes matrices en una base, decides si dos matrices son semejantes,
+  demuestras los teoremas de la lección, y juzgas qué conserva un cambio de base con los pesos de una
+  recta, los vecinos más cercanos de los pingüinos y una cuadrícula hexagonal.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${(T \circ S)(\mathbf{x}) = T(S(\mathbf{x}))}$ | la composición: primero $S$, después $T$ | |
+| $AB$ | la matriz de $T \circ S$: la que actúa primero va a la derecha | `A @ B` |
+| ${AB \neq BA}$ | el orden importa: $FR$ refleja sobre ${y = -x}$ y $RF$ sobre ${y = x}$ | |
+| $I(\mathbf{x}) = \mathbf{x}$ | la transformación identidad, de matriz $I$ | |
+| ${T^{-1}(\mathbf{x}) = A^{-1}\mathbf{x}}$ | la inversa de $T$: existe si y solo si $A$ es invertible | `np.linalg.inv(A)` |
+| ${(T \circ S)^{-1} = S^{-1} \circ T^{-1}}$ | se deshace en el orden contrario | |
+| ${[\mathbf{x}]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}\mathbf{x}}$ | las coordenadas de $\mathbf{x}$ en $\mathcal{B}$; de vuelta, ${\mathbf{x} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}}$ | `np.linalg.solve(PB, x)` |
+| ${P_{\mathcal{C} \leftarrow \mathcal{B}} = [\,[\mathbf{b}_1]_{\mathcal{C}} \cdots [\mathbf{b}_n]_{\mathcal{C}}\,]}$ | de coordenadas en $\mathcal{B}$ a coordenadas en $\mathcal{C}$; en $\mathbb{R}^n$ es ${P_{\mathcal{C}}^{-1}P_{\mathcal{B}}}$ | `np.linalg.solve(PC, PB)` |
+| ${P_{\mathcal{B} \leftarrow \mathcal{C}} = (P_{\mathcal{C} \leftarrow \mathcal{B}})^{-1}}$ | el cambio de vuelta | |
+| ${[T]_{\mathcal{B}} = [\,[T(\mathbf{b}_1)]_{\mathcal{B}} \cdots [T(\mathbf{b}_n)]_{\mathcal{B}}\,]}$ | la matriz de $T$ en la base $\mathcal{B}$: ${[T(\mathbf{x})]_{\mathcal{B}} = [T]_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}}$ | |
+| ${[T]_{\mathcal{B}} = P^{-1}AP}$ | coordenadas al vector, $T$, vector a coordenadas; diagonal: $T$ estira a lo largo de $\mathbf{b}_1$ y $\mathbf{b}_2$ | `np.linalg.solve(P, A @ P)` |
+| ${A = P[T]_{\mathcal{B}}P^{-1}}$ | la matriz estándar construida desde una base en la que $T$ es simple | `P * sp.diag(1, -1) * P.inv()` (SymPy) |
+| ${B = P^{-1}AP}$ | $A$ y $B$ son semejantes: la misma transformación en dos bases; mismo rango | `np.linalg.matrix_rank` |
+| $\mathcal{U}$ | la base de las diagonales: coordenadas de la nube sin correlación, varianzas ${1 + r}$ y ${1 - r}$ | `np.linalg.solve(PU, Z.T).T` |
+| ${\{\mathbf{1}, \mathbf{a}\} \to \{\mathbf{1}, \mathbf{a}_c\}}$ | los pesos cambian, ${(-5800, 50) \to (4245.76, 50)}$; las predicciones no | `X @ w` |
+| $M^k$ | la potencia $k$ de una matriz cuadrada | `np.linalg.matrix_power(M, k)` |
+
+## Ideas clave
+
+- La matriz de $T \circ S$, primero $S$ y después $T$, es el producto $AB$ de la matriz de $T$ por la de $S$: la que actúa primero va a la derecha. En general $AB \neq BA$, y la inversa de una composición deshace en el orden inverso, $(T \circ S)^{-1} = S^{-1} \circ T^{-1}$.
+- La matriz de $T$ en la base $\mathcal{B}$ tiene por columnas las coordenadas en $\mathcal{B}$ de las imágenes de los vectores de la base, $[T]_{\mathcal{B}} = [\,[T(\mathbf{b}_1)]_{\mathcal{B}} \cdots [T(\mathbf{b}_n)]_{\mathcal{B}}\,]$, y es $P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$. Las matrices de una misma transformación en dos bases son semejantes.
+- Cambiar de base cambia las coordenadas, no los vectores: las predicciones, el rango y la transformación quedan; los pesos, las coordenadas y el aspecto de la matriz cambian. Las distancias calculadas con las coordenadas solo se conservan en algunas bases.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 2.1
+  (multiplicación de matrices como composición), 2.3 (transformaciones lineales invertibles), 4.4 y 4.7
+  (coordenadas y cambio de base) y 5.4 (la matriz de una transformación en una base; matrices
+  semejantes).
+- **Strang**, *Introduction to Linear Algebra*, capítulo 8 (la matriz de una transformación lineal y
+  el cambio de base).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0;
+  los censos de Puerto Rico: U.S. Census Bureau, dominio público.
+- **Documentación:** NumPy, `numpy.linalg.solve` y `numpy.linalg.matrix_power`; SymPy,
+  `Matrix.solve` y `diag`.

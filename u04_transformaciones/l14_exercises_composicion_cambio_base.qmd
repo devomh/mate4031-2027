@@ -1,0 +1,1436 @@
+---
+title: "Composición de transformaciones, cambio de base y matrices semejantes: ejercicios"
+unit: "IV"
+lesson: 14
+type: exercises
+tags: [composición, transformación inversa, cambio de base, coordenadas, matriz de cambio de coordenadas, matriz de una transformación en una base, matrices semejantes, demostraciones]
+difficulty: intermediate
+---
+
+# Composición de transformaciones, cambio de base y matrices semejantes: ejercicios
+
+> **Página de conceptos:** [Composición de transformaciones, cambio de base y matrices semejantes](l14_concept_composicion_cambio_base.qmd). Léela primero.
+
+Si $S(\mathbf{x}) = B\mathbf{x}$ y $T(\mathbf{y}) = A\mathbf{y}$, la composición $T \circ S$, primero $S$ y
+después $T$, tiene matriz $AB$: la que actúa primero va a la derecha. $T$ es invertible si y solo si
+$A$ lo es, y entonces $T^{-1}(\mathbf{x}) = A^{-1}\mathbf{x}$. Con una base $\mathcal{B}$ de
+$\mathbb{R}^n$ y $P_{\mathcal{B}} = [\mathbf{b}_1 \cdots \mathbf{b}_n]$, $\mathbf{x} =
+P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$ y $[\mathbf{x}]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}\mathbf{x}$;
+de $\mathcal{B}$ a otra base $\mathcal{C}$, $[\mathbf{x}]_{\mathcal{C}} = P_{\mathcal{C} \leftarrow
+\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$, con $P_{\mathcal{C} \leftarrow \mathcal{B}} =
+P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$; y la matriz de $T$ en $\mathcal{B}$ es $[T]_{\mathcal{B}} =
+P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$. Las inversas de $2 \times 2$ salen con la fórmula de la L08.
+Intenta cada ejercicio antes de abrir la solución. El ejercicio 9 tiene un recuadro **Inténtalo**:
+escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 13 es una demostración guiada: escoge la razón de cada paso.
+
+## Composición e inversa
+
+#### Ejercicio 1 (Básico)
+
+En cada par, $S(\mathbf{x}) = B\mathbf{x}$ y $T(\mathbf{y}) = A\mathbf{y}$. Di de dónde a dónde va cada
+transformación, halla las matrices de $T \circ S$ y de $S \circ T$ con su forma, y calcula
+$T(S(\mathbf{x}))$ de dos maneras: aplicando $S$ y después $T$, y con la matriz de $T \circ S$.
+
+**(a)** $B = \begin{pmatrix} 2 & -1 \\ 0 & 1 \\ 1 & 3 \end{pmatrix}$,
+$A = \begin{pmatrix} 1 & 0 & -1 \\ 2 & 1 & 0 \end{pmatrix}$ y $\mathbf{x} = (2, 1)$.
+
+**(b)** $B = \begin{pmatrix} 1 & 2 \\ 0 & -1 \end{pmatrix}$, $A = \begin{pmatrix} 3 & 0 \\ 1 & 1 \end{pmatrix}$ y
+$\mathbf{x} = (1, -1)$. Calcula también $S(T(\mathbf{x}))$.
+
+::: {.solucion}
+**Respuesta:** (a) $S: \mathbb{R}^2 \to \mathbb{R}^3$ y $T: \mathbb{R}^3 \to \mathbb{R}^2$;
+$T \circ S: \mathbb{R}^2 \to \mathbb{R}^2$ tiene matriz $AB = \begin{pmatrix} 1 & -4 \\ 4 & -1 \end{pmatrix}$, de
+$2 \times 2$, y $S \circ T: \mathbb{R}^3 \to \mathbb{R}^3$ tiene matriz
+$BA = \begin{pmatrix} 0 & -1 & -2 \\ 2 & 1 & 0 \\ 7 & 3 & -1 \end{pmatrix}$, de $3 \times 3$;
+$T(S(\mathbf{x}))$ vale $(-2, 7)$. (b) $AB = \begin{pmatrix} 3 & 6 \\ 1 & 1 \end{pmatrix}$ y
+$BA = \begin{pmatrix} 5 & 2 \\ -1 & -1 \end{pmatrix}$; $T(S(\mathbf{x}))$ vale $(-3, 0)$ y
+$S(T(\mathbf{x}))$ vale $(3, 0)$.
+
+**(a)** $B$ es de $3 \times 2$: recibe vectores de $\mathbb{R}^2$ y entrega vectores de $\mathbb{R}^3$, así
+que $S: \mathbb{R}^2 \to \mathbb{R}^3$. $A$ es de $2 \times 3$, así que $T: \mathbb{R}^3 \to
+\mathbb{R}^2$. El codominio de $S$ es el dominio de $T$: $T \circ S$ está definida, de $\mathbb{R}^2$ en
+$\mathbb{R}^2$. También lo está $S \circ T$, de $\mathbb{R}^3$ en $\mathbb{R}^3$.
+
+La columna $j$ de $AB$ es $A\mathbf{b}_j$ (L05): la combinación de las columnas de $A$, $(1, 2)$,
+$(0, 1)$ y $(-1, 0)$, con las entradas de la columna $j$ de $B$.
+
+$$
+\begin{aligned}
+2(1, 2) + 0(0, 1) + 1(-1, 0) &= (1, 4) && \text{es } A\mathbf{b}_1 \\
+-1(1, 2) + 1(0, 1) + 3(-1, 0) &= (-4, -1) && \text{es } A\mathbf{b}_2
+\end{aligned}
+$$
+
+Para $BA$, las columnas son $B$ por cada columna de $A$, combinaciones de $(2, 0, 1)$ y $(-1, 1, 3)$:
+
+$$
+\begin{aligned}
+1(2, 0, 1) + 2(-1, 1, 3) &= (0, 2, 7) \\
+0(2, 0, 1) + 1(-1, 1, 3) &= (-1, 1, 3) \\
+-1(2, 0, 1) + 0(-1, 1, 3) &= (-2, 0, -1)
+\end{aligned}
+$$
+
+$AB$ es de $2 \times 2$ y $BA$ es de $3 \times 3$: ni siquiera tienen la misma forma. Ahora
+$T(S(\mathbf{x}))$ aplicando una y después la otra, y con la matriz $AB$:
+
+$$
+\begin{aligned}
+2(2, 0, 1) + 1(-1, 1, 3) &= (3, 1, 5) && \text{es } S(\mathbf{x}) \\
+3(1, 2) + 1(0, 1) + 5(-1, 0) &= (-2, 7) && \text{es } T(S(\mathbf{x})) \\
+2(1, 4) + 1(-4, -1) &= (-2, 7) && \text{es } (AB)\mathbf{x}
+\end{aligned}
+$$
+
+**(b)** Las dos matrices son de $2 \times 2$, y las dos composiciones van de $\mathbb{R}^2$ en
+$\mathbb{R}^2$. Por columnas:
+
+$$
+\begin{aligned}
+1(3, 1) + 0(0, 1) &= (3, 1) && \text{columna 1 de } AB \\
+2(3, 1) - 1(0, 1) &= (6, 1) && \text{columna 2 de } AB \\
+3(1, 0) + 1(2, -1) &= (5, -1) && \text{columna 1 de } BA \\
+0(1, 0) + 1(2, -1) &= (2, -1) && \text{columna 2 de } BA
+\end{aligned}
+$$
+
+Con $\mathbf{x} = (1, -1)$:
+
+$$
+\begin{aligned}
+1(1, 0) - 1(2, -1) &= (-1, 1) && \text{es } S(\mathbf{x}) \\
+-1(3, 1) + 1(0, 1) &= (-3, 0) && \text{es } T(S(\mathbf{x})) \\
+1(3, 1) - 1(6, 1) &= (-3, 0) && \text{es } (AB)\mathbf{x} \\
+1(3, 1) - 1(0, 1) &= (3, 0) && \text{es } T(\mathbf{x}) \\
+3(1, 0) + 0(2, -1) &= (3, 0) && \text{es } S(T(\mathbf{x}))
+\end{aligned}
+$$
+
+$AB \neq BA$, y en este $\mathbf{x}$ los dos órdenes dan vectores distintos, $(-3, 0)$ y $(3, 0)$.
+:::
+
+#### Ejercicio 2 (Básico)
+
+Sean $R$ la rotación por $90^\circ$, $F$ la reflexión sobre el eje $x$, $G$ la reflexión sobre la recta
+$y = x$, $D = \operatorname{diag}(2, 1)$ (estira al doble en la dirección del eje $x$) y
+$H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, la cizalla de la L13. Para cada par, sigue
+$\mathbf{e}_1$ y $\mathbf{e}_2$ por las dos transformaciones en los dos órdenes, escribe las dos
+matrices y di si el par conmuta. Si una composición es una transformación del catálogo de la L13,
+nómbrala.
+
+**(a)** $R$ y $G$. **(b)** $F$ y $G$. **(c)** $D$ y $H$. **(d)** $F$ y $D$.
+
+::: {.solucion}
+**Respuesta:** (a) primero $R$, después $G$: $GR = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$, la
+reflexión sobre el eje $x$; primero $G$, después $R$: $RG = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$, la
+reflexión sobre el eje $y$; no conmutan. (b) $GF = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, la
+rotación por $90^\circ$, y $FG = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, la rotación por
+$-90^\circ$; no conmutan. (c) $HD = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$ y
+$DH = \begin{pmatrix} 2 & 2 \\ 0 & 1 \end{pmatrix}$; no conmutan. (d) $FD = DF =
+\operatorname{diag}(2, -1)$; conmutan.
+
+En cada orden, la columna $j$ es a dónde llega $\mathbf{e}_j$ después de las dos transformaciones.
+
+**(a)** Primero $R$, después $G$: $\mathbf{e}_1 \mapsto \mathbf{e}_2 \mapsto \mathbf{e}_1$ y
+$\mathbf{e}_2 \mapsto (-1, 0) \mapsto (0, -1)$. Las columnas son $(1, 0)$ y $(0, -1)$: $GR = F$.
+Primero $G$, después $R$: $\mathbf{e}_1 \mapsto \mathbf{e}_2 \mapsto (-1, 0)$ y $\mathbf{e}_2 \mapsto
+\mathbf{e}_1 \mapsto \mathbf{e}_2$. $RG$ deja fijo $\mathbf{e}_2$ y voltea $\mathbf{e}_1$: es la
+reflexión sobre el eje $y$.
+
+**(b)** Primero $F$, después $G$: $\mathbf{e}_1 \mapsto \mathbf{e}_1 \mapsto \mathbf{e}_2$ y
+$\mathbf{e}_2 \mapsto (0, -1) \mapsto (-1, 0)$: $GF = R$. Primero $G$, después $F$: $\mathbf{e}_1
+\mapsto \mathbf{e}_2 \mapsto (0, -1)$ y $\mathbf{e}_2 \mapsto \mathbf{e}_1 \mapsto \mathbf{e}_1$: la
+rotación por $-90^\circ$, que es $R^{-1}$. Dos reflexiones seguidas dan una rotación.
+
+**(c)** Primero $D$, después $H$: $\mathbf{e}_1 \mapsto (2, 0) \mapsto (2, 0)$ y $\mathbf{e}_2 \mapsto
+\mathbf{e}_2 \mapsto (1, 1)$. Primero $H$, después $D$: $\mathbf{e}_1 \mapsto \mathbf{e}_1 \mapsto (2, 0)$
+y $\mathbf{e}_2 \mapsto (1, 1) \mapsto (2, 1)$. Las segundas columnas difieren.
+
+**(d)** Primero $F$, después $D$: $\mathbf{e}_1 \mapsto \mathbf{e}_1 \mapsto (2, 0)$ y $\mathbf{e}_2
+\mapsto (0, -1) \mapsto (0, -1)$. En el otro orden, $\mathbf{e}_1 \mapsto (2, 0) \mapsto (2, 0)$ y
+$\mathbf{e}_2 \mapsto \mathbf{e}_2 \mapsto (0, -1)$: la misma matriz. Dos matrices diagonales siempre
+conmutan: cada una multiplica cada coordenada por un número, y el orden de esas multiplicaciones no
+importa.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+**(a)** Halla la inversa de la cizalla $H_k = \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ para cualquier
+número $k$, y comprueba con $k = 3$ que $H_3^{-1}$ devuelve $H_3(1, 2)$ a $(1, 2)$.
+
+**(b)** La matriz $Q = \frac{1}{13}\begin{pmatrix} 5 & -12 \\ 12 & 5 \end{pmatrix}$ es la rotación por un
+ángulo $\theta$ con $\cos\theta = 5/13$ y $\operatorname{sen}\theta = 12/13$. Halla $Q^{-1}$ y di qué
+transformación es.
+
+**(c)** Sea $R$ la rotación por $90^\circ$. Halla la matriz de "primero $H_3$, después $R$" y su inversa,
+deshaciendo en el orden contrario. Comprueba que $R^{-1}H_3^{-1}$ no es esa inversa.
+
+**(d)** ¿Cuál es la inversa de la reflexión $G$ sobre la recta $y = x$?
+
+**(e)** Explica por qué la proyección sobre la recta $y = x$, de matriz
+$\frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, no tiene inversa.
+
+::: {.solucion}
+**Respuesta:** (a) $H_k^{-1} = \begin{pmatrix} 1 & -k \\ 0 & 1 \end{pmatrix}$. (b) $Q^{-1} =
+\frac{1}{13}\begin{pmatrix} 5 & 12 \\ -12 & 5 \end{pmatrix}$, la rotación por $-\theta$. (c) $RH_3 =
+\begin{pmatrix} 0 & -1 \\ 1 & 3 \end{pmatrix}$ y $(RH_3)^{-1} = H_3^{-1}R^{-1} = \begin{pmatrix} 3 & 1 \\ -1 & 0
+\end{pmatrix}$. (d) $G^{-1} = G$. (e) Lleva dos vectores distintos al mismo punto.
+
+**(a)** $ad - bc = 1$, y la fórmula de la L08 cambia el signo de $k$: $H_k$ desliza cada punto $k$ veces
+su altura hacia la derecha, y $H_k^{-1}$ lo desliza de vuelta. Con $k = 3$:
+
+$$
+\begin{aligned}
+1(1, 0) + 2(3, 1) &= (7, 2) && \text{es } H_3(1, 2) \\
+7(1, 0) + 2(-3, 1) &= (1, 2) && \text{es } H_3^{-1}(7, 2)
+\end{aligned}
+$$
+
+**(b)** El factor $ad - bc$ es
+
+$$
+\begin{aligned}
+\frac{25}{169} + \frac{144}{169} &= 1
+\end{aligned}
+$$
+
+así que $Q^{-1}$ intercambia las entradas de la diagonal y cambia el signo de las otras dos. Le queda
+el mismo coseno y el seno con el signo cambiado: es la rotación por $-\theta$, y es $Q^T$.
+
+**(c)** Las columnas de $RH_3$ son $R(H_3\mathbf{e}_1) = R(1, 0) = (0, 1)$ y $R(H_3\mathbf{e}_2) =
+R(3, 1) = (-1, 3)$. Para deshacer "primero $H_3$, después $R$" se deshace primero $R$, con $R^{-1}$,
+la rotación por $-90^\circ$, y después $H_3$. Las columnas de $H_3^{-1}R^{-1}$ son $H_3^{-1}(0, -1) =
+(3, -1)$ y $H_3^{-1}(1, 0) = (1, 0)$. Comprobación: $RH_3$ por esas dos columnas da $\mathbf{e}_1$ y
+$\mathbf{e}_2$.
+
+$$
+\begin{aligned}
+3(0, 1) - 1(-1, 3) &= (1, 0) \\
+1(0, 1) + 0(-1, 3) &= (0, 1)
+\end{aligned}
+$$
+
+En el otro orden, la primera columna de $R^{-1}H_3^{-1}$ es $R^{-1}(1, 0) = (0, -1)$, y $RH_3$ la lleva
+a otro vector, no a $\mathbf{e}_1$:
+
+$$
+\begin{aligned}
+0(0, 1) - 1(-1, 3) &= (1, -3)
+\end{aligned}
+$$
+
+**(d)** $G(x, y) = (y, x)$, y $G(y, x) = (x, y)$: reflejar dos veces deja todo igual, $G^2 = I$ y
+$G^{-1} = G$.
+
+**(e)** La proyección lleva $(1, 0)$ y $(0, 1)$ al mismo punto, $(1/2, 1/2)$: difieren en $(1, -1)$, un
+vector de su núcleo. Ninguna transformación puede devolver $(1/2, 1/2)$ a los dos a la vez. Con la
+matriz: $ad - bc = 1/4 - 1/4 = 0$, y tiene rango 1.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+La figura muestra el cuadrado y la circunferencia unitarios (gris) y sus imágenes (naranja) por las dos
+composiciones de la cizalla $H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y la reflexión $F$ sobre el
+eje $x$: una es "primero $H$, después $F$" y la otra, "primero $F$, después $H$". La flecha azul es la
+imagen de $\mathbf{e}_1$ y la roja, la de $\mathbf{e}_2$.
+
+![Las dos composiciones de $H$ y $F$.](assets/l14_ej4.svg){#fig-ej4 width="100%" fig-alt="Dos paneles con el cuadrado unitario y la circunferencia unitaria en gris. Figura A: la imagen naranja es un paralelogramo bajo el eje x, con la flecha azul en (1, 0) y la roja en (1, -1); la circunferencia se vuelve una elipse inclinada. Figura B: la imagen es un paralelogramo bajo el eje x, con la flecha azul en (1, 0) y la roja en (-1, -1)."}
+
+**(a)** Lee en cada figura la matriz de la composición.
+
+**(b)** Decide cuál figura es cada orden, siguiendo $\mathbf{e}_2$ por las dos transformaciones.
+
+**(c)** ¿Por qué la flecha azul termina en el mismo lugar en las dos figuras?
+
+::: {.solucion title="Pista"}
+La columna 1 es la flecha azul y la columna 2, la roja. Para (b), aplica a $\mathbf{e}_2$ primero una
+transformación y después la otra.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) Figura A: $\begin{pmatrix} 1 & 1 \\ 0 & -1 \end{pmatrix}$; figura B: $\begin{pmatrix} 1 &
+-1 \\ 0 & -1 \end{pmatrix}$. (b) La A es "primero $H$, después $F$", $FH$; la B es "primero $F$, después
+$H$", $HF$. (c) $H$ y $F$ dejan $\mathbf{e}_1$ fijo.
+
+Primero $H$, después $F$: $\mathbf{e}_2 \mapsto (1, 1) \mapsto (1, -1)$, la flecha roja de la figura A.
+Primero $F$, después $H$: $\mathbf{e}_2 \mapsto (0, -1) \mapsto (-1, -1)$, la de la figura B. La que actúa
+primero va a la derecha: $FH$ y $HF$. Y $\mathbf{e}_1 \mapsto \mathbf{e}_1 \mapsto \mathbf{e}_1$ en los dos
+órdenes.
+:::
+
+## Cambio de coordenadas
+
+#### Ejercicio 5 (Básico)
+
+**(a)** En $\mathbb{R}^2$, sea $\mathcal{B} = \{(1, 1), (1, 2)\}$. Halla $P_{\mathcal{B}}^{-1}$, las
+coordenadas de $\mathbf{x} = (2, 7)$ en $\mathcal{B}$ y el vector $\mathbf{y}$ con
+$[\mathbf{y}]_{\mathcal{B}} = (4, -1)$.
+
+**(b)** En $\mathbb{R}^3$, sea $\mathcal{B} = \{(1, 0, 0), (1, 1, 0), (1, 1, 1)\}$. Halla
+$P_{\mathcal{B}}^{-1}$ por Gauss-Jordan (L08), las coordenadas de $\mathbf{x} = (3, 5, 2)$ en
+$\mathcal{B}$ y el vector $\mathbf{y}$ con $[\mathbf{y}]_{\mathcal{B}} = (1, -1, 2)$.
+
+::: {.solucion}
+**Respuesta:** (a) $P_{\mathcal{B}}^{-1} = \begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}$,
+$[\mathbf{x}]_{\mathcal{B}} = (-3, 5)$ y $\mathbf{y} = (3, 2)$. (b) $P_{\mathcal{B}}^{-1} =
+\begin{pmatrix} 1 & -1 & 0 \\ 0 & 1 & -1 \\ 0 & 0 & 1 \end{pmatrix}$, $[\mathbf{x}]_{\mathcal{B}} =
+(-2, 3, 2)$ y $\mathbf{y} = (2, 1, 2)$.
+
+**(a)** $P_{\mathcal{B}} = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$ tiene $ad - bc = 1$, y la fórmula
+de la L08 da $P_{\mathcal{B}}^{-1} = \begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}$. Del vector a las
+coordenadas se multiplica por $P_{\mathcal{B}}^{-1}$, por columnas:
+
+$$
+\begin{aligned}
+2(2, -1) + 7(-1, 1) &= (-3, 5) && \text{es } [\mathbf{x}]_{\mathcal{B}}
+\end{aligned}
+$$
+
+Comprobación, de las coordenadas al vector:
+
+$$
+\begin{aligned}
+-3(1, 1) + 5(1, 2) &= (2, 7)
+\end{aligned}
+$$
+
+De las coordenadas al vector se multiplica por $P_{\mathcal{B}}$:
+
+$$
+\begin{aligned}
+4(1, 1) - 1(1, 2) &= (3, 2) && \text{es } \mathbf{y}
+\end{aligned}
+$$
+
+**(b)** Gauss-Jordan sobre $[P_{\mathcal{B}} \mid I]$:
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & 1 & 1 & 1 & 0 & 0 \\ 0 & 1 & 1 & 0 & 1 & 0 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - F_3,\ F_1 \to F_1 - F_3}
+\left(\begin{array}{ccc|ccc} 1 & 1 & 0 & 1 & 0 & -1 \\ 0 & 1 & 0 & 0 & 1 & -1 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 - F_2}
+\left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -1 & 0 \\ 0 & 1 & 0 & 0 & 1 & -1 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+$$
+
+Con $P_{\mathcal{B}}^{-1}$, por columnas, y la comprobación:
+
+$$
+\begin{aligned}
+3(1, 0, 0) + 5(-1, 1, 0) + 2(0, -1, 1) &= (-2, 3, 2) && \text{es } [\mathbf{x}]_{\mathcal{B}} \\
+-2(1, 0, 0) + 3(1, 1, 0) + 2(1, 1, 1) &= (3, 5, 2) \\
+1(1, 0, 0) - 1(1, 1, 0) + 2(1, 1, 1) &= (2, 1, 2) && \text{es } \mathbf{y}
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+Sean $\mathcal{B} = \{(1, 1), (1, 2)\}$, la base del ejercicio 5, y $\mathcal{C} = \{(1, 0), (2, 1)\}$.
+
+**(a)** Halla $P_{\mathcal{C} \leftarrow \mathcal{B}}$ por columnas, escribiendo cada vector de
+$\mathcal{B}$ en la base $\mathcal{C}$, y compruébala como $P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$.
+
+**(b)** Con $[\mathbf{x}]_{\mathcal{B}} = (-3, 5)$, del ejercicio 5, halla $[\mathbf{x}]_{\mathcal{C}}$ y
+comprueba que corresponde al mismo $\mathbf{x} = (2, 7)$.
+
+**(c)** Halla $P_{\mathcal{B} \leftarrow \mathcal{C}}$ y úsala para volver a $[\mathbf{x}]_{\mathcal{B}}$.
+
+::: {.solucion}
+**Respuesta:** (a) $P_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{pmatrix} -1 & -3 \\ 1 & 2
+\end{pmatrix}$. (b) $[\mathbf{x}]_{\mathcal{C}} = (-12, 7)$. (c) $P_{\mathcal{B} \leftarrow \mathcal{C}} =
+\begin{pmatrix} 2 & 3 \\ -1 & -1 \end{pmatrix}$.
+
+**(a)** En $d_1(1, 0) + d_2(2, 1)$ la segunda componente es $d_2$, y la primera da $d_1$:
+
+$$
+\begin{aligned}
+-1(1, 0) + 1(2, 1) &= (1, 1) && [\mathbf{b}_1]_{\mathcal{C}} = (-1, 1) \\
+-3(1, 0) + 2(2, 1) &= (1, 2) && [\mathbf{b}_2]_{\mathcal{C}} = (-3, 2)
+\end{aligned}
+$$
+
+Con la fórmula, $P_{\mathcal{C}}^{-1} = \begin{pmatrix} 1 & -2 \\ 0 & 1 \end{pmatrix}$ por cada columna de
+$P_{\mathcal{B}}$ da las mismas columnas:
+
+$$
+\begin{aligned}
+1(1, 0) + 1(-2, 1) &= (-1, 1) \\
+1(1, 0) + 2(-2, 1) &= (-3, 2)
+\end{aligned}
+$$
+
+**(b)** y la comprobación:
+
+$$
+\begin{aligned}
+-3(-1, 1) + 5(-3, 2) &= (-12, 7) && \text{es } [\mathbf{x}]_{\mathcal{C}} \\
+-12(1, 0) + 7(2, 1) &= (2, 7)
+\end{aligned}
+$$
+
+**(c)** $P_{\mathcal{C} \leftarrow \mathcal{B}}$ tiene $ad - bc = -2 + 3 = 1$, y su inversa es
+$P_{\mathcal{B} \leftarrow \mathcal{C}}$:
+
+$$
+\begin{aligned}
+-12(2, -1) + 7(3, -1) &= (-3, 5) && \text{es } [\mathbf{x}]_{\mathcal{B}}
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+En $\mathbb{P}_2$, los polinomios de grado a lo más 2, sean $\mathcal{E} = \{1, t, t^2\}$ la base
+canónica y $\mathcal{B} = \{1,\ t - 2,\ (t - 2)^2\}$. Como en la página de conceptos (sección 3), cada
+polinomio $a_0 + a_1t + a_2t^2$ se escribe con su vector de coeficientes $(a_0, a_1, a_2)$, sus
+coordenadas en $\mathcal{E}$.
+
+**(a)** Halla $P_{\mathcal{B}} = P_{\mathcal{E} \leftarrow \mathcal{B}}$, cuyas columnas son los vectores
+de coeficientes de los polinomios de $\mathcal{B}$, y su inversa.
+
+**(b)** Halla $[p]_{\mathcal{B}}$ para $p = 3 - t + t^2$, y compruébalo desarrollando.
+
+**(c)** Halla el polinomio $q$ con $[q]_{\mathcal{B}} = (1, -1, 2)$.
+
+::: {.solucion}
+**Respuesta:** (a) $P_{\mathcal{B}} = \begin{pmatrix} 1 & -2 & 4 \\ 0 & 1 & -4 \\ 0 & 0 & 1 \end{pmatrix}$ y
+$P_{\mathcal{B}}^{-1} = \begin{pmatrix} 1 & 2 & 4 \\ 0 & 1 & 4 \\ 0 & 0 & 1 \end{pmatrix}$. (b)
+$[p]_{\mathcal{B}} = (5, 3, 1)$. (c) $q = 11 - 9t + 2t^2$.
+
+**(a)** $1$ tiene coeficientes $(1, 0, 0)$, $t - 2$ tiene $(-2, 1, 0)$, y $(t - 2)^2 = 4 - 4t + t^2$ tiene
+$(4, -4, 1)$. La inversa, por Gauss-Jordan:
+
+$$
+\left(\begin{array}{ccc|ccc} 1 & -2 & 4 & 1 & 0 & 0 \\ 0 & 1 & -4 & 0 & 1 & 0 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+\xrightarrow{F_2 \to F_2 + 4F_3,\ F_1 \to F_1 - 4F_3}
+\left(\begin{array}{ccc|ccc} 1 & -2 & 0 & 1 & 0 & -4 \\ 0 & 1 & 0 & 0 & 1 & 4 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_1 \to F_1 + 2F_2}
+\left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & 2 & 4 \\ 0 & 1 & 0 & 0 & 1 & 4 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+$$
+
+**(b)** $p$ tiene coeficientes $(3, -1, 1)$, y $P_{\mathcal{B}}^{-1}$ por ese vector, por columnas, da sus
+coordenadas en $\mathcal{B}$. La comprobación desarrolla la combinación:
+
+$$
+\begin{aligned}
+3(1, 0, 0) - 1(2, 1, 0) + 1(4, 4, 1) &= (5, 3, 1) && \text{es } [p]_{\mathcal{B}} \\
+5 + 3(t - 2) + (t - 2)^2 &= 3 - t + t^2
+\end{aligned}
+$$
+
+**(c)** De las coordenadas a los coeficientes se multiplica por $P_{\mathcal{B}}$:
+
+$$
+\begin{aligned}
+1(1, 0, 0) - 1(-2, 1, 0) + 2(4, -4, 1) &= (11, -9, 2) \\
+1 - (t - 2) + 2(t - 2)^2 &= 11 - 9t + 2t^2
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+La figura muestra el mismo punto $\mathbf{x}$ sobre las cuadrículas de $\mathcal{B} = \{(1, 1), (-1,
+1)\}$ y de $\mathcal{C} = \{(2, 0), (1, 1)\}$. En cada una, la flecha azul es el primer vector de la base
+y la roja, el segundo.
+
+![El punto $\mathbf{x}$ sobre dos cuadrículas.](assets/l14_ej8.svg){#fig-ej8 width="100%" fig-alt="Dos paneles con el mismo punto negro x en (1, 3). Izquierda, base B: cuadrícula de cuadrados girados 45 grados, una flecha azul hasta (1, 1) y una roja hasta (-1, 1). Derecha, base C: cuadrícula de paralelogramos con lados horizontales de largo 2 y lados en la dirección (1, 1), una flecha azul hasta (2, 0) y una roja hasta (1, 1)."}
+
+**(a)** Lee en la figura $[\mathbf{x}]_{\mathcal{B}}$ y $[\mathbf{x}]_{\mathcal{C}}$, y comprueba las
+dos lecturas calculando $\mathbf{x}$.
+
+**(b)** Ubica en la cuadrícula de $\mathcal{B}$ el punto $\mathbf{y}$ con $[\mathbf{y}]_{\mathcal{B}} =
+(-1, 2)$, y halla $\mathbf{y}$ y $[\mathbf{y}]_{\mathcal{C}}$.
+
+**(c)** Halla $P_{\mathcal{C} \leftarrow \mathcal{B}}$ y comprueba con ella las lecturas de (a) y (b).
+
+::: {.solucion title="Pista"}
+Cuenta pasos desde el origen: primero a lo largo de la flecha azul, después a lo largo de la roja. Un
+paso hacia atrás es una coordenada negativa.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $[\mathbf{x}]_{\mathcal{B}} = (2, 1)$, $[\mathbf{x}]_{\mathcal{C}} = (-1, 3)$ y
+$\mathbf{x} = (1, 3)$. (b) $\mathbf{y} = (-3, 1)$ y $[\mathbf{y}]_{\mathcal{C}} = (-2, 1)$. (c)
+$P_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix}$.
+
+$$
+\begin{aligned}
+2(1, 1) + 1(-1, 1) &= (1, 3) \\
+-1(2, 0) + 3(1, 1) &= (1, 3) \\
+-1(1, 1) + 2(-1, 1) &= (-3, 1) && \text{es } \mathbf{y} \\
+-2(2, 0) + 1(1, 1) &= (-3, 1)
+\end{aligned}
+$$
+
+Para (c), $(1, 1) = 0(2, 0) + 1(1, 1)$ y $(-1, 1) = -1(2, 0) + 1(1, 1)$: las columnas son $(0, 1)$ y
+$(-1, 1)$. Con ella:
+
+$$
+\begin{aligned}
+2(0, 1) + 1(-1, 1) &= (-1, 3) \\
+-1(0, 1) + 2(-1, 1) &= (-2, 1)
+\end{aligned}
+$$
+:::
+
+## La matriz de una transformación en una base
+
+#### Ejercicio 9 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sea $T(\mathbf{x}) = A\mathbf{x}$ con $A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$, y sea
+$\mathcal{B} = \{(1, 2), (1, 3)\}$. Halla $[T]_{\mathcal{B}}$ por columnas y úsala para hallar
+$[T(\mathbf{x})]_{\mathcal{B}}$ si $[\mathbf{x}]_{\mathcal{B}} = (2, -1)$.
+
+::: {.guiado}
+$[T(\mathbf{x})]_{\mathcal{B}} = ($[$4$]{.casilla}, [$-2$]{.casilla}$)$
+
+::: {.paso}
+$T(\mathbf{b}_1) = ($[$3$]{.casilla}, [$4$]{.casilla}$)$ y $T(\mathbf{b}_2) = ($[$4$]{.casilla}, [$6$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $P_{\mathcal{B}}^{-1} = \begin{pmatrix} 3 & -1 \\ -2 & 1 \end{pmatrix}$:
+$[T(\mathbf{b}_1)]_{\mathcal{B}} = ($[$5$]{.casilla}, [$-2$]{.casilla}$)$ y
+$[T(\mathbf{b}_2)]_{\mathcal{B}} = ($[$6$]{.casilla}, [$-2$]{.casilla}$)$
+:::
+
+::: {.paso}
+$[T]_{\mathcal{B}}$ es
+
+- [$\begin{pmatrix} 5 & 6 \\ -2 & -2 \end{pmatrix}$, con $[T(\mathbf{b}_1)]_{\mathcal{B}}$ y $[T(\mathbf{b}_2)]_{\mathcal{B}}$ como columnas]{.correcta}
+- $\begin{pmatrix} 3 & 4 \\ 4 & 6 \end{pmatrix}$, con $T(\mathbf{b}_1)$ y $T(\mathbf{b}_2)$ como columnas
+
+  Esa es $AP_{\mathcal{B}}$: sus columnas son las imágenes escritas en la base canónica.
+  $[T]_{\mathcal{B}}$ recibe y entrega coordenadas en $\mathcal{B}$, así que cada imagen se escribe
+  primero en $\mathcal{B}$.
+- $\begin{pmatrix} -3 & 2 \\ -10 & 6 \end{pmatrix}$, que es $P_{\mathcal{B}}AP_{\mathcal{B}}^{-1}$
+
+  Es la fórmula al revés. $[T]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$: primero
+  $P_{\mathcal{B}}$, de coordenadas a vector, después $A$, y al final $P_{\mathcal{B}}^{-1}$, de vuelta a
+  coordenadas. La que actúa primero va a la derecha.
+:::
+
+::: {.paso}
+Por columnas, $[T(\mathbf{x})]_{\mathcal{B}} = 2[T(\mathbf{b}_1)]_{\mathcal{B}} -
+[T(\mathbf{b}_2)]_{\mathcal{B}}$, y el primer término es $2(5, -2) = ($[$10$]{.casilla}, [$-4$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $[T]_{\mathcal{B}} = \begin{pmatrix} 5 & 6 \\ -2 & -2 \end{pmatrix}$ y
+$[T(\mathbf{x})]_{\mathcal{B}} = (4, -2)$.
+
+Las imágenes de los vectores de la base, por las columnas de $A$:
+
+$$
+\begin{aligned}
+1(1, 0) + 2(1, 2) &= (3, 4) && \text{es } T(\mathbf{b}_1) \\
+1(1, 0) + 3(1, 2) &= (4, 6) && \text{es } T(\mathbf{b}_2)
+\end{aligned}
+$$
+
+$P_{\mathcal{B}} = \begin{pmatrix} 1 & 1 \\ 2 & 3 \end{pmatrix}$ tiene $ad - bc = 1$, y $P_{\mathcal{B}}^{-1}
+= \begin{pmatrix} 3 & -1 \\ -2 & 1 \end{pmatrix}$. Las coordenadas de cada imagen en $\mathcal{B}$, y su
+comprobación:
+
+$$
+\begin{aligned}
+3(3, -2) + 4(-1, 1) &= (5, -2) && \text{es } [T(\mathbf{b}_1)]_{\mathcal{B}} \\
+4(3, -2) + 6(-1, 1) &= (6, -2) && \text{es } [T(\mathbf{b}_2)]_{\mathcal{B}} \\
+5(1, 2) - 2(1, 3) &= (3, 4) \\
+6(1, 2) - 2(1, 3) &= (4, 6)
+\end{aligned}
+$$
+
+Esas son las columnas de $[T]_{\mathcal{B}}$. Con $[\mathbf{x}]_{\mathcal{B}} = (2, -1)$:
+
+$$
+\begin{aligned}
+2(5, -2) &= (10, -4) \\
+(10, -4) - (6, -2) &= (4, -2) && \text{es } [T(\mathbf{x})]_{\mathcal{B}}
+\end{aligned}
+$$
+
+Comprobación por la base canónica: $\mathbf{x} = 2(1, 2) - (1, 3) = (1, 1)$, y
+
+$$
+\begin{aligned}
+1(1, 0) + 1(1, 2) &= (2, 2) && \text{es } T(\mathbf{x}) \\
+4(1, 2) - 2(1, 3) &= (2, 2)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $T(\mathbf{x}) = A\mathbf{x}$ con $A = \begin{pmatrix} 5 & -6 \\ 3 & -4 \end{pmatrix}$, y sea
+$\mathcal{B} = \{(2, 1), (1, 1)\}$. Halla $[T]_{\mathcal{B}}$ por columnas y úsala para hallar
+$[T(\mathbf{x})]_{\mathcal{B}}$ si $[\mathbf{x}]_{\mathcal{B}} = (2, 3)$.
+
+::: {.guiado}
+$[T(\mathbf{x})]_{\mathcal{B}} = ($[$4$]{.casilla}, [$-3$]{.casilla}$)$
+
+::: {.paso}
+$T(\mathbf{b}_1) = ($[$4$]{.casilla}, [$2$]{.casilla}$)$ y $T(\mathbf{b}_2) = ($[$-1$]{.casilla}, [$-1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $P_{\mathcal{B}}^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$:
+$[T(\mathbf{b}_1)]_{\mathcal{B}} = ($[$2$]{.casilla}, [$0$]{.casilla}$)$ y
+$[T(\mathbf{b}_2)]_{\mathcal{B}} = ($[$0$]{.casilla}, [$-1$]{.casilla}$)$
+:::
+
+::: {.paso}
+$[T]_{\mathcal{B}}$ es
+
+- $\begin{pmatrix} 4 & -1 \\ 2 & -1 \end{pmatrix}$, con $T(\mathbf{b}_1)$ y $T(\mathbf{b}_2)$ como columnas
+
+  Esa es $AP_{\mathcal{B}}$: sus columnas son las imágenes escritas en la base canónica.
+  $[T]_{\mathcal{B}}$ recibe y entrega coordenadas en $\mathcal{B}$, así que cada imagen se escribe
+  primero en $\mathcal{B}$.
+- [$\operatorname{diag}(2, -1)$, con $[T(\mathbf{b}_1)]_{\mathcal{B}}$ y $[T(\mathbf{b}_2)]_{\mathcal{B}}$ como columnas]{.correcta}
+- $\begin{pmatrix} 29 & -45 \\ 18 & -28 \end{pmatrix}$, que es $P_{\mathcal{B}}AP_{\mathcal{B}}^{-1}$
+
+  Es la fórmula al revés. $[T]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$: primero
+  $P_{\mathcal{B}}$, de coordenadas a vector, después $A$, y al final $P_{\mathcal{B}}^{-1}$, de vuelta a
+  coordenadas. La que actúa primero va a la derecha.
+:::
+
+::: {.paso}
+Por columnas, $[T(\mathbf{x})]_{\mathcal{B}} = 2[T(\mathbf{b}_1)]_{\mathcal{B}} +
+3[T(\mathbf{b}_2)]_{\mathcal{B}}$, y el primer término es $2(2, 0) = ($[$4$]{.casilla}, [$0$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $[T]_{\mathcal{B}} = \operatorname{diag}(2, -1)$ y $[T(\mathbf{x})]_{\mathcal{B}} = (4, -3)$.
+
+$$
+\begin{aligned}
+2(5, 3) + 1(-6, -4) &= (4, 2) && \text{es } T(\mathbf{b}_1) \\
+1(5, 3) + 1(-6, -4) &= (-1, -1) && \text{es } T(\mathbf{b}_2) \\
+4(1, -1) + 2(-1, 2) &= (2, 0) && \text{es } [T(\mathbf{b}_1)]_{\mathcal{B}} \\
+-1(1, -1) - 1(-1, 2) &= (0, -1) && \text{es } [T(\mathbf{b}_2)]_{\mathcal{B}} \\
+2(2, 0) &= (4, 0) \\
+(4, 0) + 3(0, -1) &= (4, -3) && \text{es } [T(\mathbf{x})]_{\mathcal{B}}
+\end{aligned}
+$$
+
+$T(\mathbf{b}_1) = 2\mathbf{b}_1$ y $T(\mathbf{b}_2) = -\mathbf{b}_2$: en esta base $T$ estira al doble
+en la dirección de $\mathbf{b}_1$ y voltea la de $\mathbf{b}_2$. Comprobación: $\mathbf{x} = 2(2, 1) +
+3(1, 1) = (7, 5)$, y
+
+$$
+\begin{aligned}
+7(5, 3) + 5(-6, -4) &= (5, 1) && \text{es } T(\mathbf{x}) \\
+4(2, 1) - 3(1, 1) &= (5, 1)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $T(\mathbf{x}) = A\mathbf{x}$ con $A = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}$, y sea
+$\mathcal{B} = \{(1, 1), (2, 3)\}$. Halla $[T]_{\mathcal{B}}$ por columnas y úsala para hallar
+$[T(\mathbf{x})]_{\mathcal{B}}$ si $[\mathbf{x}]_{\mathcal{B}} = (2, -1)$.
+
+::: {.guiado}
+$[T(\mathbf{x})]_{\mathcal{B}} = ($[$5$]{.casilla}, [$-2$]{.casilla}$)$
+
+::: {.paso}
+$T(\mathbf{b}_1) = ($[$1$]{.casilla}, [$2$]{.casilla}$)$ y $T(\mathbf{b}_2) = ($[$1$]{.casilla}, [$5$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $P_{\mathcal{B}}^{-1} = \begin{pmatrix} 3 & -2 \\ -1 & 1 \end{pmatrix}$:
+$[T(\mathbf{b}_1)]_{\mathcal{B}} = ($[$-1$]{.casilla}, [$1$]{.casilla}$)$ y
+$[T(\mathbf{b}_2)]_{\mathcal{B}} = ($[$-7$]{.casilla}, [$4$]{.casilla}$)$
+:::
+
+::: {.paso}
+$[T]_{\mathcal{B}}$ es
+
+- $\begin{pmatrix} 1 & 1 \\ 2 & 5 \end{pmatrix}$, con $T(\mathbf{b}_1)$ y $T(\mathbf{b}_2)$ como columnas
+
+  Esa es $AP_{\mathcal{B}}$: sus columnas son las imágenes escritas en la base canónica.
+  $[T]_{\mathcal{B}}$ recibe y entrega coordenadas en $\mathcal{B}$, así que cada imagen se escribe
+  primero en $\mathcal{B}$.
+- $\begin{pmatrix} 11 & -7 \\ 13 & -8 \end{pmatrix}$, que es $P_{\mathcal{B}}AP_{\mathcal{B}}^{-1}$
+
+  Es la fórmula al revés. $[T]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$: primero
+  $P_{\mathcal{B}}$, de coordenadas a vector, después $A$, y al final $P_{\mathcal{B}}^{-1}$, de vuelta a
+  coordenadas. La que actúa primero va a la derecha.
+- [$\begin{pmatrix} -1 & -7 \\ 1 & 4 \end{pmatrix}$, con $[T(\mathbf{b}_1)]_{\mathcal{B}}$ y $[T(\mathbf{b}_2)]_{\mathcal{B}}$ como columnas]{.correcta}
+:::
+
+::: {.paso}
+Por columnas, $[T(\mathbf{x})]_{\mathcal{B}} = 2[T(\mathbf{b}_1)]_{\mathcal{B}} -
+[T(\mathbf{b}_2)]_{\mathcal{B}}$, y el primer término es $2(-1, 1) = ($[$-2$]{.casilla}, [$2$]{.casilla}$)$
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $[T]_{\mathcal{B}} = \begin{pmatrix} -1 & -7 \\ 1 & 4 \end{pmatrix}$ y
+$[T(\mathbf{x})]_{\mathcal{B}} = (5, -2)$.
+
+$$
+\begin{aligned}
+1(2, 1) + 1(-1, 1) &= (1, 2) && \text{es } T(\mathbf{b}_1) \\
+2(2, 1) + 3(-1, 1) &= (1, 5) && \text{es } T(\mathbf{b}_2) \\
+1(3, -1) + 2(-2, 1) &= (-1, 1) && \text{es } [T(\mathbf{b}_1)]_{\mathcal{B}} \\
+1(3, -1) + 5(-2, 1) &= (-7, 4) && \text{es } [T(\mathbf{b}_2)]_{\mathcal{B}} \\
+2(-1, 1) &= (-2, 2) \\
+(-2, 2) - (-7, 4) &= (5, -2) && \text{es } [T(\mathbf{x})]_{\mathcal{B}}
+\end{aligned}
+$$
+
+Comprobación: $\mathbf{x} = 2(1, 1) - (2, 3) = (0, -1)$, y
+
+$$
+\begin{aligned}
+0(2, 1) - 1(-1, 1) &= (1, -1) && \text{es } T(\mathbf{x}) \\
+5(1, 1) - 2(2, 3) &= (1, -1)
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 10 (Intermedio)
+
+Sea $\mathcal{B} = \{(1, 1), (1, 2)\}$, la base del ejercicio 5.
+
+**(a)** Sea $T(\mathbf{x}) = A\mathbf{x}$ con $A = \begin{pmatrix} -4 & 3 \\ -6 & 5 \end{pmatrix}$. Halla
+$[T]_{\mathcal{B}}$ por columnas y con $P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$, y describe lo que hace $T$
+en la cuadrícula de $\mathcal{B}$.
+
+**(b)** Haz lo mismo con la cizalla $H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ de la L13. ¿Es
+diagonal su matriz en $\mathcal{B}$?
+
+**(c)** Con $[\mathbf{x}]_{\mathcal{B}} = (3, 1)$, halla $[T(\mathbf{x})]_{\mathcal{B}}$ y
+$[H\mathbf{x}]_{\mathcal{B}}$ de dos maneras: con la matriz en $\mathcal{B}$, y pasando por $\mathbf{x}$
+en la base canónica.
+
+::: {.solucion}
+**Respuesta:** (a) $[T]_{\mathcal{B}} = \operatorname{diag}(-1, 2)$: en la cuadrícula de $\mathcal{B}$,
+$T$ voltea la dirección de $\mathbf{b}_1$ y estira al doble la de $\mathbf{b}_2$. (b) $[H]_{\mathcal{B}} =
+\begin{pmatrix} 3 & 4 \\ -1 & -1 \end{pmatrix}$, que no es diagonal. (c) $[T(\mathbf{x})]_{\mathcal{B}} =
+(-3, 2)$ y $[H\mathbf{x}]_{\mathcal{B}} = (13, -4)$.
+
+**(a)** Por columnas, $T(\mathbf{b}_1)$ y $T(\mathbf{b}_2)$ son múltiplos de $\mathbf{b}_1$ y de
+$\mathbf{b}_2$:
+
+$$
+\begin{aligned}
+1(-4, -6) + 1(3, 5) &= (-1, -1) && T(\mathbf{b}_1) = -\mathbf{b}_1 \\
+1(-4, -6) + 2(3, 5) &= (2, 4) && T(\mathbf{b}_2) = 2\mathbf{b}_2
+\end{aligned}
+$$
+
+Con la fórmula, $AP_{\mathcal{B}}$ tiene esas dos columnas, y $P_{\mathcal{B}}^{-1} = \begin{pmatrix} 2
+& -1 \\ -1 & 1 \end{pmatrix}$ (ejercicio 5) las pasa a coordenadas:
+
+$$
+\begin{aligned}
+-1(2, -1) - 1(-1, 1) &= (-1, 0) \\
+2(2, -1) + 4(-1, 1) &= (0, 2)
+\end{aligned}
+$$
+
+Cada celda de la cuadrícula de $\mathcal{B}$, con lados $\mathbf{b}_1$ y $\mathbf{b}_2$, va a la celda con
+lados $-\mathbf{b}_1$ y $2\mathbf{b}_2$: volteada a lo largo de $\mathbf{b}_1$ y el doble de larga a lo
+largo de $\mathbf{b}_2$. En la base canónica $A$ no muestra nada de eso.
+
+**(b)** $H(1, 1) = (2, 1)$ y $H(1, 2) = (3, 2)$, y en coordenadas de $\mathcal{B}$:
+
+$$
+\begin{aligned}
+2(2, -1) + 1(-1, 1) &= (3, -1) \\
+3(2, -1) + 2(-1, 1) &= (4, -1)
+\end{aligned}
+$$
+
+$[H]_{\mathcal{B}}$ no es diagonal: esta base le sirve a $T$, no a $H$.
+
+**(c)** Con las matrices en $\mathcal{B}$, y después por la base canónica, con $\mathbf{x} = 3(1, 1) +
+1(1, 2) = (4, 5)$:
+
+$$
+\begin{aligned}
+3(-1, 0) + 1(0, 2) &= (-3, 2) && \text{es } [T(\mathbf{x})]_{\mathcal{B}} \\
+4(-4, -6) + 5(3, 5) &= (-1, 1) && \text{es } T(\mathbf{x}) \\
+-1(2, -1) + 1(-1, 1) &= (-3, 2) \\
+3(3, -1) + 1(4, -1) &= (13, -4) && \text{es } [H\mathbf{x}]_{\mathcal{B}} \\
+4(1, 0) + 5(1, 1) &= (9, 5) && \text{es } H\mathbf{x} \\
+9(2, -1) + 5(-1, 1) &= (13, -4)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 11 (Intermedio)
+
+Construye la matriz estándar de cada transformación desde una base en la que es simple, con
+$A = P[T]_{\mathcal{B}}P^{-1}$.
+
+**(a)** La proyección sobre la recta de $(1, 3)$. Compárala con $\mathbf{w}\mathbf{w}^T$, donde
+$\mathbf{w}$ es el vector unitario en la dirección de $(1, 3)$ (L13).
+
+**(b)** La reflexión sobre la recta de $(2, -1)$. Compárala con $2\mathbf{w}\mathbf{w}^T - I$, ahora con
+$\mathbf{w}$ unitario en la dirección de $(2, -1)$ (L13).
+
+**(c)** La transformación que estira al triple en la dirección de $(1, 1)$ y deja fijo $(1, -1)$.
+
+::: {.solucion}
+**Respuesta:** (a) $\frac{1}{10}\begin{pmatrix} 1 & 3 \\ 3 & 9 \end{pmatrix}$, que es
+$\mathbf{w}\mathbf{w}^T$. (b) $\frac{1}{5}\begin{pmatrix} 3 & -4 \\ -4 & -3 \end{pmatrix}$, que es
+$2\mathbf{w}\mathbf{w}^T - I$. (c) $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$.
+
+**(a)** En la base $\{(1, 3), (-3, 1)\}$, la recta y su perpendicular, la proyección deja fijo el
+primer vector y manda el segundo a $\mathbf{0}$: su matriz es $\operatorname{diag}(1, 0)$. Con $P =
+\begin{pmatrix} 1 & -3 \\ 3 & 1 \end{pmatrix}$, $ad - bc = 10$ y $P^{-1} = \frac{1}{10}\begin{pmatrix} 1 &
+3 \\ -3 & 1 \end{pmatrix}$:
+
+$$
+A = \begin{pmatrix} 1 & 0 \\ 3 & 0 \end{pmatrix} \frac{1}{10}\begin{pmatrix} 1 & 3 \\ -3 & 1 \end{pmatrix}
+= \frac{1}{10}\begin{pmatrix} 1 & 3 \\ 3 & 9 \end{pmatrix}.
+$$
+
+Con $\mathbf{w} = (1, 3)/\sqrt{10}$, $\mathbf{w}\mathbf{w}^T = \frac{1}{10}\begin{pmatrix} 1 & 3 \\ 3 & 9
+\end{pmatrix}$: la misma. Comprobación, $A$ deja fijo $(1, 3)$:
+
+$$
+\begin{aligned}
+\frac{1}{10}(1 + 9,\ 3 + 27) &= (1, 3)
+\end{aligned}
+$$
+
+**(b)** En $\{(2, -1), (1, 2)\}$ la reflexión es $\operatorname{diag}(1, -1)$. $P = \begin{pmatrix} 2 & 1
+\\ -1 & 2 \end{pmatrix}$, $ad - bc = 5$, $P^{-1} = \frac{1}{5}\begin{pmatrix} 2 & -1 \\ 1 & 2
+\end{pmatrix}$, y $P\operatorname{diag}(1, -1)$ cambia el signo de la segunda columna:
+
+$$
+A = \begin{pmatrix} 2 & -1 \\ -1 & -2 \end{pmatrix} \frac{1}{5}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}
+= \frac{1}{5}\begin{pmatrix} 3 & -4 \\ -4 & -3 \end{pmatrix}.
+$$
+
+Con $\mathbf{w} = (2, -1)/\sqrt{5}$, $2\mathbf{w}\mathbf{w}^T = \frac{1}{5}\begin{pmatrix} 8 & -4 \\ -4 & 2
+\end{pmatrix}$, y al restar $I = \frac{1}{5}\begin{pmatrix} 5 & 0 \\ 0 & 5 \end{pmatrix}$ sale la misma
+matriz.
+
+**(c)** En $\{(1, 1), (1, -1)\}$ la matriz es $\operatorname{diag}(3, 1)$, y $P^{-1} = \frac{1}{2}\begin{pmatrix}
+1 & 1 \\ 1 & -1 \end{pmatrix}$:
+
+$$
+A = \begin{pmatrix} 3 & 1 \\ 3 & -1 \end{pmatrix} \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+= \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}.
+$$
+
+Comprobación:
+
+$$
+\begin{aligned}
+1(2, 1) + 1(1, 2) &= (3, 3) \\
+1(2, 1) - 1(1, 2) &= (1, -1)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 12 (Avanzado)
+
+Decide si cada par es semejante, y da la razón.
+
+**(a)** $2I$ y $J = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$, las dos de rango 2.
+
+**(b)** $E = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ y $N = \begin{pmatrix} 0 & 1 \\ 0 & 0
+\end{pmatrix}$, las dos de rango 1.
+
+**(c)** La rotación $R$ por $90^\circ$ y una matriz diagonal: ¿hay alguna base de $\mathbb{R}^2$ en la que
+la matriz de $R$ sea diagonal?
+
+::: {.solucion title="Pista"}
+Si $B = P^{-1}AP$, ¿qué es $B^2$? Y, ¿qué es $R^2$?
+:::
+
+::: {.solucion}
+**Respuesta:** (a) No. (b) No. (c) No hay ninguna.
+
+**(a)** Para toda $P$ invertible, $P^{-1}(2I)P = 2P^{-1}P = 2I$: la única matriz semejante a $2I$ es
+$2I$, y $J \neq 2I$. El mismo rango no basta.
+
+**(b)** Si $B = P^{-1}AP$, entonces $B^2 = P^{-1}AP\,P^{-1}AP = P^{-1}A^2P$ (ejercicio 16). Aquí $E^2 =
+E$ y $N^2 = O$, la matriz cero. Si fuera $N = P^{-1}EP$, sería $N^2 = P^{-1}E^2P = P^{-1}EP = N$, pero
+$N^2 = O$ y $N \neq O$. No son semejantes.
+
+**(c)** $R^2$ es la rotación por $180^\circ$, $-I$. En cualquier base, $[R]_{\mathcal{B}} = P^{-1}RP$ y
+$[R]_{\mathcal{B}}^2 = P^{-1}R^2P = P^{-1}(-I)P = -I$. Una matriz diagonal $\operatorname{diag}(a, b)$, con
+$a$ y $b$ reales, tiene cuadrado $\operatorname{diag}(a^2, b^2)$, cuyas entradas no son negativas: nunca
+es $-I$. Ninguna base hace diagonal la matriz de $R$: una rotación por $90^\circ$ no deja ninguna
+dirección en su lugar.
+:::
+
+## Demostraciones
+
+#### Ejercicio 13 (Básico)
+
+Sean $S: \mathbb{R}^p \to \mathbb{R}^n$ y $T: \mathbb{R}^n \to \mathbb{R}^m$ lineales. Demuestra que
+$T \circ S$ es lineal, y que si $S(\mathbf{x}) = B\mathbf{x}$ y $T(\mathbf{y}) = A\mathbf{y}$, su matriz
+estándar es $AB$. La página de conceptos (sección 1) lo demuestra con la lectura por columnas de
+$B\mathbf{x}$; aquí se va por la definición de lineal y por las columnas de la matriz estándar. En el
+recuadro, escoge la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$(T \circ S)(\mathbf{u} + \mathbf{v}) = T(S(\mathbf{u}) + S(\mathbf{v}))$, porque
+
+- $T$ es lineal
+
+  Todavía no se usa nada de $T$: lo que cambia está dentro de la $T$, en $S(\mathbf{u} + \mathbf{v})$.
+- [$S$ es lineal]{.correcta}
+- $T \circ S = S \circ T$
+
+  La composición no conmuta (ejercicio 2), y aquí no se cambia el orden de nada.
+:::
+
+::: {.paso}
+$T(S(\mathbf{u}) + S(\mathbf{v})) = T(S(\mathbf{u})) + T(S(\mathbf{v}))$, porque
+
+- basta comprobarlo con $\mathbf{u} = \mathbf{e}_1$ y $\mathbf{v} = \mathbf{e}_2$
+
+  Dos vectores son un caso, no todos: hay que escribir $\mathbf{u}$ y $\mathbf{v}$ cualesquiera.
+- [$T$ es lineal, y se aplica a los vectores $S(\mathbf{u})$ y $S(\mathbf{v})$]{.correcta}
+:::
+
+::: {.paso}
+Con un escalar $c$, $(T \circ S)(c\mathbf{u}) = T(cS(\mathbf{u})) = cT(S(\mathbf{u}))$, porque
+
+- $T \circ S$ es una transformación matricial, y toda transformación matricial es lineal
+
+  Que $T \circ S$ sea lineal es lo que se está demostrando: no puede ser la razón de un paso.
+- $(AB)\mathbf{x} = B(A\mathbf{x})$
+
+  Ese es el orden al revés. $S$ actúa primero, y su matriz va pegada a $\mathbf{x}$: $A(B\mathbf{x})$.
+- [primero se usa que $S$ es lineal, y después que $T$ lo es]{.correcta}
+:::
+
+::: {.paso}
+La columna $j$ de la matriz estándar de $T \circ S$ es $T(S(\mathbf{e}_j)) = A\mathbf{b}_j$, con
+$\mathbf{b}_j$ la columna $j$ de $B$, porque
+
+- [la columna $j$ de la matriz estándar es la imagen de $\mathbf{e}_j$ (L13), y $B\mathbf{e}_j = \mathbf{b}_j$]{.correcta}
+- $AB = BA$, así que da lo mismo $A\mathbf{b}_j$ que $B$ por la columna $j$ de $A$
+
+  $AB$ y $BA$ ni siquiera tienen siempre la misma forma: en el ejercicio 1(a), $AB$ es de $2 \times 2$ y
+  $BA$, de $3 \times 3$.
+:::
+
+::: {.paso}
+La matriz estándar de $T \circ S$ es $AB$, porque
+
+- la matriz de $T \circ S$ es $BA$: $S$ actúa primero, y se escribe primero
+
+  Se lee de derecha a izquierda: en $A(B\mathbf{x})$, $B$ actúa primero sobre $\mathbf{x}$ y va a la
+  derecha.
+- [la columna $j$ de $AB$ es $A\mathbf{b}_j$ (L05), y dos matrices con las mismas columnas son iguales]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $T \circ S$ respeta sumas y múltiplos porque $S$ y después $T$ los respetan, y la columna
+$j$ de su matriz estándar, $T(S(\mathbf{e}_j)) = A\mathbf{b}_j$, es la columna $j$ de $AB$.
+
+Para $\mathbf{u}$, $\mathbf{v}$ en $\mathbb{R}^p$ y un escalar $c$: como $S$ es lineal,
+$(T \circ S)(\mathbf{u} + \mathbf{v}) = T(S(\mathbf{u}) + S(\mathbf{v}))$, y como $T$ es lineal, eso es
+$T(S(\mathbf{u})) + T(S(\mathbf{v}))$. Del mismo modo, $T(S(c\mathbf{u})) = T(cS(\mathbf{u})) =
+cT(S(\mathbf{u}))$. Así, $T \circ S$ es lineal, y tiene matriz estándar (L13), cuya columna $j$ es
+$(T \circ S)(\mathbf{e}_j) = T(B\mathbf{e}_j) = T(\mathbf{b}_j) = A\mathbf{b}_j$. La columna $j$ de $AB$
+es $A\mathbf{b}_j$ (L05): las dos matrices tienen las mismas columnas, y la matriz estándar de
+$T \circ S$ es $AB$. $\square$
+:::
+
+#### Ejercicio 14 (Intermedio)
+
+Sea $T: \mathbb{R}^n \to \mathbb{R}^n$ lineal, con matriz estándar $A$.
+
+**(a)** Supón que $T$ es invertible. Demuestra que $T^{-1}$ es lineal. Después, con el teorema de la
+composición, demuestra que la matriz estándar $C$ de $T^{-1}$ cumple $CA = I$, y concluye con la L08 que
+$A$ es invertible y $C = A^{-1}$. La página de conceptos (sección 2) lo demuestra por el núcleo. Y al
+revés: si $A$ es invertible, demuestra que $\mathbf{x} \mapsto A^{-1}\mathbf{x}$ es la inversa de $T$.
+
+**(b)** Si $S, T: \mathbb{R}^n \to \mathbb{R}^n$ son invertibles, demuestra, solo con la definición de
+inversa y sin matrices, que $T \circ S$ es invertible y $(T \circ S)^{-1} = S^{-1} \circ T^{-1}$.
+
+::: {.solucion}
+**Respuesta:** (a) $T^{-1}$ respeta sumas y múltiplos porque $T$ los respeta; su matriz $C$ cumple $CA =
+I$ porque $T^{-1} \circ T = I$; al revés, $\mathbf{x} \mapsto A^{-1}\mathbf{x}$ deshace $T$ por los dos
+lados. (b) $S^{-1} \circ T^{-1}$ deshace $T \circ S$ por los dos lados.
+
+**(a)** Sean $\mathbf{u}$, $\mathbf{v}$ en $\mathbb{R}^n$. Como $T$ es lineal y $T(T^{-1}(\mathbf{u}))
+= \mathbf{u}$,
+
+$$
+T\big(T^{-1}(\mathbf{u}) + T^{-1}(\mathbf{v})\big) = T(T^{-1}(\mathbf{u})) + T(T^{-1}(\mathbf{v})) =
+\mathbf{u} + \mathbf{v}.
+$$
+
+Aplicando $T^{-1}$ a los dos lados, $T^{-1}(\mathbf{u}) + T^{-1}(\mathbf{v}) = T^{-1}(\mathbf{u} +
+\mathbf{v})$. Del mismo modo, $T(cT^{-1}(\mathbf{u})) = c\mathbf{u}$ da $cT^{-1}(\mathbf{u}) =
+T^{-1}(c\mathbf{u})$. Así, $T^{-1}$ es lineal y tiene una matriz estándar $C$ (L13). La composición
+$T^{-1} \circ T$ es la identidad, y por el teorema de la composición su matriz es $CA$. La matriz de la
+identidad es $I$, y una transformación tiene una sola matriz estándar (L13): $CA = I$. Por el teorema de la
+matriz invertible (L08), una matriz cuadrada con $CA = I$ es invertible y $C = A^{-1}$. $\square$
+
+Al revés, si $A$ es invertible, sea $S(\mathbf{x}) = A^{-1}\mathbf{x}$. Para todo $\mathbf{x}$,
+$S(T(\mathbf{x})) = A^{-1}A\mathbf{x} = \mathbf{x}$, y para todo $\mathbf{y}$, $T(S(\mathbf{y})) =
+AA^{-1}\mathbf{y} = \mathbf{y}$. Son las dos condiciones de la definición de inversa: $T$ es invertible y
+$T^{-1}(\mathbf{x}) = A^{-1}\mathbf{x}$. $\square$
+
+**(b)** Para todo $\mathbf{x}$,
+$(S^{-1} \circ T^{-1})((T \circ S)(\mathbf{x})) = S^{-1}(T^{-1}(T(S(\mathbf{x})))) = S^{-1}(S(\mathbf{x})) =
+\mathbf{x}$, y para todo $\mathbf{y}$, $(T \circ S)((S^{-1} \circ T^{-1})(\mathbf{y})) =
+T(S(S^{-1}(T^{-1}(\mathbf{y})))) = T(T^{-1}(\mathbf{y})) = \mathbf{y}$. Son las dos condiciones de la
+definición: $T \circ S$ es invertible, con inversa $S^{-1} \circ T^{-1}$. Para deshacer "primero $S$,
+después $T$" se deshace primero $T$. $\square$
+:::
+
+#### Ejercicio 15 (Intermedio)
+
+Sean $\mathcal{B}$, $\mathcal{C}$ y $\mathcal{D}$ bases de $\mathbb{R}^n$.
+
+**(a)** Partiendo de $\mathbf{x} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}} =
+P_{\mathcal{C}}[\mathbf{x}]_{\mathcal{C}}$, demuestra que $[\mathbf{x}]_{\mathcal{C}} =
+P_{\mathcal{C}}^{-1}P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$, y que $P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$
+es la única matriz $M$ con $M[\mathbf{x}]_{\mathcal{B}} = [\mathbf{x}]_{\mathcal{C}}$ para todo
+$\mathbf{x}$.
+
+**(b)** Demuestra que $P_{\mathcal{D} \leftarrow \mathcal{B}} = P_{\mathcal{D} \leftarrow
+\mathcal{C}}P_{\mathcal{C} \leftarrow \mathcal{B}}$, y compruébalo con las bases del ejercicio 6 y
+$\mathcal{D}$ la base canónica. Con $\mathcal{D} = \mathcal{B}$, concluye que $P_{\mathcal{B} \leftarrow
+\mathcal{C}} = (P_{\mathcal{C} \leftarrow \mathcal{B}})^{-1}$.
+
+**(c)** Sea $T$ lineal con matriz estándar $A$, y $P = P_{\mathcal{B}}$. Demuestra que $AP =
+P[T]_{\mathcal{B}}$ comparando las columnas $j$ de los dos lados, y concluye que $[T]_{\mathcal{B}} =
+P^{-1}AP$.
+
+::: {.solucion}
+**Respuesta:** (a) Se multiplica por $P_{\mathcal{C}}^{-1}$, y la unicidad sale con $\mathbf{x} =
+\mathbf{b}_j$. (b) Por (a): las dos matrices llevan $[\mathbf{x}]_{\mathcal{B}}$ a
+$[\mathbf{x}]_{\mathcal{D}}$; con $\mathcal{D} = \mathcal{B}$, el producto es $I$. (c) Las dos columnas $j$
+son $T(\mathbf{b}_j)$.
+
+**(a)** $P_{\mathcal{C}}$ es invertible porque sus columnas son una base (L10). Multiplicando
+$P_{\mathcal{C}}[\mathbf{x}]_{\mathcal{C}} = P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$ por
+$P_{\mathcal{C}}^{-1}$ a la izquierda sale $[\mathbf{x}]_{\mathcal{C}} =
+P_{\mathcal{C}}^{-1}P_{\mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$. Si otra $M$ cumple $M[\mathbf{x}]_{\mathcal{B}}
+= [\mathbf{x}]_{\mathcal{C}}$ para todo $\mathbf{x}$, con $\mathbf{x} = \mathbf{b}_j$, cuyas coordenadas
+en $\mathcal{B}$ son $\mathbf{e}_j$, la columna $j$ de $M$ es $[\mathbf{b}_j]_{\mathcal{C}}$, la misma
+que la de $P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$. Así, $M = P_{\mathcal{C}}^{-1}P_{\mathcal{B}} =
+P_{\mathcal{C} \leftarrow \mathcal{B}}$. $\square$
+
+**(b)** Para todo $\mathbf{x}$, $P_{\mathcal{D} \leftarrow \mathcal{C}}P_{\mathcal{C} \leftarrow
+\mathcal{B}}[\mathbf{x}]_{\mathcal{B}} = P_{\mathcal{D} \leftarrow \mathcal{C}}[\mathbf{x}]_{\mathcal{C}} =
+[\mathbf{x}]_{\mathcal{D}}$. Por la unicidad de (a), con $\mathcal{D}$ en lugar de $\mathcal{C}$, ese
+producto es $P_{\mathcal{D} \leftarrow \mathcal{B}}$: pasar de $\mathcal{B}$ a $\mathcal{C}$ y después
+a $\mathcal{D}$ es una composición. $\square$ Con el ejercicio 6 y $\mathcal{D}$ la base canónica,
+$P_{\mathcal{D} \leftarrow \mathcal{C}} = P_{\mathcal{C}}$ y $P_{\mathcal{D} \leftarrow \mathcal{B}} =
+P_{\mathcal{B}}$: $P_{\mathcal{C}}$ por las columnas de $P_{\mathcal{C} \leftarrow \mathcal{B}}$ da las
+columnas de $P_{\mathcal{B}}$.
+
+$$
+\begin{aligned}
+-1(1, 0) + 1(2, 1) &= (1, 1) \\
+-3(1, 0) + 2(2, 1) &= (1, 2)
+\end{aligned}
+$$
+
+Con $\mathcal{D} = \mathcal{B}$, la regla da $P_{\mathcal{B} \leftarrow \mathcal{C}}P_{\mathcal{C} \leftarrow
+\mathcal{B}} = P_{\mathcal{B} \leftarrow \mathcal{B}} = P_{\mathcal{B}}^{-1}P_{\mathcal{B}} = I$. Por el
+teorema de la matriz invertible (L08), una matriz cuadrada $A$ con una $C$ tal que $CA = I$ es invertible
+y $C = A^{-1}$: así, $P_{\mathcal{B} \leftarrow \mathcal{C}} = (P_{\mathcal{C} \leftarrow
+\mathcal{B}})^{-1}$. $\square$
+
+**(c)** La columna $j$ de $AP$ es $A\mathbf{b}_j = T(\mathbf{b}_j)$. La columna $j$ de
+$P[T]_{\mathcal{B}}$ es $P$ por la columna $j$ de $[T]_{\mathcal{B}}$, que es $P[T(\mathbf{b}_j)]_{\mathcal{B}}
+= T(\mathbf{b}_j)$: de las coordenadas al vector. Las columnas coinciden, y $AP = P[T]_{\mathcal{B}}$.
+Multiplicando por $P^{-1}$ a la izquierda, $[T]_{\mathcal{B}} = P^{-1}AP$. $\square$
+:::
+
+#### Ejercicio 16 (Avanzado)
+
+Sean $A$, $B$ y $C$ matrices de $n \times n$.
+
+**(a)** Demuestra que si $A$ y $B$ son semejantes, y $B$ y $C$ son semejantes, entonces $A$ y $C$ son
+semejantes.
+
+**(b)** Si $B = P^{-1}AP$, demuestra que $B^k = P^{-1}A^kP$ para $k = 2, 3, \ldots$ ¿Qué dice esto de
+aplicar $k$ veces una transformación?
+
+**(c)** Demuestra que $A$ y $P^{-1}AP$ tienen el mismo rango por otro camino que el de la página de
+conceptos: con $\operatorname{Col}(AP) = \operatorname{Col} A$ y $\operatorname{Nul}(P^{-1}M) =
+\operatorname{Nul} M$, para $P$ invertible.
+
+::: {.solucion title="Pista"}
+Para (c): todo $AP\mathbf{x}$ es $A$ por un vector; y todo $A\mathbf{y}$ es $AP(P^{-1}\mathbf{y})$.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $C = (PQ)^{-1}A(PQ)$. (b) Las $P$ y $P^{-1}$ de en medio se cancelan. (c)
+$\operatorname{rango}(P^{-1}AP) = \operatorname{rango}(AP) = \operatorname{rango} A$.
+
+**(a)** Si $B = P^{-1}AP$ y $C = Q^{-1}BQ$, entonces $C = Q^{-1}P^{-1}APQ = (PQ)^{-1}A(PQ)$ (L08), y
+$PQ$ es invertible. $\square$
+
+**(b)** $B^2 = P^{-1}AP\,P^{-1}AP = P^{-1}A^2P$, porque $PP^{-1} = I$. Si $B^k = P^{-1}A^kP$, entonces
+$B^{k + 1} = B^kB = P^{-1}A^kP\,P^{-1}AP = P^{-1}A^{k + 1}P$, y así para todo $k$. $\square$ Aplicar
+$k$ veces $T$ es la composición $T \circ \cdots \circ T$, con matriz $A^k$; en la base $\mathcal{B}$,
+su matriz es $[T]_{\mathcal{B}}^k$. Por eso en el ejercicio 12 bastaba mirar los cuadrados.
+
+**(c)** Todo $AP\mathbf{x} = A(P\mathbf{x})$ está en $\operatorname{Col} A$, y todo $A\mathbf{y} =
+AP(P^{-1}\mathbf{y})$ está en $\operatorname{Col}(AP)$: los dos espacios son iguales, y
+$\operatorname{rango}(AP) = \operatorname{rango} A$. Para cualquier $M$ de $n \times n$,
+$P^{-1}M\mathbf{x} = \mathbf{0}$ si y solo si $M\mathbf{x} = \mathbf{0}$ (se multiplica por $P$ o por
+$P^{-1}$): $\operatorname{Nul}(P^{-1}M) = \operatorname{Nul} M$, y por el teorema del rango (L12)
+$\operatorname{rango}(P^{-1}M) = n - \dim \operatorname{Nul} M = \operatorname{rango} M$. Con $M = AP$,
+$\operatorname{rango}(P^{-1}AP) = \operatorname{rango}(AP) = \operatorname{rango} A$. $\square$
+:::
+
+## Datos y juicio
+
+#### Ejercicio 17 (Intermedio)
+
+La recta de la L13 predice la masa de los 342 pingüinos con su aleta $\mathbf{a}$, en mm:
+$X = [\mathbf{1}\ \mathbf{a}]$ y $\mathbf{w} = (-5800, 50)$, las coordenadas de las predicciones
+$X\mathbf{w}$ en la base $\mathcal{B} = \{\mathbf{1}, \mathbf{a}\}$ de $\operatorname{Col} X$ (página de
+conceptos, sección 5). La aleta media es $\bar a \approx 200.9152$ mm, y $\mathbf{a}_c = \mathbf{a} - \bar
+a\,\mathbf{1}$. Otras dos bases del mismo espacio son $\mathcal{C} = \{\mathbf{1},\ \mathbf{a} -
+180\,\mathbf{1}\}$ (la aleta contada desde 180 mm) y $\mathcal{D} = \{\mathbf{1},\ \mathbf{a}_c/10\}$ (la
+aleta centrada, en cm).
+
+**(a)** Halla $P_{\mathcal{C} \leftarrow \mathcal{B}}$, $P_{\mathcal{D} \leftarrow \mathcal{B}}$ y los
+pesos en $\mathcal{C}$ y en $\mathcal{D}$.
+
+Decide si cada afirmación es verdadera o falsa, y da la razón.
+
+**(b)** "En $\mathcal{C}$ el intercepto pasó de $-5800$ a $3200$, así que el modelo predice otras masas."
+
+**(c)** "$3200$ g es la masa que el modelo predice para un pingüino de aleta 180 mm."
+
+**(d)** "En $\mathcal{D}$ el peso de la aleta es $500$: por cada milímetro más de aleta, el modelo predice
+500 g más."
+
+**(e)** "Las matrices $[\mathbf{1}\ \ \mathbf{a}]$, $[\mathbf{1}\ \ \mathbf{a} - 180\,\mathbf{1}]$ y
+$[\mathbf{1}\ \ \mathbf{a}_c/10]$ tienen el mismo rango."
+
+**(f)** "Los pesos $(3200, 50)$, usados con la base $\mathcal{B}$, dan las mismas predicciones."
+
+**(g)** "Las columnas de $[\mathbf{1}\ \ \mathbf{a}_c/10]$ no se parecen a las de $X$: con esa matriz, el
+espacio de las predicciones posibles es otro."
+
+::: {.solucion}
+**Respuesta:** (a) $P_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{pmatrix} 1 & 180 \\ 0 & 1
+\end{pmatrix}$ y $P_{\mathcal{D} \leftarrow \mathcal{B}} = \begin{pmatrix} 1 & \bar a \\ 0 & 10
+\end{pmatrix}$; los pesos son $(3200, 50)$ en $\mathcal{C}$ y $(-5800 + 50\bar a,\ 500) \approx (4245.76,
+500)$ en $\mathcal{D}$. (b) Falsa. (c) Verdadera. (d) Falsa. (e) Verdadera. (f) Falsa. (g) Falsa.
+
+**(a)** $\mathbf{1}$ es $\mathbf{1}$ en las tres bases. Como $\mathbf{a} = 180\,\mathbf{1} + (\mathbf{a} -
+180\,\mathbf{1})$, $[\mathbf{a}]_{\mathcal{C}} = (180, 1)$; como $\mathbf{a} = \bar a\,\mathbf{1} +
+10(\mathbf{a}_c/10)$, $[\mathbf{a}]_{\mathcal{D}} = (\bar a, 10)$. Los pesos nuevos son la matriz de
+cambio de coordenadas por $\mathbf{w}$:
+
+$$
+\begin{aligned}
+-5800(1, 0) + 50(180, 1) &= (3200, 50) && \text{en } \mathcal{C} \\
+-5800 + 50 \cdot 200.9152 &= 4245.76 && \text{primer peso en } \mathcal{D}
+\end{aligned}
+$$
+
+y el segundo peso en $\mathcal{D}$ es $50 \cdot 10 = 500$.
+
+**(b)** Falsa. Las predicciones $X\mathbf{w}$ son el mismo vector; solo cambian sus coordenadas. Para el
+primer pingüino, de aleta 181 mm, en las tres bases:
+
+$$
+\begin{aligned}
+-5800 + 50 \cdot 181 &= 3250 \\
+3200 + 50(181 - 180) &= 3250 \\
+4245.76 + 500 \cdot \frac{181 - 200.9152}{10} &= 3250
+\end{aligned}
+$$
+
+y lo mismo con cada uno de los 342.
+
+**(c)** Verdadera. Con aleta 180 mm, $\mathbf{a} - 180\,\mathbf{1}$ vale 0 en ese pingüino, y la
+predicción es el intercepto: $-5800 + 50 \cdot 180 = 3200$. En $\mathcal{C}$ el intercepto es la
+predicción en 180 mm; en $\mathcal{B}$ era la de una aleta de 0 mm.
+
+**(d)** Falsa. En $\mathcal{D}$ la aleta está en centímetros: 500 g por centímetro son 50 g por
+milímetro, la misma pendiente de siempre.
+
+**(e)** Verdadera. Las tres matrices tienen el mismo espacio columna, $\operatorname{Col} X$: cada
+columna es una combinación de $\mathbf{1}$ y $\mathbf{a}$, y al revés. Las dos columnas de cada una son
+independientes, porque la aleta no es la misma en todos los pingüinos: rango 2 en las tres.
+
+**(f)** Falsa. $3200\,\mathbf{1} + 50\mathbf{a}$ supera a $-5800\,\mathbf{1} + 50\mathbf{a}$ en $9000$ g en
+cada pingüino. Unos pesos son coordenadas: solo dicen algo junto con su base.
+
+**(g)** Falsa. Cada columna de una matriz es una combinación de las columnas de la otra:
+$\mathbf{a}_c/10 = (\mathbf{a} - \bar a\,\mathbf{1})/10$, y al revés, $\mathbf{a} = 10(\mathbf{a}_c/10) +
+\bar a\,\mathbf{1}$. Así, las dos matrices tienen el mismo espacio columna, $\operatorname{Col} X$, que es
+el espacio de las predicciones posibles. Cambió el aspecto de la matriz, no el espacio. El mismo rango,
+de (e), no bastaría para decirlo: dos espacios de la misma dimensión pueden ser distintos.
+:::
+
+#### Ejercicio 18 (Avanzado)
+
+Un método de vecinos más cercanos (L02) recibe la nube estandarizada $Z$ de los pingüinos (aleta y masa,
+$342 \times 2$) escrita en las coordenadas de una base, y calcula las distancias con esas coordenadas.
+Considera tres bases de $\mathbb{R}^2$:
+$\mathcal{V} = \{(1, 1)/\sqrt{2},\ (1, -1)/\sqrt{2}\}$, $\mathcal{W} = \{(2, 0), (0, 2)\}$ y
+$\mathcal{S} = \{(1, 0), (3/5, 4/5)\}$.
+
+**(a)** Halla las coordenadas en $\mathcal{S}$ de $(1, 0)$ y de $(0, 1)$, y la distancia entre esos dos
+puntos calculada con las coordenadas. Compárala con la verdadera.
+
+**(b)** Alguien dice: "Los dos vectores de $\mathcal{S}$ tienen largo 1, así que las distancias
+calculadas con las coordenadas en $\mathcal{S}$ son las verdaderas." Juzga la afirmación.
+
+**(c)** En $\mathcal{W}$, ¿se conservan las distancias? ¿Y los vecinos más cercanos?
+
+**(d)** Con la función `vecinos` del laboratorio (paso 5), los pingüinos que cambian de vecinos más
+cercanos son 0 de 342 en $\mathcal{V}$, 0 en $\mathcal{W}$ y 98 en $\mathcal{S}$. Explica cada número, y
+escoge una base para el método, diciendo por qué.
+
+::: {.solucion}
+**Respuesta:** (a) las coordenadas de $(1, 0)$ en $\mathcal{S}$ son $1$ y $0$, y las de $(0, 1)$,
+$-3/4$ y $5/4$; con las coordenadas la distancia es
+$\sqrt{74}/4 \approx 2.151$, y la verdadera es $\sqrt{2} \approx 1.414$. (b) Falsa. (c) Las distancias
+no: todas quedan a la mitad; los vecinos más cercanos sí. (d) $\mathcal{V}$ conserva las distancias,
+$\mathcal{W}$ las reduce todas a la mitad y $\mathcal{S}$ las deforma; sirven $\mathcal{V}$ y
+$\mathcal{W}$, no $\mathcal{S}$.
+
+**(a)** $(1, 0)$ es el primer vector de $\mathcal{S}$: sus coordenadas son $(1, 0)$. Para
+$(0, 1) = c_1(1, 0) + c_2(3/5, 4/5)$, la segunda componente da $c_2 = 5/4$ y la primera, $c_1 = -3/4$:
+
+$$
+\begin{aligned}
+-\frac{3}{4}(1, 0) + \frac{5}{4}\left(\frac{3}{5}, \frac{4}{5}\right) &= (0, 1)
+\end{aligned}
+$$
+
+Con las coordenadas, y con los puntos:
+
+$$
+\begin{aligned}
+\sqrt{\left(1 + \frac{3}{4}\right)^2 + \left(\frac{5}{4}\right)^2} &= \frac{\sqrt{74}}{4} \\
+&\approx 2.151 \\
+\sqrt{1^2 + 1^2} &\approx 1.414
+\end{aligned}
+$$
+
+**(b)** Falsa: (a) es un contraejemplo. Los dos vectores de $\mathcal{S}$ tienen largo 1, pero no son
+perpendiculares. Hasta el largo de $(0, 1)$ sale mal con sus coordenadas, $\sqrt{9/16 + 25/16} =
+\sqrt{34}/4 \approx 1.458$ en lugar de 1.
+
+**(c)** $[\mathbf{x}]_{\mathcal{W}} = \mathbf{x}/2$: cada distancia calculada con las coordenadas es la
+mitad de la verdadera. Las distancias no se conservan, pero todas cambian por el mismo factor, y el más
+cercano sigue siendo el más cercano.
+
+**(d)** En $\mathcal{V}$, las coordenadas de $\mathbf{z} = (z_1, z_2)$ son $((z_1 + z_2)/\sqrt{2},\ (z_1 -
+z_2)/\sqrt{2})$, y la suma de sus cuadrados es $((z_1 + z_2)^2 + (z_1 - z_2)^2)/2 = z_1^2 + z_2^2$: los
+largos, y con ellos las distancias, son los verdaderos; 0 cambian. En $\mathcal{W}$, 0 cambian por (c). En
+$\mathcal{S}$, unas distancias se estiran más que otras, y 98 pingüinos cambian de vecinos. Para el
+método sirven $\mathcal{V}$ (las mismas distancias) o $\mathcal{W}$ (las mismas comparaciones), y no
+$\mathcal{S}$. Que dos vectores tengan largo 1 no basta: el cálculo de (d) usa que los de $\mathcal{V}$
+son además perpendiculares (por qué eso basta en general es de la Unidad V).
+:::
+
+## Transferencia
+
+#### Ejercicio 19 (Avanzado)
+
+Los puntos de una cuadrícula hexagonal son las combinaciones enteras de $\mathbf{b}_1 = (1, 0)$ y
+$\mathbf{b}_2 = (1/2, \sqrt{3}/2)$, dos vectores de largo 1 a $60^\circ$. En Matplotlib, `plt.hexbin`
+agrupa datos en celdas hexagonales, y el laboratorio (tu turno, ejercicio 1) usa en esta cuadrícula la
+rotación por $60^\circ$.
+Sea $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2\}$.
+
+**(a)** Halla las coordenadas de $\mathbf{p} = (-1/2, 3\sqrt{3}/2)$ en $\mathcal{B}$. ¿Es un punto de la
+cuadrícula?
+
+**(b)** La rotación por $120^\circ$ lleva $\mathbf{b}_1$ a $\mathbf{b}_2 - \mathbf{b}_1$ y $\mathbf{b}_2$
+a $-\mathbf{b}_1$. Halla $[R_{120}]_{\mathcal{B}}$ y su cubo, y explica por qué lleva puntos de la
+cuadrícula a puntos de la cuadrícula.
+
+**(c)** Demuestra que el largo de $c_1\mathbf{b}_1 + c_2\mathbf{b}_2$ es $\sqrt{c_1^2 + c_1c_2 + c_2^2}$, y
+halla el largo del punto de (a) con esa fórmula y con $\sqrt{c_1^2 + c_2^2}$.
+
+**(d)** Alguien dice: "El punto de coordenadas $(1, 1)$ está más cerca del origen que el de coordenadas
+$(2, -1)$, porque $\sqrt{2} < \sqrt{5}$." Juzga la afirmación. ¿Qué cálculos se pueden hacer con las
+coordenadas tal como están, y cuáles no?
+
+**(e)** Otra base de la misma cuadrícula es $\mathcal{B}' = \{\mathbf{b}_1,\ \mathbf{b}_2 - \mathbf{b}_1\}$.
+¿Qué cambia y qué no?
+
+::: {.solucion}
+**Respuesta:** (a) las coordenadas de $\mathbf{p}$ son $-2$ y $3$: es un punto de la cuadrícula, porque
+son enteras. (b) $[R_{120}]_{\mathcal{B}} =
+\begin{pmatrix} -1 & -1 \\ 1 & 0 \end{pmatrix}$, con cubo $I$. (c) $\sqrt{7} \approx 2.646$ con la fórmula
+correcta, y $\sqrt{13} \approx 3.606$ con $\sqrt{c_1^2 + c_2^2}$. (d) Falsa: los dos están a distancia
+$\sqrt{3}$. (e) Cambian las coordenadas y la fórmula del largo; los puntos de la cuadrícula no.
+
+**(a)** La segunda componente de $c_1\mathbf{b}_1 + c_2\mathbf{b}_2$ es $c_2\sqrt{3}/2$, así que $c_2 = 3$, y
+la primera, $c_1 + 3/2 = -1/2$, da $c_1 = -2$:
+
+$$
+\begin{aligned}
+-2(1, 0) + 3\left(\frac{1}{2}, \frac{\sqrt{3}}{2}\right) &= \left(-\frac{1}{2}, \frac{3\sqrt{3}}{2}\right)
+\end{aligned}
+$$
+
+**(b)** Las columnas son $[\mathbf{b}_2 - \mathbf{b}_1]_{\mathcal{B}} = (-1, 1)$ y $[-\mathbf{b}_1]_{\mathcal{B}}
+= (-1, 0)$. Con $M = [R_{120}]_{\mathcal{B}}$, por columnas:
+
+$$
+\begin{aligned}
+-1(-1, 1) + 1(-1, 0) &= (0, -1) && \text{columna 1 de } M^2 \\
+-1(-1, 1) + 0(-1, 0) &= (1, -1) && \text{columna 2 de } M^2 \\
+0(-1, 1) - 1(-1, 0) &= (1, 0) && \text{columna 1 de } M^3 \\
+1(-1, 1) - 1(-1, 0) &= (0, 1) && \text{columna 2 de } M^3
+\end{aligned}
+$$
+
+$M^3 = I$: tres giros de $120^\circ$ son una vuelta completa. $M$ es el cuadrado de la matriz
+$[R_{60}]_{\mathcal{B}}$ del laboratorio. Sus entradas son enteras: lleva coordenadas enteras a coordenadas
+enteras, es decir, puntos de la cuadrícula a puntos de la cuadrícula. La matriz estándar de la rotación
+tiene entradas $\pm\sqrt{3}/2$, y no lo deja ver.
+
+**(c)** El cuadrado del largo es el producto punto de $c_1\mathbf{b}_1 + c_2\mathbf{b}_2$ consigo mismo.
+Como $\mathbf{b}_1 \cdot \mathbf{b}_1 = \mathbf{b}_2 \cdot \mathbf{b}_2 = 1$ y $\mathbf{b}_1 \cdot
+\mathbf{b}_2 = 1/2$, el término cruzado, $2c_1c_2\,\mathbf{b}_1 \cdot \mathbf{b}_2$, vale $c_1c_2$. Lo mismo
+por componentes: $c_1\mathbf{b}_1 + c_2\mathbf{b}_2 = (c_1 + c_2/2,\ \sqrt{3}c_2/2)$, y
+
+$$
+\begin{aligned}
+\left(c_1 + \frac{c_2}{2}\right)^2 + \left(\frac{\sqrt{3}}{2}c_2\right)^2 &= c_1^2 + c_1c_2 + c_2^2
+\end{aligned}
+$$
+
+Con $(c_1, c_2) = (-2, 3)$:
+
+$$
+\begin{aligned}
+\sqrt{(-2)^2 + (-2)(3) + 3^2} &= \sqrt{7} \\
+&\approx 2.646 \\
+\sqrt{(-2)^2 + 3^2} &\approx 3.606
+\end{aligned}
+$$
+
+El largo verdadero es $\sqrt{7}$: $(-1/2)^2 + (3\sqrt{3}/2)^2 = 1/4 + 27/4 = 7$.
+
+**(d)** Falsa. Con la fórmula de (c):
+
+$$
+\begin{aligned}
+\sqrt{1^2 + 1 \cdot 1 + 1^2} &\approx 1.732 \\
+\sqrt{2^2 + 2(-1) + (-1)^2} &\approx 1.732
+\end{aligned}
+$$
+
+Los dos están a $\sqrt{3}$ del origen: empatan. Con las coordenadas tal como están se pueden sumar puntos,
+multiplicarlos por enteros, aplicar $[R_{120}]_{\mathcal{B}}$ y decidir si un punto es de la cuadrícula
+(coordenadas enteras). Los largos, las distancias y los puntos más cercanos necesitan la fórmula de (c),
+no $\sqrt{c_1^2 + c_2^2}$.
+
+**(e)** Una respuesta posible. $P_{\mathcal{B} \leftarrow \mathcal{B}'} = \begin{pmatrix} 1 & -1 \\ 0 & 1
+\end{pmatrix}$, y su inversa, $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, también es entera: las
+combinaciones enteras de $\mathcal{B}'$ son las mismas que las de $\mathcal{B}$, y la cuadrícula no
+cambia. Cambian las coordenadas (el punto de (a) tiene coordenadas $(1, 3)$ en $\mathcal{B}'$), las
+matrices de las rotaciones, y la fórmula del largo, que pasa a ser $\sqrt{c_1^2 - c_1c_2 + c_2^2}$,
+porque $\mathbf{b}_1 \cdot (\mathbf{b}_2 - \mathbf{b}_1) = -1/2$.
+:::
+
+## Casos especiales y errores comunes
+
+- **Una composición que no está definida.** Si $S: \mathbb{R}^2 \to \mathbb{R}^3$ y $T: \mathbb{R}^2 \to
+  \mathbb{R}^2$, $T \circ S$ no está definida: $S$ entrega vectores de $\mathbb{R}^3$, y $T$ recibe
+  vectores de $\mathbb{R}^2$. Con matrices, $A$ de $2 \times 2$ por $B$ de $3 \times 2$ no se puede
+  multiplicar. $S \circ T$ sí está definida, de $\mathbb{R}^2$ en $\mathbb{R}^3$, con matriz $BA$, de
+  $3 \times 2$.
+- **La identidad y la transformación cero.** $I \circ T = T \circ I = T$, y la matriz de la identidad es
+  $I$ en toda base: $P^{-1}IP = I$. La transformación cero, $\mathbf{x} \mapsto \mathbf{0}$, compuesta con
+  cualquier $T$ da la transformación cero, y su matriz es la matriz cero en toda base. La transformación
+  cero no es invertible.
+- **El orden de la base.** Si se cambia el orden de los vectores de $\mathcal{B}$, se intercambian las
+  coordenadas, y $[T]_{\mathcal{B}}$ cambia sus columnas y también sus filas. Con $\mathcal{B}' =
+  \{(1, 2), (1, 1)\}$ en el ejercicio 10, $[T]_{\mathcal{B}'} = \operatorname{diag}(2, -1)$ en lugar de
+  $\operatorname{diag}(-1, 2)$, y $[H]_{\mathcal{B}'} = \begin{pmatrix} -1 & -1 \\ 4 & 3 \end{pmatrix}$.
+
+::: {.error-comun}
+En el ejercicio 4, alguien escribe la matriz de "primero $H$, después $F$" en el orden en que se lee,
+$HF = \begin{pmatrix} 1 & -1 \\ 0 & -1 \end{pmatrix}$, y la compara con la flecha roja de la figura A,
+calculando $HF\mathbf{e}_2$, la segunda columna:
+
+$$
+\begin{aligned}
+0(1, 0) + 1(-1, -1) &= (1, -1) && \text{Incorrecto: da } (-1, -1) \text{, la flecha de la figura B}
+\end{aligned}
+$$
+
+$HF$ aplica primero $F$. La matriz de "primero $H$, después $F$" es $FH$: la que actúa primero va a la
+derecha.
+:::
+
+::: {.error-comun}
+En el ejercicio 3(c), alguien invierte $RH_3$ en el mismo orden, $R^{-1}H_3^{-1}$, y comprueba la primera
+columna, $(0, -1)$:
+
+$$
+\begin{aligned}
+0(0, 1) - 1(-1, 3) &= (1, 0) && \text{Incorrecto: da } (1, -3) \text{, no } \mathbf{e}_1
+\end{aligned}
+$$
+
+$(AB)^{-1} = B^{-1}A^{-1}$: para deshacer "primero $H_3$, después $R$" se deshace primero $R$. La inversa
+es $H_3^{-1}R^{-1}$, y su primera columna es $(3, -1)$.
+:::
+
+::: {.error-comun}
+En el ejercicio 10(a), alguien toma como columna de $[T]_{\mathcal{B}}$ el vector $T(\mathbf{b}_1) =
+(-1, -1)$ tal cual, escrito en la base canónica, y lo comprueba como coordenadas en $\mathcal{B}$:
+
+$$
+\begin{aligned}
+-1(1, 1) - 1(1, 2) &= (-1, -1) && \text{Incorrecto: esas coordenadas dan } (-2, -3)
+\end{aligned}
+$$
+
+La columna de $[T]_{\mathcal{B}}$ es $[T(\mathbf{b}_1)]_{\mathcal{B}} = (-1, 0)$, porque $T(\mathbf{b}_1) =
+-1\mathbf{b}_1 + 0\mathbf{b}_2$. Tomar las imágenes tal cual da $AP_{\mathcal{B}}$, no
+$P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$.
+:::
+
+::: {.error-comun}
+En el ejercicio 6, alguien usa $P_{\mathcal{B}}^{-1}P_{\mathcal{C}}$ en lugar de
+$P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$, y con $[\mathbf{x}]_{\mathcal{B}} = (-3, 5)$ obtiene $(9, -2)$ como
+$[\mathbf{x}]_{\mathcal{C}}$. La comprobación lo delata:
+
+$$
+\begin{aligned}
+9(1, 0) - 2(2, 1) &= (2, 7) && \text{Incorrecto: da } (5, -2) \text{, no } \mathbf{x}
+\end{aligned}
+$$
+
+$P_{\mathcal{B}}^{-1}P_{\mathcal{C}}$ es $P_{\mathcal{B} \leftarrow \mathcal{C}}$, que va en el otro sentido.
+La flecha se lee de derecha a izquierda: $P_{\mathcal{C} \leftarrow \mathcal{B}} =
+P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$ recibe coordenadas en $\mathcal{B}$, y $[\mathbf{x}]_{\mathcal{C}} =
+(-12, 7)$.
+:::

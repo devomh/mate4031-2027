@@ -82,7 +82,7 @@ website:
         href: u03_subespacios/l12_exercises_rango_nulidad.qmd
       - text: <span class="nav-lnum">L12 · </span>Lab
         href: u03_subespacios/l12_lab_rango_nulidad.md
-    - section: Unidad IV — Transformaciones lineales y geometría (L13)
+    - section: Unidad IV — Transformaciones lineales y geometría (L13–L14)
       contents:
       - text: L13 · Transformaciones lineales
         href: u04_transformaciones/l13_concept_transformaciones_lineales.qmd
@@ -90,5 +90,11 @@ website:
         href: u04_transformaciones/l13_exercises_transformaciones_lineales.qmd
       - text: <span class="nav-lnum">L13 · </span>Lab
         href: u04_transformaciones/l13_lab_transformaciones_lineales.md
+      - text: L14 · Composición y cambio de base
+        href: u04_transformaciones/l14_concept_composicion_cambio_base.qmd
+      - text: <span class="nav-lnum">L14 · </span>Ejercicios
+        href: u04_transformaciones/l14_exercises_composicion_cambio_base.qmd
+      - text: <span class="nav-lnum">L14 · </span>Lab
+        href: u04_transformaciones/l14_lab_composicion_cambio_base.md
     - text: Glosario
       href: glosario.qmd

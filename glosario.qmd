@@ -164,3 +164,11 @@ uno técnico propio, como *broadcasting*.
 | escalamiento | scaling | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Multiplica cada coordenada por un número; su matriz es diagonal |
 | cizalla | shear | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Desliza cada punto en una dirección, en proporción a la otra coordenada |
 | proyección | projection | [L13](u04_transformaciones/l13_concept_transformaciones_lineales.qmd) | Lleva cada vector a su sombra sobre una recta; $\mathbf{w}\mathbf{w}^T$ si $\lVert \mathbf{w} \rVert = 1$ |
+| composición | composition | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | $(T \circ S)(\mathbf{x}) = T(S(\mathbf{x}))$: primero $S$, luego $T$; su matriz es $AB$ |
+| transformación identidad | identity transformation | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | $\mathbf{x} \mapsto \mathbf{x}$; su matriz es $I$ |
+| transformación inversa | inverse transformation | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | $T^{-1}$ deshace $T$ por los dos lados; si $T(\mathbf{x}) = A\mathbf{x}$, su matriz es $A^{-1}$ |
+| transformación invertible | invertible transformation | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | Una $T$ que tiene inversa; $\mathbf{x} \mapsto A\mathbf{x}$ lo es si y solo si $A$ es invertible |
+| cambio de base | change of basis | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | Pasar las coordenadas de un vector de una base a otra |
+| matriz de cambio de coordenadas | change-of-coordinates matrix | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | $P_{\mathcal{C} \leftarrow \mathcal{B}} = P_{\mathcal{C}}^{-1}P_{\mathcal{B}}$, con $[\mathbf{x}]_{\mathcal{C}} = P_{\mathcal{C} \leftarrow \mathcal{B}}[\mathbf{x}]_{\mathcal{B}}$ |
+| matriz de una transformación en una base | matrix of a transformation relative to a basis | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | $[T]_{\mathcal{B}}$: su columna $j$ es $[T(\mathbf{b}_j)]_{\mathcal{B}}$; $[T]_{\mathcal{B}} = P_{\mathcal{B}}^{-1}AP_{\mathcal{B}}$ |
+| matrices semejantes | similar matrices | [L14](u04_transformaciones/l14_concept_composicion_cambio_base.qmd) | $B = P^{-1}AP$ con $P$ invertible: la misma transformación en dos bases |
