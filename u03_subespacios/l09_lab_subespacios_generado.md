@@ -526,10 +526,10 @@ combinación de columnas centradas es centrada, sin volver a centrarla.
 Con `buscar_contraejemplo`, pon a prueba dos conjuntos. Escribe para cada uno `pertenece` y
 `generar`.
 
-(a) Las dos diagonales de $\mathbb{R}^2$: los $(x, y)$ con $|x| = |y|$. Para generar, toma un entero
+**(a)** Las dos diagonales de $\mathbb{R}^2$: los $(x, y)$ con $|x| = |y|$. Para generar, toma un entero
 $t$ y devuelve $(t, t)$ o $(t, -t)$ al azar.
 
-(b) Los $(x, y, z)$ de $\mathbb{R}^3$ con $x + y = z$. Para generar, usa $s(1, 0, 1) + t(0, 1, 1)$.
+**(b)** Los $(x, y, z)$ de $\mathbb{R}^3$ con $x + y = z$. Para generar, usa $s(1, 0, 1) + t(0, 1, 1)$.
 
 Después, en papel: para el conjunto en que la prueba no encuentra nada, demuestra que es un
 subespacio.
@@ -577,7 +577,7 @@ print("diagonales:", buscar_contraejemplo(en_diagonales, generar_diagonales))
 print("plano_b:   ", buscar_contraejemplo(en_plano_b, generar_plano_b))
 ~~~
 
-(a) No es un subespacio: el contraejemplo lo prueba. (b) La prueba no encuentra nada, y eso no
+**(a)** No es un subespacio: el contraejemplo lo prueba. **(b)** La prueba no encuentra nada, y eso no
 prueba nada. La demostración: el conjunto es $\operatorname{Nul}\begin{pmatrix} 1 & 1 & -1
 \end{pmatrix}$, y todo espacio nulo es un subespacio.
 </details>
@@ -585,9 +585,9 @@ prueba nada. La demostración: el conjunto es $\operatorname{Nul}\begin{pmatrix}
 
 ### Ejercicio 2: espacios generados
 
-(a) ¿Están $(2, 7, 3, -1)$ y $(1, 1, 1, 1)$ en $\operatorname{Gen}\{(1, 2, 0, 1), (0, 1, 1, -1)\}$?
+**(a)** ¿Están $(2, 7, 3, -1)$ y $(1, 1, 1, 1)$ en $\operatorname{Gen}\{(1, 2, 0, 1), (0, 1, 1, -1)\}$?
 
-(b) ¿Está $4 - t + 3t^2$ en $\operatorname{Gen}\{1 - t,\ t + t^2,\ 1 + t^2\}$? Si está, ¿de cuántas
+**(b)** ¿Está $4 - t + 3t^2$ en $\operatorname{Gen}\{1 - t,\ t + t^2,\ 1 + t^2\}$? Si está, ¿de cuántas
 maneras se puede escribir?
 
 ```python
@@ -613,7 +613,7 @@ q1, q2, q3 = [1, -1, 0], [0, 1, 1], [1, 0, 1]      # 1 - t, t + t^2, 1 + t^2
 print("4 - t + 3t^2:", en_generado([q1, q2, q3], [4, -1, 3]))
 ~~~
 
-(a) $(2, 7, 3, -1) = 2(1, 2, 0, 1) + 3(0, 1, 1, -1)$; $(1, 1, 1, 1)$ no está. (b) Sí:
+**(a)** $(2, 7, 3, -1) = 2(1, 2, 0, 1) + 3(0, 1, 1, -1)$; $(1, 1, 1, 1)$ no está. **(b)** Sí:
 $4 - t + 3t^2 = 4(1 - t) + 3(t + t^2)$. El tercer coeficiente es 0 porque la columna de $1 + t^2$ no
 es columna pivote (`rref()[1]` da `(0, 1)`), y `en_generado` da el valor 0 a las variables libres;
 un 0 por sí solo no dice que haya una variable libre (en el paso 4, `[1940, 10, 0]` no tiene

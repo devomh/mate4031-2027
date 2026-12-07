@@ -28,8 +28,8 @@ $$
 A = \begin{pmatrix} 2 & -1 & 0 \\ 3 & 4 & 5 \end{pmatrix}.
 $$
 
-(a) ¿Qué forma tiene $A$? ¿Cuánto valen $a_{12}$ y $a_{23}$? (b) Escribe la columna
-$\mathbf{a}_2$ y la fila 2. (c) Escribe $A^T$ y su forma.
+**(a)** ¿Qué forma tiene $A$? ¿Cuánto valen $a_{12}$ y $a_{23}$? **(b)** Escribe la columna
+$\mathbf{a}_2$ y la fila 2. **(c)** Escribe $A^T$ y su forma.
 
 ::: {.solucion}
 **Respuesta:** (a) $2 \times 3$, $a_{12} = -1$ y $a_{23} = 5$; (b) $\mathbf{a}_2 = (-1, 4)$ y la
@@ -246,9 +246,9 @@ con el área en metros cuadrados y la edad en años. Tres apartamentos forman la
 | B | 1 | 60 | 2 | 25 |
 | C | 1 | 100 | 4 | 4 |
 
-(a) Escribe $\mathbf{w}$ y calcula los tres precios como $X\mathbf{w}$, por columnas. (b) Escribe
-$X\mathbf{w}$ como combinación de las columnas, con su nombre. (c) Calcula el vector media
-$X^T\mathbf{1}/3$. (d) Comprueba que el promedio de los tres precios es el precio estimado del
+**(a)** Escribe $\mathbf{w}$ y calcula los tres precios como $X\mathbf{w}$, por columnas. **(b)** Escribe
+$X\mathbf{w}$ como combinación de las columnas, con su nombre. **(c)** Calcula el vector media
+$X^T\mathbf{1}/3$. **(d)** Comprueba que el promedio de los tres precios es el precio estimado del
 "apartamento promedio" de (c).
 
 ::: {.solucion}
@@ -487,8 +487,8 @@ $$
 A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}, \qquad B = \begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix},
 $$
 
-(a) calcula $AB$ y $BA$; (b) explica con la lectura por columnas por qué $AB$ sale así;
-(c) ¿qué dice esto de "si $AB = AC$, entonces $B = C$"?
+**(a)** calcula $AB$ y $BA$; **(b)** explica con la lectura por columnas por qué $AB$ sale así;
+**(c)** ¿qué dice esto de "si $AB = AC$, entonces $B = C$"?
 
 ::: {.solucion title="Pista"}
 Para (b), escribe cada columna de $B$ como "tantas veces la primera columna de $A$, tantas veces la
@@ -706,15 +706,15 @@ R = \begin{pmatrix} 2 & 0.5 & 0.5 \\ 1 & 1 & 0.5 \\ 1 & 0.5 & 1 \end{pmatrix}, \
 O = \begin{pmatrix} 3 & 1 & 2 \\ 1 & 2 & 0 \\ 2 & 2 & 1 \end{pmatrix}.
 $$
 
-(a) Calcula $R\mathbf{p}$. ¿Qué significa cada componente?
+**(a)** Calcula $R\mathbf{p}$. ¿Qué significa cada componente?
 
-(b) Para saber cuántos kilos de harina hacen falta el martes, una persona calcula la entrada
+**(b)** Para saber cuántos kilos de harina hacen falta el martes, una persona calcula la entrada
 $(2, 1)$ de $OR$ y otra la de $RO$. Las dos matrices son $3 \times 3$, así que los dos productos
 existen. ¿Cuál responde la pregunta? Calcula las dos entradas y explica qué está mal en la otra.
 
-(c) Calcula el costo de los ingredientes de cada día.
+**(c)** Calcula el costo de los ingredientes de cada día.
 
-(d) El costo por día se puede calcular como $(OR)\mathbf{p}$ o como $O(R\mathbf{p})$. ¿Dan lo
+**(d)** El costo por día se puede calcular como $(OR)\mathbf{p}$ o como $O(R\mathbf{p})$. ¿Dan lo
 mismo? ¿Cuál toma menos multiplicaciones?
 
 ::: {.solucion}

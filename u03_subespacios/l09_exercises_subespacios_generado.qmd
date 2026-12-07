@@ -157,9 +157,9 @@ Si $\mathbf{u}$ está en $H$ y $c$ es un número, $c\mathbf{u}$ también, porque
 ::: {.solucion}
 **Respuesta:** las tres condiciones se cumplen por la linealidad del producto matriz-vector (L05).
 
-(a) $A\mathbf{0} = \mathbf{0}$ y $B\mathbf{0} = \mathbf{0}$, así que $A\mathbf{0} = B\mathbf{0}$. (b) Si
+**(a)** $A\mathbf{0} = \mathbf{0}$ y $B\mathbf{0} = \mathbf{0}$, así que $A\mathbf{0} = B\mathbf{0}$. **(b)** Si
 $A\mathbf{u} = B\mathbf{u}$ y $A\mathbf{v} = B\mathbf{v}$, entonces $A(\mathbf{u} + \mathbf{v}) =
-A\mathbf{u} + A\mathbf{v} = B\mathbf{u} + B\mathbf{v} = B(\mathbf{u} + \mathbf{v})$. (c)
+A\mathbf{u} + A\mathbf{v} = B\mathbf{u} + B\mathbf{v} = B(\mathbf{u} + \mathbf{v})$. **(c)**
 $A(c\mathbf{u}) = c(A\mathbf{u}) = c(B\mathbf{u}) = B(c\mathbf{u})$. $\square$
 
 Otra forma: $A\mathbf{x} = B\mathbf{x}$ es lo mismo que $(A - B)\mathbf{x} = \mathbf{0}$, así que

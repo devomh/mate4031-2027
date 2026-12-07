@@ -406,9 +406,9 @@ Cuatro personas anotaron cuántos minutos por semana corren y cuántos nadan:
 | Correr (minutos) | 60 | 90 | 150 | 180 |
 | Nadar (minutos) | 20 | 60 | 20 | 20 |
 
-(a) ¿Quién es la persona más cercana a A con la distancia euclidiana sin estandarizar? (b) ¿Y
+**(a)** ¿Quién es la persona más cercana a A con la distancia euclidiana sin estandarizar? **(b)** ¿Y
 después de estandarizar las dos variables? Las varianzas son $s^2 = 3000$ para correr y
-$s^2 = 400$ para nadar. (c) Un entrenador arma grupos que compartan horario: le importan los
+$s^2 = 400$ para nadar. **(c)** Un entrenador arma grupos que compartan horario: le importan los
 minutos, y un minuto de carrera ocupa el mismo tiempo que uno de natación. Una investigadora, en
 cambio, compara hábitos: quiere saber quién se parece a A en lo que es típico de cada deporte. ¿Qué
 distancia le sirve a cada uno, y a quién pondrían junto a A?
@@ -458,8 +458,8 @@ Dos grupos de tres observaciones:
 | $x$ | 1 | 2 | 3 | 5 | 6 | 7 |
 | $y$ | 4 | 6 | 5 | 1 | 3 | 2 |
 
-(a) Calcula la correlación dentro del grupo A. (Dentro del grupo B sale lo mismo.) (b) Calcula
-la correlación de las seis juntas, con tres decimales. (c) ¿Cuál número responde "dentro de un
+**(a)** Calcula la correlación dentro del grupo A. (Dentro del grupo B sale lo mismo.) **(b)** Calcula
+la correlación de las seis juntas, con tres decimales. **(c)** ¿Cuál número responde "dentro de un
 grupo, ¿un $x$ mayor va con un $y$ mayor?", y cuál "entre las seis observaciones, ¿las de $x$
 grande tienen $y$ pequeño?"?
 

@@ -769,11 +769,11 @@ Para cada matriz, calcula `np.linalg.inv`, su entrada más grande en valor absol
 grande de $|AA^{-1} - I|$. Decide si la inversa calculada sirve y, con SymPy cuando los datos son
 exactos, si la matriz es invertible.
 
-(a) la panadería, `A` del paso 1;
+**(a)** la panadería, `A` del paso 1;
 
-(b) $S = \begin{pmatrix} 0.2 & 0.6 & 1 \\ 0.4 & 1.2 & 1 \\ 0.3 & 0.9 & 1 \end{pmatrix}$;
+**(b)** $S = \begin{pmatrix} 0.2 & 0.6 & 1 \\ 0.4 & 1.2 & 1 \\ 0.3 & 0.9 & 1 \end{pmatrix}$;
 
-(c) la matriz de Hilbert de $12 \times 12$.
+**(c)** la matriz de Hilbert de $12 \times 12$.
 
 ```python
 # TODO: tu codigo aqui
@@ -803,9 +803,9 @@ S_exacta = sp.Matrix([[r(2, 10), r(6, 10), 1], [r(4, 10), r(12, 10), 1], [r(3, 1
 print("(b) columnas pivote, exacta:", S_exacta.rref()[1])
 ~~~
 
-(a) Sirve: sus entradas son pequeñas y $AA^{-1} - I$ es del tamaño del redondeo. (b) No sirve:
+**(a)** Sirve: sus entradas son pequeñas y $AA^{-1} - I$ es del tamaño del redondeo. **(b)** No sirve:
 $|SS^{-1} - I|$ llega a $2$, y las entradas son de tamaño $10^{16}$. Con fracciones, $S$ tiene dos
-pivotes: no es invertible (su columna 2 es 3 veces la columna 1). (c) La matriz de Hilbert **sí** es
+pivotes: no es invertible (su columna 2 es 3 veces la columna 1). **(c)** La matriz de Hilbert **sí** es
 invertible, pero su inversa calculada falla por $7.5 \times 10^{-2}$: para resolver con ella, se
 usa `solve`. Que una matriz sea invertible no basta para que su inversa calculada sirva, y que
 `inv` no dé error no prueba que la matriz sea invertible.
