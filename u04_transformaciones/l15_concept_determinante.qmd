@@ -1,0 +1,851 @@
+---
+title: "El determinante: área, volumen, orientación e invertibilidad"
+unit: "IV"
+lesson: 15
+type: concept
+tags: [determinante, cofactores, desarrollo por cofactores, área, volumen, orientación, invertibilidad, regla de Cramer, matriz adjunta, transformaciones lineales, pingüinos, numpy, sympy, scipy, matplotlib]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** el determinante de una matriz pequeña: el de una de $2 \times 2$ con $ad - bc$; el de una de $3 \times 3$, o de una de $4 \times 4$ con ceros, por desarrollo por cofactores a lo largo de la fila o la columna con más ceros (el de una triangular, con su diagonal); y por eliminación hasta una forma escalonada, contando los intercambios. *(Aplicar)*
+- **Usar** las propiedades para calcular y decidir sin desarrollar: el efecto de cada operación de fila, de la transpuesta y de multiplicar por un número; $\det(AB)$, $\det(A^{-1})$ y $\det(P^{-1}AP)$; si $A$ es invertible, por $\det A \neq 0$, también con un parámetro; y la solución de un sistema pequeño por la regla de Cramer, también con un parámetro. *(Aplicar)*
+- **Interpretar** geométricamente el determinante: $\lvert\det A\rvert$ como el factor por el que $A$ multiplica las áreas, del cuadrado unitario y de cualquier región; su signo como la orientación; $\lvert\det A\rvert$ como el factor de volumen en $\mathbb{R}^3$, y $\det A = 0$ como aplastar el espacio en un plano o una recta (rango menor que $n$); y los factores de una composición, que se multiplican, con el catálogo de la L13. *(Comprender)*
+- **Demostrar** que $\lvert ad - bc\rvert$ es el área del paralelogramo de las columnas; que el determinante de una matriz triangular es el producto de su diagonal; que $A$ es invertible exactamente cuando $\det A \neq 0$; que, por la regla del producto, $\det(A^{-1}) = 1/\det A$, $\det(cA) = c^n\det A$ y las matrices semejantes tienen el mismo determinante; y la regla de Cramer, y con ella la fórmula de la inversa de $2 \times 2$ de la L08. *(Analizar)*
+- **Evaluar** con datos y en punto flotante lo que dice un determinante: conservar el área no es conservar las distancias; un cambio de unidades multiplica las áreas y el determinante de la matriz de covarianzas por un factor conocido sin cambiar nada de los pingüinos; y un determinante calculado no decide si una matriz es singular ni mide qué tan cerca está de serlo: **escoger** la prueba que sí lo decide, diciendo por qué. *(Evaluar)*
+
+> **Dónde encaja:** la L13 miró lo que una matriz hace a los vectores, y la L14 encadenó
+> transformaciones y cambió de cuadrícula; esta lección mide con un solo número cuánto multiplica una
+> matriz las áreas y si voltea el plano. Cierra la Unidad IV.
+
+> **Práctica:** [Lab — El determinante](l15_lab_determinante.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u04_transformaciones/l15_lab_determinante.ipynb) ·
+> [Ejercicios resueltos](l15_exercises_determinante.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa
+
+La figura repite el catálogo de la L13: el cuadrado y la circunferencia unitarios en gris, su imagen
+en anaranjado, y las flechas $A\mathbf{e}_1$ en azul y $A\mathbf{e}_2$ en rojo. Cada panel dice ahora
+el área de la imagen del cuadrado, y una flecha negra curva va de la flecha azul a la roja por el lado
+más corto.
+
+![El catálogo de la L13, con el área de la imagen del cuadrado y el giro de la flecha azul a la roja.](assets/l15_catalogo_areas.svg){#fig-catalogo-areas width="100%" fig-alt="Ocho paneles en dos filas, cada uno con el cuadrado y la circunferencia unitarios en gris, su imagen en anaranjado, una flecha azul (la imagen de e1), una roja (la imagen de e2) y una flecha negra curva de la azul a la roja. Primera fila: (a) rotación con coseno 3/5, área 1, giro contra las manecillas del reloj; (b) reflexión sobre el eje x, área 1, giro en el sentido de las manecillas; (c) reflexión sobre y = x, área 1, giro en el sentido de las manecillas; (d) escalamiento diag(2, 1/2), área 1, la circunferencia vuelta una elipse alargada, giro contra las manecillas. Segunda fila: (e) cizalla (1 1; 0 1), área 1, el cuadrado vuelto un paralelogramo inclinado, giro contra las manecillas; (f) proyección sobre w, área 0, el cuadrado aplastado en un segmento, sin flecha curva; (g) A = (3 1; 1 2), área 5, en una escala más chica, giro contra las manecillas; (h) (1 3; 2 1), área 5, giro en el sentido de las manecillas."}
+
+Cinco de las seis imágenes del catálogo tienen área 1, la misma del cuadrado: la rotación, las dos
+reflexiones, el escalamiento $\operatorname{diag}(2, 1/2)$ y la cizalla, aunque los dos últimos estiran
+la circunferencia en una elipse. La de la proyección tiene área 0. En las dos reflexiones, la flecha
+negra gira en el sentido de las manecillas del reloj: el cuadrado salió "boca abajo". Los paneles (g)
+y (h) multiplican el área por 5, y en (h), que tiene las columnas de (g) en el otro orden, el giro
+también se invierte. ¿Hay un número, leído de la matriz, que diga cuánto multiplica una transformación
+las áreas y si voltea el plano? La respuesta es la sección 1: el número $ad - bc$ de la L08, ahora con
+un significado. La clase empieza con el paralelogramo de la sección 1.
+
+## 1. Área y orientación
+
+**El determinante de una matriz de $2 \times 2$ es el factor, con signo, por el que la matriz
+multiplica las áreas.** La L08 ya lo calculó, sin significado: es el número que decide si la matriz
+tiene inversa.
+
+**Definición.** El **determinante** de $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ es
+
+$$
+\det A = ad - bc.
+$$
+
+Con $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$, el panel (g),
+
+$$
+\det A = 3 \cdot 2 - 1 \cdot 1 = 5.
+$$
+
+La página escribe siempre $\det A$. Las barras verticales quedan para el valor absoluto:
+$\lvert\det A\rvert$ es el valor absoluto del determinante.
+
+**El área.** $A$ lleva el cuadrado unitario, el de lados $\mathbf{e}_1$ y $\mathbf{e}_2$, al
+paralelogramo de lados $A\mathbf{e}_1 = \mathbf{a}_1$ y $A\mathbf{e}_2 = \mathbf{a}_2$, las columnas
+de $A$ (L13).
+
+**Teorema.** El área del paralelogramo de las columnas de una matriz $A$ de $2 \times 2$ es
+$\lvert\det A\rvert$.
+
+La figura sigue la demostración en el ejemplo. Una **cizalla de columnas** cambia una columna por ella
+menos un múltiplo de la otra: $\mathbf{a}_2 \to \mathbf{a}_2 - t\mathbf{a}_1$. El paralelogramo conserva
+la base $\mathbf{a}_1$, y el lado de enfrente se desliza sobre su propia recta, paralela a la base (la
+línea punteada): la altura no cambia, y el área tampoco. El panel (b) hace
+$\mathbf{a}_2 \to \mathbf{a}_2 - \frac{1}{3}\mathbf{a}_1 = (0, 5/3)$, y el (c), con la base
+$(0, 5/3)$, hace $\mathbf{a}_1 \to \mathbf{a}_1 - \frac{3}{5}(0, 5/3) = (3, 0)$. Queda un rectángulo
+de lados 3 y $5/3$, de área $3 \cdot \frac{5}{3} = 5$, la misma del principio.
+
+![Dos cizallas de columnas vuelven el paralelogramo de las columnas de $A$ un rectángulo con la misma área.](assets/l15_cizallas.svg){#fig-cizallas width="100%" fig-alt="Tres paneles. (a) El paralelogramo anaranjado de lados a1 = (3, 1), flecha azul, y a2 = (1, 2), flecha roja; área 5. (b) La flecha roja pasa a (0, 5/3), vertical; el paralelogramo nuevo conserva la base a1 y su lado de arriba se deslizó sobre una línea punteada paralela a a1; el anterior queda punteado en gris; área 5. (c) La flecha azul pasa a (3, 0), horizontal; queda un rectángulo de 3 por 5/3, con el paralelogramo anterior punteado en gris y una línea punteada vertical en x = 3; área 5."}
+
+*Demostración.* Una cizalla de columnas tampoco cambia $ad - bc$: si $\mathbf{a}_2 = (b, d)$ pasa a
+$(b - ta, d - tc)$,
+
+$$
+a(d - tc) - (b - ta)c = ad - bc,
+$$
+
+y lo mismo con $\mathbf{a}_1 \to \mathbf{a}_1 - t\mathbf{a}_2$. Basta, entonces, llevar el
+paralelogramo con cizallas a uno cuya área se vea. Si $a \neq 0$, la cizalla
+$\mathbf{a}_2 \to \mathbf{a}_2 - \frac{b}{a}\mathbf{a}_1$ deja la matriz
+$\begin{pmatrix} a & 0 \\ c & d' \end{pmatrix}$ con $d' = d - \frac{bc}{a}$. Si $d' = 0$, la segunda
+columna es $\mathbf{0}$, el paralelogramo es plano, y su área, 0, es $\lvert ad' \rvert$. Si
+$d' \neq 0$, la cizalla $\mathbf{a}_1 \to \mathbf{a}_1 - \frac{c}{d'}\mathbf{a}_2$ deja
+$\begin{pmatrix} a & 0 \\ 0 & d' \end{pmatrix}$, un rectángulo de lados $\lvert a\rvert$ y
+$\lvert d'\rvert$ y de área $\lvert ad'\rvert$. En los dos casos el área es
+$\lvert ad' - 0 \cdot c\rvert = \lvert ad - bc\rvert$, porque las cizallas no cambiaron ni el área
+ni $ad - bc$. Si $a = 0$, el lado $\mathbf{a}_1 = (0, c)$ está sobre el eje vertical y la altura es la
+distancia horizontal de $\mathbf{a}_2$ a ese eje, $\lvert b\rvert$: el área es
+$\lvert c\rvert\lvert b\rvert = \lvert 0 \cdot d - bc\rvert$. $\square$
+
+**Un control.** El paralelogramo de $(3, 1)$ y $(1, 2)$ cabe en el rectángulo de $(0, 0)$ a
+$(4, 3)$, de área 12. Fuera del paralelogramo quedan dos triángulos de catetos 3 y 1 (área
+$\frac{3}{2}$ cada uno), dos de catetos 1 y 2 (área 1 cada uno) y dos rectángulos de $1 \times 1$:
+
+$$
+(a + b)(c + d) - 2bc - ac - bd = 12 - 2 - 3 - 2 = 5.
+$$
+
+**La orientación.** El panel (h) tiene las columnas de $A$ en el otro orden:
+
+$$
+\det\begin{pmatrix} 1 & 3 \\ 2 & 1 \end{pmatrix} = 1 \cdot 1 - 3 \cdot 2 = -5.
+$$
+
+El paralelogramo es el mismo, de área 5, pero ahora $A\mathbf{e}_1 = (1, 2)$ y $A\mathbf{e}_2 = (3, 1)$:
+para ir de la flecha azul a la roja por el lado más corto se gira en el sentido de las manecillas del
+reloj, al revés que de $\mathbf{e}_1$ a $\mathbf{e}_2$. Eso dice el signo.
+
+::: {.callout-important title="El signo dice si el giro de $A\mathbf{e}_1$ a $A\mathbf{e}_2$ se invierte"}
+De $\mathbf{e}_1$ a $\mathbf{e}_2$ se gira contra las manecillas del reloj. Si $\det A > 0$, de
+$A\mathbf{e}_1$ a $A\mathbf{e}_2$ también: $A$ **conserva la orientación**. Si $\det A < 0$, el giro es
+en el sentido de las manecillas: $A$ **invierte la orientación**, voltea el plano como una reflexión.
+Si $\det A = 0$, las dos flechas están sobre una recta y no hay giro.
+:::
+
+El laboratorio (paso 1) mide el área de la imagen del cuadrado con signo, recorriendo sus esquinas en
+orden: $5$ con $A$ y $-5$ con las columnas intercambiadas.
+
+**Cualquier región.** $\lvert\det A\rvert$ no es solo el factor del cuadrado unitario. Una región
+cualquiera se llena, tanto como se quiera, de cuadraditos de lado $h$, de área $h^2$. $A$ lleva cada
+uno a un paralelogramo de lados $hA\mathbf{e}_1$ y $hA\mathbf{e}_2$, de área $\lvert\det A\rvert h^2$
+(el teorema, con las columnas multiplicadas por $h$), y los paralelogramos llenan la imagen de la
+región. Así, cada área queda multiplicada por $\lvert\det A\rvert$. La circunferencia unitaria encierra
+un área $\pi$; su imagen por $A$ es una elipse de área $5\pi$. El laboratorio (paso 1) lo comprueba con
+un polígono de 200 lados inscrito en la circunferencia: el cociente de las áreas es $5.0$. Con
+$\operatorname{diag}(2, 1/2)$, la elipse del panel (d) es más larga y más angosta que la
+circunferencia, y tiene su misma área, $\pi$.
+
+**El catálogo.** Con $\det A = ad - bc$ se leen los paneles (a) a (f):
+
+| Transformación | Matriz | $\det$ | Qué dice |
+|---|---|---|---|
+| rotación por $\theta$ | ${\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}}$ | ${\cos^2\theta + \operatorname{sen}^2\theta = 1}$ | conserva áreas y orientación |
+| reflexión sobre el eje $x$ | ${\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}}$ | $-1$ | conserva áreas, invierte la orientación |
+| reflexión sobre ${y = x}$ | ${\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}}$ | $-1$ | conserva áreas, invierte la orientación |
+| escalamiento | ${\begin{pmatrix} k_1 & 0 \\ 0 & k_2 \end{pmatrix}}$ | ${k_1k_2}$ | ${\operatorname{diag}(2, 1/2)}$: 1 |
+| cizalla | ${\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}}$ | $1$ | conserva áreas y orientación |
+| proyección sobre ${\mathbf{w} = (3/5, 4/5)}$ | ${\frac{1}{25}\begin{pmatrix} 9 & 12 \\ 12 & 16 \end{pmatrix}}$ | $0$ | aplasta el plano en una recta |
+
+La proyección: $\frac{9}{25} \cdot \frac{16}{25} - \left(\frac{12}{25}\right)^2 = \frac{144 - 144}{625} = 0$.
+Determinante 1 no quiere decir rotación: la cizalla y $\operatorname{diag}(2, 1/2)$ tienen determinante
+1, conservan las áreas, y cambian las distancias (L13).
+
+## 2. El determinante de una matriz de $n \times n$
+
+Para una matriz de $n \times n$, el determinante se define a partir de determinantes de matrices más
+pequeñas.
+
+**Submatriz, menor y cofactor.** La **submatriz** $A_{ij}$ es lo que queda de $A$ al quitarle la fila $i$ y
+la columna $j$: una matriz de $(n - 1) \times (n - 1)$. Su determinante, $\det A_{ij}$, se llama el
+**menor** $(i, j)$. El **cofactor** de la entrada $(i, j)$ es el
+determinante de esa submatriz con el signo de un tablero de ajedrez, $+$ en la esquina:
+
+$$
+C_{ij} = (-1)^{i + j}\det A_{ij}.
+$$
+
+En una de $3 \times 3$, los signos $(-1)^{i + j}$ son
+
+$$
+\begin{pmatrix} + & - & + \\ - & + & - \\ + & - & + \end{pmatrix}.
+$$
+
+**Definición.** El determinante de una matriz $A$ de $n \times n$, con $n \geq 2$, es la suma de
+cada entrada de la primera fila por su cofactor:
+
+$$
+\det A = a_{11}C_{11} + a_{12}C_{12} + \cdots + a_{1n}C_{1n}.
+$$
+
+El de una matriz de $1 \times 1$ es su entrada: $\det(a) = a$. Para $n = 2$, la definición da la de
+la sección 1: $C_{11} = d$ y $C_{12} = -c$, así que $\det A = ad + b(-c) = ad - bc$. Para $n = 3$, cada
+cofactor es un determinante de $2 \times 2$. Este cálculo se llama **desarrollo por cofactores** a lo
+largo de la primera fila.
+
+**Teorema (se enuncia).** El desarrollo a lo largo de cualquier fila $i$ o de cualquier columna $j$
+da el mismo número:
+
+$$
+\det A = a_{i1}C_{i1} + a_{i2}C_{i2} + \cdots + a_{in}C_{in} = a_{1j}C_{1j} + a_{2j}C_{2j} + \cdots + a_{nj}C_{nj}.
+$$
+
+La demostración está en el texto del curso (Lay, sección 3.1); esta página la comprueba en un ejemplo.
+Conviene desarrollar a lo largo de la fila o la columna con más ceros: cada cero ahorra un determinante.
+
+**Un ejemplo.** Sea
+
+$$
+A_3 = \begin{pmatrix} 0 & 1 & 2 \\ 1 & 3 & 1 \\ 2 & 1 & 4 \end{pmatrix}.
+$$
+
+A lo largo de la primera fila, las submatrices dan
+
+$$
+\det A_{11} = \det\begin{pmatrix} 3 & 1 \\ 1 & 4 \end{pmatrix} = 11, \;\;
+\det A_{12} = \det\begin{pmatrix} 1 & 1 \\ 2 & 4 \end{pmatrix} = 2, \;\;
+\det A_{13} = \det\begin{pmatrix} 1 & 3 \\ 2 & 1 \end{pmatrix} = -5,
+$$
+
+y con los signos $+, -, +$,
+
+$$
+\det A_3 = 0 \cdot 11 - 1 \cdot 2 + 2 \cdot (-5) = 0 - 2 - 10 = -12.
+$$
+
+La primera columna también tiene un cero. A lo largo de ella, con los signos $+, -, +$ y las
+submatrices $A_{21}$ y $A_{31}$,
+
+$$
+\det A_3 = 0 \cdot 11 - 1 \cdot 2 + 2 \cdot (-5) = -12.
+$$
+
+Los productos coinciden con los de la fila porque $A_3$ es simétrica. Un control que no depende de eso,
+a lo largo de la tercera fila, sin ceros, con los signos $+, -, +$:
+
+$$
+\det A_3 = 2 \cdot (-5) - 1 \cdot (-2) + 4 \cdot (-1) = -10 + 2 - 4 = -12,
+$$
+
+con $\det A_{31} = -5$, $\det A_{32} = \det\begin{pmatrix} 0 & 2 \\ 1 & 1 \end{pmatrix} = -2$ y
+$\det A_{33} = \det\begin{pmatrix} 0 & 1 \\ 1 & 3 \end{pmatrix} = -1$. Las tres líneas dan $-12$. El
+laboratorio (paso 2) programa el desarrollo y cuenta las multiplicaciones: 9 para una de $3 \times 3$.
+
+**Teorema.** El determinante de una matriz triangular (superior o inferior) es el producto de su
+diagonal: $\det A = a_{11}a_{22} \cdots a_{nn}$.
+
+*Demostración.* Por inducción sobre $n$. Para $n = 1$, $\det(a_{11}) = a_{11}$. Sea $A$ triangular
+superior de $n \times n$, con $n \geq 2$. Su primera columna tiene ceros debajo de $a_{11}$, así que el
+desarrollo a lo largo de ella deja un solo término, $\det A = a_{11}C_{11} = a_{11}\det A_{11}$. La
+submatriz $A_{11}$ es triangular superior de $(n - 1) \times (n - 1)$, con diagonal
+$a_{22}, \ldots, a_{nn}$; por la hipótesis de inducción, $\det A_{11} = a_{22} \cdots a_{nn}$. Para una
+triangular inferior se desarrolla a lo largo de la primera fila, que tiene ceros a la derecha de
+$a_{11}$. $\square$
+
+Con $T = \begin{pmatrix} 2 & 5 & -1 \\ 0 & 3 & 4 \\ 0 & 0 & -1 \end{pmatrix}$, desarrollar dos veces
+a lo largo de la primera columna da
+
+$$
+\det T = 2 \cdot \det\begin{pmatrix} 3 & 4 \\ 0 & -1 \end{pmatrix} = 2 \cdot 3 \cdot (-1) = -6.
+$$
+
+Un cero en la diagonal de una triangular da determinante 0.
+
+**Una de $4 \times 4$ con ceros.** En
+
+$$
+A_4 = \begin{pmatrix} 1 & 0 & 2 & 0 \\ 3 & 2 & 1 & 0 \\ 0 & 0 & 1 & 0 \\ 4 & 1 & 0 & 5 \end{pmatrix},
+$$
+
+la cuarta columna tiene una sola entrada distinta de cero, $5$, con signo $(-1)^{4 + 4} = +$.
+Queda un determinante de $3 \times 3$, y en él la tercera fila, $(0, 0, 1)$, tiene una sola entrada
+distinta de cero, con signo $+$:
+
+$$
+\det A_4 = 5 \det\begin{pmatrix} 1 & 0 & 2 \\ 3 & 2 & 1 \\ 0 & 0 & 1 \end{pmatrix}
+= 5 \cdot 1 \cdot \det\begin{pmatrix} 1 & 0 \\ 3 & 2 \end{pmatrix} = 5 \cdot 1 \cdot 2 = 10.
+$$
+
+## 3. Propiedades
+
+**Teorema (las operaciones de fila; se enuncia).** Sea $A$ de $n \times n$.
+
+- Un **reemplazo** $F_i \to F_i + cF_j$ no cambia el determinante.
+- Un **intercambio** $F_i \leftrightarrow F_j$ le cambia el signo.
+- **Multiplicar una fila por $c$** multiplica el determinante por $c$.
+
+Para $2 \times 2$ son tres líneas de álgebra:
+
+$$
+\det\begin{pmatrix} c & d \\ a & b \end{pmatrix} = cb - da = -(ad - bc), \qquad
+\det\begin{pmatrix} ka & kb \\ c & d \end{pmatrix} = kad - kbc = k(ad - bc),
+$$
+
+$$
+\det\begin{pmatrix} a & b \\ c + ta & d + tb \end{pmatrix} = a(d + tb) - b(c + ta) = ad - bc.
+$$
+
+La demostración para $n \times n$ está en **Para leer después**. En la L08 cada operación de fila es
+multiplicar por una matriz elemental $E$, y en el plano cada $E$ es una transformación conocida: el
+reemplazo es una cizalla (determinante 1), el intercambio es la reflexión sobre $y = x$ (determinante
+$-1$) y multiplicar una fila por $c$ es un escalamiento (determinante $c$). En
+$A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$: el intercambio da $-5$, $F_1 \to 3F_1$ da $15$, y
+$F_2 \to F_2 - \frac{1}{3}F_1$ da $5$.
+
+**El determinante por eliminación.** Si una forma escalonada $U$ de $A$ se obtiene con reemplazos y
+$s$ intercambios, sin multiplicar filas, entonces $\det A = (-1)^s\det U$. Una forma escalonada
+cuadrada es triangular superior, así que
+
+$$
+\det A = (-1)^s \cdot (\text{el producto de la diagonal de } U).
+$$
+
+Con $A_3$, un intercambio pone un pivote arriba y dos reemplazos terminan:
+
+$$
+\begin{pmatrix} 0 & 1 & 2 \\ 1 & 3 & 1 \\ 2 & 1 & 4 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & 3 & 1 \\ 0 & 1 & 2 \\ 2 & 1 & 4 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_1}
+\begin{pmatrix} 1 & 3 & 1 \\ 0 & 1 & 2 \\ 0 & -5 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + 5F_2}
+\begin{pmatrix} 1 & 3 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 12 \end{pmatrix}
+$$
+
+El intercambio cambió el determinante de $-12$ a $12$, y los reemplazos lo dejaron en 12. Con $s = 1$,
+
+$$
+\det A_3 = (-1)^1 \cdot 1 \cdot 1 \cdot 12 = -12,
+$$
+
+el número de la sección 2. El laboratorio (paso 3) imprime el determinante después de cada operación:
+$-12$, $12$, $12$, $12$. La factorización $A = LU$ de la L08 es esta misma cuenta: con
+$A = \begin{pmatrix} 2 & 1 & -1 \\ 4 & 5 & 0 \\ -2 & 8 & 11 \end{pmatrix}$, la eliminación usa solo
+reemplazos y llega a $U = \begin{pmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ 0 & 0 & 4 \end{pmatrix}$, así que
+
+$$
+\det A = 2 \cdot 3 \cdot 4 = 24.
+$$
+
+Para una matriz grande, este es el camino: `np.linalg.det` calcula una factorización $LU$ con
+intercambios de filas, según su documentación, y multiplica la diagonal de $U$ por el signo de los
+intercambios, $(-1)^s$.
+
+**La transpuesta (se enuncia).** $\det A^T = \det A$. Con $A_3$, que es simétrica, no hay nada que
+ver; con $T$, la triangular de la sección 2, $T^T$ es triangular inferior con la misma diagonal, y
+$\det T^T = -6$. La demostración está en **Para leer después**. Por este teorema, todo lo que se dice
+de las filas vale también para las columnas.
+
+**Multiplicar la matriz por un número.** $cA$ tiene cada una de sus $n$ filas multiplicada por $c$,
+así que $\det(cA) = c^n\det A$. Con $A_3$, de $3 \times 3$: $\det(2A_3) = 2^3 \cdot (-12) = -96$ y
+$\det(-A_3) = (-1)^3 \cdot (-12) = 12$.
+
+**Teorema (la regla del producto; se enuncia).** Para $A$ y $B$ de $n \times n$,
+
+$$
+\det(AB) = \det A \det B.
+$$
+
+La razón geométrica es la composición de la L14: $\mathbf{x} \mapsto AB\mathbf{x}$ aplica primero $B$,
+que multiplica las áreas por $\lvert\det B\rvert$, y después $A$, que las multiplica por
+$\lvert\det A\rvert$. Los factores se multiplican, y los signos también: dos inversiones de la
+orientación la conservan. La demostración está en **Para leer después**. Con la rotación $R$ por
+$90^\circ$ y la reflexión $F$ sobre el eje $x$ de la L14,
+
+$$
+\det(FR) = \det F \det R = (-1) \cdot 1 = -1,
+$$
+
+y $\det(RF) = -1$ también: las dos son reflexiones (sobre $y = -x$ y sobre $y = x$). Con la cizalla
+$H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, $AH = \begin{pmatrix} 3 & 4 \\ 1 & 3 \end{pmatrix}$
+y $HA = \begin{pmatrix} 4 & 3 \\ 1 & 2 \end{pmatrix}$ son distintas, y las dos tienen determinante 5:
+$\det(AB) = \det(BA)$ aunque $AB \neq BA$.
+
+**Consecuencias.** Sean $A$ y $P$ de $n \times n$.
+
+- Si $A$ es invertible, $\det(A^{-1}) = \dfrac{1}{\det A}$.
+- $\det(cA) = c^n\det A$, otra vez.
+- Si $P$ es invertible, $\det(P^{-1}AP) = \det A$: las matrices semejantes tienen el mismo
+  determinante.
+
+*Demostración.* De $AA^{-1} = I$ y la regla del producto, $\det A \det(A^{-1}) = \det I = 1$, así que
+$\det A \neq 0$ y $\det(A^{-1}) = 1/\det A$. Después, $cA = (cI)A$, y $cI$ es diagonal, así que
+$\det(cI) = c^n$ y $\det(cA) = c^n\det A$. Por último,
+$\det(P^{-1}AP) = \det(P^{-1})\det A\det P = \frac{1}{\det P}\det A\det P = \det A$. $\square$
+
+Con $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$, $\det(A^{-1}) = \frac{1}{5}$. La L14 vio que
+$\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$ es semejante a $\operatorname{diag}(2, 3)$: las dos
+tienen determinante 6. Y la matriz de la rotación $R$ en la base $\mathcal{C}$ de la L14,
+$[R]_{\mathcal{C}} = \begin{pmatrix} -1 & -2 \\ 1 & 1 \end{pmatrix}$, tiene determinante
+$-1 + 2 = 1$, el de $R$. Como las matrices de una transformación en dos bases son semejantes (L14),
+**el determinante de una transformación** $T: \mathbb{R}^n \to \mathbb{R}^n$ no depende de la base en
+que se escriba su matriz: el factor de área es de $T$, no de la cuadrícula.
+
+**La suma no se porta así.** En general $\det(A + B) \neq \det A + \det B$:
+
+$$
+\det(I + I) = \det\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix} = 4,
+$$
+
+mientras que $\det I + \det I = 2$. No hay regla para $\det(A + B)$.
+
+## 4. Invertibilidad, volumen y la regla de Cramer
+
+**Teorema (el criterio de invertibilidad).** Una matriz $A$ de $n \times n$ es invertible si y solo
+si $\det A \neq 0$.
+
+*Demostración.* Se lleva $A$ a una forma escalonada $U$ con reemplazos y $s$ intercambios. Por la
+sección 3, $\det A = (-1)^s\det U$, y $U$ es triangular superior, así que $\det U$ es el producto de su
+diagonal. Si $A$ tiene $n$ pivotes, la diagonal de $U$ son los $n$ pivotes, ninguno 0, y
+$\det A \neq 0$. Si tiene menos de $n$, a $U$ le falta un pivote en alguna columna, y en una forma
+escalonada cuadrada eso deja un cero en la diagonal (al menos la última fila es cero), así que
+$\det U = 0$ y $\det A = 0$. Por el teorema de la matriz invertible de la L08, (c), $A$ es invertible
+exactamente cuando tiene $n$ pivotes. $\square$
+
+Con $A_3$, la diagonal de $U$ es $1, 1, 12$, sin ceros: $A_3$ es invertible. Para $n = 2$ el teorema
+es el de la L08: $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ es invertible si y solo si
+$ad - bc \neq 0$. Y el teorema de la matriz invertible, que reunió las condiciones (a) a (q) en la
+L08, la L12 y la L13 (y "$T$ es invertible", con $T(\mathbf{x}) = A\mathbf{x}$, en la L14), gana una más:
+
+**(r)** $\det A \neq 0$.
+
+**Con un parámetro.** $\det A = 0$ da los valores que hacen singular a $A$. Con
+$\begin{pmatrix} 1 & 2 \\ 3 & k \end{pmatrix}$, el determinante es $k - 6$: es singular solo con
+$k = 6$. Con
+
+$$
+\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & k \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 4F_1,\ F_3 \to F_3 - 7F_1}
+\begin{pmatrix} 1 & 2 & 3 \\ 0 & -3 & -6 \\ 0 & -6 & k - 21 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_2}
+\begin{pmatrix} 1 & 2 & 3 \\ 0 & -3 & -6 \\ 0 & 0 & k - 9 \end{pmatrix}
+$$
+
+no hubo intercambios, así que $\det A$ es el producto de la diagonal:
+
+$$
+1 \cdot (-3) \cdot (k - 9) = 27 - 3k.
+$$
+
+La matriz es singular solo con $k = 9$: ahí el tercer pivote falta, el rango es 2, y
+$\operatorname{Nul} A$ es la recta generada por $(1, -2, 1)$. Con $k = 10$, $\det A = -3$. El
+laboratorio (paso 4) resuelve $27 - 3k = 0$ con `sp.solve`.
+
+**El volumen.** En $\mathbb{R}^3$, $A$ lleva el cubo unitario, el de aristas $\mathbf{e}_1$,
+$\mathbf{e}_2$, $\mathbf{e}_3$, al **paralelepípedo** de aristas $\mathbf{a}_1$, $\mathbf{a}_2$,
+$\mathbf{a}_3$, las columnas de $A$.
+
+**Teorema (se enuncia).** El volumen del paralelepípedo de las columnas de una matriz $A$ de
+$3 \times 3$ es $\lvert\det A\rvert$, y $\lvert\det A\rvert$ es el **factor de volumen** de $A$: el
+volumen de cualquier sólido queda multiplicado por él.
+
+La razón es la de la sección 1, con cubitos en lugar de cuadraditos. Las cizallas de columnas
+conservan el volumen (una cara se desliza sobre su plano) y el determinante, y llevan el paralelepípedo
+a una caja; Lay (sección 3.3) da la demostración. El signo es la orientación, con la
+regla de la mano derecha en lugar del giro. Con
+
+$$
+V = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 3 \end{pmatrix},
+$$
+
+triangular, $\det V = 2 \cdot 1 \cdot 3 = 6$. El paralelepípedo de la figura tiene por base el
+paralelogramo de $(2, 0, 0)$ y $(1, 1, 0)$, en el plano $x_3 = 0$, de área
+$\det\begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix} = 2$, y altura 3, la tercera coordenada de
+$(0, 1, 3)$: volumen $2 \cdot 3 = 6$. El laboratorio (paso 4) mide el volumen de la imagen del cubo
+con `ConvexHull`: $6.0$.
+
+![El cubo unitario y su imagen por $V$.](assets/l15_cubo.svg){#fig-cubo width="100%" fig-alt="Dos paneles en tres dimensiones con ejes x1, x2, x3 de 0 a 3. (a) El cubo unitario, anaranjado y transparente, con sus aristas e1 en azul, e2 en rojo y e3 en verde; volumen 1. (b) Su imagen por V, un paralelepípedo inclinado de aristas (2, 0, 0) en azul, (1, 1, 0) en rojo y (0, 1, 3) en verde; volumen 6."}
+
+**Aplastar el espacio.** Si $\det A = 0$, el paralelepípedo es plano: sus tres aristas están en un
+plano, en una recta o en el origen, y $A$ aplasta todo el espacio en él. Por el criterio y el teorema
+ampliado de la L12, eso pasa exactamente cuando $\operatorname{rango} A < 3$. Las columnas de
+$\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}$, la matriz de arriba con $k = 9$,
+están en un plano: el volumen es 0.
+
+**La regla de Cramer.** Cada incógnita de un sistema cuadrado con $\det A \neq 0$ es el cociente de
+dos determinantes. Sea $A_i(\mathbf{b})$ la matriz $A$ con la columna $i$ cambiada por $\mathbf{b}$:
+
+$$
+A_i(\mathbf{b}) = \begin{pmatrix} \mathbf{a}_1 & \cdots & \mathbf{b} & \cdots & \mathbf{a}_n \end{pmatrix}.
+$$
+
+**Teorema (regla de Cramer).** Si $A$ es de $n \times n$ y $\det A \neq 0$, la única solución de
+$A\mathbf{x} = \mathbf{b}$ es
+
+$$
+x_i = \frac{\det A_i(\mathbf{b})}{\det A}, \qquad i = 1, \ldots, n.
+$$
+
+*Demostración.* Como $\det A \neq 0$, $A$ es invertible y $A\mathbf{x} = \mathbf{b}$ tiene una sola
+solución $\mathbf{x}$ (L08). Sea $I_i(\mathbf{x})$ la identidad con la columna $i$ cambiada por
+$\mathbf{x}$. Por columnas (L05), $AI_i(\mathbf{x})$ tiene las columnas $A\mathbf{e}_j = \mathbf{a}_j$,
+salvo la $i$, que es $A\mathbf{x} = \mathbf{b}$:
+
+$$
+AI_i(\mathbf{x}) = A_i(\mathbf{b}).
+$$
+
+La fila $i$ de $I_i(\mathbf{x})$ tiene una sola entrada distinta de cero, $x_i$, en la diagonal;
+desarrollando a lo largo de ella queda $x_i$ por el determinante de una identidad, así que
+$\det I_i(\mathbf{x}) = x_i$. Por la regla del producto, $\det A \cdot x_i = \det A_i(\mathbf{b})$, y
+se divide entre $\det A \neq 0$. $\square$
+
+Con el sistema $3x + y = 5$, $x + 2y = 5$, de matriz $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$
+y $\det A = 5$:
+
+$$
+x = \frac{1}{5}\det\begin{pmatrix} 5 & 1 \\ 5 & 2 \end{pmatrix} = \frac{10 - 5}{5} = 1, \qquad
+y = \frac{1}{5}\det\begin{pmatrix} 3 & 5 \\ 1 & 5 \end{pmatrix} = \frac{15 - 5}{5} = 2.
+$$
+
+Con $3 \times 3$, sea $B = A_3$, la matriz de la sección 2, y $\mathbf{b} = (3, 0, 9)$. Los tres
+determinantes son $\det B_1(\mathbf{b}) = -12$, $\det B_2(\mathbf{b}) = 12$ y
+$\det B_3(\mathbf{b}) = -24$, y $\det B = -12$, así que $\mathbf{x} = (1, -1, 2)$. El laboratorio
+(paso 4) escribe una función `cramer` y la compara con `np.linalg.solve`.
+
+**Lo que la regla muestra.** Con un parámetro, la solución queda escrita como función de las
+entradas. El sistema $\begin{pmatrix} a & 1 \\ 1 & 1 \end{pmatrix}\mathbf{x} = (1, 0)$ tiene
+determinante $a - 1$ y, si $a \neq 1$,
+
+$$
+x_1 = \frac{1}{a - 1}\det\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} = \frac{1}{a - 1}, \qquad
+x_2 = \frac{1}{a - 1}\det\begin{pmatrix} a & 1 \\ 1 & 0 \end{pmatrix} = -\frac{1}{a - 1}.
+$$
+
+Cuando $a$ se acerca a 1, $\det A$ se acerca a 0 y la solución crece sin cota. La eliminación con
+números da la solución para un valor de $a$ a la vez; la regla la da como una fórmula de las entradas.
+
+**La inversa de la L08.** Las columnas de $A^{-1}$ son las soluciones de $A\mathbf{x} = \mathbf{e}_j$
+(L08). Con $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$ y $\mathbf{e}_1$:
+$x_1 = \frac{1}{5}\det\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} = \frac{2}{5}$ y
+$x_2 = \frac{1}{5}\det\begin{pmatrix} 3 & 1 \\ 1 & 0 \end{pmatrix} = -\frac{1}{5}$, la primera columna
+de $A^{-1} = \frac{1}{5}\begin{pmatrix} 2 & -1 \\ -1 & 3 \end{pmatrix}$. Con una
+$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ cualquiera, $\det A \neq 0$:
+
+$$
+A\mathbf{x} = \mathbf{e}_1: \quad
+x_1 = \frac{1}{\det A}\det\begin{pmatrix} 1 & b \\ 0 & d \end{pmatrix} = \frac{d}{ad - bc}, \quad
+x_2 = \frac{1}{\det A}\det\begin{pmatrix} a & 1 \\ c & 0 \end{pmatrix} = \frac{-c}{ad - bc},
+$$
+
+$$
+A\mathbf{x} = \mathbf{e}_2: \quad
+x_1 = \frac{1}{\det A}\det\begin{pmatrix} 0 & b \\ 1 & d \end{pmatrix} = \frac{-b}{ad - bc}, \quad
+x_2 = \frac{1}{\det A}\det\begin{pmatrix} a & 0 \\ c & 1 \end{pmatrix} = \frac{a}{ad - bc}.
+$$
+
+Las dos columnas forman la fórmula de la L08,
+$A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$. **Para leer después**
+hace lo mismo con una matriz de $n \times n$ (la adjunta).
+
+**Un resultado teórico, no un método.** La regla de Cramer pide $n + 1$ determinantes de
+$n \times n$. El desarrollo por cofactores de uno de ellos hace $M(n) = n\,(M(n - 1) + 1)$
+multiplicaciones (por cada una de las $n$ entradas de la fila: $M(n - 1)$ multiplicaciones en su
+submatriz y una más por $a_{1j}$), con $M(1) = 0$: más de $n!$ a partir de $n = 3$. La eliminación, contada igual
+(multiplicaciones y divisiones hasta la forma triangular, más el producto de los pivotes), hace del
+orden de $n^3/3$:
+
+| $n$ | Desarrollo por cofactores | Eliminación |
+|---|---|---|
+| $3$ | $9$ | $10$ |
+| $5$ | $205$ | $44$ |
+| $10$ | ${6\,235\,300}$ | $339$ |
+| $20$ | ${4.18 \times 10^{18}}$ | ${2\,679}$ |
+
+Con $n = 3$ cuestan casi lo mismo; desde $n = 4$ la eliminación hace menos (23 contra 40), y la
+distancia crece sin parar. A $10^9$ multiplicaciones por segundo, el desarrollo de una matriz de
+$20 \times 20$ tardaría unos 132 años (laboratorio, paso 2). La regla de Cramer sirve para razonar:
+escribe la solución como cociente de determinantes y muestra cómo depende de las entradas. Para
+resolver un sistema, la eliminación (L06, L08).
+
+## 5. El determinante con datos
+
+La nube de los pingüinos de la L13 y la L14, $Z$: la aleta y la masa estandarizadas de los 342, con
+$r = 0.8712$. No es un cuadrado ni un círculo. Su **envolvente convexa** es el menor polígono convexo
+que la contiene, el que formaría una liga estirada alrededor de los puntos. El laboratorio (paso 5) la
+calcula con `scipy.spatial.ConvexHull`: tiene 10 esquinas, 10 pingüinos, y área 8.7901.
+
+![La nube de los pingüinos, su envolvente convexa, y la imagen de las dos por tres transformaciones.](assets/l15_envolvente.svg){#fig-envolvente width="100%" fig-alt="Cuatro paneles con la nube de 342 puntos morados y su envolvente convexa, un polígono anaranjado de 10 esquinas; una flecha negra recorre el primer lado del polígono. (a) La nube Z: área 8.7901, la flecha va contra las manecillas del reloj. (b) Su imagen por la cizalla (1 1; 0 1), inclinada hacia la derecha: área 8.7901. (c) Su imagen por A = (3 1; 1 2), alargada y más grande: área 43.9506. (d) Su imagen por la reflexión sobre el eje x, volteada de arriba abajo: área con signo -8.7901, la flecha va en el sentido de las manecillas."}
+
+La imagen de un polígono es el polígono de las imágenes de sus esquinas. El área con signo de un
+polígono cuyos lados no se cruzan es la suma de las mitades de $\det(\mathbf{p}_i\ \mathbf{p}_{i+1})$
+alrededor de sus esquinas, en orden; sale positiva si las esquinas van contra las manecillas (el
+laboratorio la calcula, pasos 1 y 5). En una región irregular, el factor es exactamente $\lvert\det A\rvert$: la rotación por
+$45^\circ$, la cizalla y $\operatorname{diag}(2, 1/2)$ dejan el área en 8.7901, y
+$A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$ la lleva a 43.9506 (cociente 5.000000). Con la
+reflexión sobre el eje $x$, el área con signo es $-8.7901$: las esquinas salen en el sentido de las
+manecillas. La proyección sobre $(1, 1)/\sqrt{2}$ manda la nube a una recta, y la envolvente a un
+segmento, de área 0.
+
+**Conservar el área no es conservar las distancias.** La cizalla conserva exactamente el área de la
+envolvente, y la L13 contó que cambia los vecinos más cercanos de 128 de los 342 pingüinos;
+$\operatorname{diag}(2, 1/2)$, los de 101. Un factor de área 1 no es un movimiento rígido.
+
+**Las unidades.** Pasar las medidas de (mm, g) a (cm, kg) es multiplicar cada pingüino por
+$D = \operatorname{diag}(1/10, 1/1000)$, de determinante $\frac{1}{10} \cdot \frac{1}{1000} = 10^{-4}$.
+Un rectángulo de aletas entre 180 y 190 mm y masas entre 3700 y 3800 g tiene área
+$10 \cdot 100 = 1000$ mm·g; en (cm, kg), entre 18 y 19 cm y entre 3.7 y 3.8 kg, tiene área
+$1 \cdot 0.1 = 0.1$ cm·kg, $10^{-4}$ veces menos. La envolvente de los pingüinos sin estandarizar, con
+las mismas 10 esquinas, mide 99 125.0 mm·g y 9.9125 cm·kg: el mismo factor, y los pingüinos no
+cambiaron. Estandarizar centra, que solo traslada la nube y no cambia áreas, y divide cada columna
+entre su desviación estándar, $s_a = 14.0617$ y $s_m = 801.9545$: el área queda dividida entre
+$s_as_m$ y da la 8.7901 de $Z$.
+
+**El determinante de una matriz de covarianzas.** Para dos columnas estandarizadas, la matriz de
+covarianzas tiene unos en la diagonal (cada varianza es 1) y la correlación fuera de ella (L04), así que
+
+$$
+\det\begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix} = 1 - r^2.
+$$
+
+Con los pingüinos, $1 - 0.8712^2 \approx 0.2410$. Vale 0 exactamente cuando $r = \pm 1$, cuando una
+columna centrada es múltiplo de la otra (L04). En las coordenadas de la base $\mathcal{U}$ de la L14,
+la matriz de covarianzas es $\operatorname{diag}(1.8712, 0.1288) = \operatorname{diag}(1 + r, 1 - r)$,
+con el mismo determinante, $(1 + r)(1 - r) = 0.2410$.
+
+Un cambio de unidades multiplica cada covarianza por los factores de sus dos variables (L04). Con
+$X_c$ la matriz de datos centrada, $C = \frac{X_c^TX_c}{n - 1}$ (L05); en las nuevas unidades los datos
+centrados son $X_cD$, así que la matriz de covarianzas pasa a ser
+$\frac{1}{n - 1}(X_cD)^T(X_cD) = D\,\frac{X_c^TX_c}{n - 1}\,D = DCD$ ($D^T = D$), y por la regla del
+producto
+
+$$
+\det(DCD) = (\det D)^2\det C.
+$$
+
+Con una matriz pequeña, $C = \begin{pmatrix} 4 & 2 \\ 2 & 9 \end{pmatrix}$ y $\det C = 32$:
+$DCD = \begin{pmatrix} 1/25 & 1/5000 \\ 1/5000 & 9/10^6 \end{pmatrix}$ y
+$\det(DCD) = 10^{-8} \cdot 32 = 32 \cdot 10^{-8}$. Con los pingüinos (laboratorio, paso 5), el
+determinante de la matriz de covarianzas en (mm, g) es 30 648 309.2, que es $s_a^2s_m^2(1 - r^2)$, y en
+(cm, kg), 0.306483: el cociente es $10^{-8} = (\det D)^2$. Ni la correlación ni los pingüinos cambiaron.
+
+**En punto flotante.** La L08 vio, en su Para leer después, la matriz de covarianzas de la aleta en
+mm, la aleta en cm y la masa en g. Es exactamente singular: la segunda columna de los datos es la
+primera dividida entre 10, y SymPy, con las medidas como fracciones, da determinante 0 y rango 2.
+`np.linalg.det` da $1.36 \times 10^{-8}$, que no es 0: es redondeo, y en otra computadora puede salir
+otro número. Un control del mismo tipo: la matriz de covarianzas de la aleta en m, el
+largo del pico en m y la masa en kg es invertible (rango 3, también exactamente), y su determinante
+calculado es $5.18 \times 10^{-10}$, más pequeño que el de la singular. Con las mismas tres medidas en
+(mm, mm, g), el determinante es $5.18 \times 10^{8}$, $10^{18}$ veces más: las unidades lo mueven
+tanto como se quiera sin que la matriz se acerque ni se aleje de ser singular.
+
+::: {.callout-important title="Un determinante calculado no decide la singularidad"}
+Un determinante calculado en punto flotante no decide si una matriz es singular, y su tamaño no mide
+qué tan cerca está de serlo. La matriz singular de la L08 da $1.36 \times 10^{-8}$, una invertible da
+$5.18 \times 10^{-10}$, y un cambio de unidades multiplica el determinante sin cambiar la
+invertibilidad. Lo decide el rango exacto: SymPy, con fracciones, da 2 y 3.
+:::
+
+Tampoco un determinante grande dice que una matriz esté lejos de ser singular.
+$\begin{pmatrix} 1 & 1000 \\ 0 & 1 \end{pmatrix}$ tiene determinante 1, y cambiar su 0 por $0.001$ da
+$1 \cdot 1 - 1000 \cdot 0.001 = 0$: una entrada movida una milésima la vuelve singular. El rango exacto
+de SymPy da 2 para la primera y 1 para la segunda. Y $0.1\,I_n$ tiene determinante $10^{-n}$, tan
+pequeño como se quiera, y es invertible: su inversa es $10\,I_n$. La medida de qué tan cerca está una
+matriz de ser singular es el número de condición, de la Unidad V.
+
+## Para leer después
+
+**Las operaciones de fila, para $n \times n$.** Por inducción sobre $n$; el caso $n = 2$ está en la
+sección 3. Sea $n \geq 3$, y supóngase el teorema para las matrices de $(n - 1) \times (n - 1)$. Una
+operación de fila toca a lo más dos filas, $i$ y $j$; como $n \geq 3$, hay una fila $k$ que no toca.
+Se desarrolla el determinante de la matriz nueva, $B$, a lo largo de la fila $k$: las entradas
+$a_{kl}$ y los signos $(-1)^{k + l}$ son los de $A$. Cada submatriz $B_{kl}$ es $A_{kl}$ con la misma
+operación (un intercambio, un reemplazo o una fila multiplicada por $c$), así que por la hipótesis de
+inducción $\det B_{kl}$ es $-\det A_{kl}$, $\det A_{kl}$ o $c\det A_{kl}$, el mismo factor para cada
+$l$. Sumando, $\det B$ es $-\det A$, $\det A$ o $c\det A$. $\square$
+
+**La regla del producto.** Si $A$ es invertible, es un producto de matrices elementales,
+$A = E_1E_2 \cdots E_p$ (L08, condición (g)). Para una elemental $E$ y cualquier $B$, $EB$ es $B$ con
+la operación de $E$, así que $\det(EB) = \det E \det B$, con $\det E$ igual a $-1$, $c$ o $1$ (el
+teorema de las operaciones aplicado a $E = EI$). Aplicándolo $p$ veces,
+
+$$
+\det(AB) = \det E_1 \cdots \det E_p \det B,
+$$
+
+y con $B = I$, $\det A = \det E_1 \cdots \det E_p$: queda $\det(AB) = \det A\det B$. Si $A$ es
+singular, $\operatorname{rango}(AB) \leq \operatorname{rango} A < n$ (L12), así que $AB$ también es
+singular, y los dos lados son 0. $\square$
+
+**La transpuesta.** Si $A$ es singular, $A^T$ también ($\operatorname{rango} A^T = \operatorname{rango} A$,
+L12), y $\det A^T = 0 = \det A$. Si $A = E_1 \cdots E_p$ es invertible, $A^T = E_p^T \cdots E_1^T$.
+La matriz de un intercambio y la de una fila multiplicada por $c$ son simétricas, y la transpuesta de
+un reemplazo es otro reemplazo, así que $\det E^T = \det E$ en los tres casos. Por la regla del
+producto, $\det A^T = \det E_p \cdots \det E_1 = \det A$. $\square$
+
+**La adjunta.** La columna $j$ de $A^{-1}$ resuelve $A\mathbf{x} = \mathbf{e}_j$, y por la regla de
+Cramer su entrada $i$ es $\det A_i(\mathbf{e}_j)/\det A$. Desarrollando $A_i(\mathbf{e}_j)$ a lo largo
+de su columna $i$, que es $\mathbf{e}_j$, queda un término, $(-1)^{j + i}\det A_{ji} = C_{ji}$. La
+**adjunta** de $A$ es la matriz de los cofactores, transpuesta: su entrada $(i, j)$ es $C_{ji}$,
+
+$$
+\operatorname{adj} A = [\,C_{ji}\,], \qquad A^{-1} = \frac{1}{\det A}\operatorname{adj} A.
+$$
+
+Para $2 \times 2$, $\operatorname{adj} A = \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$, la fórmula
+de la L08. Con $A_3$ de la sección 2,
+
+$$
+\operatorname{adj} A_3 = \begin{pmatrix} 11 & -2 & -5 \\ -2 & -4 & 2 \\ -5 & 2 & -1 \end{pmatrix},
+\qquad A_3^{-1} = -\frac{1}{12}\operatorname{adj} A_3.
+$$
+
+Su primera columna, $(11, -2, -5)$, son los cofactores de la primera fila de $A_3$: los
+$\det A_{1j}$ de la sección 2 con los signos $+, -, +$. Como la regla de Cramer, es una fórmula y no
+un método: dice que cada entrada de $A^{-1}$ es un cociente de determinantes.
+
+**La regla de Sarrus, solo para $3 \times 3$.** Para
+$\begin{pmatrix} a & b & c \\ d & e & f \\ g & h & i \end{pmatrix}$, el desarrollo por cofactores da
+seis productos, tres por las diagonales que bajan hacia la derecha y tres, restados, por las que bajan
+hacia la izquierda:
+
+$$
+aei + bfg + cdh - ceg - afh - bdi.
+$$
+
+Con $A_3$: $0 \cdot 3 \cdot 4 + 1 \cdot 1 \cdot 2 + 2 \cdot 1 \cdot 1 - 2 \cdot 3 \cdot 2 - 0 \cdot 1 \cdot 1 - 1 \cdot 1 \cdot 4 = -12$.
+La regla no sirve para $4 \times 4$: las diagonales dan 8 productos, y el desarrollo, 24. Con la
+matriz $P$ que intercambia las dos primeras filas de $I_4$, las diagonales dan 0, y $\det P = -1$
+(un intercambio de filas de $I$).
+
+**El área con signo de un polígono.** El triángulo de esquinas $\mathbf{0}$, $\mathbf{p}$ y
+$\mathbf{q}$ es medio paralelogramo: su área con signo es $\frac{1}{2}\det\begin{pmatrix} \mathbf{p} & \mathbf{q} \end{pmatrix}$,
+positiva si de $\mathbf{p}$ a $\mathbf{q}$ se gira contra las manecillas. Un polígono sin lados que se crucen, de
+esquinas $\mathbf{p}_1, \ldots, \mathbf{p}_m$, recorridas en orden, tiene área con signo
+
+$$
+\frac{1}{2}\left(\det\begin{pmatrix} \mathbf{p}_1 & \mathbf{p}_2 \end{pmatrix} + \det\begin{pmatrix} \mathbf{p}_2 & \mathbf{p}_3 \end{pmatrix} + \cdots + \det\begin{pmatrix} \mathbf{p}_m & \mathbf{p}_1 \end{pmatrix}\right),
+$$
+
+positiva si el recorrido va contra las manecillas. Si $\mathbf{0}$ está fuera del polígono, algunos
+triángulos $\frac{1}{2}\det\begin{pmatrix} \mathbf{p}_i & \mathbf{p}_{i+1} \end{pmatrix}$ son negativos y
+cancelan las partes que quedan fuera, así que la suma sigue dando el área: el cuadrado unitario
+trasladado por $(2, 1)$, de esquinas $(2, 1)$, $(3, 1)$, $(3, 2)$ y $(2, 2)$, da
+$\frac{1}{2}(-1 + 3 + 2 - 2) = 1$, con dos triángulos negativos. Es la función `area_poligono` del
+laboratorio. Con
+la imagen del cuadrado por $A$, de esquinas $(0, 0)$, $(3, 1)$, $(4, 3)$ y $(1, 2)$:
+$\frac{1}{2}(0 + 5 + 5 + 0) = 5$.
+
+**Una matriz diagonal grande.** $0.1\,I_{400}$ es invertible y su determinante es $10^{-400}$, más
+pequeño que el menor número que el punto flotante representa: `np.linalg.det` da $0.0$.
+`np.linalg.slogdet` devuelve el signo, 1, y el logaritmo natural del valor absoluto,
+$400\ln 0.1 \approx -921.03$, que sí se representa (laboratorio, Tu turno 2).
+
+**NumPy y SymPy.** `np.linalg.det(A)` calcula en punto flotante, por una factorización $LU$ según su
+documentación; `sp.Matrix(A).det()` da el determinante exacto, también con un parámetro (`sp.symbols`),
+y `Matrix.adjugate()` la adjunta; `sp.solve(expr, k)` da los valores de $k$ que anulan una expresión.
+El laboratorio (paso 1) compara `np.linalg.det` con $ad - bc$:
+
+```python
+A = np.array([[3, 1],
+              [1, 2]])
+print("ad - bc =", A[0, 0] * A[1, 1] - A[0, 1] * A[1, 0])
+print("np.linalg.det(A) =", np.linalg.det(A))
+print("redondeado:", round(np.linalg.det(A), 10))
+```
+
+~~~text
+ad - bc = 5
+np.linalg.det(A) = 5.000000000000001
+redondeado: 5.0
+~~~
+
+## Errores comunes
+
+- **Olvidar el signo de un intercambio.** En la eliminación de $A_3$ de la sección 3 hay un intercambio:
+  el producto de los pivotes, 12, es $-\det A_3$, no $\det A_3$.
+- **Poner todos los signos $+$ en el desarrollo.** A lo largo de la primera fila de $A_3$,
+  $0 \cdot 11 + 1 \cdot 2 + 2 \cdot (-5) = -8$, que no es $-12$: el cofactor $C_{12}$ lleva el signo $-$.
+- **Multiplicar el determinante por el multiplicador de un reemplazo.** $F_3 \to F_3 - 2F_1$ no lo
+  cambia: escalar una fila lo multiplica por el mismo número, intercambiar dos lo multiplica por $-1$, y
+  un reemplazo lo deja igual.
+- **"$\det(A + B) = \det A + \det B$".** $\det(I + I) = 4$, no $2$.
+- **"$\det(cA) = c\det A$".** Cada una de las $n$ filas se multiplica por $c$: $\det(2A_3) = -96$, no
+  $-24$.
+- **Usar la regla de Sarrus con una de $4 \times 4$.** Con $I_4$ con las dos primeras filas
+  intercambiadas da 0; el determinante es $-1$.
+- **"Determinante 1 es una rotación".** La cizalla y $\operatorname{diag}(2, 1/2)$ tienen determinante
+  1 y no conservan las distancias.
+- **"Un determinante negativo encoge el área".** El signo es la orientación; el factor de área es
+  $\lvert\det A\rvert$: $\begin{pmatrix} 1 & 3 \\ 2 & 1 \end{pmatrix}$, de determinante $-5$,
+  multiplica las áreas por 5.
+- **Leer un determinante calculado pequeño como "singular".** La matriz de covarianzas en (m, m, kg),
+  de determinante calculado $5.18 \times 10^{-10}$, es invertible; la de la L08, de
+  $1.36 \times 10^{-8}$, es singular.
+
+## Pregunta frecuente
+
+**¿Por qué la L08 decía que $ad - bc$ decide si $A$ es invertible, si aquí es un área?** Es el mismo
+número, leído de dos maneras. Si $ad - bc = 0$, el paralelogramo de las columnas tiene área 0: está
+aplastado en una recta (o en el origen), y $A$ manda todo el plano a esa recta. Entonces muchos puntos
+van a parar al mismo, porque dos puntos con la misma imagen difieren en un vector del núcleo (L13), y
+ninguna transformación puede devolver cada uno a su lugar: $A$ no tiene inversa. Si el área no es 0,
+$A$ no aplasta nada, y la L08 escribió su inversa.
+
+## Ejercicios
+
+- En el [laboratorio](l15_lab_determinante.md) calculas determinantes con `np.linalg.det` y mides con
+  `area_poligono` el área con signo de la imagen del cuadrado y de una circunferencia, programas el
+  desarrollo por cofactores y cuentas sus multiplicaciones contra las de la eliminación, sigues el
+  determinante en cada operación de fila y en la factorización $LU$, hallas con SymPy el valor de un
+  parámetro que hace singular una matriz, mides el volumen de la imagen del cubo, escribes la regla de
+  Cramer, y mides la envolvente de los pingüinos con varias transformaciones y en dos sistemas de
+  unidades, con el determinante de sus matrices de covarianzas, exacto y en punto flotante. En tu
+  turno calculas el área de un terreno, buscas los valores de $k$ que hacen singular una matriz y
+  comparas `np.linalg.det` con `np.linalg.slogdet`, y predices el volumen y la orientación de una
+  matriz de $3 \times 3$ antes de calcularlos.
+- En los [ejercicios resueltos](l15_exercises_determinante.qmd) calculas determinantes de $2 \times 2$,
+  de $3 \times 3$ y de $4 \times 4$ por cofactores y por eliminación, y lees el área y la orientación en
+  un dibujo; usas las propiedades sin desarrollar, hallas los valores de un parámetro que hacen singular
+  una matriz, resuelves sistemas por la regla de Cramer y decides si cuatro puntos están en un plano;
+  demuestras los teoremas de la lección; juzgas qué dice el área de la envolvente de los pingüinos con
+  varias matrices y en dos sistemas de unidades, y qué dicen cuatro determinantes calculados en punto
+  flotante; y calculas el área de un terreno a partir de sus esquinas.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\det A = ad - bc}$ | el determinante de una ${2 \times 2}$ | `np.linalg.det(A)` |
+| $\lvert\det A\rvert$ | el factor de área: el área del paralelogramo de las columnas, y de toda región | |
+| el signo de $\det A$ | la orientación: $+$ conserva el giro de ${\mathbf{e}_1}$ a ${\mathbf{e}_2}$, $-$ lo invierte | |
+| ${C_{ij} = (-1)^{i+j}\det A_{ij}}$ | el cofactor; $A_{ij}$ sin la fila $i$ ni la columna $j$ | `sp.Matrix(A).minor_submatrix(i, j)` |
+| ${\det A = a_{11}C_{11} + \cdots + a_{1n}C_{1n}}$ | el desarrollo por cofactores; da lo mismo por cualquier fila o columna | `sp.Matrix(A).det()` |
+| ${a_{11}a_{22} \cdots a_{nn}}$ | el determinante de una triangular | |
+| ${\det A = (-1)^s}$ por el producto de la diagonal de $U$ | por eliminación: reemplazos y $s$ intercambios | `scipy.linalg.lu(A)` |
+| ${\det A^T = \det A}$ | lo que vale para filas vale para columnas | |
+| ${\det(AB) = \det A\det B}$ | los factores de una composición se multiplican | |
+| ${\det(A^{-1}) = 1/\det A}$ | la inversa divide las áreas | |
+| ${\det(cA) = c^n\det A}$ | cada una de las $n$ filas por $c$ | |
+| ${\det(P^{-1}AP) = \det A}$ | las semejantes tienen el mismo determinante: no depende de la base | |
+| ${\det A \neq 0}$ | $A$ es invertible; ${\det A = 0}$: aplasta el espacio, ${\operatorname{rango} A < n}$ | `sp.Matrix(A).rank()` |
+| $\lvert\det A\rvert$ en ${\mathbb{R}^3}$ | el factor de volumen: el volumen del paralelepípedo de las columnas | `ConvexHull(P).volume` |
+| ${x_i = \det A_i(\mathbf{b})/\det A}$ | la regla de Cramer: teoría, no un método | |
+| ${1 - r^2}$ | el determinante de la matriz de covarianzas de dos columnas estandarizadas | `np.cov(Z, rowvar=False)` |
+| ${(\det D)^2\det C}$ | el determinante de las covarianzas en otras unidades, ${DCD}$ | |
+| un determinante calculado | no decide la singularidad: lo decide el rango exacto | `sp.Matrix(A).rank()` |
+| ${\operatorname{adj} A = [\,C_{ji}\,]}$ | la adjunta: ${A^{-1} = \operatorname{adj} A/\det A}$ | `sp.Matrix(A).adjugate()` |
+
+## Ideas clave
+
+- El determinante de una matriz de $n \times n$ se calcula desarrollando por cofactores a lo largo de cualquier fila o columna, con los signos alternos $(-1)^{i+j}$, o reduciendo a una forma escalonada: un reemplazo no lo cambia, un intercambio le cambia el signo, y el de una matriz triangular es el producto de su diagonal.
+- $|\det A|$ es el factor por el que $A$ multiplica las áreas (los volúmenes en $\mathbb{R}^3$) de cualquier región, y su signo dice si $A$ conserva o invierte la orientación; $\det A = 0$ cuando $A$ aplasta el plano en una recta o un punto. Como $\det(AB) = \det A \det B$, los factores de una composición se multiplican.
+- Un determinante calculado en punto flotante no decide si una matriz es singular ni mide qué tan cerca está de serlo: un cambio de unidades lo multiplica sin cambiar la invertibilidad, y una matriz singular puede dar un número mayor que una invertible. Lo decide el rango exacto; el determinante exacto es 0 o no lo es.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 3.1
+  (introducción a los determinantes), 3.2 (propiedades) y 3.3 (regla de Cramer, volumen y
+  transformaciones lineales).
+- **Strang**, *Introduction to Linear Algebra*, capítulo 5 (determinantes).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** NumPy, `numpy.linalg.det` y `numpy.linalg.slogdet`; SymPy, `Matrix.det` y
+  `Matrix.adjugate`; SciPy, `scipy.spatial.ConvexHull`.

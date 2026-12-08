@@ -1,0 +1,1420 @@
+---
+title: "El determinante: área, volumen, orientación e invertibilidad: ejercicios"
+unit: "IV"
+lesson: 15
+type: exercises
+tags: [determinante, cofactores, desarrollo por cofactores, área, orientación, volumen, invertibilidad, regla de Cramer, pingüinos, demostraciones]
+difficulty: intermediate
+---
+
+# El determinante: área, volumen, orientación e invertibilidad: ejercicios
+
+> **Página de conceptos:** [El determinante: área, volumen, orientación e invertibilidad](l15_concept_determinante.qmd). Léela primero.
+
+Para una matriz de $2 \times 2$, $\det A = ad - bc$: $\lvert\det A\rvert$ es el área del paralelogramo
+de las columnas, el factor por el que $A$ multiplica las áreas, y el signo dice si el giro de
+$A\mathbf{e}_1$ a $A\mathbf{e}_2$ es contrario a las manecillas del reloj (positivo) o se invierte
+(negativo). Para una de $n \times n$ hay dos caminos: el desarrollo por cofactores a lo largo de
+cualquier fila o columna, con $C_{ij} = (-1)^{i + j}\det A_{ij}$, y la eliminación, en la que un
+reemplazo no cambia el determinante, un intercambio le cambia el signo y multiplicar una fila por $c$
+lo multiplica por $c$; el de una triangular es el producto de su diagonal. Además
+$\det A^T = \det A$, $\det(AB) = \det A \det B$, y $A$ es invertible si y solo si $\det A \neq 0$.
+Intenta cada ejercicio antes de abrir la solución. El ejercicio 4 tiene un recuadro **Inténtalo**:
+escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 11 es una demostración guiada: escoge la razón de cada paso.
+
+## Área y orientación
+
+#### Ejercicio 1 (Básico)
+
+Para cada matriz $A$, calcula $\det A$ y el área del paralelogramo de sus columnas (la imagen del
+cuadrado unitario), y di si $A$ conserva o invierte la orientación.
+
+**(a)** $\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ **(b)** $\begin{pmatrix} 2 & 5 \\ 1 & -1 \end{pmatrix}$
+**(c)** $\begin{pmatrix} 6 & 4 \\ 3 & 2 \end{pmatrix}$ **(d)** $\begin{pmatrix} -2 & -1 \\ 3 & -4 \end{pmatrix}$
+
+::: {.solucion}
+**Respuesta:** (a) $\det A = 10$: área 10, conserva la orientación. (b) $\det A = -7$: área 7, la invierte. (c) $\det A = 0$: área 0, las columnas están en una recta. (d) $\det A = 11$: área 11, la conserva.
+
+**(a)** Las columnas son $A\mathbf{e}_1 = (4, 2)$ y $A\mathbf{e}_2 = (1, 3)$. Con $ad - bc$:
+
+$$
+\begin{aligned}
+4 \cdot 3 - 1 \cdot 2 &= 10
+\end{aligned}
+$$
+
+Un control con la caja de la sección 1: el rectángulo de lados $a + b$ y $c + d$ que contiene al
+paralelogramo, menos los dos rectángulos y los cuatro triángulos de las esquinas,
+
+$$
+\begin{aligned}
+(4 + 1)(2 + 3) - 2 \cdot 1 \cdot 2 - 4 \cdot 2 - 1 \cdot 3 &= 10
+\end{aligned}
+$$
+
+El área es 10. El determinante es positivo: el giro de $A\mathbf{e}_1 = (4, 2)$ a $A\mathbf{e}_2 = (1, 3)$, por el lado corto, es contrario a las manecillas del reloj, como el de $\mathbf{e}_1$ a $\mathbf{e}_2$. $A$ conserva la orientación.
+
+**(b)**
+
+$$
+\begin{aligned}
+2 \cdot (-1) - 5 \cdot 1 &= -7
+\end{aligned}
+$$
+
+El área es $\lvert -7\rvert = 7$, y el signo negativo dice que $A$ invierte la orientación: de $(2, 1)$ a $(5, -1)$ el giro va en el sentido de las manecillas.
+
+**(c)**
+
+$$
+\begin{aligned}
+6 \cdot 2 - 4 \cdot 3 &= 0
+\end{aligned}
+$$
+
+La segunda columna, $(4, 2)$, es $\frac{2}{3}$ de la primera, $(6, 3)$: las dos están en la recta de $(2, 1)$, el paralelogramo está aplastado y su área es 0. $A$ manda todo el plano a esa recta, y no tiene inversa.
+
+**(d)**
+
+$$
+\begin{aligned}
+(-2) \cdot (-4) - (-1) \cdot 3 &= 11
+\end{aligned}
+$$
+
+Las entradas negativas no hacen negativo el determinante. El área es 11, y de $(-2, 3)$ a $(-1, -4)$ el giro es contrario a las manecillas: $A$ conserva la orientación.
+:::
+
+#### Ejercicio 2 (Básico)
+
+Antes de calcular, predice el determinante de cada matriz del catálogo de la L13 a partir de lo que
+hace al cuadrado unitario: cuánto cambia su área y si lo voltea. Después compruébalo con $ad - bc$.
+
+**(a)** La rotación por $\theta$, $R_\theta = \begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}$.
+
+**(b)** La reflexión sobre el eje $y$, $F = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$.
+
+**(c)** El escalamiento $\begin{pmatrix} k_1 & 0 \\ 0 & k_2 \end{pmatrix}$, con $k_1 > 0$ y $k_2 > 0$. ¿Qué área
+tiene la imagen de la circunferencia unitaria por $\operatorname{diag}(3, 2)$?
+
+**(d)** La cizalla $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$, para cualquier $k$.
+
+**(e)** La proyección sobre la recta de dirección unitaria $\mathbf{w} = (w_1, w_2)$, de matriz
+$\mathbf{w}\mathbf{w}^T = \begin{pmatrix} w_1^2 & w_1w_2 \\ w_1w_2 & w_2^2 \end{pmatrix}$.
+
+**(f)** Primero la reflexión $F$ de (b) y después la rotación $R_\theta$: la matriz $R_\theta F$.
+
+::: {.solucion}
+**Respuesta:** (a) $1$; (b) $-1$; (c) $k_1k_2$, y la elipse tiene área $6\pi$; (d) $1$; (e) $0$; (f) $-1$.
+
+**(a)** Una rotación no deforma el cuadrado: la imagen es otro cuadrado de lado 1, de área 1, y el giro de $R_\theta\mathbf{e}_1$ a $R_\theta\mathbf{e}_2$ sigue siendo contrario a las manecillas. El determinante debe ser 1:
+
+$$
+\begin{aligned}
+\cos\theta \cos\theta - (-\operatorname{sen}\theta)\operatorname{sen}\theta &= \cos^2\theta + \operatorname{sen}^2\theta \\
+&= 1
+\end{aligned}
+$$
+
+**(b)** La reflexión deja el cuadrado del mismo tamaño y lo voltea: $F\mathbf{e}_1 = (-1, 0)$ y $F\mathbf{e}_2 = (0, 1)$, y el giro de la primera a la segunda va en el sentido de las manecillas. El determinante debe ser $-1$:
+
+$$
+\begin{aligned}
+(-1) \cdot 1 - 0 \cdot 0 &= -1
+\end{aligned}
+$$
+
+**(c)** El escalamiento estira $\mathbf{e}_1$ por $k_1$ y $\mathbf{e}_2$ por $k_2$: el cuadrado va a un rectángulo de $k_1 \times k_2$, de área $k_1k_2$, sin voltearse. Y $k_1 \cdot k_2 - 0 \cdot 0 = k_1k_2$. Con $\operatorname{diag}(3, 2)$ el factor de área es 6, y la circunferencia, de área $\pi$, va a la elipse de semiejes 3 y 2, de área $6\pi$.
+
+**(d)** La cizalla desliza el lado de arriba del cuadrado sobre su propia recta: misma base, misma altura, área 1 para todo $k$. Y $1 \cdot 1 - k \cdot 0 = 1$. El cuadrado se inclina, pero no se voltea.
+
+**(e)** La proyección manda todo el plano a la recta de $\mathbf{w}$: el cuadrado se aplasta en un segmento, de área 0.
+
+$$
+\begin{aligned}
+w_1^2 w_2^2 - (w_1w_2)(w_1w_2) &= 0
+\end{aligned}
+$$
+
+**(f)** Por la regla del producto, $\det(R_\theta F) = \det R_\theta \det F = 1 \cdot (-1) = -1$: el área se conserva y la orientación se invierte. Con las entradas, $R_\theta F = \begin{pmatrix} -\cos\theta & -\operatorname{sen}\theta \\ -\operatorname{sen}\theta & \cos\theta \end{pmatrix}$, y
+
+$$
+\begin{aligned}
+-\cos\theta \cos\theta - (-\operatorname{sen}\theta)(-\operatorname{sen}\theta) &= -(\cos^2\theta + \operatorname{sen}^2\theta) \\
+&= -1
+\end{aligned}
+$$
+
+$R_\theta F$ es una reflexión: aplicada dos veces da $I$. Una rotación después de una reflexión no puede ser una rotación, porque su determinante es $-1$.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+La figura muestra la imagen del cuadrado unitario (gris) por cuatro matrices, sin decir cuáles. En cada
+panel, el paralelogramo anaranjado tiene por lados la flecha azul, $A\mathbf{e}_1$, y la roja,
+$A\mathbf{e}_2$, con las puntas en puntos de la cuadrícula.
+
+![Cuatro imágenes del cuadrado unitario.](assets/l15_ej3.svg){#fig-ej3 width="100%" fig-alt="Cuatro paneles, (i) a (iv), cada uno con una cuadrícula de enteros, el cuadrado unitario en gris y un paralelogramo anaranjado con una flecha azul y una roja que salen del origen. (i): azul hasta (2, 1), roja hasta (-1, 1). (ii): azul hasta (1, 3), roja hasta (2, 1). (iii): azul hasta (-1, 2), roja hasta (2, 0). (iv): azul hasta (2, 1), roja hasta (1, 3); es el mismo paralelogramo que (ii), con los colores de las flechas cambiados."}
+
+**(a)** Lee de cada panel las columnas de su matriz, el área del paralelogramo y si el giro de la flecha
+azul a la roja, por el lado corto, es contrario a las manecillas o no.
+
+**(b)** Empareja los paneles con las matrices
+$A = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}$, $B = \begin{pmatrix} -1 & 2 \\ 2 & 0 \end{pmatrix}$,
+$C = \begin{pmatrix} 1 & 2 \\ 3 & 1 \end{pmatrix}$ y $D = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}$, usando
+solo el área y el signo de cada determinante. ¿Alcanzaría el área sola?
+
+::: {.solucion}
+**Respuesta:** (i) es $D$ (determinante 3), (ii) es $C$ ($-5$), (iii) es $B$ ($-4$) y (iv) es $A$ ($5$). El área sola no alcanza: (ii) y (iv) son el mismo paralelogramo, de área 5, con las flechas cambiadas, y solo el signo los separa.
+
+**(a)** Las puntas de las flechas son las columnas, y $ad - bc$ da el área con signo:
+
+- **(i)** Las columnas son $(2, 1)$ y $(-1, 1)$: $2 \cdot 1 - (-1) \cdot 1 = 3$, área 3, positivo: contrario a las manecillas.
+- **(ii)** $(1, 3)$ y $(2, 1)$: $1 \cdot 1 - 2 \cdot 3 = -5$, área 5, negativo: en el sentido de las manecillas.
+- **(iii)** $(-1, 2)$ y $(2, 0)$: $(-1) \cdot 0 - 2 \cdot 2 = -4$, área 4, negativo: en el sentido de las manecillas.
+- **(iv)** $(2, 1)$ y $(1, 3)$: $2 \cdot 3 - 1 \cdot 1 = 5$, área 5, positivo: contrario a las manecillas.
+
+**(b)** Los determinantes de las matrices son $\det A = 5$, $\det B = -4$, $\det C = -5$ y $\det D = 3$. Las cuatro parejas (área, signo) son distintas, así que alcanzan: (i) tiene área 3 y es $D$; (iii), área 4 y signo negativo, es $B$; de las dos de área 5, (iv), con signo positivo, es $A$, y (ii), con signo negativo, es $C$.
+
+El área sola no alcanza. $C$ es $A$ con las columnas en el otro orden: el mismo paralelogramo, recorrido al revés. El área no ve el orden de las columnas; el signo sí.
+:::
+
+## Cofactores y eliminación
+
+#### Ejercicio 4 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Calcula el determinante de $A = \begin{pmatrix} 0 & 3 & 1 \\ 1 & -2 & -2 \\ -1 & 5 & -2 \end{pmatrix}$ de dos maneras: por cofactores, a lo largo
+de la fila o la columna con más ceros, y por eliminación, contando los intercambios.
+
+::: {.guiado}
+$\det A =$ [$15$]{.casilla}
+
+::: {.paso}
+La primera fila tiene un cero. A lo largo de ella, los signos de los cofactores son
+
+- [$+, -, +$]{.correcta}
+- $+, +, +$
+
+  Los signos siguen el tablero $(-1)^{i + j}$: la entrada $(1, 2)$ lleva $-$. Con todos $+$ sale
+  $3 \cdot (-4) + 1 \cdot 3 = -9$, que no es $\det A$.
+- $-, +, -$
+
+  Esos son los signos de la segunda fila. El tablero empieza con $+$ en la esquina $(1, 1)$.
+:::
+
+::: {.paso}
+El cero ahorra $\det A_{11}$. Los otros dos son
+$\det A_{12} =$ [$-4$]{.casilla} y $\det A_{13} =$ [$3$]{.casilla}
+:::
+
+::: {.paso}
+Con sus signos, $C_{12} =$ [$4$]{.casilla} y $C_{13} =$ [$3$]{.casilla}
+:::
+
+::: {.paso}
+Entonces $\det A = 3 \cdot C_{12} + 1 \cdot C_{13} =$ [$15$]{.casilla}
+:::
+
+::: {.paso}
+Por eliminación, el primer paso es $F_1 \leftrightarrow F_2$, porque $a_{11} = 0$. Ese intercambio
+
+- no cambia el determinante
+
+  Un intercambio le cambia el signo. Solo los reemplazos lo dejan igual.
+- [le cambia el signo al determinante]{.correcta}
+- multiplica el determinante por $a_{21} = 1$
+
+  Eso hace multiplicar una fila por un número. Un intercambio multiplica el determinante por $-1$.
+:::
+
+::: {.paso}
+Después de $F_3 \to F_3 + F_1$ y $F_3 \to F_3 - F_2$, el producto de la diagonal de $U$
+es [$-15$]{.casilla}, y con un intercambio, $\det A =$ [$15$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\det A = 15$.
+
+**Por cofactores.** La primera fila, $(0, 3, 1)$, tiene un cero: su término es
+$0 \cdot C_{11} = 0$, y $\det A_{11}$ no hace falta. Las otras dos submatrices son
+$A_{12} = \begin{pmatrix} 1 & -2 \\ -1 & -2 \end{pmatrix}$ y $A_{13} = \begin{pmatrix} 1 & -2 \\ -1 & 5 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+\det A_{12} &= 1 \cdot (-2) - (-2) \cdot (-1) \\
+&= -4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A_{13} &= 1 \cdot 5 - (-2) \cdot (-1) \\
+&= 3
+\end{aligned}
+$$
+
+Con los signos del tablero, $-$ en la entrada $(1, 2)$ y $+$ en la $(1, 3)$:
+
+$$
+\begin{aligned}
+C_{12} &= (-1)^{1 + 2} \cdot (-4) \\
+&= 4
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+C_{13} &= (-1)^{1 + 3} \cdot 3 \\
+&= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A &= 3 \cdot 4 + 1 \cdot 3 \\
+&= 15
+\end{aligned}
+$$
+
+La primera columna, $(0, 1, -1)$, también tiene un cero, y da el mismo número: con
+$C_{21} = 11$ y $C_{31} = -4$,
+
+$$
+\begin{aligned}
+\det A &= 1 \cdot 11 + (-1) \cdot (-4) \\
+&= 15
+\end{aligned}
+$$
+
+**Por eliminación.** El pivote de la primera columna no puede ser $a_{11} = 0$: un intercambio sube
+la segunda fila, y dos reemplazos terminan.
+
+$$
+\begin{pmatrix} 0 & 3 & 1 \\ 1 & -2 & -2 \\ -1 & 5 & -2 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & -2 & -2 \\ 0 & 3 & 1 \\ -1 & 5 & -2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_1}
+\begin{pmatrix} 1 & -2 & -2 \\ 0 & 3 & 1 \\ 0 & 3 & -4 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 1 & -2 & -2 \\ 0 & 3 & 1 \\ 0 & 3 & -4 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & -2 & -2 \\ 0 & 3 & 1 \\ 0 & 0 & -5 \end{pmatrix}
+$$
+
+El producto de la diagonal de $U$, y el signo del único intercambio ($s = 1$):
+
+$$
+\begin{aligned}
+1 \cdot 3 \cdot (-5) &= -15
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A &= (-1)^1 \cdot (-15) \\
+&= 15
+\end{aligned}
+$$
+
+Los dos caminos dan el mismo número.
+:::
+::::
+
+:::: {.variante}
+Calcula el determinante de $A = \begin{pmatrix} 0 & 2 & -1 \\ 1 & 4 & 1 \\ -1 & -2 & 5 \end{pmatrix}$ de dos maneras: por cofactores, a lo largo
+de la fila o la columna con más ceros, y por eliminación, contando los intercambios.
+
+::: {.guiado}
+$\det A =$ [$-14$]{.casilla}
+
+::: {.paso}
+La primera fila tiene un cero. A lo largo de ella, los signos de los cofactores son
+
+- [$+, -, +$]{.correcta}
+- $+, +, +$
+
+  Los signos siguen el tablero $(-1)^{i + j}$: la entrada $(1, 2)$ lleva $-$. Con todos $+$ sale
+  $2 \cdot 6 + (-1) \cdot 2 = 10$, que no es $\det A$.
+- $-, +, -$
+
+  Esos son los signos de la segunda fila. El tablero empieza con $+$ en la esquina $(1, 1)$.
+:::
+
+::: {.paso}
+El cero ahorra $\det A_{11}$. Los otros dos son
+$\det A_{12} =$ [$6$]{.casilla} y $\det A_{13} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Con sus signos, $C_{12} =$ [$-6$]{.casilla} y $C_{13} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Entonces $\det A = 2 \cdot C_{12} + (-1) \cdot C_{13} =$ [$-14$]{.casilla}
+:::
+
+::: {.paso}
+Por eliminación, el primer paso es $F_1 \leftrightarrow F_2$, porque $a_{11} = 0$. Ese intercambio
+
+- no cambia el determinante
+
+  Un intercambio le cambia el signo. Solo los reemplazos lo dejan igual.
+- [le cambia el signo al determinante]{.correcta}
+- multiplica el determinante por $a_{21} = 1$
+
+  Eso hace multiplicar una fila por un número. Un intercambio multiplica el determinante por $-1$.
+:::
+
+::: {.paso}
+Después de $F_3 \to F_3 + F_1$ y $F_3 \to F_3 - F_2$, el producto de la diagonal de $U$
+es [$14$]{.casilla}, y con un intercambio, $\det A =$ [$-14$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\det A = -14$.
+
+**Por cofactores.** La primera fila, $(0, 2, -1)$, tiene un cero: su término es
+$0 \cdot C_{11} = 0$, y $\det A_{11}$ no hace falta. Las otras dos submatrices son
+$A_{12} = \begin{pmatrix} 1 & 1 \\ -1 & 5 \end{pmatrix}$ y $A_{13} = \begin{pmatrix} 1 & 4 \\ -1 & -2 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+\det A_{12} &= 1 \cdot 5 - 1 \cdot (-1) \\
+&= 6
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A_{13} &= 1 \cdot (-2) - 4 \cdot (-1) \\
+&= 2
+\end{aligned}
+$$
+
+Con los signos del tablero, $-$ en la entrada $(1, 2)$ y $+$ en la $(1, 3)$:
+
+$$
+\begin{aligned}
+C_{12} &= (-1)^{1 + 2} \cdot 6 \\
+&= -6
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+C_{13} &= (-1)^{1 + 3} \cdot 2 \\
+&= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A &= 2 \cdot (-6) + (-1) \cdot 2 \\
+&= -14
+\end{aligned}
+$$
+
+**Por eliminación.** El pivote de la primera columna no puede ser $a_{11} = 0$: un intercambio sube
+la segunda fila, y dos reemplazos terminan.
+
+$$
+\begin{pmatrix} 0 & 2 & -1 \\ 1 & 4 & 1 \\ -1 & -2 & 5 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & 4 & 1 \\ 0 & 2 & -1 \\ -1 & -2 & 5 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_1}
+\begin{pmatrix} 1 & 4 & 1 \\ 0 & 2 & -1 \\ 0 & 2 & 6 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 1 & 4 & 1 \\ 0 & 2 & -1 \\ 0 & 2 & 6 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 4 & 1 \\ 0 & 2 & -1 \\ 0 & 0 & 7 \end{pmatrix}
+$$
+
+El producto de la diagonal de $U$, y el signo del único intercambio ($s = 1$):
+
+$$
+\begin{aligned}
+1 \cdot 2 \cdot 7 &= 14
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A &= (-1)^1 \cdot 14 \\
+&= -14
+\end{aligned}
+$$
+
+Los dos caminos dan el mismo número.
+:::
+::::
+
+:::: {.variante}
+Calcula el determinante de $A = \begin{pmatrix} 0 & 3 & -1 \\ 1 & 2 & 5 \\ 1 & -1 & -2 \end{pmatrix}$ de dos maneras: por cofactores, a lo largo
+de la fila o la columna con más ceros, y por eliminación, contando los intercambios.
+
+::: {.guiado}
+$\det A =$ [$24$]{.casilla}
+
+::: {.paso}
+La primera fila tiene un cero. A lo largo de ella, los signos de los cofactores son
+
+- [$+, -, +$]{.correcta}
+- $+, +, +$
+
+  Los signos siguen el tablero $(-1)^{i + j}$: la entrada $(1, 2)$ lleva $-$. Con todos $+$ sale
+  $3 \cdot (-7) + (-1) \cdot (-3) = -18$, que no es $\det A$.
+- $-, +, -$
+
+  Esos son los signos de la segunda fila. El tablero empieza con $+$ en la esquina $(1, 1)$.
+:::
+
+::: {.paso}
+El cero ahorra $\det A_{11}$. Los otros dos son
+$\det A_{12} =$ [$-7$]{.casilla} y $\det A_{13} =$ [$-3$]{.casilla}
+:::
+
+::: {.paso}
+Con sus signos, $C_{12} =$ [$7$]{.casilla} y $C_{13} =$ [$-3$]{.casilla}
+:::
+
+::: {.paso}
+Entonces $\det A = 3 \cdot C_{12} + (-1) \cdot C_{13} =$ [$24$]{.casilla}
+:::
+
+::: {.paso}
+Por eliminación, el primer paso es $F_1 \leftrightarrow F_2$, porque $a_{11} = 0$. Ese intercambio
+
+- no cambia el determinante
+
+  Un intercambio le cambia el signo. Solo los reemplazos lo dejan igual.
+- [le cambia el signo al determinante]{.correcta}
+- multiplica el determinante por $a_{21} = 1$
+
+  Eso hace multiplicar una fila por un número. Un intercambio multiplica el determinante por $-1$.
+:::
+
+::: {.paso}
+Después de $F_3 \to F_3 - F_1$ y $F_3 \to F_3 + F_2$, el producto de la diagonal de $U$
+es [$-24$]{.casilla}, y con un intercambio, $\det A =$ [$24$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\det A = 24$.
+
+**Por cofactores.** La primera fila, $(0, 3, -1)$, tiene un cero: su término es
+$0 \cdot C_{11} = 0$, y $\det A_{11}$ no hace falta. Las otras dos submatrices son
+$A_{12} = \begin{pmatrix} 1 & 5 \\ 1 & -2 \end{pmatrix}$ y $A_{13} = \begin{pmatrix} 1 & 2 \\ 1 & -1 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+\det A_{12} &= 1 \cdot (-2) - 5 \cdot 1 \\
+&= -7
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A_{13} &= 1 \cdot (-1) - 2 \cdot 1 \\
+&= -3
+\end{aligned}
+$$
+
+Con los signos del tablero, $-$ en la entrada $(1, 2)$ y $+$ en la $(1, 3)$:
+
+$$
+\begin{aligned}
+C_{12} &= (-1)^{1 + 2} \cdot (-7) \\
+&= 7
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+C_{13} &= (-1)^{1 + 3} \cdot (-3) \\
+&= -3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A &= 3 \cdot 7 + (-1) \cdot (-3) \\
+&= 24
+\end{aligned}
+$$
+
+**Por eliminación.** El pivote de la primera columna no puede ser $a_{11} = 0$: un intercambio sube
+la segunda fila, y dos reemplazos terminan.
+
+$$
+\begin{pmatrix} 0 & 3 & -1 \\ 1 & 2 & 5 \\ 1 & -1 & -2 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & 2 & 5 \\ 0 & 3 & -1 \\ 1 & -1 & -2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_1}
+\begin{pmatrix} 1 & 2 & 5 \\ 0 & 3 & -1 \\ 0 & -3 & -7 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 1 & 2 & 5 \\ 0 & 3 & -1 \\ 0 & -3 & -7 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_2}
+\begin{pmatrix} 1 & 2 & 5 \\ 0 & 3 & -1 \\ 0 & 0 & -8 \end{pmatrix}
+$$
+
+El producto de la diagonal de $U$, y el signo del único intercambio ($s = 1$):
+
+$$
+\begin{aligned}
+1 \cdot 3 \cdot (-8) &= -24
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A &= (-1)^1 \cdot (-24) \\
+&= 24
+\end{aligned}
+$$
+
+Los dos caminos dan el mismo número.
+:::
+::::
+
+:::::
+
+#### Ejercicio 5 (Básico)
+
+Calcula cada determinante escogiendo bien la fila o la columna.
+
+**(a)** $T = \begin{pmatrix} -2 & 0 & 0 \\ 4 & 3 & 0 \\ 1 & 7 & 5 \end{pmatrix}$
+
+**(b)** $B = \begin{pmatrix} 2 & 0 & 1 & 3 \\ 0 & 0 & -1 & 1 \\ 1 & 3 & 4 & 2 \\ 0 & 0 & 2 & 1 \end{pmatrix}$
+
+::: {.solucion}
+**Respuesta:** (a) $\det T = -30$; (b) $\det B = 18$.
+
+**(a)** $T$ es triangular inferior: su determinante es el producto de su diagonal (sección 2).
+
+$$
+\begin{aligned}
+(-2) \cdot 3 \cdot 5 &= -30
+\end{aligned}
+$$
+
+A lo largo de la primera fila, que tiene dos ceros, sale lo mismo: $\det T = -2 \det\begin{pmatrix} 3 & 0 \\ 7 & 5 \end{pmatrix} = -2 \cdot 15 = -30$.
+
+**(b)** La segunda columna, $(0, 0, 3, 0)$, tiene tres ceros: a lo largo de ella queda un solo término, el de la entrada 3 de la fila 3, con el signo $(-1)^{3 + 2} = -1$. La submatriz $B_{32}$ (sin la fila 3 ni la columna 2) es $\begin{pmatrix} 2 & 1 & 3 \\ 0 & -1 & 1 \\ 0 & 2 & 1 \end{pmatrix}$, y su primera columna tiene dos ceros:
+
+$$
+\begin{aligned}
+\det B_{32} &= 2 \cdot ((-1) \cdot 1 - 1 \cdot 2) \\
+&= -6
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det B &= 3 \cdot (-1)^{3 + 2} \cdot (-6) \\
+&= 18
+\end{aligned}
+$$
+
+Un $4 \times 4$ quedó en un solo $2 \times 2$: a lo largo de otra fila habría hecho falta calcular varios determinantes de $3 \times 3$.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+**(a)** Calcula por eliminación el determinante de
+$C = \begin{pmatrix} 0 & 0 & 2 & 1 \\ 1 & 2 & -1 & 3 \\ 2 & 4 & -1 & 5 \\ 0 & 2 & 3 & -2 \end{pmatrix}$. Cuenta los
+intercambios.
+
+**(b)** $A = LU$, con $L = \begin{pmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ -1 & 2 & 1 \end{pmatrix}$ y
+$U = \begin{pmatrix} 2 & -1 & 4 \\ 0 & 5 & 1 \\ 0 & 0 & -3 \end{pmatrix}$. Halla $\det A$ sin calcular $A$.
+
+**(c)** Otra matriz $A'$ cumple $PA' = LU$, con las mismas $L$ y $U$ y
+$P = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}$ (la L08 escribe así una factorización
+con intercambios). Halla $\det A'$.
+
+::: {.solucion}
+**Respuesta:** (a) $\det C = 6$, con dos intercambios; (b) $\det A = -30$; (c) $\det A' = 30$.
+
+**(a)** La primera fila empieza con 0: un intercambio. Después de eliminar la primera columna, las filas 2 y 3 empiezan con dos ceros, y hace falta un segundo intercambio para tener pivote en la columna 2.
+
+$$
+\begin{pmatrix} 0 & 0 & 2 & 1 \\ 1 & 2 & -1 & 3 \\ 2 & 4 & -1 & 5 \\ 0 & 2 & 3 & -2 \end{pmatrix}
+\xrightarrow{F_1 \leftrightarrow F_2}
+\begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 0 & 2 & 1 \\ 2 & 4 & -1 & 5 \\ 0 & 2 & 3 & -2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - 2F_1}
+\begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 0 & 2 & 1 \\ 0 & 0 & 1 & -1 \\ 0 & 2 & 3 & -2 \end{pmatrix}
+$$
+
+$$
+\begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 0 & 2 & 1 \\ 0 & 0 & 1 & -1 \\ 0 & 2 & 3 & -2 \end{pmatrix}
+\xrightarrow{F_2 \leftrightarrow F_4}
+\begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 2 & 3 & -2 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 2 & 1 \end{pmatrix}
+\xrightarrow{F_4 \to F_4 - 2F_3}
+\begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 2 & 3 & -2 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 3 \end{pmatrix}
+$$
+
+Con $s = 2$ intercambios:
+
+$$
+\begin{aligned}
+(-1)^2 \cdot 1 \cdot 2 \cdot 1 \cdot 3 &= 6
+\end{aligned}
+$$
+
+Los dos intercambios se cancelan: el signo es $+$. Olvidar uno de los dos daría $-6$.
+
+**(b)** Por la regla del producto, $\det A = \det L \det U$, y las dos son triangulares: $\det L = 1$ (unos en la diagonal) y $\det U = 2 \cdot 5 \cdot (-3) = -30$.
+
+$$
+\begin{aligned}
+1 \cdot 2 \cdot 5 \cdot (-3) &= -30
+\end{aligned}
+$$
+
+Comprobación: $A = LU = \begin{pmatrix} 2 & -1 & 4 \\ 6 & 2 & 13 \\ -2 & 11 & -5 \end{pmatrix}$, y el desarrollo a lo largo de la primera fila da lo mismo. No hacía falta: la $LU$ ya trae el determinante.
+
+**(c)** $P$ intercambia las filas 1 y 2 de $I$: $\det P = -1$. Por la regla del producto, $\det P \det A' = \det L \det U$, es decir, $-\det A' = -30$, así que $\det A' = 30$. Cada intercambio que la eliminación necesitó queda guardado en $P$, y aporta un signo.
+:::
+
+## Propiedades, invertibilidad y volumen
+
+#### Ejercicio 7 (Intermedio)
+
+$A$ y $B$ son matrices de $3 \times 3$ con $\det A = 3$ y $\det B = -2$. Sin conocer sus entradas, halla:
+
+**(a)** el determinante de la matriz que sale de $A$ con $F_1 \leftrightarrow F_3$; con
+$F_2 \to F_2 - 5F_1$; con $F_2 \to 4F_2$; y con las tres, una después de otra. También $\det A^T$,
+$\det(2A)$ y $\det(-A)$.
+
+**(b)** $\det(AB)$, $\det(A^{-1})$, $\det(A^TB^2)$, $\det(B^{-1}AB)$ y $\det(A^2B^{-1})$.
+
+**(c)** ¿Se puede hallar $\det(A + B)$? Explica.
+
+::: {.solucion}
+**Respuesta:** (a) $-3$, $3$, $12$ y $-12$; $\det A^T = 3$, $\det(2A) = 24$, $\det(-A) = -3$. (b) $-6$, $\frac{1}{3}$, $12$, $3$ y $-\frac{9}{2}$. (c) No: con los mismos $\det A$ y $\det B$, $\det(A + B)$ puede valer 4 o $-8$.
+
+**(a)** Un intercambio cambia el signo: $-3$. Un reemplazo no cambia el determinante: $3$. Multiplicar una fila por 4 lo multiplica por 4: $12$. Las tres seguidas: $(-1) \cdot 1 \cdot 4 \cdot 3 = -12$.
+
+La transpuesta no cambia el determinante: $\det A^T = 3$. $2A$ multiplica por 2 cada una de las tres filas, y cada una multiplica el determinante por 2: $\det(2A) = 2^3 \cdot 3 = 24$. Del mismo modo, $\det(-A) = (-1)^3 \cdot 3 = -3$: con $n$ impar, cambiar el signo de toda la matriz cambia el del determinante.
+
+**(b)** Por la regla del producto y sus consecuencias (sección 3); $B$ es invertible porque $\det B \neq 0$:
+
+- $\det(AB) = 3 \cdot (-2) = -6$;
+- $\det(A^{-1}) = \frac{1}{3}$;
+- $\det(A^TB^2) = \det A^T (\det B)^2 = 3 \cdot 4 = 12$;
+- $\det(B^{-1}AB) = \frac{1}{-2} \cdot 3 \cdot (-2) = 3$: $B^{-1}AB$ es semejante a $A$, y las matrices semejantes tienen el mismo determinante;
+- $\det(A^2B^{-1}) = 3^2 \cdot \frac{1}{-2} = -\frac{9}{2}$.
+
+**(c)** No. El determinante no se reparte en sumas, y $\det A$ y $\det B$ no fijan $\det(A + B)$. Dos parejas con los mismos determinantes: $A = \operatorname{diag}(3, 1, 1)$ y $B = \operatorname{diag}(-2, 1, 1)$ dan $A + B = \operatorname{diag}(1, 2, 2)$, de determinante 4; $A = \operatorname{diag}(1, 1, 3)$ y la misma $B$ dan $\operatorname{diag}(-1, 2, 4)$, de determinante $-8$. Y ninguno es $3 + (-2) = 1$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+Para cada matriz, halla los valores de $k$ que la hacen singular, y el rango de la matriz en cada uno
+de esos valores.
+
+**(a)** $M = \begin{pmatrix} 1 & 2 & -1 \\ 2 & k & 0 \\ -1 & 0 & k \end{pmatrix}$
+
+**(b)** $N = \begin{pmatrix} k & 1 & 1 \\ 1 & k & 1 \\ 1 & 1 & k \end{pmatrix}$ (el laboratorio la resuelve con SymPy en tu turno; aquí, a mano)
+
+::: {.solucion}
+**Respuesta:** (a) $\det M = k^2 - 5k$: $M$ es singular para $k = 0$ y $k = 5$, con rango 2 en los dos. (b) $\det N = (k - 1)^2(k + 2)$: $N$ es singular para $k = 1$, con rango 1, y para $k = -2$, con rango 2. Para cualquier otro $k$, las dos son invertibles.
+
+**(a)** A lo largo de la primera fila, con las submatrices $\begin{pmatrix} k & 0 \\ 0 & k \end{pmatrix}$, $\begin{pmatrix} 2 & 0 \\ -1 & k \end{pmatrix}$ y $\begin{pmatrix} 2 & k \\ -1 & 0 \end{pmatrix}$, de determinantes $k^2$, $2k$ y $k$:
+
+$$
+\begin{aligned}
+\det M &= 1 \cdot k^2 - 2 \cdot 2k + (-1) \cdot k \\
+&= k^2 - 5k
+\end{aligned}
+$$
+
+$M$ es singular exactamente cuando $\det M = 0$:
+
+$$
+\begin{aligned}
+k^2 - 5k &= 0 \\
+k(k - 5) &= 0 \\
+k = 0 \quad &\text{o} \quad k = 5
+\end{aligned}
+$$
+
+En los dos valores el rango es menor que 3. Con $k = 0$, $M = \begin{pmatrix} 1 & 2 & -1 \\ 2 & 0 & 0 \\ -1 & 0 & 0 \end{pmatrix}$: la tercera fila es $-\frac{1}{2}$ de la segunda, y las dos primeras filas no son múltiplo una de otra, así que el rango es 2. Con $k = 5$, $\operatorname{Nul} M$ contiene $(5, -2, 1)$ (compruébalo: $M(5, -2, 1) = \mathbf{0}$), y las dos primeras columnas no son paralelas: rango 2.
+
+**(b)** Un reemplazo no cambia el determinante. Con $F_1 \to F_1 + F_2$ y después $F_1 \to F_1 + F_3$, que da la primera fila $(k + 2, k + 2, k + 2)$, y sacando el factor $k + 2$ de esa fila,
+
+$$
+\det N = (k + 2)\det\begin{pmatrix} 1 & 1 & 1 \\ 1 & k & 1 \\ 1 & 1 & k \end{pmatrix}.
+$$
+
+Con $F_2 \to F_2 - F_1$ y $F_3 \to F_3 - F_1$ queda la triangular $\begin{pmatrix} 1 & 1 & 1 \\ 0 & k - 1 & 0 \\ 0 & 0 & k - 1 \end{pmatrix}$, de determinante $(k - 1)^2$. Así $\det N = (k - 1)^2(k + 2)$, que es 0 solo con $k = 1$ y con $k = -2$.
+
+Con $k = 1$, las tres filas son $(1, 1, 1)$: rango 1. Con $k = -2$, $N(1, 1, 1) = \mathbf{0}$ (cada fila suma 0), y las dos primeras filas, $(-2, 1, 1)$ y $(1, -2, 1)$, no son paralelas: rango 2. Los dos valores de $k$ hacen singular a $N$, pero la aplastan de manera distinta: en una recta con $k = 1$ y en un plano con $k = -2$.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+**(a)** Resuelve por la regla de Cramer el sistema $2x_1 + x_2 = 3$, $4x_1 + ax_2 = 5$, con $a$ un
+parámetro. ¿Para qué valores de $a$ se puede usar la regla? Calcula la solución con $a = 3$,
+$a = 2.1$ y $a = 2.01$. ¿Qué le pasa cuando $a$ se acerca a 2? ¿Y con $a = 2$?
+
+**(b)** Resuelve por la regla de Cramer $A\mathbf{x} = \mathbf{b}$, con
+$A = \begin{pmatrix} 2 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 3 & 1 \end{pmatrix}$ y $\mathbf{b} = (1, 3, 5)$.
+
+::: {.solucion}
+**Respuesta:** (a) Si $a \neq 2$, $x_1 = \frac{3a - 5}{2a - 4}$ y $x_2 = -\frac{1}{a - 2}$. Con $a = 3$, $\mathbf{x} = (2, -1)$; con $a = 2.1$, $(6.5, -10)$; con $a = 2.01$, $(51.5, -100)$: crece sin límite. Con $a = 2$ el sistema no tiene solución. (b) $\mathbf{x} = (1, 2, -1)$.
+
+**(a)** $A = \begin{pmatrix} 2 & 1 \\ 4 & a \end{pmatrix}$, y la regla pide $\det A \neq 0$:
+
+$$
+\begin{aligned}
+\det A &= 2a - 1 \cdot 4 \\
+&= 2a - 4
+\end{aligned}
+$$
+
+Se puede usar si $a \neq 2$. Con $A_1(\mathbf{b}) = \begin{pmatrix} 3 & 1 \\ 5 & a \end{pmatrix}$ y $A_2(\mathbf{b}) = \begin{pmatrix} 2 & 3 \\ 4 & 5 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+x_1 &= \frac{3a - 1 \cdot 5}{2a - 4} \\
+&= \frac{3a - 5}{2a - 4}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_2 &= \frac{2 \cdot 5 - 3 \cdot 4}{2a - 4} \\
+&= -\frac{1}{a - 2}
+\end{aligned}
+$$
+
+Con $a = 3$, $\mathbf{x} = (4/2, -1) = (2, -1)$, y en efecto $2 \cdot 2 - 1 = 3$ y $4 \cdot 2 + 3 \cdot (-1) = 5$. Con $a = 2.1$:
+
+$$
+\begin{aligned}
+x_1 &= \frac{3 \cdot 2.1 - 5}{2 \cdot 2.1 - 4} \\
+&= 6.5
+\end{aligned}
+$$
+
+y $x_2 = -1/0.1 = -10$. Con $a = 2.01$, $x_1 = 1.03/0.02 = 51.5$ y $x_2 = -1/0.01 = -100$. El denominador $2a - 4$ se acerca a 0 y los dos cocientes crecen sin límite: una entrada que cambia una centésima mueve la solución en decenas. Eso se lee en la fórmula, sin resolver nada: la regla de Cramer dice cómo depende la solución de las entradas.
+
+Con $a = 2$, $\det A = 0$ y la regla no se aplica. La segunda ecuación, $4x_1 + 2x_2 = 5$, contradice el doble de la primera, $4x_1 + 2x_2 = 6$: el sistema no tiene solución.
+
+**(b)** A lo largo de la primera fila:
+
+$$
+\begin{aligned}
+\det A &= 2 \cdot (1 \cdot 1 - 0 \cdot 3) - 0 + 1 \cdot (1 \cdot 3 - 1 \cdot 0) \\
+&= 5
+\end{aligned}
+$$
+
+Las tres matrices con una columna cambiada por $\mathbf{b}$ son $A_1(\mathbf{b}) = \begin{pmatrix} 1 & 0 & 1 \\ 3 & 1 & 0 \\ 5 & 3 & 1 \end{pmatrix}$, $A_2(\mathbf{b}) = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 3 & 0 \\ 0 & 5 & 1 \end{pmatrix}$ y $A_3(\mathbf{b}) = \begin{pmatrix} 2 & 0 & 1 \\ 1 & 1 & 3 \\ 0 & 3 & 5 \end{pmatrix}$. La primera y la tercera, a lo largo de la primera fila; la segunda, a lo largo de la primera columna, que tiene un cero:
+
+$$
+\begin{aligned}
+\det A_1(\mathbf{b}) &= 1 \cdot (1 \cdot 1 - 0 \cdot 3) - 0 + 1 \cdot (3 \cdot 3 - 1 \cdot 5) \\
+&= 5
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A_2(\mathbf{b}) &= 2 \cdot (3 \cdot 1 - 0 \cdot 5) - 1 \cdot (1 \cdot 1 - 1 \cdot 5) \\
+&= 10
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\det A_3(\mathbf{b}) &= 2 \cdot (1 \cdot 5 - 3 \cdot 3) - 0 + 1 \cdot (1 \cdot 3 - 1 \cdot 0) \\
+&= -5
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_1 &= \frac{5}{5} \\
+&= 1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_2 &= \frac{10}{5} \\
+&= 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_3 &= \frac{-5}{5} \\
+&= -1
+\end{aligned}
+$$
+
+Comprobación: $A(1, 2, -1) = (2 - 1, 1 + 2, 6 - 1) = (1, 3, 5)$. Cuatro determinantes de $3 \times 3$ para un sistema de tres ecuaciones: la eliminación lo resuelve con menos cuentas (multiplicaciones y divisiones): para $n = 3$, 17 para resolver por eliminación y sustitución hacia atrás, contra más de 36 con Cramer por cofactores.
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+**(a)** Halla el volumen del paralelepípedo de aristas $\mathbf{u} = (1, 2, 0)$, $\mathbf{v} = (0, 1, 3)$ y
+$\mathbf{w} = (2, 0, 1)$. ¿La matriz $[\mathbf{u}\ \mathbf{v}\ \mathbf{w}]$ conserva la orientación?
+
+**(b)** ¿Están en un mismo plano los puntos $\mathbf{p}_1 = (1, 0, 2)$, $\mathbf{p}_2 = (3, 1, 2)$,
+$\mathbf{p}_3 = (0, 2, 3)$ y $\mathbf{p}_4 = (6, 0, 1)$? ¿Y si $\mathbf{p}_4$ se cambia por
+$\mathbf{q} = (6, 0, 2)$?
+
+::: {.solucion}
+**Respuesta:** (a) volumen 13; el determinante es positivo, así que la conserva. (b) Sí: $\det = 0$. Con $\mathbf{q}$, no: $\det = 5$, y el paralelepípedo de las aristas desde $\mathbf{p}_1$ tiene volumen 5.
+
+**(a)** La matriz es $\begin{pmatrix} 1 & 0 & 2 \\ 2 & 1 & 0 \\ 0 & 3 & 1 \end{pmatrix}$, con las aristas como columnas. A lo largo de la primera fila, que tiene un cero:
+
+$$
+\begin{aligned}
+1 \cdot (1 \cdot 1 - 0 \cdot 3) - 0 + 2 \cdot (2 \cdot 3 - 1 \cdot 0) &= 13
+\end{aligned}
+$$
+
+El volumen es $\lvert 13\rvert = 13$: la matriz lleva el cubo unitario a ese paralelepípedo y multiplica los volúmenes por 13. El signo positivo dice que conserva la orientación (la regla de la mano derecha).
+
+**(b)** Los cuatro puntos están en un plano si y solo si las tres aristas que salen de $\mathbf{p}_1$ están en un plano por el origen, es decir, si y solo si el paralelepípedo que forman tiene volumen 0: si y solo si la matriz que las tiene como columnas tiene determinante 0 (sección 4). Las aristas son $\mathbf{p}_2 - \mathbf{p}_1 = (2, 1, 0)$, $\mathbf{p}_3 - \mathbf{p}_1 = (-1, 2, 1)$ y $\mathbf{p}_4 - \mathbf{p}_1 = (5, 0, -1)$, y la matriz es $\begin{pmatrix} 2 & -1 & 5 \\ 1 & 2 & 0 \\ 0 & 1 & -1 \end{pmatrix}$. A lo largo de la tercera fila, $(0, 1, -1)$, con $C_{32} = -\det\begin{pmatrix} 2 & 5 \\ 1 & 0 \end{pmatrix} = 5$ y $C_{33} = \det\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix} = 5$:
+
+$$
+\begin{aligned}
+1 \cdot 5 + (-1) \cdot 5 &= 0
+\end{aligned}
+$$
+
+Los cuatro puntos están en un plano. De hecho, la tercera arista es una combinación de las otras dos:
+
+$$
+\begin{aligned}
+2(2, 1, 0) - (-1, 2, 1) &= (5, 0, -1)
+\end{aligned}
+$$
+
+Con $\mathbf{q}$, $\mathbf{q} - \mathbf{p}_1 = (5, 0, 0)$, y la matriz es $\begin{pmatrix} 2 & -1 & 5 \\ 1 & 2 & 0 \\ 0 & 1 & 0 \end{pmatrix}$; ahora la tercera fila tiene dos ceros:
+
+$$
+\begin{aligned}
+1 \cdot (-1)^{3 + 2} \cdot (2 \cdot 0 - 5 \cdot 1) &= 5
+\end{aligned}
+$$
+
+No es 0: $\mathbf{q}$ no está en el plano de $\mathbf{p}_1$, $\mathbf{p}_2$ y $\mathbf{p}_3$, y el paralelepípedo de las tres aristas tiene volumen 5.
+:::
+
+## Demostraciones
+
+#### Ejercicio 11 (Básico)
+
+Demuestra que una matriz $A$ de $n \times n$ es invertible si y solo si $\det A \neq 0$. La página de
+conceptos (sección 4) lo demuestra; aquí recorres la demostración escogiendo la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Se lleva $A$ a una forma escalonada $U$ con reemplazos y $s$ intercambios, sin multiplicar filas.
+Entonces $\det A = (-1)^s\det U$, porque
+
+- un intercambio no cambia el determinante
+
+  Sí lo cambia: le cambia el signo. Por eso aparece $(-1)^s$, un $-1$ por cada intercambio.
+- [cada reemplazo deja igual el determinante, y cada intercambio le cambia el signo]{.correcta}
+- $A$ y $U$ tienen el mismo determinante, porque $A\mathbf{x} = \mathbf{0}$ y $U\mathbf{x} = \mathbf{0}$ tienen las mismas soluciones
+
+  Tener las mismas soluciones no da el mismo determinante: en la sección 3, $A_3$ tiene determinante $-12$ y su forma escalonada, 12.
+:::
+
+::: {.paso}
+$\det U$ es el producto de la diagonal de $U$, porque
+
+- [$U$ es triangular superior, y el determinante de una triangular es el producto de su diagonal]{.correcta}
+- el determinante de cualquier matriz cuadrada, triangular o no, es el producto de su diagonal
+
+  Solo el de una triangular. $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ tiene diagonal $0, 0$ y determinante $-1$.
+- $\det(A + B) = \det A + \det B$, y $U$ es la suma de su diagonal y de lo que está arriba de ella
+
+  El determinante no se reparte en sumas: $\det(I + I) = 4$, no $2$.
+:::
+
+::: {.paso}
+Si $A$ tiene $n$ pivotes, entonces $\det A \neq 0$, porque
+
+- ninguna entrada de $A$ es 0, así que ningún producto de sus entradas es 0
+
+  Las entradas de $A$ no deciden: $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ no tiene ceros y su determinante es 0.
+- los pivotes son la diagonal de $A$, y ninguno es 0
+
+  Los pivotes están en la diagonal de $U$, no en la de $A$: la eliminación cambia la diagonal.
+- [la diagonal de $U$ son los $n$ pivotes, ninguno 0, y $(-1)^s \neq 0$]{.correcta}
+:::
+
+::: {.paso}
+Si $A$ tiene menos de $n$ pivotes, entonces $\det A = 0$, porque
+
+- alguna fila de $A$ es cero, y una fila cero da determinante 0
+
+  No hace falta: $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ tiene un solo pivote y ninguna fila cero. La fila cero aparece en $U$.
+- [a $U$ le falta un pivote, y en una escalonada cuadrada eso deja un 0 en su diagonal]{.correcta}
+- alguna entrada de la diagonal de $A$ es 0, y el determinante es el producto de la diagonal
+
+  La diagonal de $A$ no decide: $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ tiene diagonal $1, 4$ y determinante 0. Solo la diagonal de una triangular, como $U$, da el determinante.
+:::
+
+::: {.paso}
+Así, $\det A \neq 0$ exactamente cuando $A$ tiene $n$ pivotes. Para terminar,
+
+- [$A$ es invertible si y solo si tiene $n$ pivotes (L08)]{.correcta}
+- $\det A \cdot \det(A^{-1}) = 1$, así que $A$ es invertible cuando $\det A \neq 0$
+
+  Esa cuenta supone que $A^{-1}$ existe, y da solo una dirección: si $A$ es invertible, $\det A \neq 0$.
+- $A$ es invertible si ninguna fila de $A$ es cero
+
+  No basta: $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ no tiene filas cero y no es invertible, porque tiene un solo pivote.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A$ es invertible si y solo si $\det A \neq 0$.
+
+Se lleva $A$ a una forma escalonada $U$ con reemplazos y $s$ intercambios. Los reemplazos no cambian el
+determinante y cada intercambio le cambia el signo, así que $\det A = (-1)^s\det U$. Una forma
+escalonada cuadrada es triangular superior, y $\det U$ es el producto de su diagonal.
+
+Si $A$ tiene $n$ pivotes, están en la diagonal de $U$, ninguno es 0, y $\det A = (-1)^s$ por un producto
+de números distintos de 0: $\det A \neq 0$. Si tiene menos de $n$, a $U$ le falta un pivote en alguna
+columna; en una escalonada cuadrada eso deja un 0 en la diagonal (al menos la última fila es cero), y
+$\det A = 0$. Así, $\det A \neq 0$ exactamente cuando $A$ tiene $n$ pivotes, y por el teorema de la
+matriz invertible (L08), exactamente cuando $A$ es invertible. $\square$
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+**(a)** Sea $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ con $a \neq 0$, de columnas $\mathbf{a}_1 = (a, c)$
+y $\mathbf{a}_2 = (b, d)$. Demuestra con dos cizallas de columnas, como en la sección 1, que el área del
+paralelogramo de las columnas es $\lvert ad - bc\rvert$: primero $\mathbf{a}_2 \to \mathbf{a}_2 - t\mathbf{a}_1$,
+con el $t$ que anula la primera componente de $\mathbf{a}_2$, y después una cizalla de $\mathbf{a}_1$ con
+la nueva segunda columna.
+
+**(b)** Demuestra que el determinante de la triangular inferior
+$\begin{pmatrix} a_{11} & 0 & 0 & 0 \\ a_{21} & a_{22} & 0 & 0 \\ a_{31} & a_{32} & a_{33} & 0 \\ a_{41} & a_{42} & a_{43} & a_{44} \end{pmatrix}$
+es $a_{11}a_{22}a_{33}a_{44}$, desarrollando a lo largo de la primera fila tres veces. Después da otra
+demostración, de una línea, con $\det A^T = \det A$.
+
+::: {.solucion}
+**Respuesta:** (a) las cizallas llevan el paralelogramo al rectángulo de lados $(a, 0)$ y $\left(0,\ d - \frac{bc}{a}\right)$, de área $\lvert ad - bc\rvert$; (b) $\det A = a_{11}a_{22}a_{33}a_{44}$.
+
+**(a)** Con $t = \frac{b}{a}$, la nueva segunda columna es $\mathbf{a}_2 - \frac{b}{a}\mathbf{a}_1 = \left(0,\ d - \frac{bc}{a}\right)$. La cizalla conserva la base $\mathbf{a}_1$ y desliza el lado de enfrente sobre una recta paralela a ella: la altura no cambia, y el área tampoco. Sea $h = d - \frac{bc}{a}$.
+
+- Si $h = 0$, la nueva segunda columna es $\mathbf{0}$: $\mathbf{a}_2$ era múltiplo de $\mathbf{a}_1$, el paralelogramo tenía área 0, y $ad - bc = ah = 0$.
+- Si $h \neq 0$, la segunda cizalla, $\mathbf{a}_1 - \frac{c}{h}(0, h) = (a, 0)$, conserva ahora la base $(0, h)$, y tampoco cambia el área. Queda el rectángulo de lados $(a, 0)$ y $(0, h)$, de área $\lvert a\rvert \lvert h\rvert = \lvert ah\rvert$, y
+
+$$
+\begin{aligned}
+a\left(d - \frac{bc}{a}\right) &= ad - bc
+\end{aligned}
+$$
+
+El área es $\lvert ad - bc\rvert$. $\square$ Si $a = 0$ y $c \neq 0$, se hace lo mismo con las segundas componentes; si $a = c = 0$, la primera columna es $\mathbf{0}$ y el área es $0 = ad - bc$.
+
+**(b)** A lo largo de la primera fila, $(a_{11}, 0, 0, 0)$, queda un solo término: $\det A = a_{11}C_{11} = a_{11}\det A_{11}$, y $A_{11}$ es la triangular inferior de $3 \times 3$ con diagonal $a_{22}, a_{33}, a_{44}$. Su primera fila es $(a_{22}, 0, 0)$, así que $\det A_{11} = a_{22}\det\begin{pmatrix} a_{33} & 0 \\ a_{43} & a_{44} \end{pmatrix}$, y la última, con $ad - bc$, es $a_{33}a_{44} - 0 \cdot a_{43} = a_{33}a_{44}$. Juntando, $\det A = a_{11}a_{22}a_{33}a_{44}$. $\square$
+
+Con la transpuesta: $A^T$ es triangular superior con la misma diagonal, la sección 2 demostró el caso superior, y $\det A = \det A^T$. $\square$
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+Con la regla del producto, $\det(AB) = \det A \det B$, demuestra, para $A$ de $n \times n$:
+
+**(a)** $\det(A^k) = (\det A)^k$ para todo entero $k \geq 1$, y, si $A$ es invertible,
+$\det(A^{-1}) = \frac{1}{\det A}$.
+
+**(b)** Si $B = P^{-1}AP$, con $P$ invertible, entonces $\det B = \det A$.
+
+**(c)** $\det(cA) = c^n\det A$. (Pista: $cA = (cI)A$.)
+
+**(d)** Si $A^2 = A$, entonces $\det A$ es 0 o 1. Da un ejemplo de cada caso con el catálogo de la L13.
+
+**(e)** Si $A^T = -A$ y $n$ es impar, entonces $\det A = 0$. Compruébalo con
+$S = \begin{pmatrix} 0 & 2 & -1 \\ -2 & 0 & 3 \\ 1 & -3 & 0 \end{pmatrix}$, y muestra con
+$\begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}$ que hace falta que $n$ sea impar.
+
+::: {.solucion}
+**Respuesta:** las cinco demostraciones, abajo; en (d), $I$ (determinante 1) y la proyección $\mathbf{w}\mathbf{w}^T$ (determinante 0); en (e), $\det S = 0$ y $\det\begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix} = 4$.
+
+**(a)** $\det(A^2) = \det(AA) = \det A \det A = (\det A)^2$, y si $\det(A^k) = (\det A)^k$, entonces $\det(A^{k + 1}) = \det(A^k)\det A = (\det A)^{k + 1}$: por inducción, vale para todo $k \geq 1$. Si $A$ es invertible, $AA^{-1} = I$, así que $\det A \det(A^{-1}) = \det I = 1$; entonces $\det A \neq 0$ y $\det(A^{-1}) = 1/\det A$. $\square$
+
+**(b)** $\det(P^{-1}AP) = \det(P^{-1})\det A \det P = \frac{1}{\det P}\det A \det P = \det A$. Los tres determinantes son números, y los números conmutan aunque las matrices no. $\square$
+
+**(c)** $cI$ es diagonal con $n$ entradas iguales a $c$: $\det(cI) = c^n$. Así, $\det(cA) = \det((cI)A) = c^n\det A$. $\square$
+
+**(d)** $\det A = \det(A^2) = (\det A)^2$, así que $\det A(\det A - 1) = 0$, y $\det A$ es 0 o 1. $\square$ Del catálogo: la identidad, $I^2 = I$, con determinante 1, y la proyección sobre una recta, $(\mathbf{w}\mathbf{w}^T)^2 = \mathbf{w}(\mathbf{w}^T\mathbf{w})\mathbf{w}^T = \mathbf{w}\mathbf{w}^T$ porque $\mathbf{w}^T\mathbf{w} = 1$, con determinante 0 (ejercicio 2(e)): proyectar dos veces es proyectar una vez.
+
+**(e)** $\det A = \det A^T = \det(-A) = (-1)^n\det A$, por (c) con $c = -1$. Con $n$ impar, $(-1)^n = -1$: $\det A = -\det A$, así que $2\det A = 0$ y $\det A = 0$. $\square$ $S^T = -S$, y a lo largo de la primera fila:
+
+$$
+\begin{aligned}
+0 \cdot (0 \cdot 0 - 3 \cdot (-3)) - 2 \cdot ((-2) \cdot 0 - 3 \cdot 1) + (-1) \cdot ((-2) \cdot (-3) - 0 \cdot 1) &= 0
+\end{aligned}
+$$
+
+Con $n = 2$, $\begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}$ cumple $A^T = -A$, y su determinante es $0 \cdot 0 - 2 \cdot (-2) = 4$: con $n$ par, $(-1)^n = 1$ y la cuenta no dice nada.
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Sea $A$ de $n \times n$ con $\det A \neq 0$, $\mathbf{x}$ la solución de $A\mathbf{x} = \mathbf{b}$, e
+$I_i(\mathbf{x})$ la identidad con la columna $i$ cambiada por $\mathbf{x}$.
+
+**(a)** Demuestra que $\det I_i(\mathbf{x}) = x_i$. (Pista: desarrolla a lo largo de la fila $i$.)
+
+**(b)** Demuestra, columna por columna, que $AI_i(\mathbf{x}) = A_i(\mathbf{b})$, y deduce la regla de Cramer.
+
+**(c)** Con $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ y $ad - bc \neq 0$, aplica la regla de Cramer a
+$A\mathbf{x} = \mathbf{e}_1$ y a $A\mathbf{x} = \mathbf{e}_2$, y obtén la fórmula de la inversa de la L08,
+$A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$.
+
+::: {.solucion}
+**Respuesta:** (c) las columnas de $A^{-1}$ son $\frac{1}{ad - bc}(d, -c)$ y $\frac{1}{ad - bc}(-b, a)$, la fórmula de la L08; (a) y (b), las demostraciones de abajo.
+
+**(a)** Las columnas de $I_i(\mathbf{x})$ distintas de la $i$ son las de la identidad, con 0 en la fila $i$. Así, la fila $i$ de $I_i(\mathbf{x})$ tiene un solo número que puede no ser 0, $x_i$, en la columna $i$. A lo largo de ella queda un término, $x_i$ por su cofactor, con signo $(-1)^{i + i} = 1$; y quitar la fila $i$ y la columna $i$ deja la identidad de $(n - 1) \times (n - 1)$, de determinante 1. Así, $\det I_i(\mathbf{x}) = x_i$. $\square$ Por ejemplo, con $n = 3$, $i = 2$ y $\mathbf{x} = (0, 7, -2)$, $I_2(\mathbf{x}) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 7 & 0 \\ 0 & -2 & 1 \end{pmatrix}$, triangular, de determinante 7.
+
+**(b)** La columna $j$ de $AI_i(\mathbf{x})$ es $A$ por la columna $j$ de $I_i(\mathbf{x})$ (L05): para $j \neq i$ es $A\mathbf{e}_j = \mathbf{a}_j$, y para $j = i$ es $A\mathbf{x} = \mathbf{b}$. Esas son las columnas de $A_i(\mathbf{b})$. Por la regla del producto y (a), $\det A \cdot x_i = \det A_i(\mathbf{b})$, y como $\det A \neq 0$, $x_i = \det A_i(\mathbf{b})/\det A$. $\square$
+
+**(c)** La primera columna de $A^{-1}$ es la solución de $A\mathbf{x} = \mathbf{e}_1$ (L08). Con $A_1(\mathbf{e}_1) = \begin{pmatrix} 1 & b \\ 0 & d \end{pmatrix}$ y $A_2(\mathbf{e}_1) = \begin{pmatrix} a & 1 \\ c & 0 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+x_1 &= \frac{1 \cdot d - b \cdot 0}{ad - bc} \\
+&= \frac{d}{ad - bc}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x_2 &= \frac{a \cdot 0 - 1 \cdot c}{ad - bc} \\
+&= \frac{-c}{ad - bc}
+\end{aligned}
+$$
+
+Para $\mathbf{e}_2$, $A_1(\mathbf{e}_2) = \begin{pmatrix} 0 & b \\ 1 & d \end{pmatrix}$ y $A_2(\mathbf{e}_2) = \begin{pmatrix} a & 0 \\ c & 1 \end{pmatrix}$, de determinantes $-b$ y $a$: la segunda columna es $\frac{1}{ad - bc}(-b, a)$. Juntas, las dos columnas forman $\frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$, la fórmula de la L08.
+:::
+
+#### Ejercicio 15 (Avanzado)
+
+**(a)** Con $A = \begin{pmatrix} 1 & -1 \\ 2 & 1 \end{pmatrix}$ y $B = \begin{pmatrix} 0 & 2 \\ 1 & 1 \end{pmatrix}$,
+calcula $AB$, $BA$ y sus determinantes. Demuestra que $\det(AB) = \det(BA)$ para todas $A$ y $B$ de
+$n \times n$, aunque $AB \neq BA$.
+
+**(b)** La cizalla $H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y la identidad tienen determinante 1 y
+rango 2. ¿Son semejantes? ¿Qué dice esto del determinante como prueba de semejanza?
+
+**(c)** Para $A$ y $B$ de $2 \times 2$, demuestra que
+$\det(A + B) = \det A + \det B + (a_{11}b_{22} + b_{11}a_{22} - a_{12}b_{21} - b_{12}a_{21})$, y
+compruébalo con las matrices de (a). ¿Qué pasa con $n = 1$?
+
+::: {.solucion}
+**Respuesta:** (a) $AB = \begin{pmatrix} -1 & 1 \\ 1 & 5 \end{pmatrix}$ y $BA = \begin{pmatrix} 4 & 2 \\ 3 & 0 \end{pmatrix}$, distintas, las dos de determinante $-6$. (b) No: la única matriz semejante a $I$ es $I$. Tener el mismo determinante es necesario para ser semejantes, no suficiente. (c) Con las matrices de (a), $\det(A + B) = -1$, y $\det A + \det B = 1$; el término de en medio vale $-2$. Con $n = 1$, $\det(a + b) = a + b$: el determinante sí es aditivo.
+
+**(a)** Fila por columna, $AB = \begin{pmatrix} -1 & 1 \\ 1 & 5 \end{pmatrix}$ y $BA = \begin{pmatrix} 4 & 2 \\ 3 & 0 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+(-1) \cdot 5 - 1 \cdot 1 &= -6
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+4 \cdot 0 - 2 \cdot 3 &= -6
+\end{aligned}
+$$
+
+Y $\det A \det B = 3 \cdot (-2) = -6$. En general, $\det(AB) = \det A \det B = \det B \det A = \det(BA)$: los determinantes son números, que conmutan. $\square$ Las áreas no ven el orden: $AB$ y $BA$ multiplican las áreas por el mismo factor, aunque lleven el cuadrado a paralelogramos distintos.
+
+**(b)** Si $H = P^{-1}IP$ para alguna $P$ invertible, entonces $H = P^{-1}P = I$, y $H \neq I$. No son semejantes (L14). Dos matrices semejantes tienen el mismo determinante (ejercicio 13(b)) y el mismo rango, pero no al revés: un determinante distinto prueba que dos matrices no son semejantes, y uno igual no prueba nada.
+
+**(c)** $A + B = \begin{pmatrix} a_{11} + b_{11} & a_{12} + b_{12} \\ a_{21} + b_{21} & a_{22} + b_{22} \end{pmatrix}$, y con $ad - bc$:
+
+$$
+\begin{aligned}
+&\det(A + B) = (a_{11} + b_{11})(a_{22} + b_{22}) - (a_{12} + b_{12})(a_{21} + b_{21}) \\
+&= (a_{11}a_{22} - a_{12}a_{21}) + (b_{11}b_{22} - b_{12}b_{21}) + (a_{11}b_{22} + b_{11}a_{22} - a_{12}b_{21} - b_{12}a_{21})
+\end{aligned}
+$$
+
+Los dos primeros paréntesis son $\det A$ y $\det B$; el tercero, el de los productos cruzados, no tiene por qué ser 0. $\square$ Con las matrices de (a), $A + B = \begin{pmatrix} 1 & 1 \\ 3 & 2 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+1 \cdot 2 - 1 \cdot 3 &= -1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+1 \cdot 1 + 0 \cdot 1 - (-1) \cdot 1 - 2 \cdot 2 &= -2
+\end{aligned}
+$$
+
+y en efecto $3 + (-2) + (-2) = -1$. Con $n = 1$, $\det(a) = a$, así que $\det(a + b) = a + b = \det(a) + \det(b)$; con $n \geq 2$ falla en general.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 16 (Intermedio)
+
+La envolvente convexa de la nube estandarizada de los pingüinos, $Z$ (aleta y masa, 342 pingüinos),
+tiene área 8.7901 (sección 5).
+
+**(a)** Sin calcular ninguna envolvente, da el área con signo de su imagen por cada matriz:
+$M_1 = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$, $M_2 = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$, la
+reflexión sobre el eje $y$, $M_3 = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$, y
+$M_4 = \begin{pmatrix} 1 & -1 \\ -2 & 2 \end{pmatrix}$.
+
+**(b)** Juzga cada afirmación, verdadera o falsa, y di por qué.
+
+1. "$M_1$ conserva el área de la envolvente, así que conserva las distancias entre los pingüinos y el vecino más cercano de cada uno."
+2. "La reflexión cambia el signo del área, así que cambia el vecino más cercano de algunos pingüinos."
+3. "La imagen por $M_4$ tiene área 0 porque $M_4$ manda los 342 pingüinos a una recta."
+4. "La envolvente de los datos sin estandarizar mide 99 125.0 mm·g; en (m, kg) mide 0.099125 m·kg, un millón de veces menos: en metros y kilogramos los pingüinos están mucho más juntos."
+5. "El determinante de la matriz de covarianzas pasa de 30 648 309.2 en (mm, g) a $3.0648 \times 10^{-5}$ en (m, kg), y la correlación no cambia."
+
+::: {.solucion}
+**Respuesta:** (a) $8.7901$, $-26.370$, $-8.7901$ y 0. (b) 1: falsa; 2: falsa; 3: verdadera; 4: falsa; 5: verdadera.
+
+**(a)** La imagen de la envolvente tiene área con signo $\det M$ por 8.7901 (sección 5). $\det M_1 = 2 \cdot 1 - 1 \cdot 1 = 1$, así que el área queda en 8.7901. $\det M_2 = 1 - 4 = -3$:
+
+$$
+\begin{aligned}
+-3 \cdot 8.7901 &\approx -26.370
+\end{aligned}
+$$
+
+$\det M_3 = -1$ da $-8.7901$, y $\det M_4 = 1 \cdot 2 - (-1)(-2) = 0$ da 0.
+
+**(b)**
+
+1. Falsa. Un factor de área 1 no es un movimiento rígido: $M_1\mathbf{e}_1 = (2, 1)$, de largo $\sqrt{5}$, no 1, así que $M_1$ cambia distancias. Con la función `vecinos` del laboratorio de la L13, $M_1$ cambia el vecino más cercano de 191 de los 342 pingüinos.
+2. Falsa. Una reflexión conserva las distancias (L13), así que con la reflexión ninguno cambia de vecino. El signo negativo dice otra cosa: las esquinas de la envolvente quedan en el sentido de las manecillas.
+3. Verdadera. $\det M_4 = 0$, y sus dos columnas, $(1, -2)$ y $(-1, 2)$, están en una recta: todas las imágenes $M_4\mathbf{z} = (z_1 - z_2)(1, -2)$ están en la recta $y = -2x$. La envolvente se aplasta en un segmento.
+4. Falsa. Pasar de (mm, g) a (m, kg) es multiplicar cada pingüino por $D = \operatorname{diag}(1/1000, 1/1000)$, de determinante $10^{-6}$: 99 125.0 mm·g por $10^{-6}$ da 0.099125 m·kg. Cambiaron las unidades, no los pingüinos. Las mismas 10 esquinas forman la envolvente en las dos unidades, y estandarizadas, las dos dan la misma $Z$ y la misma 8.7901.
+5. Verdadera. La matriz de covarianzas pasa de $C$ a $DCD$, y su determinante se multiplica por $(\det D)^2 = 10^{-12}$: $30\,648\,309.2 \cdot 10^{-12} \approx 3.0648 \times 10^{-5}$. La correlación no tiene unidades (L04): es la misma en los dos sistemas.
+:::
+
+#### Ejercicio 17 (Avanzado)
+
+En la computadora donde se preparó esta página, `np.linalg.det` dio estos cuatro números:
+
+| Matriz | `np.linalg.det` |
+|---|---|
+| (i) la matriz de covarianzas del largo del pico, el ancho del pico y su suma, en mm | $-1.76 \times 10^{-12}$ |
+| (ii) la matriz de covarianzas del ancho del pico y la aleta, en m, y la masa, en kg | $7.81 \times 10^{-11}$ |
+| (iii) $0.2\,I_{500}$ | $0.0$ |
+| (iv) $\begin{pmatrix} 100 & 99 \\ 101 & 100 \end{pmatrix}$ | $1.00000000000027$ |
+
+**(a)** ¿Cuáles son invertibles? Para cada una, di qué prueba lo decide y por qué el número de la tabla
+no lo decide.
+
+**(b)** El determinante exacto de (i) es 0. ¿Qué dice el signo negativo de la tabla?
+
+**(c)** ¿Cuál de las cuatro parece estar más cerca de ser singular, según su determinante? ¿Lo está de verdad?
+
+::: {.solucion}
+**Respuesta:** (a) (ii), (iii) y (iv) son invertibles; (i) no. Lo decide el rango exacto, con fracciones: 2 para (i), 3 para (ii); (iii) tiene inversa $5\,I_{500}$, y (iv), determinante exacto 1. (b) Nada: es redondeo. (c) Por el tamaño del determinante, (iii); pero no lo está: su inversa es $5\,I_{500}$. Y (iv), con determinante 1, se vuelve singular al cambiar una entrada en una centésima: el tamaño del determinante no mide la cercanía.
+
+**(i)** La tercera columna de los datos es la suma de las dos primeras: las medidas tienen una redundancia (L12), y la matriz de covarianzas también. SymPy, con las medidas como fracciones, da determinante 0 y rango 2: es singular. El $-1.76 \times 10^{-12}$ es redondeo, y en otra computadora puede salir otro número. Su signo tampoco significa nada (pregunta (b)): el determinante exacto es 0, y el redondeo cayó del lado negativo.
+
+**(ii)** Invertible: rango 3, también con fracciones. El tamaño de su determinante lo ponen las unidades: en (mm, mm, g) la misma matriz da $7.81 \times 10^{7}$, $10^{18}$ veces más, porque cada una de las tres variables multiplica el determinante por $1000^2$.
+
+**(iii)** Invertible: su inversa es simplemente $5\,I_{500}$. Su determinante exacto es $0.2^{500} \approx 3 \times 10^{-350}$, más pequeño que el menor número positivo que guarda la computadora, y sale 0.0. `np.linalg.slogdet` da el signo 1 y el logaritmo $-804.72$, que sí se pueden guardar.
+
+**(iv)** Invertible: determinante exacto 1. Pero cambiar la entrada 100 de la esquina de arriba por 99.99 da
+
+$$
+\begin{aligned}
+99.99 \cdot 100 - 99 \cdot 101 &= 0
+\end{aligned}
+$$
+
+Una centésima la vuelve singular. El rango exacto de (iv) es 2, y el de la matriz con 99.99, 1.
+
+**(c)** Si el tamaño del determinante midiera la cercanía, (iii), con 0.0, sería la más cercana, y es $I$ con otra escala: su inversa es simplemente $5\,I_{500}$. (iv), con determinante 1, está a una centésima de ser singular. La medida que sí sirve es el número de condición, de la Unidad V.
+:::
+
+## Transferencia
+
+#### Ejercicio 18 (Avanzado)
+
+Un terreno tiene cinco esquinas, en metros, en el orden del borde contra las manecillas del reloj:
+$\mathbf{p}_1 = (0, 0)$, $\mathbf{p}_2 = (50, 10)$, $\mathbf{p}_3 = (60, 45)$, $\mathbf{p}_4 = (25, 60)$ y
+$\mathbf{p}_5 = (-10, 30)$ (las coordenadas son inventadas; el terreno del laboratorio es otro).
+
+**(a)** Divide el terreno desde $\mathbf{p}_1$ en tres triángulos. El triángulo de $\mathbf{0}$, $\mathbf{u}$ y
+$\mathbf{v}$ es la mitad del paralelogramo de $\mathbf{u}$ y $\mathbf{v}$, así que su área con signo es
+$\frac{1}{2}\det[\mathbf{u}\ \mathbf{v}]$. Halla el área del terreno.
+
+**(b)** ¿Qué da la misma cuenta con las esquinas en el orden contrario?
+
+**(c)** Las notas de un agrimensor listan las esquinas en el orden en que las caminó: 1, 3, 2, 4, 5. La
+misma cuenta, $\frac{1}{2}\sum_i \det[\mathbf{p}_i\ \mathbf{p}_{i+1}]$ en ese orden (después de la última
+esquina vuelve a la primera), da $1225\ \text{m}^2$. ¿Es el área del terreno? En cada esquina de un recorrido, el
+**giro** es el determinante $\det[\mathbf{p}_{i+1} - \mathbf{p}_i\ \ \mathbf{p}_{i+2} - \mathbf{p}_{i+1}]$ de
+los dos lados que se encuentran ahí: positivo si el camino dobla a la izquierda, negativo si dobla a la
+derecha. Los giros del orden verdadero son 1650, 1375, 1575, 1350 y 1600; los del orden caminado, $-1650$, $-1375$, 2500, 1350 y 2250. ¿Cuál lista de esquinas puedes creer, y qué necesita la cuenta?
+
+**(d)** En un mapa en grados, un terreno pequeño cerca de $18^\circ$ N mide $0.002^\circ$ de longitud por $0.001^\circ$ de
+latitud. En una esfera de radio 6371 km, un grado de latitud mide 111.19 km y uno de longitud, a esa latitud, 105.75 km. ¿Cuánto mide el terreno en $\text{m}^2$? ¿Por qué pasar de grados a kilómetros multiplica las áreas por un
+determinante, y qué supone esa cuenta?
+
+::: {.solucion}
+**Respuesta:** (a) $2737.5\ \text{m}^2$. (b) $-2737.5$: el signo dice en qué sentido se recorrió el borde. (c) No: 1225 no es el área; el recorrido caminado se cruza (el lado de la esquina 1 a la 3 corta al de la 2 a la 4), y sus giros cambian de signo. La cuenta necesita las esquinas en el orden del borde. (d) Unos $23\,500\ \text{m}^2$.
+
+**(a)** Los tres triángulos son los de $\mathbf{p}_1 = \mathbf{0}$ con $\mathbf{p}_2$ y $\mathbf{p}_3$, con $\mathbf{p}_3$ y $\mathbf{p}_4$, y con $\mathbf{p}_4$ y $\mathbf{p}_5$:
+
+$$
+\begin{aligned}
+\tfrac{1}{2}(50 \cdot 45 - 60 \cdot 10) &= 825 \\
+\tfrac{1}{2}(60 \cdot 60 - 25 \cdot 45) &= 1237.5 \\
+\tfrac{1}{2}(25 \cdot 30 - (-10) \cdot 60) &= 675 \\
+825 + 1237.5 + 675 &= 2737.5
+\end{aligned}
+$$
+
+Los tres determinantes son positivos: de $\mathbf{p}_2$ a $\mathbf{p}_3$, de $\mathbf{p}_3$ a $\mathbf{p}_4$ y de $\mathbf{p}_4$ a $\mathbf{p}_5$ el giro alrededor de $\mathbf{p}_1$ es contrario a las manecillas, y las tres áreas se suman. La suma de los $\frac{1}{2}\det[\mathbf{p}_i\ \mathbf{p}_{i+1}]$ alrededor del borde es la **fórmula del área de Gauss**; aquí los términos con $\mathbf{p}_1 = \mathbf{0}$ valen 0.
+
+**(b)** En el orden contrario, cada determinante cambia de signo (sus dos columnas se intercambian): $-2737.5$. El tamaño es el mismo; el signo dice en qué sentido se recorrió el borde, como la orientación en la sección 1.
+
+**(c)** 1225 no es el área. El recorrido 1, 3, 2, 4, 5 cruza el terreno: el lado de $\mathbf{p}_1$ a $\mathbf{p}_3$ y el de $\mathbf{p}_2$ a $\mathbf{p}_4$ se cruzan en $(40, 30)$, y el camino da una vuelta contra las manecillas, de área 1500, y otra en el sentido de las manecillas, de área 275, y la fórmula da $1500 - 275 = 1225$: suma las áreas con su signo.
+
+En el orden verdadero, los cinco giros son positivos: el borde dobla siempre a la izquierda, como el de un terreno convexo recorrido contra las manecillas. En el orden caminado hay dos giros negativos: el camino dobla a la derecha y se cruza. Puedes creer la lista del orden verdadero. La cuenta necesita las esquinas en el orden del borde, sin cruces; en un terreno que sabes convexo, como este, un giro con el signo cambiado avisa que la lista no está en ese orden. Lo contrario no vale: en el orden 1, 3, 5, 2, 4 los cinco giros son positivos, el camino da dos vueltas y la cuenta da 1700. Para uno no convexo, un giro negativo es normal en una esquina hacia adentro. En los dos casos, el signo de los giros no basta: hay que saber que los lados no se cruzan.
+
+**(d)** Cerca del terreno, pasar de grados a kilómetros es $(\Delta\lambda, \Delta\varphi) \mapsto (105.75\,\Delta\lambda,\ 111.19\,\Delta\varphi)$, la transformación lineal de matriz $\operatorname{diag}(105.75, 111.19)$, y multiplica las áreas por su determinante:
+
+$$
+\begin{aligned}
+105.75 \cdot 111.19 &\approx 11758
+\end{aligned}
+$$
+
+kilómetros cuadrados por grado cuadrado. El terreno mide $0.002 \cdot 0.001$ grados cuadrados:
+
+$$
+\begin{aligned}
+0.002 \cdot 0.001 \cdot 11758 &\approx 0.0235
+\end{aligned}
+$$
+
+kilómetros cuadrados, unos $23\,500\ \text{m}^2$. La cuenta supone que el terreno es pequeño: la longitud de un grado de longitud cambia con la latitud ($111.19 \cos\varphi$ km), y la cuenta la toma constante en todo el terreno. Supone también que la Tierra es una esfera. Es lo mismo que en la sección 5 con las unidades: un cambio de escala en cada eje multiplica las áreas por el producto de las escalas.
+:::
+
+## Casos especiales y errores comunes
+
+- **Una fila o una columna de ceros.** El determinante es 0: el desarrollo a lo largo de ella tiene todos sus términos 0. La matriz no es invertible.
+- **Dos filas iguales, o una múltiplo de otra.** Un reemplazo vuelve cero una de ellas sin cambiar el determinante, así que es 0. En $\begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 0 & 1 & 5 \end{pmatrix}$, $F_2 \to F_2 - 2F_1$ da una fila cero. Por $\det A^T = \det A$, lo mismo vale para las columnas.
+- **Una matriz de $1 \times 1$.** $\det(a) = a$. La sección 1 tiene aquí su versión en la recta: $x \mapsto ax$ multiplica las longitudes por $\lvert a\rvert$, y el signo dice si voltea la recta. Es el único tamaño en que $\det(A + B) = \det A + \det B$ para todas $A$ y $B$ (ejercicio 15).
+- **Una matriz que no es cuadrada no tiene determinante.** Una $A$ de $2 \times 3$ manda $\mathbb{R}^3$ a $\mathbb{R}^2$: no hay un factor por el que multiplique los volúmenes de un espacio en sí mismo, y el desarrollo por cofactores necesita submatrices cuadradas.
+
+::: {.error-comun}
+En el ejercicio 4, alguien compara el desarrollo por cofactores con el producto de la diagonal de $U$, y olvida el intercambio:
+
+$$
+\begin{aligned}
+3 \cdot 4 + 1 \cdot 3 &= 1 \cdot 3 \cdot (-5) && \text{Incorrecto: hubo un intercambio, y falta el factor } (-1)^1
+\end{aligned}
+$$
+
+Con $s = 1$ intercambio, $\det A = (-1)^1$ por el producto de los pivotes:
+
+$$
+\begin{aligned}
+3 \cdot 4 + 1 \cdot 3 &= (-1)^1 \cdot 1 \cdot 3 \cdot (-5)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+Con $\begin{pmatrix} 2 & 1 & 3 \\ 0 & 4 & 1 \\ 5 & 2 & 0 \end{pmatrix}$, los menores de la primera fila son $-2$, $-5$ y $-20$, y alguien los suma todos con signo $+$. El resultado no coincide con el de otra línea: a lo largo de la primera columna, $(2, 0, 5)$, sale $-59$.
+
+$$
+\begin{aligned}
+2 \cdot (-2) + 1 \cdot (-5) + 3 \cdot (-20) &= 2 \cdot (-2) + 5 \cdot (1 \cdot 1 - 3 \cdot 4) && \text{Incorrecto: signo } (1, 2)
+\end{aligned}
+$$
+
+Con los signos del tablero, $+, -, +$:
+
+$$
+\begin{aligned}
+2 \cdot (-2) - 1 \cdot (-5) + 3 \cdot (-20) &= 2 \cdot (-2) + 5 \cdot (1 \cdot 1 - 3 \cdot 4)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+Con $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$, alguien calcula $\det(2A)$ como $2\det A$:
+
+$$
+\begin{aligned}
+2 \cdot 8 - 4 \cdot 6 &= 2(1 \cdot 4 - 2 \cdot 3) && \text{Incorrecto: } 2A \text{ multiplica las dos filas por 2}
+\end{aligned}
+$$
+
+Cada una de las dos filas se multiplica por 2, y cada una multiplica el determinante por 2: $\det(2A) = 2^2\det A$.
+
+$$
+\begin{aligned}
+2 \cdot 8 - 4 \cdot 6 &= 2^2(1 \cdot 4 - 2 \cdot 3)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+Con $A = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$ y $B = \begin{pmatrix} 1 & 0 \\ 1 & 3 \end{pmatrix}$, $A + B = \begin{pmatrix} 3 & 1 \\ 1 & 4 \end{pmatrix}$, y alguien suma los determinantes:
+
+$$
+\begin{aligned}
+3 \cdot 4 - 1 \cdot 1 &= (2 \cdot 1 - 1 \cdot 0) + (1 \cdot 3 - 0 \cdot 1) && \text{Incorrecto: el determinante no se reparte en sumas}
+\end{aligned}
+$$
+
+Falta el término de los productos cruzados del ejercicio 15(c):
+
+$$
+\begin{aligned}
+3 \cdot 4 - 1 \cdot 1 &= 2 + 3 + (2 \cdot 3 + 1 \cdot 1 - 1 \cdot 1 - 0 \cdot 0)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+Con $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$, $F_2 \to F_2 - 3F_1$ da $\begin{pmatrix} 1 & 2 \\ 0 & -2 \end{pmatrix}$, y alguien multiplica el determinante por el multiplicador del reemplazo:
+
+$$
+\begin{aligned}
+1 \cdot (-2) - 2 \cdot 0 &= -3(1 \cdot 4 - 2 \cdot 3) && \text{Incorrecto: un reemplazo no cambia el determinante}
+\end{aligned}
+$$
+
+Escalar una fila multiplica el determinante por el mismo número, e intercambiar dos lo multiplica por $-1$; un reemplazo lo deja igual:
+
+$$
+\begin{aligned}
+1 \cdot (-2) - 2 \cdot 0 &= 1 \cdot 4 - 2 \cdot 3
+\end{aligned}
+$$
+:::
