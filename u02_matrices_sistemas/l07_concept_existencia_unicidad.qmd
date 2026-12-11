@@ -367,7 +367,7 @@ $\mathbf{w}$ igual de bueno dice 0 g. En la Unidad III esta situación tiene nom
 **¿Y la computadora?** `np.linalg.solve(A, b)` supone que $A$ es cuadrada y que hay una sola
 solución. No lo comprueba con fracciones: elimina en punto flotante.
 
-- Si la eliminación encuentra un pivote exactamente $0$, da un error, *Singular matrix* (matriz
+- Si la eliminación encuentra un pivote exactamente $0$, da un error, `Singular matrix` (matriz
   singular). Es el mismo para $x + y = 2$, $2x + 2y = 4$ (infinitas soluciones) y para
   $x + y = 2$, $2x + 2y = 5$ (ninguna): no dice cuál de los dos casos es.
 - Si el redondeo deja un número diminuto donde debía haber un $0$, lo toma por un pivote y devuelve
@@ -420,7 +420,7 @@ Unidades V y VII.
   homogéneo es la **diferencia**.
 - **Ver una columna sin pivote y concluir que hay infinitas soluciones.** Primero se busca la fila
   $(0 \ \cdots \ 0 \mid c)$ con $c \neq 0$: si está, no hay ninguna, aunque haya columnas sin pivote.
-- **Leer "Singular matrix" como "no hay solución".** El mensaje sale igual si hay infinitas.
+- **Leer `Singular matrix` como "no hay solución".** El mensaje sale igual si hay infinitas.
 - **Creer que si `solve` devolvió un vector, es la solución.** Con un pivote falso devuelve una de
   infinitas, o un vector que no resuelve nada; el residuo y la forma reducida exacta deciden.
 - **Tomar un cero redondeado por una contradicción**, o por un pivote. Un número de tamaño
@@ -459,7 +459,7 @@ soluciones, solo se puede afirmar lo que vale para todas.
 | ${\mathbf{p} + \mathbf{h}}$, ${A\mathbf{h} = \mathbf{0}}$ | todas las soluciones de $A\mathbf{x} = \mathbf{b}$ | |
 | $n > m$ | más incógnitas que ecuaciones: soluciones no triviales del homogéneo; nunca exactamente una solución | `A.shape` |
 | un pivote en cada fila | $A\mathbf{x} = \mathbf{b}$ tiene solución para todo $\mathbf{b}$ | |
-| *Singular matrix* (el error) | el error de `solve` cuando un pivote sale exactamente 0: sin solución o con infinitas; sin error, el vector no prueba que haya una sola | `np.linalg.LinAlgError` |
+| `Singular matrix` (el error) | el error de `solve` cuando un pivote sale exactamente 0: sin solución o con infinitas; sin error, el vector no prueba que haya una sola | `np.linalg.LinAlgError` |
 | fracciones exactas | deciden si una entrada es cero, sin redondeo | `sp.Rational(7, 10)` |
 
 ## Ideas clave

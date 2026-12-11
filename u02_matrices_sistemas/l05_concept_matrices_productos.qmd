@@ -227,8 +227,8 @@ columnas como filas tiene $B$: cada producto punto necesita dos vectores del mis
 dimensiones de adentro se cancelan y las de afuera dan la forma del resultado:
 $(m \times n)(n \times p) = m \times p$. Aquí $(3 \times 2)(2 \times 2) = 3 \times 2$. En el
 otro orden, $WX$ sería $(2 \times 2)(3 \times 2)$: las dimensiones de adentro, 2 y 3, no
-coinciden, y el producto no existe. NumPy lo dice así: "matmul: Input operand 1 has a mismatch in
-its core dimension 0 ... (size 3 is different from 2)".
+coinciden, y el producto no existe. NumPy lo dice con un `ValueError` que termina en
+`(size 3 is different from 2)`.
 
 **El orden importa.** Aunque los dos productos existan, en general $AB \neq BA$. Con
 $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y $B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$,

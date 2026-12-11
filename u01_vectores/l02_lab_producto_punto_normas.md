@@ -413,6 +413,5 @@ medido: el pingüino 338 es el que más se le acerca, pero no tiene sus medidas.
   por fila.
 - Con datos en unidades distintas, la variable con los números más grandes decide la distancia:
   el vecino más cercano cambió para 323 de 342 pingüinos al pasar de gramos a kilogramos.
-- Próxima lección (L03): el ángulo entre vectores y la similitud coseno (*cosine
-  similarity*), y la demostración de la
+- Próxima lección (L03): el ángulo entre vectores y la similitud coseno, y la demostración de la
   desigualdad triangular para $\ell_2$.

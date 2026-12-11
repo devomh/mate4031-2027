@@ -453,7 +453,7 @@ panaderia con cajas -> error: Last 2 dimensions of the array must be square
 ~~~
 </details>
 
-El mensaje es el mismo, *Singular matrix* (matriz singular), para un sistema con infinitas
+El mensaje es el mismo, `Singular matrix` (matriz singular), para un sistema con infinitas
 soluciones y para uno sin solución: no dice cuál de los dos casos es. La forma escalonada reducida
 sí lo dice. Con la panadería, `solve` ni siquiera lo intenta: la matriz `A` es de $3 \times 4$, no
 cuadrada.
@@ -665,7 +665,7 @@ un nombre corto a la función, para escribir menos.
 - Siete pingüinos con la misma aleta y masas distintas bastan para que ninguna recta pase por los
   342. Con la aleta repetida en centímetros, los pesos no quedan determinados, aunque las
   predicciones sí.
-- `np.linalg.solve` da *Singular matrix* para ninguna e infinitas soluciones, y con un pivote falso
+- `np.linalg.solve` da `Singular matrix` para ninguna e infinitas soluciones, y con un pivote falso
   devuelve un vector sin aviso; el residuo y la forma reducida con fracciones (`sp.Rational`)
   deciden.
 - Próxima lección: la inversa de una matriz cuadrada, cuándo existe y por qué conviene resolver

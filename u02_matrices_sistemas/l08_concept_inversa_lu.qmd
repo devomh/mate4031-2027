@@ -63,7 +63,7 @@ AC = I \quad \text{y} \quad CA = I .
 $$
 
 Esa $C$ es la **inversa** de $A$ y se escribe $A^{-1}$. Una matriz cuadrada que no es invertible
-es **singular**: es la palabra del error *Singular matrix* de la L07.
+es **singular**: es la palabra del error `Singular matrix` de la L07.
 
 Como el producto de matrices no es conmutativo, la definición pide los dos órdenes. La inversa solo
 se define para matrices cuadradas.
@@ -648,7 +648,7 @@ más 1.
 **La inversa con NumPy, SciPy y SymPy.**
 
 - `np.linalg.inv(A)` calcula la inversa en punto flotante; con una matriz cuya eliminación encuentra
-  un pivote exactamente 0, da el error *Singular matrix*.
+  un pivote exactamente 0, da el error `Singular matrix`.
 - `np.linalg.solve(A, B)`, con una matriz `B`, resuelve un sistema por cada columna de `B`, con una
   sola factorización.
 - `scipy.linalg.lu_factor(A)` factoriza una vez, y `scipy.linalg.lu_solve(factores, b)` resuelve

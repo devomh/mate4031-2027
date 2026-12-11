@@ -130,10 +130,10 @@ Producto punto positivo, ángulo agudo; cero, ángulo recto: los vectores son or
 
 ## Paso 2: textos, coseno y distancia
 
-En la L01 convertiste textos en vectores de conteos. La **similitud coseno** (*cosine
-similarity*) de dos vectores es el coseno del ángulo entre ellos. La función `similitud` la
+En la L01 convertiste textos en vectores de conteos. La **similitud coseno** de dos
+vectores es el coseno del ángulo entre ellos. La función `similitud` la
 calcula; compárala con la distancia para el primer texto contra los otros dos y contra sí mismo
-escrito tres veces. `[d1] * 3` es una lista con `d1` tres veces, y `" ".join(...)` la une en un
+escrito tres veces. `[d1] * 3` es una lista con `d1` tres veces, y `join` la une en un
 solo texto, con un espacio entre las copias.
 
 ```python
