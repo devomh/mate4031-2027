@@ -183,3 +183,13 @@ uno técnico propio, como *broadcasting*.
 | regla de Cramer | Cramer's rule | [L15](u04_transformaciones/l15_concept_determinante.qmd) | Si $\det A \neq 0$, la solución de $A\mathbf{x} = \mathbf{b}$ es $x_i = \det A_i(\mathbf{b}) / \det A$ |
 | adjunta | adjugate (classical adjoint) | [L15](u04_transformaciones/l15_concept_determinante.qmd) | $\operatorname{adj} A$, la transpuesta de la matriz de cofactores; $A^{-1} = \frac{1}{\det A}\operatorname{adj} A$ |
 | envolvente convexa | convex hull | [L15](u04_transformaciones/l15_concept_determinante.qmd) | El menor polígono convexo (poliedro en $\mathbb{R}^3$) que contiene un conjunto de puntos |
+
+## Unidad V. Ortogonalidad, proyecciones y mínimos cuadrados
+
+| Término | En inglés | Lección | Nota |
+|---|---|---|---|
+| producto interno | inner product | [L16](u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd) | $\langle \mathbf{u}, \mathbf{v} \rangle$: una regla simétrica, lineal y positiva ($\langle \mathbf{u}, \mathbf{u} \rangle = 0$ solo si $\mathbf{u} = \mathbf{0}$); el producto punto es el de $\mathbb{R}^n$ |
+| producto interno con pesos | weighted inner product | [L16](u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd) | $\langle \mathbf{u}, \mathbf{v} \rangle = d_1u_1v_1 + \cdots + d_nu_nv_n$, con todos los pesos $d_i > 0$ |
+| teorema de Pitágoras | Pythagorean theorem | [L16](u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd) | $\lVert\mathbf{u} + \mathbf{v}\rVert^2 = \lVert\mathbf{u}\rVert^2 + \lVert\mathbf{v}\rVert^2$ si y solo si $\langle \mathbf{u}, \mathbf{v} \rangle = 0$ |
+| no correlacionadas | uncorrelated | [L16](u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd) | Dos variables con covarianza 0: sus vectores centrados son ortogonales |
+| complemento ortogonal | orthogonal complement | [L16](u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd) | $W^{\perp}$: los vectores ortogonales a todos los de $W$; $(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$ y $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$ |

@@ -1,0 +1,1569 @@
+---
+title: "Producto interno, ortogonalidad y complemento ortogonal: ejercicios"
+unit: "V"
+lesson: 16
+type: exercises
+tags: [producto interno, ortogonalidad, complemento ortogonal, teorema de Pitágoras, producto interno con pesos, covarianza, correlación, subespacios fundamentales, pingüinos, demostraciones]
+difficulty: intermediate
+---
+
+# Producto interno, ortogonalidad y complemento ortogonal: ejercicios
+
+> **Página de conceptos:** [Producto interno, ortogonalidad y complemento ortogonal](l16_concept_producto_interno_ortogonalidad.qmd). Léela primero.
+
+Un producto interno $\langle \mathbf{u}, \mathbf{v} \rangle$ es simétrico, lineal en cada lugar y
+positivo; trae su norma $\|\mathbf{v}\| = \sqrt{\langle \mathbf{v}, \mathbf{v} \rangle}$, sus distancias y
+sus ángulos, y su propia ortogonalidad: $\mathbf{u} \perp \mathbf{v}$ cuando
+$\langle \mathbf{u}, \mathbf{v} \rangle = 0$. El producto punto es uno; con pesos positivos,
+$\langle \mathbf{u}, \mathbf{v} \rangle = d_1u_1v_1 + \cdots + d_nu_nv_n$ es otro, y la covarianza lo es
+en los vectores centrados. El complemento ortogonal $W^{\perp}$ de un subespacio $W$ de $\mathbb{R}^n$
+son los vectores ortogonales a todos los de $W$: si $W$ lo generan $\mathbf{v}_1, \ldots, \mathbf{v}_k$,
+es el espacio nulo de la matriz con esas filas, y $\dim W + \dim W^{\perp} = n$. Para una matriz $A$,
+$(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$ y $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$.
+Intenta cada ejercicio antes de abrir la solución. El ejercicio 7 tiene un recuadro **Inténtalo**:
+escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 11 es una demostración guiada: escoge la razón de cada paso.
+
+## Productos internos
+
+#### Ejercicio 1 (Básico)
+
+En $\mathbb{R}^2$, con los pesos $(3, 1)$, $\langle \mathbf{a}, \mathbf{b} \rangle = 3a_1b_1 + a_2b_2$. Sean
+$\mathbf{u} = (1, 3)$, $\mathbf{v} = (1, -1)$, $\mathbf{w} = (2, 2)$ y $\mathbf{z} = (0, 1)$.
+
+**(a)** Calcula $\langle \mathbf{u}, \mathbf{v} \rangle$ y $\langle \mathbf{v}, \mathbf{w} \rangle$, y los
+productos punto $\mathbf{u} \cdot \mathbf{v}$ y $\mathbf{v} \cdot \mathbf{w}$. ¿Qué pares son ortogonales, y
+para cuál de los dos productos?
+**(b)** Calcula $\|\mathbf{u}\|$, $\|\mathbf{v}\|$, $\|\mathbf{w}\|$ y $\|\mathbf{z}\|$ con los pesos.
+**(c)** Calcula la distancia $d(\mathbf{v}, \mathbf{w})$ con los pesos y con el producto punto.
+**(d)** Calcula el ángulo entre $\mathbf{w}$ y $\mathbf{z}$ con los pesos y con el producto punto.
+
+::: {.solucion}
+**Respuesta:** (a) $\langle \mathbf{u}, \mathbf{v} \rangle = 0$ y $\mathbf{u} \cdot \mathbf{v} = -2$;
+$\langle \mathbf{v}, \mathbf{w} \rangle = 4$ y $\mathbf{v} \cdot \mathbf{w} = 0$: $\mathbf{u}$ y $\mathbf{v}$
+son ortogonales con los pesos y no con el producto punto; $\mathbf{v}$ y $\mathbf{w}$, con el producto
+punto y no con los pesos. (b) $\|\mathbf{u}\| = 2\sqrt{3} \approx 3.464$, $\|\mathbf{v}\| = 2$,
+$\|\mathbf{w}\| = 4$, $\|\mathbf{z}\| = 1$. (c) $2\sqrt{3} \approx 3.464$ con los pesos y
+$\sqrt{10} \approx 3.162$ con el producto punto. (d) $60^\circ$ con los pesos y $45^\circ$ con el
+producto punto.
+
+**(a)** Cada producto interno con pesos multiplica por 3 el término de la primera componente; el
+producto punto, no:
+
+$$
+\begin{aligned}
+3 \cdot 1 \cdot 1 + 1 \cdot 3 \cdot (-1) &= 0 && \langle \mathbf{u}, \mathbf{v} \rangle \\
+1 \cdot 1 + 3 \cdot (-1) &= -2 && \mathbf{u} \cdot \mathbf{v} \\
+3 \cdot 1 \cdot 2 + 1 \cdot (-1) \cdot 2 &= 4 && \langle \mathbf{v}, \mathbf{w} \rangle \\
+1 \cdot 2 + (-1) \cdot 2 &= 0 && \mathbf{v} \cdot \mathbf{w}
+\end{aligned}
+$$
+
+Ser ortogonales depende del producto interno: $\mathbf{u} \perp \mathbf{v}$ con los pesos, y
+$\mathbf{v} \perp \mathbf{w}$ con el producto punto, y en cada caso no con el otro.
+
+**(b)** $\|\mathbf{a}\| = \sqrt{3a_1^2 + a_2^2}$:
+
+$$
+\begin{aligned}
+\sqrt{3 \cdot 1^2 + 3^2} &= \sqrt{12} \\
+&= 2\sqrt{3} \\
+&\approx 3.464
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\sqrt{3 \cdot 1^2 + (-1)^2} &= 2 && \|\mathbf{v}\| \\
+\sqrt{3 \cdot 2^2 + 2^2} &= 4 && \|\mathbf{w}\| \\
+\sqrt{3 \cdot 0^2 + 1^2} &= 1 && \|\mathbf{z}\|
+\end{aligned}
+$$
+
+**(c)** $d(\mathbf{v}, \mathbf{w}) = \|\mathbf{v} - \mathbf{w}\|$, con $\mathbf{v} - \mathbf{w} = (-1, -3)$:
+
+$$
+\begin{aligned}
+\sqrt{3 \cdot (-1)^2 + (-3)^2} &= \sqrt{12} \\
+&\approx 3.464
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\sqrt{(-1)^2 + (-3)^2} &= \sqrt{10} \\
+&\approx 3.162
+\end{aligned}
+$$
+
+**(d)** $\cos\theta = \langle \mathbf{w}, \mathbf{z} \rangle / (\|\mathbf{w}\|\,\|\mathbf{z}\|)$, con
+$\langle \mathbf{w}, \mathbf{z} \rangle = 3 \cdot 2 \cdot 0 + 2 \cdot 1 = 2$:
+
+$$
+\begin{aligned}
+\frac{3 \cdot 2 \cdot 0 + 2 \cdot 1}{4 \cdot 1} &= \frac{1}{2} \\
+\arccos\left(\frac{1}{2}\right) &= 60^\circ
+\end{aligned}
+$$
+
+Con el producto punto, $\mathbf{w} \cdot \mathbf{z} = 2$ y $\|\mathbf{w}\| = \sqrt{8}$:
+
+$$
+\begin{aligned}
+\frac{2 \cdot 0 + 2 \cdot 1}{\sqrt{8} \cdot 1} &= \frac{\sqrt{2}}{2} \\
+\arccos\left(\frac{\sqrt{2}}{2}\right) &= 45^\circ
+\end{aligned}
+$$
+
+El peso 3 alarga la primera componente: $\mathbf{w}$ queda más lejos de la dirección de $\mathbf{z}$, y
+el ángulo crece de $45^\circ$ a $60^\circ$.
+:::
+
+#### Ejercicio 2 (Básico)
+
+¿Cuáles de estas fórmulas son productos internos en $\mathbb{R}^2$? Para cada una que no lo sea, di qué
+axioma falla y da los vectores que lo muestran.
+
+**(a)** $\langle \mathbf{u}, \mathbf{v} \rangle = 5u_1v_1 + u_2v_2$
+
+**(b)** $\langle \mathbf{u}, \mathbf{v} \rangle = u_1v_1 + 2u_1v_2 + u_2v_2$
+
+**(c)** $\langle \mathbf{u}, \mathbf{v} \rangle = u_1^2v_1^2 + u_2^2v_2^2$
+
+**(d)** $\langle \mathbf{u}, \mathbf{v} \rangle = (u_1 + u_2)(v_1 + v_2)$
+
+**(e)** $\langle \mathbf{u}, \mathbf{v} \rangle = (u_1 + u_2)(v_1 + v_2) + u_2v_2$
+
+::: {.solucion}
+**Respuesta:** (a) Sí. (b) No: no es simétrica, $\langle \mathbf{e}_1, \mathbf{e}_2 \rangle = 2$ y
+$\langle \mathbf{e}_2, \mathbf{e}_1 \rangle = 0$. (c) No: no es homogénea,
+$\langle 2\mathbf{e}_1, \mathbf{e}_1 \rangle = 4$ y $2\langle \mathbf{e}_1, \mathbf{e}_1 \rangle = 2$. (d) No:
+no es positiva, $\langle (1, -1), (1, -1) \rangle = 0$ con $(1, -1) \neq \mathbf{0}$. (e) Sí.
+
+**(a)** Es un producto interno con pesos, $d_1 = 5$ y $d_2 = 1$, los dos positivos (sección 1).
+
+**(b)** Basta un par en los dos órdenes:
+
+$$
+\begin{aligned}
+1 \cdot 0 + 2 \cdot 1 \cdot 1 + 0 \cdot 1 &= 2 && \langle \mathbf{e}_1, \mathbf{e}_2 \rangle \\
+0 \cdot 1 + 2 \cdot 0 \cdot 0 + 1 \cdot 0 &= 0 && \langle \mathbf{e}_2, \mathbf{e}_1 \rangle
+\end{aligned}
+$$
+
+**(c)** Con $\mathbf{u} = 2\mathbf{e}_1$ el primer lugar se multiplica por 2, y el resultado, por 4:
+
+$$
+\begin{aligned}
+2^2 \cdot 1^2 + 0^2 \cdot 0^2 &= 4 && \langle 2\mathbf{e}_1, \mathbf{e}_1 \rangle \\
+2(1^2 \cdot 1^2 + 0^2 \cdot 0^2) &= 2 && 2\langle \mathbf{e}_1, \mathbf{e}_1 \rangle
+\end{aligned}
+$$
+
+Es simétrica, y $\langle \mathbf{v}, \mathbf{v} \rangle = v_1^4 + v_2^4$ es positiva para $\mathbf{v} \neq \mathbf{0}$:
+aun así no es un producto interno. Comprobar dos axiomas no basta.
+
+**(d)** Es simétrica, y aditiva y homogénea en cada lugar (es el producto de dos expresiones lineales).
+Pero falla la positividad en todo múltiplo de $(1, -1)$:
+
+$$
+\begin{aligned}
+(1 + (-1))(1 + (-1)) &= 0
+\end{aligned}
+$$
+
+**(e)** Es simétrica y lineal, como (d), y ahora
+$\langle \mathbf{v}, \mathbf{v} \rangle = (v_1 + v_2)^2 + v_2^2$, una suma de cuadrados que vale 0 solo si
+$v_2 = 0$ y $v_1 + v_2 = 0$, es decir, solo si $\mathbf{v} = \mathbf{0}$. El término $u_2v_2$ arregla lo
+que le faltaba a (d).
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+En $\mathbb{P}_2$, sea $\langle p, q \rangle = p(0)q(0) + p(1)q(1) + p(2)q(2)$. Es un producto interno
+por la misma razón que el de la sección 1 en $-1, 0, 1$: un polinomio de $\mathbb{P}_2$ que vale 0 en
+tres puntos es el polinomio cero.
+
+**(a)** Calcula $\langle 1, t \rangle$, $\langle t, t^2 \rangle$, $\|1\|$, $\|t\|$, $\|t^2\|$ y el ángulo entre
+$1$ y $t$.
+**(b)** Halla $c$ tal que $t + c$ sea ortogonal a $1$. ¿Es $t - 1$ ortogonal a $t^2$? Halla $a$ y $b$
+tales que $t^2 + at + b$ sea ortogonal a $1$ y a $t - 1$.
+**(c)** ¿Es la misma fórmula un producto interno en $\mathbb{P}_3$?
+
+::: {.solucion}
+**Respuesta:** (a) $\langle 1, t \rangle = 3$, $\langle t, t^2 \rangle = 9$, $\|1\| = \sqrt{3}$,
+$\|t\| = \sqrt{5}$, $\|t^2\| = \sqrt{17}$, y el ángulo es de unos $39.23^\circ$. (b) $c = -1$; no,
+$\langle t - 1, t^2 \rangle = 4$; $a = -2$ y $b = \frac{1}{3}$. (c) No: $t^3 - 3t^2 + 2t$ no es cero y su
+producto consigo mismo es 0.
+
+**(a)** Los valores en $0, 1, 2$: los de $1$ son $1, 1, 1$; los de $t$, $0, 1, 2$; los de $t^2$, $0, 1, 4$.
+
+$$
+\begin{aligned}
+1 \cdot 0 + 1 \cdot 1 + 1 \cdot 2 &= 3 && \langle 1, t \rangle \\
+0 \cdot 0 + 1 \cdot 1 + 2 \cdot 4 &= 9 && \langle t, t^2 \rangle \\
+\sqrt{1 + 1 + 1} &= \sqrt{3} && \|1\| \\
+\sqrt{0 + 1 + 4} &= \sqrt{5} && \|t\| \\
+\sqrt{0 + 1 + 16} &= \sqrt{17} && \|t^2\|
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{3}{\sqrt{3} \cdot \sqrt{5}} &= \sqrt{\frac{3}{5}} \\
+&\approx 0.7746
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\arccos\sqrt{\frac{3}{5}} &\approx 39.23^\circ
+\end{aligned}
+$$
+
+**(b)** Los valores de $t + c$ son $c$, $1 + c$, $2 + c$:
+
+$$
+\begin{aligned}
+c + (1 + c) + (2 + c) &= 0 \\
+3 + 3c &= 0 \\
+c &= -1
+\end{aligned}
+$$
+
+$t - 1$ vale $-1, 0, 1$, y $t^2$ vale $0, 1, 4$:
+
+$$
+\begin{aligned}
+(-1) \cdot 0 + 0 \cdot 1 + 1 \cdot 4 &= 4
+\end{aligned}
+$$
+
+No son ortogonales. Para $q = t^2 + at + b$, los valores son $b$, $1 + a + b$ y $4 + 2a + b$. El producto
+con $t - 1$ da una ecuación en $a$:
+
+$$
+\begin{aligned}
+-b + (4 + 2a + b) &= 0 \\
+4 + 2a &= 0 \\
+a &= -2
+\end{aligned}
+$$
+
+y el producto con $1$, $5 + 3a + 3b = 0$, da $b$:
+
+$$
+\begin{aligned}
+5 + 3(-2) + 3b &= 0 \\
+-1 + 3b &= 0 \\
+b &= \frac{1}{3}
+\end{aligned}
+$$
+
+$t^2 - 2t + \frac{1}{3}$ vale $\frac{1}{3}, -\frac{2}{3}, \frac{1}{3}$: la suma es 0, y con $-1, 0, 1$ da
+$-\frac{1}{3} + \frac{1}{3} = 0$.
+
+**(c)** $p = t(t - 1)(t - 2) = t^3 - 3t^2 + 2t$ vale 0 en $0$, $1$ y $2$, así que
+$\langle p, p \rangle = 0 + 0 + 0 = 0$ con $p \neq 0$: falla la positividad. En $\mathbb{P}_3$ tres puntos
+no bastan (el ejercicio 15 cuenta cuántos hacen falta).
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Cuatro observaciones de tres variables: $\mathbf{x} = (3, 1, 5, 7)$, $\mathbf{y} = (2, 2, 6, 6)$ y
+$\mathbf{z} = (4, 0, 2, 2)$.
+
+**(a)** Centra las tres y calcula $\operatorname{cov}(\mathbf{x}, \mathbf{y})$,
+$\operatorname{cov}(\mathbf{x}, \mathbf{z})$, $\operatorname{cov}(\mathbf{y}, \mathbf{z})$ y las tres
+varianzas, como productos punto de los vectores centrados divididos por $n - 1 = 3$.
+**(b)** Calcula $s_{\mathbf{x}}$ y $s_{\mathbf{y}}$, las normas de la covarianza, y las correlaciones
+$r(\mathbf{x}, \mathbf{y})$ y $r(\mathbf{x}, \mathbf{z})$, sus cosenos. ¿Qué par no está correlacionado?
+**(c)** Calcula $\operatorname{cov}(\mathbf{1}, \mathbf{1})$ y $\operatorname{cov}(\mathbf{x}, \mathbf{1})$.
+¿Por qué la covarianza no es un producto interno en $\mathbb{R}^4$? ¿Por qué sí lo es en los vectores
+centrados?
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = \frac{16}{3}$,
+$\operatorname{cov}(\mathbf{x}, \mathbf{z}) = \frac{4}{3}$, $\operatorname{cov}(\mathbf{y}, \mathbf{z}) = 0$;
+$\operatorname{var}\mathbf{x} = \frac{20}{3}$, $\operatorname{var}\mathbf{y} = \frac{16}{3}$,
+$\operatorname{var}\mathbf{z} = \frac{8}{3}$. (b) $s_{\mathbf{x}} \approx 2.582$, $s_{\mathbf{y}} \approx 2.309$,
+$r(\mathbf{x}, \mathbf{y}) \approx 0.8944$, $r(\mathbf{x}, \mathbf{z}) \approx 0.3162$; $\mathbf{y}$ y
+$\mathbf{z}$ no están correlacionadas. (c) Las dos son 0: $\mathbf{1} \neq \mathbf{0}$ tiene "norma" 0.
+
+**(a)** Las medias son 4, 4 y 2:
+
+$$
+\begin{aligned}
+(3, 1, 5, 7) - 4(1, 1, 1, 1) &= (-1, -3, 1, 3) \\
+(2, 2, 6, 6) - 4(1, 1, 1, 1) &= (-2, -2, 2, 2) \\
+(4, 0, 2, 2) - 2(1, 1, 1, 1) &= (2, -2, 0, 0)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{(-1)(-2) + (-3)(-2) + 1 \cdot 2 + 3 \cdot 2}{3} &= \frac{16}{3} && \operatorname{cov}(\mathbf{x}, \mathbf{y}) \\
+\frac{(-1) \cdot 2 + (-3)(-2) + 1 \cdot 0 + 3 \cdot 0}{3} &= \frac{4}{3} && \operatorname{cov}(\mathbf{x}, \mathbf{z}) \\
+\frac{(-2) \cdot 2 + (-2)(-2) + 2 \cdot 0 + 2 \cdot 0}{3} &= 0 && \operatorname{cov}(\mathbf{y}, \mathbf{z})
+\end{aligned}
+$$
+
+Las varianzas salen igual, de cada vector centrado consigo mismo: $\frac{20}{3}$, $\frac{16}{3}$ y
+$\frac{8}{3}$.
+
+**(b)** La norma es la raíz de la varianza, y la correlación, el coseno:
+
+$$
+\begin{aligned}
+\sqrt{\frac{20}{3}} &\approx 2.582 && s_{\mathbf{x}} \\
+\sqrt{\frac{16}{3}} &\approx 2.309 && s_{\mathbf{y}}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{16/3}{\sqrt{20/3} \cdot \sqrt{16/3}} &= \frac{2}{\sqrt{5}} \\
+&\approx 0.8944
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{4/3}{\sqrt{20/3} \cdot \sqrt{8/3}} &= \frac{1}{\sqrt{10}} \\
+&\approx 0.3162
+\end{aligned}
+$$
+
+$\mathbf{y}$ y $\mathbf{z}$ no están correlacionadas: sus vectores centrados son ortogonales.
+
+**(c)** $\mathbf{1}$ centrado es $\mathbf{1} - 1 \cdot \mathbf{1} = \mathbf{0}$, así que
+$\operatorname{cov}(\mathbf{1}, \mathbf{1}) = 0$ y $\operatorname{cov}(\mathbf{x}, \mathbf{1}) = 0$. En
+$\mathbb{R}^4$ falla la positividad: $\mathbf{1} \neq \mathbf{0}$ y su covarianza consigo mismo es 0. En
+los vectores centrados, $\operatorname{cov}(\mathbf{x}, \mathbf{x}) = \mathbf{x}_c \cdot \mathbf{x}_c / 3$, una
+suma de cuadrados que es 0 solo si $\mathbf{x}_c = \mathbf{0}$; los otros tres axiomas son los del
+producto punto, dividido por 3.
+:::
+
+## Ortogonalidad y Pitágoras
+
+#### Ejercicio 5 (Básico)
+
+Sean $\mathbf{u} = (1, 1, 2)$ y $\mathbf{v} = (3, k, -1)$ en $\mathbb{R}^3$.
+
+**(a)** Halla $k$ para que $\mathbf{u}$ y $\mathbf{v}$ sean ortogonales con el producto punto.
+**(b)** Halla $k$ para que lo sean con los pesos $(2, 1, 1)$, $\langle \mathbf{a}, \mathbf{b} \rangle = 2a_1b_1 + a_2b_2 + a_3b_3$.
+**(c)** Para cada producto interno, con su $k$, comprueba que
+$\|\mathbf{u} + \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2$.
+**(d)** ¿Hay un $k$ que sirva para los dos?
+
+::: {.solucion}
+**Respuesta:** (a) $k = -1$. (b) $k = -4$. (c) Con el producto punto, $17 = 6 + 11$; con los pesos,
+$42 = 7 + 35$. (d) No: $-1 \neq -4$.
+
+**(a)**
+
+$$
+\begin{aligned}
+1 \cdot 3 + 1 \cdot k + 2 \cdot (-1) &= 0 \\
+1 + k &= 0 \\
+k &= -1
+\end{aligned}
+$$
+
+**(b)**
+
+$$
+\begin{aligned}
+2 \cdot 1 \cdot 3 + 1 \cdot k + 2 \cdot (-1) &= 0 \\
+4 + k &= 0 \\
+k &= -4
+\end{aligned}
+$$
+
+**(c)** Con el producto punto y $k = -1$: $\mathbf{v} = (3, -1, -1)$ y $\mathbf{u} + \mathbf{v} = (4, 0, 1)$.
+
+$$
+\begin{aligned}
+1^2 + 1^2 + 2^2 &= 6 && \|\mathbf{u}\|^2 \\
+3^2 + (-1)^2 + (-1)^2 &= 11 && \|\mathbf{v}\|^2 \\
+4^2 + 0^2 + 1^2 &= 17 && \|\mathbf{u} + \mathbf{v}\|^2 \\
+6 + 11 &= 17
+\end{aligned}
+$$
+
+Con los pesos y $k = -4$: $\mathbf{v} = (3, -4, -1)$ y $\mathbf{u} + \mathbf{v} = (4, -3, 1)$.
+
+$$
+\begin{aligned}
+2 \cdot 1^2 + 1^2 + 2^2 &= 7 && \|\mathbf{u}\|^2 \\
+2 \cdot 3^2 + (-4)^2 + (-1)^2 &= 35 && \|\mathbf{v}\|^2 \\
+2 \cdot 4^2 + (-3)^2 + 1^2 &= 42 && \|\mathbf{u} + \mathbf{v}\|^2 \\
+7 + 35 &= 42
+\end{aligned}
+$$
+
+El control: con los pesos y el $k = -1$ del producto punto, $\langle \mathbf{u}, \mathbf{v} \rangle = 6 - 1 - 2 = 3$,
+y el término $2\langle \mathbf{u}, \mathbf{v} \rangle$ no se va:
+
+$$
+\begin{aligned}
+2 \cdot 4^2 + 0^2 + 1^2 &= 33 \\
+7 + 20 + 2 \cdot 3 &= 33
+\end{aligned}
+$$
+
+**(d)** Un solo $k$ no puede ser $-1$ y $-4$ a la vez: cada producto interno pide el suyo.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+**(a)** Con las variables del ejercicio 4, calcula $\operatorname{var}(\mathbf{y} + \mathbf{z})$ y
+$\operatorname{var}(\mathbf{x} + \mathbf{z})$ a partir de las varianzas y las covarianzas, y compruébalo
+centrando las sumas.
+**(b)** Dos variables tienen $\operatorname{var}\mathbf{x} = 9$ y $\operatorname{var}\mathbf{y} = 4$. Si
+$\operatorname{var}(\mathbf{x} + \mathbf{y}) = 13$, ¿cuánto es $\operatorname{cov}(\mathbf{x}, \mathbf{y})$? ¿Y
+si $\operatorname{var}(\mathbf{x} + \mathbf{y}) = 19$? En ese caso, calcula $r(\mathbf{x}, \mathbf{y})$ y
+$\operatorname{var}(\mathbf{x} - \mathbf{y})$.
+**(c)** Demuestra que
+$\operatorname{var}(\mathbf{x} + \mathbf{y}) - \operatorname{var}(\mathbf{x} - \mathbf{y}) = 4\operatorname{cov}(\mathbf{x}, \mathbf{y})$,
+y concluye que $\operatorname{var}(\mathbf{x} + \mathbf{y}) = \operatorname{var}(\mathbf{x} - \mathbf{y})$ si
+y solo si $\mathbf{x}$ y $\mathbf{y}$ no están correlacionadas.
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{var}(\mathbf{y} + \mathbf{z}) = 8$ y
+$\operatorname{var}(\mathbf{x} + \mathbf{z}) = 12$. (b) $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = 0$;
+con 19, $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = 3$, $r = 0.5$ y
+$\operatorname{var}(\mathbf{x} - \mathbf{y}) = 7$. (c) Ver abajo.
+
+**(a)** $\operatorname{var}(\mathbf{x} + \mathbf{y}) = \operatorname{var}\mathbf{x} + \operatorname{var}\mathbf{y} + 2\operatorname{cov}(\mathbf{x}, \mathbf{y})$
+(sección 2). El término de la covarianza es 0 para $\mathbf{y}, \mathbf{z}$ (no correlacionadas:
+Pitágoras) y no para $\mathbf{x}, \mathbf{z}$:
+
+$$
+\begin{aligned}
+\frac{16}{3} + \frac{8}{3} + 2 \cdot 0 &= 8 \\
+\frac{20}{3} + \frac{8}{3} + 2 \cdot \frac{4}{3} &= 12
+\end{aligned}
+$$
+
+La comprobación: centradas, $\mathbf{y} + \mathbf{z}$ y $\mathbf{x} + \mathbf{z}$ son $(0, -4, 2, 2)$ y
+$(1, -5, 1, 3)$; sus cuadrados suman 24 y 36, y $\frac{24}{3} = 8$, $\frac{36}{3} = 12$.
+
+**(b)** Con $c = \operatorname{cov}(\mathbf{x}, \mathbf{y})$:
+
+$$
+\begin{aligned}
+9 + 4 + 2c &= 13 \\
+c &= 0
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+9 + 4 + 2c &= 19 \\
+c &= 3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{3}{3 \cdot 2} &= 0.5 && r(\mathbf{x}, \mathbf{y}) \\
+9 + 4 - 2 \cdot 3 &= 7 && \operatorname{var}(\mathbf{x} - \mathbf{y})
+\end{aligned}
+$$
+
+**(c)** Centrar es lineal: $(\mathbf{x} \pm \mathbf{y})_c = \mathbf{x}_c \pm \mathbf{y}_c$. Como la
+covarianza es un producto interno en los vectores centrados, Pitágoras sin el supuesto
+$\langle \mathbf{u}, \mathbf{v} \rangle = 0$ da
+$\operatorname{var}(\mathbf{x} \pm \mathbf{y}) = \operatorname{var}\mathbf{x} + \operatorname{var}\mathbf{y} \pm 2\operatorname{cov}(\mathbf{x}, \mathbf{y})$.
+Al restar, las varianzas se van y queda $4\operatorname{cov}(\mathbf{x}, \mathbf{y})$. Así que las dos
+varianzas son iguales exactamente cuando $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = 0$. En (b), con
+$c = 3$, $\operatorname{var}(\mathbf{x} + \mathbf{y}) - \operatorname{var}(\mathbf{x} - \mathbf{y}) = 19 - 7 = 12 = 4 \cdot 3$.
+:::
+
+## El complemento ortogonal
+
+#### Ejercicio 7 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sea $W = \operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$ en $\mathbb{R}^4$, con $\mathbf{v}_1 = (1, 2, 0, -1)$ y $\mathbf{v}_2 = (1, 3, 1, 0)$. Halla una base de
+$W^{\perp}$, comprueba que cada vector de la base es ortogonal a $\mathbf{v}_1$ y a $\mathbf{v}_2$, y
+comprueba que $\dim W + \dim W^{\perp} = 4$.
+
+::: {.guiado}
+$W^{\perp}$ es
+
+- $\operatorname{Gen}\{(2, -1, 1, 0)\}$
+
+  Falta un vector. La matriz tiene dos pivotes en cuatro columnas: quedan dos variables libres, y
+  $\dim W^{\perp} = 4 - 2 = 2$. En $\mathbb{R}^3$ el complemento de un plano es una recta; aquí
+  $W$ es un plano de $\mathbb{R}^4$.
+- [$\operatorname{Gen}\{(2, -1, 1, 0), (3, -1, 0, 1)\}$]{.correcta}
+- $\{\mathbf{0}\}$
+
+  Eso sale al poner $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas: esa matriz de $4 \times 2$ tiene
+  dos pivotes, y su espacio nulo, en $\mathbb{R}^2$, es $\{\mathbf{0}\}$. Las ecuaciones de
+  $W^{\perp}$ son $\mathbf{x} \cdot \mathbf{v}_1 = 0$ y $\mathbf{x} \cdot \mathbf{v}_2 = 0$: una fila
+  por generador.
+
+::: {.paso}
+$W^{\perp}$ es el espacio nulo de la matriz que tiene
+
+- [a $\mathbf{v}_1$ y $\mathbf{v}_2$ como filas]{.correcta}
+- a $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas
+
+  Su espacio nulo está en $\mathbb{R}^2$, y $W^{\perp}$ está en $\mathbb{R}^4$. Cada ecuación
+  $\mathbf{x} \cdot \mathbf{v}_i = 0$ es una fila: la fila $\mathbf{v}_i$ por $\mathbf{x}$.
+- a $\mathbf{v}_1 + \mathbf{v}_2$ como única fila
+
+  Un vector ortogonal a $\mathbf{v}_1 + \mathbf{v}_2$ no tiene que serlo a $\mathbf{v}_1$ ni a
+  $\mathbf{v}_2$: hay que probar cada generador. Con una sola fila, el espacio nulo tendría
+  dimensión 3.
+:::
+
+::: {.paso}
+Con $F_2 \to F_2 - F_1$, la fila 2 queda $(0, 1,$ [$1$]{.casilla}$,$ [$1$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $F_1 \to F_1 - 2F_2$, la fila 1 de $R$ queda $(1, 0,$ [$-2$]{.casilla}$,$ [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+$x_3$ y $x_4$ son libres. Con $x_3 = 1, x_4 = 0$ y con $x_3 = 0, x_4 = 1$, la base de
+$W^{\perp}$ es:
+
+$($[$2$]{.casilla}, [$-1$]{.casilla}$, 1, 0)$ y
+
+$($[$3$]{.casilla}, [$-1$]{.casilla}$, 0, 1)$
+:::
+
+::: {.paso}
+$\dim W^{\perp} =$ [$2$]{.casilla}, y $\dim W + \dim W^{\perp} =$ [$4$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $W^{\perp} = \operatorname{Gen}\{(2, -1, 1, 0), (3, -1, 0, 1)\}$, con $\dim W^{\perp} = 2$.
+
+$W^{\perp}$ son los $\mathbf{x}$ con $\mathbf{x} \cdot \mathbf{v}_1 = 0$ y $\mathbf{x} \cdot \mathbf{v}_2 = 0$
+(basta probar los generadores, sección 3): el espacio nulo de la matriz con filas $\mathbf{v}_1$ y
+$\mathbf{v}_2$. Se reduce:
+
+$$
+\begin{pmatrix} 1 & 2 & 0 & -1 \\ 1 & 3 & 1 & 0 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 2 & 0 & -1 \\ 0 & 1 & 1 & 1 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - 2F_2}
+\begin{pmatrix} 1 & 0 & -2 & -3 \\ 0 & 1 & 1 & 1 \end{pmatrix}
+$$
+
+Las filas que cambiaron:
+
+$$
+\begin{aligned}
+(1, 3, 1, 0) - (1, 2, 0, -1) &= (0, 1, 1, 1) \\
+(1, 2, 0, -1) - 2(0, 1, 1, 1) &= (1, 0, -2, -3)
+\end{aligned}
+$$
+
+$R\mathbf{x} = \mathbf{0}$ dice $x_1 = 2x_3 + 3x_4$ y $x_2 = -x_3 - x_4$, con $x_3$ y
+$x_4$ libres. Cada variable libre igual a 1 y la otra igual a 0 da un vector de la base:
+
+$$
+\begin{aligned}
+\mathbf{n}_1 &= (2, -1, 1, 0) \\
+\mathbf{n}_2 &= (3, -1, 0, 1)
+\end{aligned}
+$$
+
+La comprobación: cada vector de la base es ortogonal a cada generador.
+
+$$
+\begin{aligned}
+1 \cdot 2 + 2 \cdot (-1) + 0 \cdot 1 + (-1) \cdot 0 &= 0 && \mathbf{v}_1 \cdot \mathbf{n}_1 \\
+1 \cdot 3 + 2 \cdot (-1) + 0 \cdot 0 + (-1) \cdot 1 &= 0 && \mathbf{v}_1 \cdot \mathbf{n}_2 \\
+1 \cdot 2 + 3 \cdot (-1) + 1 \cdot 1 + 0 \cdot 0 &= 0 && \mathbf{v}_2 \cdot \mathbf{n}_1 \\
+1 \cdot 3 + 3 \cdot (-1) + 1 \cdot 0 + 0 \cdot 1 &= 0 && \mathbf{v}_2 \cdot \mathbf{n}_2
+\end{aligned}
+$$
+
+$\mathbf{v}_1$ y $\mathbf{v}_2$ son independientes (ninguno es múltiplo del otro), así que $\dim W = 2$; la
+base de $W^{\perp}$ tiene dos vectores, y las dimensiones suman $n = 4$:
+
+$$
+\begin{aligned}
+2 + 2 &= 4 && \dim W + \dim W^{\perp}
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $W = \operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$ en $\mathbb{R}^4$, con $\mathbf{v}_1 = (1, -1, 2, 1)$ y $\mathbf{v}_2 = (2, -1, 3, 4)$. Halla una base de
+$W^{\perp}$, comprueba que cada vector de la base es ortogonal a $\mathbf{v}_1$ y a $\mathbf{v}_2$, y
+comprueba que $\dim W + \dim W^{\perp} = 4$.
+
+::: {.guiado}
+$W^{\perp}$ es
+
+- $\operatorname{Gen}\{(-1, 1, 1, 0)\}$
+
+  Falta un vector. La matriz tiene dos pivotes en cuatro columnas: quedan dos variables libres, y
+  $\dim W^{\perp} = 4 - 2 = 2$. En $\mathbb{R}^3$ el complemento de un plano es una recta; aquí
+  $W$ es un plano de $\mathbb{R}^4$.
+- [$\operatorname{Gen}\{(-1, 1, 1, 0), (-3, -2, 0, 1)\}$]{.correcta}
+- $\{\mathbf{0}\}$
+
+  Eso sale al poner $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas: esa matriz de $4 \times 2$ tiene
+  dos pivotes, y su espacio nulo, en $\mathbb{R}^2$, es $\{\mathbf{0}\}$. Las ecuaciones de
+  $W^{\perp}$ son $\mathbf{x} \cdot \mathbf{v}_1 = 0$ y $\mathbf{x} \cdot \mathbf{v}_2 = 0$: una fila
+  por generador.
+
+::: {.paso}
+$W^{\perp}$ es el espacio nulo de la matriz que tiene
+
+- [a $\mathbf{v}_1$ y $\mathbf{v}_2$ como filas]{.correcta}
+- a $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas
+
+  Su espacio nulo está en $\mathbb{R}^2$, y $W^{\perp}$ está en $\mathbb{R}^4$. Cada ecuación
+  $\mathbf{x} \cdot \mathbf{v}_i = 0$ es una fila: la fila $\mathbf{v}_i$ por $\mathbf{x}$.
+- a $\mathbf{v}_1 + \mathbf{v}_2$ como única fila
+
+  Un vector ortogonal a $\mathbf{v}_1 + \mathbf{v}_2$ no tiene que serlo a $\mathbf{v}_1$ ni a
+  $\mathbf{v}_2$: hay que probar cada generador. Con una sola fila, el espacio nulo tendría
+  dimensión 3.
+:::
+
+::: {.paso}
+Con $F_2 \to F_2 - 2F_1$, la fila 2 queda $(0, 1,$ [$-1$]{.casilla}$,$ [$2$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $F_1 \to F_1 + F_2$, la fila 1 de $R$ queda $(1, 0,$ [$1$]{.casilla}$,$ [$3$]{.casilla}$)$
+:::
+
+::: {.paso}
+$x_3$ y $x_4$ son libres. Con $x_3 = 1, x_4 = 0$ y con $x_3 = 0, x_4 = 1$, la base de
+$W^{\perp}$ es:
+
+$($[$-1$]{.casilla}, [$1$]{.casilla}$, 1, 0)$ y
+
+$($[$-3$]{.casilla}, [$-2$]{.casilla}$, 0, 1)$
+:::
+
+::: {.paso}
+$\dim W^{\perp} =$ [$2$]{.casilla}, y $\dim W + \dim W^{\perp} =$ [$4$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $W^{\perp} = \operatorname{Gen}\{(-1, 1, 1, 0), (-3, -2, 0, 1)\}$, con $\dim W^{\perp} = 2$.
+
+$$
+\begin{pmatrix} 1 & -1 & 2 & 1 \\ 2 & -1 & 3 & 4 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & -1 & 2 & 1 \\ 0 & 1 & -1 & 2 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 + F_2}
+\begin{pmatrix} 1 & 0 & 1 & 3 \\ 0 & 1 & -1 & 2 \end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+(2, -1, 3, 4) - 2(1, -1, 2, 1) &= (0, 1, -1, 2) \\
+(1, -1, 2, 1) + (0, 1, -1, 2) &= (1, 0, 1, 3)
+\end{aligned}
+$$
+
+$R\mathbf{x} = \mathbf{0}$ dice $x_1 = -x_3 - 3x_4$ y $x_2 = x_3 - 2x_4$, con $x_3$ y
+$x_4$ libres. Cada variable libre igual a 1 y la otra igual a 0 da un vector de la base:
+
+$$
+\begin{aligned}
+\mathbf{n}_1 &= (-1, 1, 1, 0) \\
+\mathbf{n}_2 &= (-3, -2, 0, 1)
+\end{aligned}
+$$
+
+Las cuatro comprobaciones:
+
+$$
+\begin{aligned}
+1 \cdot (-1) + (-1) \cdot 1 + 2 \cdot 1 + 1 \cdot 0 &= 0 && \mathbf{v}_1 \cdot \mathbf{n}_1 \\
+1 \cdot (-3) + (-1) \cdot (-2) + 2 \cdot 0 + 1 \cdot 1 &= 0 && \mathbf{v}_1 \cdot \mathbf{n}_2 \\
+2 \cdot (-1) + (-1) \cdot 1 + 3 \cdot 1 + 4 \cdot 0 &= 0 && \mathbf{v}_2 \cdot \mathbf{n}_1 \\
+2 \cdot (-3) + (-1) \cdot (-2) + 3 \cdot 0 + 4 \cdot 1 &= 0 && \mathbf{v}_2 \cdot \mathbf{n}_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2 + 2 &= 4 && \dim W + \dim W^{\perp}
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $W = \operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$ en $\mathbb{R}^4$, con $\mathbf{v}_1 = (1, 1, -1, 2)$ y $\mathbf{v}_2 = (2, 3, 0, 1)$. Halla una base de
+$W^{\perp}$, comprueba que cada vector de la base es ortogonal a $\mathbf{v}_1$ y a $\mathbf{v}_2$, y
+comprueba que $\dim W + \dim W^{\perp} = 4$.
+
+::: {.guiado}
+$W^{\perp}$ es
+
+- $\operatorname{Gen}\{(3, -2, 1, 0)\}$
+
+  Falta un vector. La matriz tiene dos pivotes en cuatro columnas: quedan dos variables libres, y
+  $\dim W^{\perp} = 4 - 2 = 2$. En $\mathbb{R}^3$ el complemento de un plano es una recta; aquí
+  $W$ es un plano de $\mathbb{R}^4$.
+- [$\operatorname{Gen}\{(3, -2, 1, 0), (-5, 3, 0, 1)\}$]{.correcta}
+- $\{\mathbf{0}\}$
+
+  Eso sale al poner $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas: esa matriz de $4 \times 2$ tiene
+  dos pivotes, y su espacio nulo, en $\mathbb{R}^2$, es $\{\mathbf{0}\}$. Las ecuaciones de
+  $W^{\perp}$ son $\mathbf{x} \cdot \mathbf{v}_1 = 0$ y $\mathbf{x} \cdot \mathbf{v}_2 = 0$: una fila
+  por generador.
+
+::: {.paso}
+$W^{\perp}$ es el espacio nulo de la matriz que tiene
+
+- [a $\mathbf{v}_1$ y $\mathbf{v}_2$ como filas]{.correcta}
+- a $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas
+
+  Su espacio nulo está en $\mathbb{R}^2$, y $W^{\perp}$ está en $\mathbb{R}^4$. Cada ecuación
+  $\mathbf{x} \cdot \mathbf{v}_i = 0$ es una fila: la fila $\mathbf{v}_i$ por $\mathbf{x}$.
+- a $\mathbf{v}_1 + \mathbf{v}_2$ como única fila
+
+  Un vector ortogonal a $\mathbf{v}_1 + \mathbf{v}_2$ no tiene que serlo a $\mathbf{v}_1$ ni a
+  $\mathbf{v}_2$: hay que probar cada generador. Con una sola fila, el espacio nulo tendría
+  dimensión 3.
+:::
+
+::: {.paso}
+Con $F_2 \to F_2 - 2F_1$, la fila 2 queda $(0, 1,$ [$2$]{.casilla}$,$ [$-3$]{.casilla}$)$
+:::
+
+::: {.paso}
+Con $F_1 \to F_1 - F_2$, la fila 1 de $R$ queda $(1, 0,$ [$-3$]{.casilla}$,$ [$5$]{.casilla}$)$
+:::
+
+::: {.paso}
+$x_3$ y $x_4$ son libres. Con $x_3 = 1, x_4 = 0$ y con $x_3 = 0, x_4 = 1$, la base de
+$W^{\perp}$ es:
+
+$($[$3$]{.casilla}, [$-2$]{.casilla}$, 1, 0)$ y
+
+$($[$-5$]{.casilla}, [$3$]{.casilla}$, 0, 1)$
+:::
+
+::: {.paso}
+$\dim W^{\perp} =$ [$2$]{.casilla}, y $\dim W + \dim W^{\perp} =$ [$4$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $W^{\perp} = \operatorname{Gen}\{(3, -2, 1, 0), (-5, 3, 0, 1)\}$, con $\dim W^{\perp} = 2$.
+
+$$
+\begin{pmatrix} 1 & 1 & -1 & 2 \\ 2 & 3 & 0 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 1 & -1 & 2 \\ 0 & 1 & 2 & -3 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & -3 & 5 \\ 0 & 1 & 2 & -3 \end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+(2, 3, 0, 1) - 2(1, 1, -1, 2) &= (0, 1, 2, -3) \\
+(1, 1, -1, 2) - (0, 1, 2, -3) &= (1, 0, -3, 5)
+\end{aligned}
+$$
+
+$R\mathbf{x} = \mathbf{0}$ dice $x_1 = 3x_3 - 5x_4$ y $x_2 = -2x_3 + 3x_4$, con $x_3$ y
+$x_4$ libres. Cada variable libre igual a 1 y la otra igual a 0 da un vector de la base:
+
+$$
+\begin{aligned}
+\mathbf{n}_1 &= (3, -2, 1, 0) \\
+\mathbf{n}_2 &= (-5, 3, 0, 1)
+\end{aligned}
+$$
+
+Las cuatro comprobaciones:
+
+$$
+\begin{aligned}
+1 \cdot 3 + 1 \cdot (-2) + (-1) \cdot 1 + 2 \cdot 0 &= 0 && \mathbf{v}_1 \cdot \mathbf{n}_1 \\
+1 \cdot (-5) + 1 \cdot 3 + (-1) \cdot 0 + 2 \cdot 1 &= 0 && \mathbf{v}_1 \cdot \mathbf{n}_2 \\
+2 \cdot 3 + 3 \cdot (-2) + 0 \cdot 1 + 1 \cdot 0 &= 0 && \mathbf{v}_2 \cdot \mathbf{n}_1 \\
+2 \cdot (-5) + 3 \cdot 3 + 0 \cdot 0 + 1 \cdot 1 &= 0 && \mathbf{v}_2 \cdot \mathbf{n}_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2 + 2 &= 4 && \dim W + \dim W^{\perp}
+\end{aligned}
+$$
+:::
+::::
+
+:::::
+
+#### Ejercicio 8 (Básico)
+
+Cada subespacio está dado por ecuaciones. Halla una base de su complemento ortogonal y comprueba que
+$\dim W + \dim W^{\perp} = n$.
+
+**(a)** El plano $2x_1 + x_2 - x_3 = 0$ de $\mathbb{R}^3$.
+**(b)** La recta $\{x_1 + x_2 = 0,\ x_2 - x_3 = 0\}$ de $\mathbb{R}^3$.
+**(c)** El subespacio $\{x_1 - x_2 + 2x_4 = 0,\ x_3 + x_4 = 0\}$ de $\mathbb{R}^4$.
+
+::: {.solucion}
+**Respuesta:** (a) $W^{\perp} = \operatorname{Gen}\{(2, 1, -1)\}$, y $2 + 1 = 3$. (b)
+$W^{\perp} = \operatorname{Gen}\{(1, 1, 0), (0, 1, -1)\}$, y $1 + 2 = 3$. (c)
+$W^{\perp} = \operatorname{Gen}\{(1, -1, 0, 2), (0, 0, 1, 1)\}$, y $2 + 2 = 4$.
+
+Un subespacio dado por ecuaciones es un espacio nulo, $W = \operatorname{Nul} B$, con $B$ la matriz de los
+coeficientes. Su complemento es $(\operatorname{Nul} B)^{\perp} = \operatorname{Fil} B$ (sección 4): lo
+generan las filas de los coeficientes. No hace falta reducir nada.
+
+**(a)** $W^{\perp}$ lo genera $(2, 1, -1)$. Para la cuenta, una base de $W$: $x_3 = 2x_1 + x_2$, con
+$x_1$ y $x_2$ libres, da $(1, 0, 2)$ y $(0, 1, 1)$, y cada uno es ortogonal a $(2, 1, -1)$:
+
+$$
+\begin{aligned}
+2 \cdot 1 + 1 \cdot 0 + (-1) \cdot 2 &= 0 \\
+2 \cdot 0 + 1 \cdot 1 + (-1) \cdot 1 &= 0 \\
+2 + 1 &= 3
+\end{aligned}
+$$
+
+**(b)** Las dos filas, $(1, 1, 0)$ y $(0, 1, -1)$, no son una múltiplo de la otra: $\dim W^{\perp} = 2$. La
+recta: $x_1 = -x_2$ y $x_3 = x_2$, así que $W = \operatorname{Gen}\{(-1, 1, 1)\}$.
+
+$$
+\begin{aligned}
+1 \cdot (-1) + 1 \cdot 1 + 0 \cdot 1 &= 0 \\
+0 \cdot (-1) + 1 \cdot 1 + (-1) \cdot 1 &= 0 \\
+1 + 2 &= 3
+\end{aligned}
+$$
+
+**(c)** Las filas $(1, -1, 0, 2)$ y $(0, 0, 1, 1)$ son independientes. $W$: $x_1 = x_2 - 2x_4$ y
+$x_3 = -x_4$, con $x_2$ y $x_4$ libres, da la base $(1, 1, 0, 0)$, $(-2, 0, -1, 1)$, y $2 + 2 = 4$. Los
+cuatro productos de una fila con un vector de la base de $W$ son 0.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+**(a)** Empareja cada subespacio de $\mathbb{R}^3$ con su complemento ortogonal, y di en palabras qué
+es cada uno. Subespacios: $W_1 = \{\mathbf{0}\}$; $W_2 = \operatorname{Gen}\{\mathbf{e}_3\}$, el eje
+$x_3$; $W_3$, el plano $x_3 = 0$; $W_4 = \mathbb{R}^3$; $W_5$, el plano $x_1 = x_2$. Complementos: (i) el
+eje $x_3$; (ii) $\mathbb{R}^3$; (iii) $\{\mathbf{0}\}$; (iv) el plano $x_3 = 0$; (v) la recta
+$\operatorname{Gen}\{(1, -1, 0)\}$.
+**(b)** Sea $W = \operatorname{Gen}\{(1, 0, 1)\}$. Calcula una base de $W^{\perp}$ y después una de
+$(W^{\perp})^{\perp}$. ¿Qué subespacio es $(W^{\perp})^{\perp}$?
+**(c)** En $\mathbb{R}^2$, con los pesos $(4, 1)$, $\langle \mathbf{a}, \mathbf{b} \rangle = 4a_1b_1 + a_2b_2$.
+¿Son ortogonales $\mathbf{u} = (1, 2)$ y $\mathbf{v} = (1, -2)$? Dibujados en el plano, ¿qué ángulo
+forman? ¿Por qué el dibujo engaña? ¿Qué figura forman los vectores de norma 1 para estos pesos?
+**(d)** Sea $A = \begin{pmatrix} 2 & 1 \\ 4 & 2 \end{pmatrix}$. Describe $\operatorname{Fil} A$,
+$\operatorname{Nul} A$, $\operatorname{Col} A$ y $\operatorname{Nul} A^T$ como rectas por el origen, con
+un vector que genere cada una. ¿Qué pares son perpendiculares, y en qué $\mathbb{R}^2$ vive cada par, el
+de los $\mathbf{x}$ (el dominio) o el de los $\mathbf{b}$ (el codominio)? Describe el dibujo en palabras.
+
+::: {.solucion}
+**Respuesta:** (a) $W_1$ con (ii), $W_2$ con (iv), $W_3$ con (i), $W_4$ con (iii) y $W_5$ con (v). (b)
+$W^{\perp} = \operatorname{Gen}\{(0, 1, 0), (-1, 0, 1)\}$ y $(W^{\perp})^{\perp} = \operatorname{Gen}\{(1, 0, 1)\} = W$. (c)
+Sí: $\langle \mathbf{u}, \mathbf{v} \rangle = 0$; en el dibujo forman unos $126.87^\circ$. Los vectores
+de norma 1 forman la elipse $4x_1^2 + x_2^2 = 1$. (d) $\operatorname{Fil} A = \operatorname{Gen}\{(2, 1)\}$
+y $\operatorname{Nul} A = \operatorname{Gen}\{(1, -2)\}$, perpendiculares, en el dominio;
+$\operatorname{Col} A = \operatorname{Gen}\{(1, 2)\}$ y $\operatorname{Nul} A^T = \operatorname{Gen}\{(2, -1)\}$,
+perpendiculares, en el codominio.
+
+**(a)** Todo vector es ortogonal a $\mathbf{0}$, así que $\{\mathbf{0}\}^{\perp} = \mathbb{R}^3$; y solo
+$\mathbf{0}$ es ortogonal a todo $\mathbb{R}^3$ (es ortogonal a sí mismo). El complemento del eje $x_3$
+son los $\mathbf{x}$ con $x_3 = 0$, el plano horizontal; y el de ese plano, que lo generan
+$\mathbf{e}_1$ y $\mathbf{e}_2$, es el eje $x_3$, su recta normal. El plano $x_1 = x_2$ es
+$\operatorname{Nul}(1\ {-1}\ 0)$; su complemento es la recta normal, que genera $(1, -1, 0)$. En cada
+par, las dimensiones suman 3.
+
+**(b)** $W^{\perp} = \operatorname{Nul}(1\ 0\ 1)$: $x_1 = -x_3$, con $x_2$ y $x_3$ libres, da
+$(0, 1, 0)$ y $(-1, 0, 1)$, un plano. $(W^{\perp})^{\perp}$ es el espacio nulo de la matriz con esas filas:
+$x_2 = 0$ y $-x_1 + x_3 = 0$, así que $(W^{\perp})^{\perp} = \operatorname{Gen}\{(1, 0, 1)\} = W$, como dice
+la sección 4. Las dimensiones: $1 + 2 = 3$ y $2 + 1 = 3$.
+
+**(c)** Con los pesos y con el producto punto:
+
+$$
+\begin{aligned}
+4 \cdot 1 \cdot 1 + 1 \cdot 2 \cdot (-2) &= 0 \\
+1 \cdot 1 + 2 \cdot (-2) &= -3
+\end{aligned}
+$$
+
+El dibujo usa el producto punto, con $\|\mathbf{u}\| = \|\mathbf{v}\| = \sqrt{5}$:
+
+$$
+\begin{aligned}
+\frac{-3}{\sqrt{5} \cdot \sqrt{5}} &= -\frac{3}{5} \\
+\arccos\left(-\frac{3}{5}\right) &\approx 126.87^\circ
+\end{aligned}
+$$
+
+Los pesos miden la primera componente como si fuera el doble de larga ($\sqrt{4} = 2$). En
+coordenadas $(2x_1, x_2)$ los vectores son $(2, 2)$ y $(2, -2)$, y esos sí se ven perpendiculares:
+$(2, 2) \cdot (2, -2) = 0$. Los vectores de norma 1, $4x_1^2 + x_2^2 = 1$, forman una elipse que corta
+los ejes en $(\pm\frac{1}{2}, 0)$ y $(0, \pm 1)$: el "círculo unitario" de estos pesos.
+
+**(d)** La segunda fila es el doble de la primera: $\operatorname{rango} A = 1$, y los cuatro subespacios
+son rectas. $\operatorname{Fil} A = \operatorname{Gen}\{(2, 1)\}$, y $\operatorname{Nul} A$ es
+$2x_1 + x_2 = 0$, que genera $(1, -2)$. La primera columna es el doble de la segunda:
+$\operatorname{Col} A = \operatorname{Gen}\{(1, 2)\}$, y $\operatorname{Nul} A^T$ es $A^T\mathbf{b} = \mathbf{0}$, es decir $b_1 + 2b_2 = 0$, que
+genera $(2, -1)$:
+
+$$
+\begin{aligned}
+2 \cdot 1 + 1 \cdot (-2) &= 0 && \operatorname{Fil} A \text{ y } \operatorname{Nul} A \\
+1 \cdot 2 + 2 \cdot (-1) &= 0 && \operatorname{Col} A \text{ y } \operatorname{Nul} A^T
+\end{aligned}
+$$
+
+El dibujo son dos planos: en el de los $\mathbf{x}$, dos rectas perpendiculares por el origen,
+$\operatorname{Fil} A$ y $\operatorname{Nul} A$; en el de los $\mathbf{b}$, otras dos, $\operatorname{Col} A$
+y $\operatorname{Nul} A^T$. Las rectas de planos distintos no se comparan.
+:::
+
+## Los cuatro subespacios
+
+#### Ejercicio 10 (Intermedio)
+
+Sea $A = \begin{pmatrix} 1 & 2 & 0 & 1 \\ 2 & 4 & 1 & 4 \\ 1 & 2 & 1 & 3 \end{pmatrix}$.
+
+**(a)** Redúcela y da una base de cada uno de sus cuatro subespacios fundamentales.
+**(b)** Comprueba que $\operatorname{Fil} A \perp \operatorname{Nul} A$ y
+$\operatorname{Col} A \perp \operatorname{Nul} A^T$, y que las dimensiones de cada pareja suman lo que
+deben.
+**(c)** ¿Están $\mathbf{b}_1 = (2, 3, 1)$ y $\mathbf{b}_2 = (1, 1, 1)$ en $\operatorname{Col} A$? Decídelo
+con $\operatorname{Nul} A^T$.
+
+::: {.solucion}
+**Respuesta:** (a) $\operatorname{Fil} A = \operatorname{Gen}\{(1, 2, 0, 1), (0, 0, 1, 2)\}$,
+$\operatorname{Nul} A = \operatorname{Gen}\{(-2, 1, 0, 0), (-1, 0, -2, 1)\}$,
+$\operatorname{Col} A = \operatorname{Gen}\{(1, 2, 1), (0, 1, 1)\}$ y
+$\operatorname{Nul} A^T = \operatorname{Gen}\{(1, -1, 1)\}$. (b) En $\mathbb{R}^4$, $2 + 2 = 4$; en
+$\mathbb{R}^3$, $2 + 1 = 3$. (c) $\mathbf{b}_1$ sí; $\mathbf{b}_2$ no.
+
+**(a)**
+
+$$
+\begin{pmatrix} 1 & 2 & 0 & 1 \\ 2 & 4 & 1 & 4 \\ 1 & 2 & 1 & 3 \end{pmatrix}
+\xrightarrow[F_3 \to F_3 - F_1]{F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 1 & 2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+Los pivotes están en las columnas 1 y 3. $\operatorname{Fil} A$: las filas no nulas de $R$.
+$\operatorname{Col} A$: las columnas 1 y 3 **de $A$**. $\operatorname{Nul} A$: $x_1 = -2x_2 - x_4$ y
+$x_3 = -2x_4$, con $x_2$ y $x_4$ libres. $\operatorname{Nul} A^T$: las operaciones dejan la fila 3 en
+$(F_3 - F_1) - (F_2 - 2F_1) = F_1 - F_2 + F_3$, y es cero:
+
+$$
+\begin{aligned}
+(1, 2, 0, 1) - (2, 4, 1, 4) + (1, 2, 1, 3) &= (0, 0, 0, 0)
+\end{aligned}
+$$
+
+así que $(1, -1, 1)$ está en $\operatorname{Nul} A^T$, y genera ese espacio porque
+$\dim \operatorname{Nul} A^T = 3 - 2 = 1$.
+
+**(b)** Cada fila de $R$ por cada vector de la base de $\operatorname{Nul} A$, y cada columna pivote de
+$A$ por $(1, -1, 1)$:
+
+$$
+\begin{aligned}
+1 \cdot (-2) + 2 \cdot 1 + 0 \cdot 0 + 1 \cdot 0 &= 0 \\
+1 \cdot (-1) + 2 \cdot 0 + 0 \cdot (-2) + 1 \cdot 1 &= 0 \\
+0 \cdot (-2) + 0 \cdot 1 + 1 \cdot 0 + 2 \cdot 0 &= 0 \\
+0 \cdot (-1) + 0 \cdot 0 + 1 \cdot (-2) + 2 \cdot 1 &= 0 \\
+1 \cdot 1 + 2 \cdot (-1) + 1 \cdot 1 &= 0 \\
+0 \cdot 1 + 1 \cdot (-1) + 1 \cdot 1 &= 0
+\end{aligned}
+$$
+
+En $\mathbb{R}^4$, $\dim \operatorname{Fil} A + \dim \operatorname{Nul} A = 2 + 2 = 4$; en $\mathbb{R}^3$,
+$\dim \operatorname{Col} A + \dim \operatorname{Nul} A^T = 2 + 1 = 3$.
+
+**(c)** $\mathbf{b} \in \operatorname{Col} A$ si y solo si $\mathbf{b}$ es ortogonal a $\operatorname{Nul} A^T$
+(sección 4):
+
+$$
+\begin{aligned}
+1 \cdot 2 + (-1) \cdot 3 + 1 \cdot 1 &= 0 \\
+1 \cdot 1 + (-1) \cdot 1 + 1 \cdot 1 &= 1
+\end{aligned}
+$$
+
+$\mathbf{b}_1$ está en $\operatorname{Col} A$; en efecto, $2(1, 2, 1) - (0, 1, 1) = (2, 3, 1)$.
+$\mathbf{b}_2$ no está: $A\mathbf{x} = \mathbf{b}_2$ no tiene solución.
+:::
+
+## Demostraciones
+
+#### Ejercicio 11 (Intermedio)
+
+Sea $A$ una matriz de $m \times n$ con filas $\mathbf{r}_1, \ldots, \mathbf{r}_m$. Demuestra que
+$(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$, y de ahí que
+$(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$. La página de conceptos (sección 4) lo
+demuestra; aquí recorres la demostración escogiendo la razón de cada paso.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Sea $\mathbf{x}$ en $\operatorname{Nul} A$. Entonces $\mathbf{r}_i \cdot \mathbf{x} = 0$ para cada fila, porque
+
+- $A\mathbf{x} = \mathbf{0}$ solo si $\mathbf{x} = \mathbf{0}$
+
+  Eso vale solo cuando las columnas son independientes. $\operatorname{Nul} A$ puede tener vectores
+  distintos de $\mathbf{0}$, y la demostración es para todos.
+- [la componente $i$ de $A\mathbf{x}$ es el producto punto de la fila $i$ con $\mathbf{x}$ (L05), y $A\mathbf{x} = \mathbf{0}$]{.correcta}
+- las columnas de $A$ son ortogonales a $\mathbf{x}$
+
+  Las columnas están en $\mathbb{R}^m$ y $\mathbf{x}$ en $\mathbb{R}^n$: si $m \neq n$, ese producto ni
+  siquiera existe. Son las filas las que se multiplican por $\mathbf{x}$.
+:::
+
+::: {.paso}
+Entonces $\mathbf{x}$ es ortogonal a todo vector de $\operatorname{Fil} A$, porque
+
+- [las filas generan $\operatorname{Fil} A$, y un vector ortogonal a cada generador es ortogonal a todo el espacio generado (sección 3)]{.correcta}
+- es ortogonal a cada fila, así que es ortogonal a cada vector de $\mathbb{R}^n$
+
+  Solo las combinaciones de las filas heredan la ortogonalidad: $(1, 0)$ es ortogonal a la fila
+  $(0, 1)$, y no a $(1, 0)$.
+- basta que $\mathbf{x}$ sea ortogonal a un vector de $\operatorname{Fil} A$
+
+  Un vector no basta. Con las filas $(1, 0, 0)$ y $(0, 1, 0)$, $\mathbf{x} = (0, 1, 0)$ es ortogonal a la
+  primera y no a la segunda.
+:::
+
+::: {.paso}
+Ahora sea $\mathbf{x}$ en $(\operatorname{Fil} A)^{\perp}$. Entonces $\mathbf{r}_i \cdot \mathbf{x} = 0$ para
+cada $i$, porque
+
+- $\dim (\operatorname{Fil} A)^{\perp} = \dim \operatorname{Fil} A$
+
+  No es cierto en general: las dos dimensiones suman $n$ (ejercicio 14). Y una dimensión no dice qué
+  vectores hay en un subespacio.
+- $\mathbf{x}$ está en $\operatorname{Nul} A$
+
+  Eso es lo que se quiere demostrar: usarlo aquí da por cierta la conclusión.
+- [cada fila $\mathbf{r}_i$ está en $\operatorname{Fil} A$, y $\mathbf{x}$ es ortogonal a todo vector de $\operatorname{Fil} A$]{.correcta}
+:::
+
+::: {.paso}
+Así que $A\mathbf{x} = \mathbf{0}$, porque
+
+- $\mathbf{x}$ es ortogonal a sí mismo
+
+  Solo $\mathbf{0}$ es ortogonal a sí mismo. Lo que da $A\mathbf{x} = \mathbf{0}$ son los productos de las
+  filas con $\mathbf{x}$.
+- [las componentes de $A\mathbf{x}$ son los productos $\mathbf{r}_i \cdot \mathbf{x}$, y todos son 0]{.correcta}
+- $A$ es cuadrada e invertible, así que $A\mathbf{x} = \mathbf{0}$ solo tiene la solución $\mathbf{x} = \mathbf{0}$
+
+  $A$ puede ser de cualquier tamaño; y si fuera invertible, $\operatorname{Nul} A$ sería
+  $\{\mathbf{0}\}$. La demostración no usa nada de eso.
+:::
+
+::: {.paso}
+Entonces $(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$, porque
+
+- basta una inclusión, porque las dimensiones coinciden
+
+  La cuenta de dimensiones del ejercicio 14 se demuestra con este teorema: usarla aquí es un círculo.
+  Las dos inclusiones no necesitan dimensiones.
+- $\operatorname{Fil} A \cap \operatorname{Nul} A = \{\mathbf{0}\}$
+
+  Es cierto (sección 3: $W \cap W^{\perp} = \{\mathbf{0}\}$), pero solo dice que no comparten vectores
+  distintos de $\mathbf{0}$, no que $\operatorname{Nul} A$ sea todo el complemento.
+- [$\operatorname{Nul} A \subseteq (\operatorname{Fil} A)^{\perp}$ por los pasos 1 y 2, y $(\operatorname{Fil} A)^{\perp} \subseteq \operatorname{Nul} A$ por los pasos 3 y 4: las dos inclusiones dan la igualdad]{.correcta}
+:::
+
+::: {.paso}
+Y $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$, porque
+
+- $\operatorname{Col} A = \operatorname{Fil} A$, así que $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A$
+
+  $\operatorname{Col} A$ está en $\mathbb{R}^m$ y $\operatorname{Fil} A$ en $\mathbb{R}^n$. Con
+  $A = \begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$, $\operatorname{Col} A = \operatorname{Gen}\{(1, 3)\}$
+  y $\operatorname{Fil} A = \operatorname{Gen}\{(1, 2)\}$.
+- [las columnas de $A$ son las filas de $A^T$, así que $\operatorname{Col} A = \operatorname{Fil} A^T$, y el teorema vale para $A^T$]{.correcta}
+- $\operatorname{Nul} A^T = \operatorname{Nul} A$ siempre
+
+  Con $A = \begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$, $\operatorname{Nul} A = \operatorname{Gen}\{(-2, 1)\}$
+  y $\operatorname{Nul} A^T = \operatorname{Gen}\{(-3, 1)\}$.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$ y
+$(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$.
+
+**$\operatorname{Nul} A \subseteq (\operatorname{Fil} A)^{\perp}$.** La componente $i$ de $A\mathbf{x}$ es
+$\mathbf{r}_i \cdot \mathbf{x}$ (L05). Si $A\mathbf{x} = \mathbf{0}$, $\mathbf{x}$ es ortogonal a cada fila;
+como las filas generan $\operatorname{Fil} A$, es ortogonal a todo $\operatorname{Fil} A$ (sección 3).
+
+**$(\operatorname{Fil} A)^{\perp} \subseteq \operatorname{Nul} A$.** Si $\mathbf{x}$ es ortogonal a todo
+$\operatorname{Fil} A$, lo es a cada fila, porque cada fila está en $\operatorname{Fil} A$; entonces cada
+componente $\mathbf{r}_i \cdot \mathbf{x}$ de $A\mathbf{x}$ es 0, y $A\mathbf{x} = \mathbf{0}$.
+
+Las dos inclusiones dan la igualdad. Para $A^T$, de $n \times m$, el mismo teorema dice
+$(\operatorname{Fil} A^T)^{\perp} = \operatorname{Nul} A^T$, y $\operatorname{Fil} A^T = \operatorname{Col} A$
+porque las filas de $A^T$ son las columnas de $A$. $\square$
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+Sea $W$ un subespacio de $\mathbb{R}^n$. Demuestra:
+
+**(a)** $W^{\perp}$ es un subespacio de $\mathbb{R}^n$.
+**(b)** Si $W = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, entonces $\mathbf{x} \in W^{\perp}$ si
+y solo si $\mathbf{x} \cdot \mathbf{v}_i = 0$ para cada $i$.
+**(c)** $W \cap W^{\perp} = \{\mathbf{0}\}$.
+**(d)** En cambio, el conjunto de los vectores de $\mathbb{R}^2$ ortogonales a $(1, 0)$ **o** a $(0, 1)$
+no es un subespacio. Da dos vectores que lo muestren.
+
+::: {.solucion}
+**Respuesta:** (a)-(c) Ver abajo. (d) $(1, 0)$ y $(0, 1)$ están en el conjunto, y su suma, $(1, 1)$, no.
+
+**(a)** $\mathbf{0} \cdot \mathbf{w} = 0$ para todo $\mathbf{w}$, así que $\mathbf{0} \in W^{\perp}$. Si
+$\mathbf{x}, \mathbf{y} \in W^{\perp}$ y $c$ es un escalar, para cada $\mathbf{w} \in W$:
+$(\mathbf{x} + \mathbf{y}) \cdot \mathbf{w} = \mathbf{x} \cdot \mathbf{w} + \mathbf{y} \cdot \mathbf{w} = 0 + 0 = 0$
+(distributiva) y $(c\mathbf{x}) \cdot \mathbf{w} = c(\mathbf{x} \cdot \mathbf{w}) = c \cdot 0 = 0$ (homogénea).
+
+**(b)** Si $\mathbf{x} \in W^{\perp}$, es ortogonal a cada $\mathbf{v}_i$, que está en $W$. Al revés, si
+$\mathbf{x} \cdot \mathbf{v}_i = 0$ para cada $i$, todo $\mathbf{w} \in W$ es
+$c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k$, y
+$\mathbf{x} \cdot \mathbf{w} = c_1(\mathbf{x} \cdot \mathbf{v}_1) + \cdots + c_k(\mathbf{x} \cdot \mathbf{v}_k) = 0$.
+
+**(c)** Si $\mathbf{x} \in W$ y $\mathbf{x} \in W^{\perp}$, $\mathbf{x}$ es ortogonal a sí mismo:
+$\mathbf{x} \cdot \mathbf{x} = 0$, y por la positividad, $\mathbf{x} = \mathbf{0}$. Y $\mathbf{0}$ está en los
+dos.
+
+**(d)** Los ortogonales a $(1, 0)$ son el eje $x_2$; los ortogonales a $(0, 1)$, el eje $x_1$. $(1, 0)$ es
+ortogonal a $(0, 1)$, y $(0, 1)$ a $(1, 0)$, pero $(1, 1)$ tiene producto 1 con los dos. La unión de dos
+rectas no es cerrada bajo la suma. "Ortogonal a **todos**", como en (b), sí da un subespacio.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+En un producto interno cualquiera, demuestra:
+
+**(a)** El teorema de Pitágoras,
+$\|\mathbf{u} + \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2$ si y solo si
+$\langle \mathbf{u}, \mathbf{v} \rangle = 0$, nombrando el axioma de cada paso.
+**(b)** La ley del paralelogramo,
+$\|\mathbf{u} + \mathbf{v}\|^2 + \|\mathbf{u} - \mathbf{v}\|^2 = 2\|\mathbf{u}\|^2 + 2\|\mathbf{v}\|^2$.
+**(c)** $\|\mathbf{u} + \mathbf{v}\|^2 - \|\mathbf{u} - \mathbf{v}\|^2 = 4\langle \mathbf{u}, \mathbf{v} \rangle$.
+**(d)** Con los pesos $(3, 1)$ y los vectores $\mathbf{u} = (1, 3)$ y $\mathbf{w} = (2, 2)$ del ejercicio 1,
+calcula $\langle \mathbf{u}, \mathbf{w} \rangle$ con (c), a partir de dos normas, y compáralo con la
+fórmula.
+
+::: {.solucion}
+**Respuesta:** (a)-(c) Ver abajo. (d) $\langle \mathbf{u}, \mathbf{w} \rangle = (52 - 4)/4 = 12$, lo mismo
+que da la fórmula.
+
+**(a)** Por (2) en el primer lugar, (1), (2) otra vez y (1):
+
+$$
+\langle \mathbf{u} + \mathbf{v}, \mathbf{u} + \mathbf{v} \rangle
+= \langle \mathbf{u}, \mathbf{u} + \mathbf{v} \rangle + \langle \mathbf{v}, \mathbf{u} + \mathbf{v} \rangle
+= \langle \mathbf{u}, \mathbf{u} \rangle + \langle \mathbf{u}, \mathbf{v} \rangle + \langle \mathbf{v}, \mathbf{u} \rangle + \langle \mathbf{v}, \mathbf{v} \rangle
+$$
+
+y, por la simetría (1), $\langle \mathbf{v}, \mathbf{u} \rangle = \langle \mathbf{u}, \mathbf{v} \rangle$:
+$\|\mathbf{u} + \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + 2\langle \mathbf{u}, \mathbf{v} \rangle + \|\mathbf{v}\|^2$.
+La igualdad de Pitágoras vale exactamente cuando $2\langle \mathbf{u}, \mathbf{v} \rangle = 0$.
+
+**(b)** Con $-\mathbf{v}$ en lugar de $\mathbf{v}$, y (3) con $c = -1$:
+$\|\mathbf{u} - \mathbf{v}\|^2 = \|\mathbf{u}\|^2 - 2\langle \mathbf{u}, \mathbf{v} \rangle + \|\mathbf{v}\|^2$.
+Al sumar con (a), los términos $\pm 2\langle \mathbf{u}, \mathbf{v} \rangle$ se cancelan.
+
+**(c)** Al restar las mismas dos expresiones, se cancelan $\|\mathbf{u}\|^2$ y $\|\mathbf{v}\|^2$, y queda
+$2\langle \mathbf{u}, \mathbf{v} \rangle - (-2\langle \mathbf{u}, \mathbf{v} \rangle) = 4\langle \mathbf{u}, \mathbf{v} \rangle$.
+
+**(d)** $\mathbf{u} + \mathbf{w} = (3, 5)$ y $\mathbf{u} - \mathbf{w} = (-1, 1)$:
+
+$$
+\begin{aligned}
+3 \cdot 3^2 + 5^2 &= 52 && \|\mathbf{u} + \mathbf{w}\|^2 \\
+3 \cdot (-1)^2 + 1^2 &= 4 && \|\mathbf{u} - \mathbf{w}\|^2 \\
+\frac{52 - 4}{4} &= 12 \\
+3 \cdot 1 \cdot 2 + 3 \cdot 2 &= 12 && \text{la fórmula}
+\end{aligned}
+$$
+
+Un producto interno queda decidido por su norma: (c) lo recupera de dos longitudes. Y la ley del
+paralelogramo se cumple: $52 + 4 = 56 = 2 \cdot 12 + 2 \cdot 16$.
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Sea $W$ un subespacio de $\mathbb{R}^n$ de dimensión $k$.
+
+**(a)** Demuestra que $\dim W + \dim W^{\perp} = n$.
+**(b)** Demuestra que $(W^{\perp})^{\perp} = W$.
+**(c)** Demuestra que si $W_1 \subseteq W_2$, entonces $W_2^{\perp} \subseteq W_1^{\perp}$.
+**(d)** Compruébalo con $W_1 = \operatorname{Gen}\{(1, 1, 0)\}$ y $W_2 = \operatorname{Gen}\{(1, 1, 0), (0, 0, 1)\}$
+en $\mathbb{R}^3$.
+
+::: {.solucion}
+**Respuesta:** (a)-(c) Ver abajo. (d) $W_1^{\perp} = \operatorname{Gen}\{(-1, 1, 0), (0, 0, 1)\}$ y
+$W_2^{\perp} = \operatorname{Gen}\{(-1, 1, 0)\}$, que está contenido en $W_1^{\perp}$.
+
+**(a)** Sea $B$ la matriz de $k \times n$ cuyas filas son una base de $W$. Por el ejercicio 12(b),
+$W^{\perp} = \operatorname{Nul} B$. Las filas son independientes, así que $\operatorname{rango} B = k$, y por
+el teorema de rango y nulidad (L12), $\dim \operatorname{Nul} B = n - k$. Entonces
+$\dim W + \dim W^{\perp} = k + (n - k) = n$. Si $k = 0$, $W = \{\mathbf{0}\}$ no tiene base que poner en
+filas, pero $W^{\perp} = \mathbb{R}^n$ y $0 + n = n$.
+
+**(b)** Todo $\mathbf{w} \in W$ es ortogonal a todo $\mathbf{x} \in W^{\perp}$, así que
+$W \subseteq (W^{\perp})^{\perp}$. Por (a), aplicada dos veces,
+$\dim (W^{\perp})^{\perp} = n - (n - k) = k = \dim W$. Una base de $W$ son $k$ vectores independientes en
+$(W^{\perp})^{\perp}$, un espacio de dimensión $k$, así que también es una base de él (L10): los dos
+subespacios son el mismo. Si $k = 0$, $W^{\perp} = \mathbb{R}^n$ y
+$(W^{\perp})^{\perp} = \{\mathbf{0}\} = W$.
+
+**(c)** Si $\mathbf{x} \in W_2^{\perp}$, es ortogonal a todo vector de $W_2$, y en particular a todo
+vector de $W_1$, que está dentro de $W_2$. Así que $\mathbf{x} \in W_1^{\perp}$. Un subespacio más grande
+tiene menos vectores ortogonales a todos los suyos.
+
+**(d)** $W_1^{\perp} = \operatorname{Nul}(1\ 1\ 0)$: $x_1 = -x_2$, con $x_2$ y $x_3$ libres. $W_2^{\perp}$ es
+el espacio nulo de la matriz con filas $(1, 1, 0)$ y $(0, 0, 1)$: $x_3 = 0$ y $x_1 = -x_2$. El vector
+$(-1, 1, 0)$ está en los dos, y $W_2^{\perp}$, una recta, está dentro del plano $W_1^{\perp}$:
+
+$$
+\begin{aligned}
+1 + 2 &= 3 && \dim W_1 + \dim W_1^{\perp} \\
+2 + 1 &= 3 && \dim W_2 + \dim W_2^{\perp}
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 15 (Avanzado)
+
+Sean $t_0, t_1, \ldots, t_k$ números distintos, y en $\mathbb{P}_k$ sea
+$\langle p, q \rangle = p(t_0)q(t_0) + p(t_1)q(t_1) + \cdots + p(t_k)q(t_k)$.
+
+**(a)** Demuestra que es un producto interno en $\mathbb{P}_k$.
+**(b)** Demuestra que la misma fórmula no es un producto interno en $\mathbb{P}_{k + 1}$.
+**(c)** ¿Qué pasa si dos puntos coinciden? Con los puntos $0, 0, 1$ en $\mathbb{P}_2$, da un $p \neq 0$ con
+$\langle p, p \rangle = 0$.
+
+::: {.solucion title="Pista"}
+Los tres primeros axiomas valen porque evaluar en un punto es lineal. Para la positividad, piensa en
+cuántos ceros puede tener un polinomio de grado a lo más $k$ que no es cero (la interpolación de la L10).
+:::
+
+::: {.solucion}
+**Respuesta:** (a) Ver abajo. (b) $p = (t - t_0)(t - t_1)\cdots(t - t_k)$, de grado $k + 1$, tiene
+$\langle p, p \rangle = 0$. (c) $p = t(t - 1)$.
+
+**(a)** Es simétrica porque $p(t_i)q(t_i) = q(t_i)p(t_i)$; aditiva y homogénea porque
+$(p + q)(t_i) = p(t_i) + q(t_i)$ y $(cp)(t_i) = c\,p(t_i)$. Y
+$\langle p, p \rangle = p(t_0)^2 + \cdots + p(t_k)^2 \ge 0$. Si es 0, $p$ vale 0 en los $k + 1$ puntos. Por
+la interpolación de la L10, hay un solo polinomio de $\mathbb{P}_k$ por $k + 1$ puntos con abscisas
+distintas, y el polinomio cero pasa por $(t_0, 0), \ldots, (t_k, 0)$: así que $p = 0$.
+
+**(b)** El producto de los $k + 1$ factores $t - t_i$ está en $\mathbb{P}_{k + 1}$, no es cero, y vale 0
+en cada $t_i$. Falla la positividad. Con $k = 2$ y los puntos $-1, 0, 1$ es el $t^3 - t$ de la sección 1.
+
+**(c)** Con los puntos $0, 0, 1$, la fórmula es $2p(0)q(0) + p(1)q(1)$: solo ve dos valores. $t(t - 1)$
+vale 0 en $0$ y en $1$, así que $\langle p, p \rangle = 0$ con $p \neq 0$. Los puntos tienen que ser
+distintos, y tantos como $k + 1$.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 16 (Intermedio)
+
+En los 342 pingüinos, sean las indicadoras de isla (Biscoe, Dream, Torgersen) y las de especie (Adelie,
+Chinstrap, Gentoo). Con el código de los Pasos 3 y 4 del laboratorio, cambiando la especie por la isla,
+salen estos números:
+
+- $I^TI = \operatorname{diag}(167, 124, 51)$, con $I$ la matriz de las indicadoras de isla.
+- Los productos punto de las indicadoras de especie con las de isla:
+
+| | Biscoe | Dream | Torgersen |
+|---|---|---|---|
+| Adelie | 44 | 56 | 51 |
+| Chinstrap | 0 | 68 | 0 |
+| Gentoo | 123 | 0 | 0 |
+
+- Correlaciones: $r(\text{Gentoo}, \text{Dream}) = -0.565$, $r(\text{Adelie}, \text{Torgersen}) = 0.471$,
+  $r(\text{Chinstrap}, \text{Dream}) = 0.661$.
+- La masa centrada, partida por isla:
+  $\|\mathbf{m}_c\|^2 = 219\,307\,697.4 = 132\,993\,185.7 + 86\,314\,511.7$ (dentro de las islas más entre
+  islas).
+
+Para cada afirmación, di si es verdadera o falsa, con el número que lo decide.
+
+**(a)** "Las tres indicadoras de isla son ortogonales entre sí: ningún pingüino vive en dos islas."
+**(b)** "Las indicadoras de Gentoo y de Dream son ortogonales, así que no están correlacionadas."
+**(c)** "Las indicadoras de Adelie y de Torgersen son ortogonales, porque vienen de dos columnas distintas
+de la tabla, la especie y la isla."
+**(d)** "$r(\text{Chinstrap}, \text{Dream}) > 0$: entre los pingüinos de Dream, la proporción de Chinstrap
+es mayor que entre todos los pingüinos."
+**(e)** "Las partes de la masa dentro de las islas y entre islas son ortogonales; así que la parte entre
+islas es el 67% de $\|\mathbf{m}_c\|^2$, como la parte entre especies."
+
+::: {.solucion}
+**Respuesta:** (a) Verdadera. (b) Falsa. (c) Falsa. (d) Verdadera. (e) Falsa.
+
+**(a)** $I^TI$ es diagonal: cada producto de dos indicadoras de isla distintas es 0, y la diagonal cuenta
+los pingüinos de cada isla, $167 + 124 + 51 = 342$.
+
+**(b)** Ortogonales sí: el producto es 0, ningún Gentoo vive en Dream. Pero no correlacionadas, no:
+$r = -0.565$. La correlación es el coseno de las columnas **centradas**, y las indicadoras centradas no
+son ortogonales: su producto es $-n\,p_ap_b$, con $p_a$ y $p_b$ las proporciones (lo deduce la
+página de conceptos, en Para leer después).
+
+**(c)** El producto de las dos indicadoras cuenta los pingüinos Adelie de Torgersen: 51, no 0. Todos los
+pingüinos de Torgersen son Adelie. Dos columnas de la tabla distintas no dan vectores ortogonales; lo que
+los hace ortogonales es no compartir ningún pingüino.
+
+**(d)** Entre los de Dream, $68/124 \approx 0.548$ son Chinstrap; entre todos, $68/342 \approx 0.199$. Una
+correlación positiva entre dos indicadoras dice eso: ser de una aumenta la proporción de la otra.
+
+**(e)** La primera mitad es verdadera: las dos partes son ortogonales, y por Pitágoras sus normas al
+cuadrado suman $\|\mathbf{m}_c\|^2$. La conclusión no: la parte entre islas es
+$86\,314\,511.7 / 219\,307\,697.4 \approx 0.39$, el 39%, no el 67% de las especies. Pitágoras dice que las
+partes suman; cuánto pesa cada una depende de los grupos.
+:::
+
+#### Ejercicio 17 (Avanzado)
+
+Para la profundidad del pico $\mathbf{p}$ y la masa $\mathbf{m}$ de los 342 pingüinos, el código del Paso 4
+del laboratorio, con estas dos columnas, da tres cosenos:
+
+| Coseno de | Valor |
+|---|---|
+| las columnas tal como son (en bruto) | $0.9658$ |
+| las columnas centradas | $-0.4719$ |
+| las columnas centradas por especie | $0.6222$ |
+
+**(a)** ¿Cuál responde "dentro de una especie, ¿los pingüinos de pico más profundo pesan más?", y qué
+responde?
+**(b)** ¿Cuál responde "entre todos los pingüinos, ¿un pico más profundo va con más masa?", y qué responde?
+**(c)** ¿Qué pregunta responde el coseno en bruto?
+**(d)** Las medias por especie de la profundidad son 18.35, 18.42 y 14.98 mm (Adelie, Chinstrap, Gentoo),
+y las de la masa, 3700.66, 3733.09 y 5076.02 g. ¿Por qué el coseno centrado es negativo y el centrado por
+especie, positivo?
+
+::: {.solucion title="Pista"}
+Cada coseno le quita algo distinto a las columnas antes de medir: nada, la media de todos, o la media de
+cada especie (sección 5).
+:::
+
+::: {.solucion}
+**Respuesta:** (a) El centrado por especie, $0.6222$: sí, dentro de una especie un pico más profundo va
+con más masa. (b) El centrado, $r = -0.4719$: entre todos, un pico más profundo va con menos masa. (c)
+Ninguna sobre cómo varían los pingüinos. (d) Por los Gentoo: son los más pesados y los de pico menos
+profundo.
+
+**(a)** Centrar por especie le quita a cada pingüino la media de su especie: lo que queda es cuánto se
+aparta de los suyos. El coseno de esas partes compara pingüinos con los de su especie. En cada especie
+por separado la correlación también es positiva: $0.576$, $0.604$ y $0.719$.
+
+**(b)** Centrar le quita la media de todos: $r = -0.4719$ compara cada pingüino con el pingüino promedio,
+mezclando las especies.
+
+**(c)** Las dos columnas son positivas y están lejos de $\mathbf{0}$: sus direcciones en $\mathbb{R}^{342}$
+se parecen por eso, varíen juntas o no. El $0.9658$ no responde ninguna de las dos preguntas.
+
+**(d)** Los Gentoo tienen la media de profundidad más baja y la de masa más alta. Al centrar con la media
+de todos, los Gentoo quedan con profundidad bajo la media y masa sobre ella: sus productos son negativos
+y pesan en la suma. Al centrar por especie, esa diferencia entre especies se va (es la parte entre
+especies), y queda la relación dentro de cada una, que es positiva. Es la inversión de la L04, ahora con la
+profundidad y la masa.
+:::
+
+## Transferencia
+
+#### Ejercicio 18 (Avanzado)
+
+Una encuesta mide dos indicadores en cuatro municipios (inventados): $\mathbf{x} = (1, 3, 5, 7)$ y
+$\mathbf{y} = (8, 1, 4, 7)$. Sus poblaciones son $\mathbf{d} = (4, 1, 2, 1)$, en decenas de miles. Con la
+población como peso, $\langle \mathbf{u}, \mathbf{v} \rangle_{\mathbf{d}} = d_1u_1v_1 + d_2u_2v_2 + d_3u_3v_3 + d_4u_4v_4$.
+
+**(a)** Demuestra que $\langle \mathbf{u}, \mathbf{v} \rangle_{\mathbf{d}} = \sum d_iu_iv_i$ es un producto
+interno en $\mathbb{R}^4$ exactamente cuando todos los $d_i$ son positivos.
+**(b)** Calcula las medias con pesos $\bar x_{\mathbf{d}}$ y $\bar y_{\mathbf{d}}$, y comprueba que
+$\mathbf{x} - \bar x_{\mathbf{d}}\mathbf{1}$ es ortogonal a $\mathbf{1}$ con los pesos. ¿Lo es
+$\mathbf{x} - \bar x\,\mathbf{1}$, con la media sin pesos?
+**(c)** Calcula la correlación sin pesos y la correlación con pesos, el coseno de los vectores centrados
+con pesos para $\langle \cdot, \cdot \rangle_{\mathbf{d}}$. ¿Cuál responde "entre los habitantes, ¿un $x$
+más alto va con un $y$ más alto?", y cuál "¿los municipios con $x$ más alto tienen $y$ más alto?"?
+**(d)** En el municipio 4 no se encuestó a nadie, y su peso pasa a ser 0. ¿Qué axioma falla? ¿Qué deja de
+ver la "correlación" con esos pesos?
+
+::: {.solucion}
+**Respuesta:** (a) Ver abajo. (b) $\bar x_{\mathbf{d}} = 3$ y $\bar y_{\mathbf{d}} = 6$ (sin pesos, 4 y 5);
+$\mathbf{x} - 3\cdot\mathbf{1}$ sí es ortogonal a $\mathbf{1}$ con los pesos, y $\mathbf{x} - 4\cdot\mathbf{1}$
+no. (c) $r = 0$ y $r_{\mathbf{d}} = -\frac{1}{\sqrt{5}} \approx -0.447$; la pregunta por los habitantes pide
+$r_{\mathbf{d}}$, la de los municipios, $r$. (d) La positividad; el municipio 4 deja de contar.
+
+**(a)** Simetría, aditividad y homogeneidad valen con cualquier $d_i$: cada término $d_iu_iv_i$ las
+cumple. Si todos los $d_i > 0$,
+$\langle \mathbf{v}, \mathbf{v} \rangle_{\mathbf{d}} = d_1v_1^2 + \cdots + d_4v_4^2$ es una suma de términos
+que no son negativos, que vale 0 solo si cada $v_i = 0$. Si algún $d_j \le 0$, el vector
+$\mathbf{e}_j$ da $\langle \mathbf{e}_j, \mathbf{e}_j \rangle_{\mathbf{d}} = d_j \le 0$ con
+$\mathbf{e}_j \neq \mathbf{0}$: falla la positividad.
+
+**(b)** $\langle \mathbf{1}, \mathbf{1} \rangle_{\mathbf{d}} = 4 + 1 + 2 + 1 = 8$, la población total:
+
+$$
+\begin{aligned}
+\frac{4 \cdot 1 + 1 \cdot 3 + 2 \cdot 5 + 1 \cdot 7}{8} &= 3 && \bar x_{\mathbf{d}} \\
+\frac{4 \cdot 8 + 1 \cdot 1 + 2 \cdot 4 + 1 \cdot 7}{8} &= 6 && \bar y_{\mathbf{d}}
+\end{aligned}
+$$
+
+Con la media con pesos, $\mathbf{x} - 3\cdot\mathbf{1} = (-2, 0, 2, 4)$; con la media sin pesos,
+$\mathbf{x} - 4\cdot\mathbf{1} = (-3, -1, 1, 3)$:
+
+$$
+\begin{aligned}
+4(-2) + 1 \cdot 0 + 2 \cdot 2 + 1 \cdot 4 &= 0 \\
+4(-3) + 1(-1) + 2 \cdot 1 + 1 \cdot 3 &= -8
+\end{aligned}
+$$
+
+El centrado de la L04 da un vector ortogonal a $\mathbf{1}$ para el producto interno en el que se hace.
+
+**(c)** Sin pesos, $\mathbf{x}_c = (-3, -1, 1, 3)$ y $\mathbf{y}_c = (3, -4, -1, 2)$, y su producto punto
+es 0: $r = 0$. Con pesos, $\mathbf{x} - 3\cdot\mathbf{1} = (-2, 0, 2, 4)$ y $\mathbf{y} - 6\cdot\mathbf{1} = (2, -5, -2, 1)$:
+
+$$
+\begin{aligned}
+(-3) \cdot 3 + (-1)(-4) + 1 \cdot (-1) + 3 \cdot 2 &= 0 \\
+4(-2)(2) + 1 \cdot 0 \cdot (-5) + 2 \cdot 2 \cdot (-2) + 1 \cdot 4 \cdot 1 &= -20 \\
+4(-2)^2 + 1 \cdot 0^2 + 2 \cdot 2^2 + 1 \cdot 4^2 &= 40 \\
+4 \cdot 2^2 + 1 \cdot (-5)^2 + 2 \cdot (-2)^2 + 1 \cdot 1^2 &= 50
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{-20}{\sqrt{40 \cdot 50}} &= -\frac{1}{\sqrt{5}} \\
+&\approx -0.447
+\end{aligned}
+$$
+
+La pregunta por los habitantes pide la correlación con pesos: cada habitante cuenta una vez, y el
+municipio 1, con $x$ bajo y $y$ alto, tiene la mitad de ellos. La pregunta por los municipios pide la
+correlación sin pesos, porque cada municipio cuenta una vez. Las dos respuestas son distintas: entre los
+municipios no hay correlación, y entre los habitantes es negativa.
+
+**(d)** Con $\mathbf{d} = (4, 1, 2, 0)$, $\langle \mathbf{e}_4, \mathbf{e}_4 \rangle_{\mathbf{d}} = 0$ con
+$\mathbf{e}_4 \neq \mathbf{0}$: falla la positividad. La "correlación" con esos pesos sale
+$\approx -0.754$, y no cambia aunque cambien los valores del municipio 4: no lo ve. Responde la pregunta
+por los habitantes de los otros tres municipios, no la de los habitantes de los cuatro municipios.
+:::
+
+## Casos especiales y errores comunes
+
+- **$\{\mathbf{0}\}^{\perp} = \mathbb{R}^n$ y $(\mathbb{R}^n)^{\perp} = \{\mathbf{0}\}$.** Todo vector es
+  ortogonal a $\mathbf{0}$; y el único vector ortogonal a todos, a sí mismo incluido, es $\mathbf{0}$. Las
+  dimensiones suman $0 + n = n$.
+- **El complemento depende del espacio en el que se toma.** En $\mathbb{R}^2$, el complemento de
+  $\operatorname{Gen}\{(1, 2)\}$ es la recta $\operatorname{Gen}\{(-2, 1)\}$. En $\mathbb{R}^3$, el de
+  $\operatorname{Gen}\{(1, 2, 0)\}$ es el plano $\operatorname{Gen}\{(-2, 1, 0), (0, 0, 1)\}$: la misma
+  flecha, y $\dim W^{\perp} = n - 1$ cambia con $n$.
+- **Un peso 0.** Con un $d_j = 0$, la fórmula con pesos deja de ser un producto interno:
+  $\langle \mathbf{e}_j, \mathbf{e}_j \rangle = 0$ con $\mathbf{e}_j \neq \mathbf{0}$ (ejercicio 18).
+- **Una columna constante.** Centrada es $\mathbf{0}$, y su desviación estándar es 0. Su covarianza con
+  cualquier columna es 0, así que es no correlacionada con todas (su vector centrado, $\mathbf{0}$, es
+  ortogonal a todo); pero su correlación $r$ no existe: habría que dividir entre 0, y no hay coseno que
+  leer.
+
+::: {.error-comun}
+En el ejercicio 7, alguien pone $\mathbf{v}_1$ y $\mathbf{v}_2$ como columnas. Esa matriz de $4 \times 2$
+tiene dos pivotes y su espacio nulo es $\{\mathbf{0}\}$, así que concluye $W^{\perp} = \{\mathbf{0}\}$. La
+cuenta de dimensiones lo delata:
+
+$$
+\begin{aligned}
+2 + 0 &= 4 && \text{Incorrecto: } \dim W + \dim W^{\perp} \text{ tiene que dar } n = 4
+\end{aligned}
+$$
+
+Con $\mathbf{v}_1$ y $\mathbf{v}_2$ como filas, cada ecuación $\mathbf{x} \cdot \mathbf{v}_i = 0$ es una fila,
+y el espacio nulo tiene dimensión 2:
+
+$$
+\begin{aligned}
+2 + 2 &= 4
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+En el ejercicio 1, $\mathbf{u} = (1, 3)$ y $\mathbf{v} = (1, -1)$ son ortogonales con los pesos $(3, 1)$.
+Alguien comprueba Pitágoras con las normas del producto punto, con $\mathbf{u} + \mathbf{v} = (2, 2)$:
+
+$$
+\begin{aligned}
+2^2 + 2^2 &= (1^2 + 3^2) + (1^2 + (-1)^2) && \text{Incorrecto: con el producto punto no son ortogonales}
+\end{aligned}
+$$
+
+Pitágoras vale en el producto interno en el que son ortogonales. Con los pesos:
+
+$$
+\begin{aligned}
+3 \cdot 2^2 + 2^2 &= (3 \cdot 1^2 + 3^2) + (3 \cdot 1^2 + (-1)^2)
+\end{aligned}
+$$
+
+es decir, $16 = 12 + 4$.
+:::
+
+::: {.error-comun}
+En el ejercicio 6, alguien suma las varianzas de $\mathbf{x}$ y $\mathbf{z}$ del ejercicio 4:
+
+$$
+\begin{aligned}
+12 &= \frac{20}{3} + \frac{8}{3} && \text{Incorrecto: } \operatorname{cov}(\mathbf{x}, \mathbf{z}) = \frac{4}{3} \neq 0
+\end{aligned}
+$$
+
+Las varianzas se suman solo si las variables no están correlacionadas. Falta el término de la covarianza:
+
+$$
+\begin{aligned}
+12 &= \frac{20}{3} + \frac{8}{3} + 2 \cdot \frac{4}{3}
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+En el ejercicio 18, alguien centra con la media sin pesos, 4, y comprueba la ortogonalidad con los
+pesos:
+
+$$
+\begin{aligned}
+4(-3) + 1(-1) + 2 \cdot 1 + 1 \cdot 3 &= 0 && \text{Incorrecto: centrar con } \bar x = 4 \text{ da } -8
+\end{aligned}
+$$
+
+Con los pesos, se centra con la media con pesos, $\bar x_{\mathbf{d}} = 3$:
+
+$$
+\begin{aligned}
+4(-2) + 1 \cdot 0 + 2 \cdot 2 + 1 \cdot 4 &= 0
+\end{aligned}
+$$
+:::

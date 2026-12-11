@@ -1,0 +1,859 @@
+---
+title: "Producto interno, ortogonalidad y complemento ortogonal"
+unit: "V"
+lesson: 16
+type: concept
+tags: [producto interno, ortogonalidad, complemento ortogonal, teorema de Pitágoras, producto interno con pesos, covarianza, correlación, subespacios fundamentales, pingüinos, numpy, sympy, pandas, matplotlib]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Usar** la definición de producto interno: decidir si una fórmula lo es, comprobando sus cuatro axiomas o dando un contraejemplo a uno; calcular normas, distancias, ángulos y ortogonalidad con un producto interno con pesos en $\mathbb{R}^n$ y con el producto interno de evaluación en $\mathbb{P}_2$; y calcular con la covarianza como producto interno de los vectores centrados, con la desviación estándar como su norma y la correlación como su coseno. *(Aplicar)*
+- **Calcular** el complemento ortogonal de un subespacio de $\mathbb{R}^n$ dado por un conjunto generador o por ecuaciones; comprobar que $\dim W + \dim W^{\perp} = n$; y leer de una sola forma escalonada reducida las dos parejas de complementos de los cuatro subespacios fundamentales, para decidir si $\mathbf{b} \in \operatorname{Col} A$ con $\mathbf{b} \perp \operatorname{Nul} A^T$. *(Aplicar)*
+- **Demostrar** el teorema de Pitágoras en cualquier producto interno; que $W^{\perp}$ es un subespacio, que para estar en él basta ser ortogonal a un conjunto generador de $W$, y que $W \cap W^{\perp} = \{\mathbf{0}\}$; que $(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$ y $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$; y que $\dim W + \dim W^{\perp} = n$ y $(W^{\perp})^{\perp} = W$. *(Analizar)*
+- **Interpretar** la ortogonalidad y el complemento ortogonal: en el plano y en el espacio (el complemento de un plano por el origen es su recta normal, el de una recta de $\mathbb{R}^3$ es un plano, y los cuatro subespacios forman dos parejas perpendiculares); y en los datos (dos columnas indicadoras ortogonales no comparten ninguna observación, dos columnas centradas ortogonales son no correlacionadas, y el teorema de Pitágoras es la varianza de una suma de variables no correlacionadas). *(Comprender)*
+- **Evaluar** afirmaciones sobre ortogonalidad y correlación con datos: qué producto interno usa una afirmación de "ortogonales" o de "no correlacionadas", y si se cumple; cuál de tres cosenos de dos columnas (en bruto, centradas, centradas por grupo) responde una pregunta dada; y qué producto interno, sin pesos o con pesos, responde una pregunta sobre una población. *(Evaluar)*
+
+> **Dónde encaja:** La Unidad IV midió con matrices lo que una transformación hace a las
+> longitudes, los ángulos y las áreas. La Unidad V vuelve al producto punto de la Unidad I y lo
+> generaliza; esta lección responde, además, la pregunta con la que terminó la L11.
+
+> **Práctica:** [Lab — Producto interno, ortogonalidad y complemento ortogonal](l16_lab_producto_interno_ortogonalidad.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ortogonalidad/l16_lab_producto_interno_ortogonalidad.ipynb) ·
+> [Ejercicios resueltos](l16_exercises_producto_interno_ortogonalidad.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa
+
+Cinco pingüinos: dos Adelie, un Chinstrap y dos Gentoo. Cada especie da una columna indicadora, con
+un 1 en los pingüinos de esa especie y un 0 en los demás, como en la L10 y la L12:
+
+| Pingüino | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Especie | Adelie | Adelie | Chinstrap | Gentoo | Gentoo |
+| $\mathbf{a}$ (Adelie) | 1 | 1 | 0 | 0 | 0 |
+| $\mathbf{c}$ (Chinstrap) | 0 | 0 | 1 | 0 | 0 |
+| $\mathbf{g}$ (Gentoo) | 0 | 0 | 0 | 1 | 1 |
+
+Ningún pingüino es de dos especies, así que en cada posición al menos uno de los dos factores es 0, y
+$\mathbf{a} \cdot \mathbf{g} = 0$: las dos columnas son ortogonales. Entre conteos, ortogonales quiere
+decir sin nada en común (L03). Pero la correlación de esas dos columnas, que según la L04 es un coseno,
+es $r(\mathbf{a}, \mathbf{g}) = -0.667$, y la de $\mathbf{a}$ y $\mathbf{c}$ es $-0.408$: lejos de un
+ángulo recto. Con los 342 pingüinos pasa lo mismo: la L12 dio $r = -0.666$ para Adelie y Gentoo.
+
+Dos cosenos de las mismas dos columnas: uno dice "perpendiculares" y el otro, "opuestas". ¿Cuál tiene
+razón? Los dos, y la sección 1 dice por qué: son cosenos para dos productos internos distintos. La
+lección responde también la pregunta con la que terminó la L11: si **todo** vector ortogonal a las
+filas de una matriz está en su espacio nulo (sección 4).
+
+## 1. El producto interno
+
+**Un producto interno es una regla que a cada par de vectores le asigna un número, simétrica, lineal
+en cada lugar y positiva.** El producto punto de $\mathbb{R}^n$ es uno; hay otros, y cada uno trae su
+propia norma, sus distancias, sus ángulos y su idea de "perpendicular".
+
+**Definición.** Un **producto interno** en un espacio vectorial $V$ (L09) es una regla que a cada par
+$\mathbf{u}, \mathbf{v}$ de $V$ le asigna un número $\langle \mathbf{u}, \mathbf{v} \rangle$ y que
+cumple, para todos los $\mathbf{u}, \mathbf{v}, \mathbf{w}$ de $V$ y todo escalar $c$, estos cuatro
+axiomas:
+
+$$
+\begin{aligned}
+&\text{(1) simétrico:} && \langle \mathbf{u}, \mathbf{v} \rangle = \langle \mathbf{v}, \mathbf{u} \rangle \\
+&\text{(2) aditivo:} && \langle \mathbf{u} + \mathbf{v}, \mathbf{w} \rangle = \langle \mathbf{u}, \mathbf{w} \rangle + \langle \mathbf{v}, \mathbf{w} \rangle \\
+&\text{(3) homogéneo:} && \langle c\mathbf{u}, \mathbf{v} \rangle = c\,\langle \mathbf{u}, \mathbf{v} \rangle \\
+&\text{(4) positivo:} && \langle \mathbf{u}, \mathbf{u} \rangle \ge 0, \text{ y } \langle \mathbf{u}, \mathbf{u} \rangle = 0 \text{ solo si } \mathbf{u} = \mathbf{0}
+\end{aligned}
+$$
+
+Los axiomas (2) y (3) piden linealidad en el primer lugar; con la simetría, también vale en el
+segundo. La página escribe $\langle \mathbf{u}, \mathbf{v} \rangle$ para un producto interno cualquiera,
+y $\mathbf{u} \cdot \mathbf{v}$ para el producto punto.
+
+**El producto punto es un producto interno.** La tabla de propiedades de la L02 es, fila por fila, la
+lista de los axiomas: *simétrica* es (1), *distributiva* es (2) con los lugares cambiados por la
+simetría, *homogénea* es (3), y *positiva*, "$\mathbf{v} \cdot \mathbf{v} \ge 0$, y es $0$ solo si
+$\mathbf{v} = \mathbf{0}$", es (4).
+
+**Un producto interno con pesos.** En $\mathbb{R}^2$, sea
+
+$$
+\langle \mathbf{u}, \mathbf{v} \rangle = 2u_1v_1 + u_2v_2 .
+$$
+
+Es el producto punto con la primera componente contada dos veces. Cumple los axiomas: es simétrico
+porque $u_iv_i = v_iu_i$; es aditivo y homogéneo porque cada término lo es; y
+$\langle \mathbf{v}, \mathbf{v} \rangle = 2v_1^2 + v_2^2$ es una suma de términos que no son negativos,
+que vale 0 solo si $v_1 = v_2 = 0$. Con $\mathbf{u} = (1, 1)$ y $\mathbf{v} = (1, -2)$:
+
+$$
+\begin{aligned}
+\langle \mathbf{u}, \mathbf{v} \rangle &= 2(1)(1) + (1)(-2) = 0 \\
+\mathbf{u} \cdot \mathbf{v} &= (1)(1) + (1)(-2) = -1
+\end{aligned}
+$$
+
+En general, con unos **pesos** $d_1, \ldots, d_n$, el **producto interno con pesos** de $\mathbb{R}^n$ es
+
+$$
+\langle \mathbf{u}, \mathbf{v} \rangle = d_1u_1v_1 + d_2u_2v_2 + \cdots + d_nu_nv_n ,
+\qquad d_1, \ldots, d_n > 0 .
+$$
+
+Con todos los pesos iguales a 1 es el producto punto. Los pesos tienen que ser positivos: con
+$\mathbf{d} = (1, 0)$, el vector $(0, 1)$, que no es $\mathbf{0}$, da $\langle (0, 1), (0, 1) \rangle = 0$, y con
+$\mathbf{d} = (1, -1)$ da $-1$. En los dos casos falla el axioma (4).
+
+**Norma, distancia y ángulo.** Todo producto interno mide. La norma de un vector es la raíz de su
+producto interno consigo mismo; la distancia entre dos vectores es la norma de su diferencia; y el
+ángulo sale del coseno, como en la L03:
+
+$$
+\|\mathbf{v}\| = \sqrt{\langle \mathbf{v}, \mathbf{v} \rangle}, \qquad
+d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|, \qquad
+\cos\theta = \frac{\langle \mathbf{u}, \mathbf{v} \rangle}{\|\mathbf{u}\|\,\|\mathbf{v}\|} .
+$$
+
+Con el producto punto son la norma euclidiana, la distancia y el ángulo de la Unidad I. Con los pesos
+$(2, 1)$: $\|\mathbf{u}\| = \sqrt{2 + 1} = \sqrt{3}$ y $\|\mathbf{v}\| = \sqrt{2 + 4} = \sqrt{6}$;
+$\|\mathbf{e}_1\| = \sqrt{2}$, $\|\mathbf{e}_2\| = 1$ y
+$d(\mathbf{e}_1, \mathbf{e}_2) = \|(1, -1)\| = \sqrt{2 + 1} = \sqrt{3}$. El ángulo entre $(1, 1)$ y
+$(1, 0)$ tiene coseno $\frac{2}{\sqrt{3}\sqrt{2}} = 0.8165$: mide $35.26^\circ$, y no los $45^\circ$
+del producto punto.
+
+**La desigualdad de Cauchy-Schwarz vale en todo producto interno:**
+
+$$
+\lvert \langle \mathbf{u}, \mathbf{v} \rangle \rvert \le \|\mathbf{u}\|\,\|\mathbf{v}\| .
+$$
+
+La demostración de la L03 usa solo las propiedades del producto punto, que son los axiomas, así que
+sirve palabra por palabra (en **Para leer después**). Por ella, el coseno de arriba está siempre entre
+$-1$ y $1$, y el ángulo tiene sentido en cualquier producto interno.
+
+![El mismo par de vectores con dos productos internos.](assets/l16_pesos.svg){#fig-pesos width="100%" fig-alt="Dos paneles con ejes, cuadrícula y las mismas dos flechas desde el origen: u = (1, 1) en azul y v = (1, -2) en rojo. (a) Titulado producto punto: u · v = -1; una circunferencia anaranjada de radio 1, marcada x^2 + y^2 = 1. (b) Titulado pesos (2, 1): el producto interno de u y v es 0; una elipse anaranjada marcada 2x^2 + y^2 = 1, más angosta que la circunferencia: corta el eje horizontal en más o menos 0.71 y el vertical en más o menos 1."}
+
+**Cómo leer la figura.** La curva anaranjada es el "círculo unitario" de cada producto interno: los
+vectores de norma 1. Con los pesos $(2, 1)$ es la elipse $2x^2 + y^2 = 1$, porque la primera
+componente cuenta doble. Las flechas son las mismas en los dos paneles, y el ángulo que se ve entre
+ellas mide $108.43^\circ$ en los dos, el del producto punto. Con los pesos, $\mathbf{u}$ y
+$\mathbf{v}$ son ortogonales aunque el dibujo no lo parezca: el papel mide con el producto punto.
+
+::: {.callout-important title="Para descartar una fórmula basta un par de vectores"}
+Una fórmula es un producto interno si cumple los cuatro axiomas para **todos** los vectores. Para
+mostrar que no lo es, basta un contraejemplo: un par (o un vector y un escalar) que rompa un axioma.
+Comprobarla en unos cuantos pares no demuestra nada.
+:::
+
+Cinco fórmulas en $\mathbb{R}^2$ que no son productos internos, cada una con el contraejemplo que la
+descarta:
+
+| Fórmula | Contraejemplo | Axioma que falla |
+|---|---|---|
+| $u_1v_1 - u_2v_2$ | ${\mathbf{u} = \mathbf{v} = (0, 1)}$: da $-1$ | (4) |
+| $u_1v_1$ | ${\mathbf{u} = \mathbf{v} = (0, 1)}$: da $0$, con ${(0, 1) \neq \mathbf{0}}$ | (4) |
+| $u_1v_2 + u_2v_1$ | ${\mathbf{u} = \mathbf{v} = (1, -1)}$: da $-2$ | (4) |
+| ${\mathbf{u} \cdot \mathbf{v} + 1}$ | ${\langle 2\mathbf{e}_1, \mathbf{e}_1 \rangle = 3}$, no ${2 \cdot 2 = 4}$ | (3) |
+| $\lvert \mathbf{u} \cdot \mathbf{v} \rvert$ | ${\langle -\mathbf{e}_1, \mathbf{e}_1 \rangle = 1}$, no $-1$ | (3) |
+
+La tercera es simétrica, aditiva y homogénea, y en $(1, 1)$ da $2 > 0$; falla en $(1, -1)$. La cuarta
+da además $\langle \mathbf{0}, \mathbf{0} \rangle = 1$, imposible en un producto interno: por (3),
+$\langle \mathbf{0}, \mathbf{v} \rangle = \langle 0\,\mathbf{0}, \mathbf{v} \rangle = 0\,\langle \mathbf{0}, \mathbf{v} \rangle = 0$.
+
+**Un producto interno en $\mathbb{P}_2$.** Los polinomios de grado a lo más 2 (L09) se pueden medir
+por sus valores en tres puntos:
+
+$$
+\langle p, q \rangle = p(-1)\,q(-1) + p(0)\,q(0) + p(1)\,q(1) .
+$$
+
+Es el producto punto de los vectores de valores $(p(-1), p(0), p(1))$ y $(q(-1), q(0), q(1))$, así que
+es simétrico, aditivo y homogéneo. Y $\langle p, p \rangle = p(-1)^2 + p(0)^2 + p(1)^2 \ge 0$. El
+cuidado está en el final del axioma (4): si $\langle p, p \rangle = 0$, entonces $p$ vale 0 en $-1$, en
+$0$ y en $1$, y por la interpolación de la L10, por tres puntos con abscisas distintas pasa exactamente
+un polinomio de $\mathbb{P}_2$. Como el polinomio cero pasa por $(-1, 0)$, $(0, 0)$ y $(1, 0)$, $p$ es
+el polinomio cero. Los productos de $1$, $t$ y $t^2$:
+
+$$
+\begin{aligned}
+\langle 1, t \rangle &= (1)(-1) + (1)(0) + (1)(1) = 0 \\
+\langle t, t^2 \rangle &= (-1)(1) + (0)(0) + (1)(1) = 0 \\
+\langle 1, t^2 \rangle &= (1)(1) + (1)(0) + (1)(1) = 2
+\end{aligned}
+$$
+
+Las normas son $\|1\| = \sqrt{3}$ y $\|t\| = \|t^2\| = \sqrt{2}$, y el coseno de $1$ y $t^2$ es
+$\frac{2}{\sqrt{3}\sqrt{2}} = \frac{\sqrt{6}}{3} \approx 0.8165$ ($35.26^\circ$). La distancia de $t^2$
+a $1$ es $\|t^2 - 1\| = 1$: los valores de $t^2 - 1$ son $0$, $-1$ y $0$. Y $t^2 - \frac{2}{3}$ es
+ortogonal a $1$ y a $t$.
+
+**En $\mathbb{P}_3$ la misma fórmula deja de serlo.** $p = t^3 - t$ vale 0 en $-1$, en $0$ y en $1$,
+así que $\langle p, p \rangle = 0$ con $p \neq 0$. Tres puntos alcanzan para un polinomio de grado 2,
+no para uno de grado 3.
+
+**La covarianza, como producto interno.** La covarianza de la L04 es un producto punto de vectores
+centrados:
+
+$$
+\operatorname{cov}(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{n - 1} .
+$$
+
+Es simétrica; es aditiva y homogénea, porque centrar lo es: la suma centrada es la suma de las
+centradas. Y $\operatorname{cov}(\mathbf{x}, \mathbf{x}) = \operatorname{var}\mathbf{x} \ge 0$. Pero en
+$\mathbb{R}^n$ no es un producto interno: con $\mathbf{1} = (1, \ldots, 1)$,
+$\mathbf{1}_c = \mathbf{0}$ y $\operatorname{cov}(\mathbf{1}, \mathbf{1}) = 0$ con $\mathbf{1} \neq \mathbf{0}$.
+La covarianza no ve las medias: $\operatorname{cov}(\mathbf{x}, \mathbf{x} + 5\,\mathbf{1}) = \operatorname{var}\mathbf{x}$.
+
+**Sí lo es en el subespacio de los vectores centrados.** Los vectores de $\mathbb{R}^n$ cuyas componentes
+suman 0 forman un subespacio (L09). Es el espacio nulo de la matriz de una fila $\mathbf{1}^T$,
+$\operatorname{Nul}\mathbf{1}^T$, porque $\mathbf{1}^T\mathbf{x}$ es la suma de las componentes. Allí
+$\mathbf{x}_c = \mathbf{x}$, y $\operatorname{cov}(\mathbf{x}, \mathbf{x}) = \frac{\mathbf{x} \cdot \mathbf{x}}{n - 1}$
+vale 0 solo si $\mathbf{x} = \mathbf{0}$. En ese producto interno, la **desviación estándar es la
+norma**, $s_{\mathbf{x}} = \sqrt{\operatorname{cov}(\mathbf{x}, \mathbf{x})}$, y la **correlación es el
+coseno** (L04).
+
+Con cuatro observaciones de tres variables, $\mathbf{x} = (1, 1, 3, 3)$, $\mathbf{y} = (4, 6, 4, 6)$ y
+$\mathbf{z} = (1, 2, 3, 6)$, las centradas son $\mathbf{x}_c = (-1, -1, 1, 1)$,
+$\mathbf{y}_c = (-1, 1, -1, 1)$ y $\mathbf{z}_c = (-2, -1, 0, 3)$, y
+
+$$
+\begin{aligned}
+\operatorname{cov}(\mathbf{x}, \mathbf{y}) &= \frac{1 - 1 - 1 + 1}{3} = 0 \\
+\operatorname{cov}(\mathbf{x}, \mathbf{z}) &= \frac{2 + 1 + 0 + 3}{3} = 2 \\
+\operatorname{var}\mathbf{x} &= \frac{1 + 1 + 1 + 1}{3} = \frac{4}{3} \\
+\operatorname{var}\mathbf{z} &= \frac{4 + 1 + 0 + 9}{3} = \frac{14}{3}
+\end{aligned}
+$$
+
+Las normas son $s_{\mathbf{x}} = \sqrt{4/3} \approx 1.1547$ y $s_{\mathbf{z}} = \sqrt{14/3} \approx 2.1602$, y
+el coseno es $r(\mathbf{x}, \mathbf{z}) = \frac{2}{1.1547 \cdot 2.1602} \approx 0.8018$.
+
+**La respuesta a la pregunta del principio.** $\mathbf{a} \cdot \mathbf{g} = 0$ usa el producto punto de
+$\mathbb{R}^5$ con las indicadoras tal como son. $r(\mathbf{a}, \mathbf{g}) = -0.667$ es el coseno de la
+covarianza, que mira solo las indicadoras centradas:
+$\mathbf{a}_c = (0.6, 0.6, -0.4, -0.4, -0.4)$ y $\mathbf{g}_c = (-0.4, -0.4, -0.4, 0.6, 0.6)$, con
+$\mathbf{a}_c \cdot \mathbf{g}_c = -0.8$ y $\|\mathbf{a}_c\|^2 = \|\mathbf{g}_c\|^2 = 1.2$, así que
+$r = -0.8/1.2 \approx -0.667$. Ortogonales para un producto interno, no para el otro: las dos
+afirmaciones son ciertas.
+
+## 2. Ortogonalidad
+
+**Dos vectores son ortogonales cuando su producto interno es 0.** Es la definición de la L03, con el
+producto interno que se esté usando:
+
+$$
+\mathbf{u} \perp \mathbf{v} \iff \langle \mathbf{u}, \mathbf{v} \rangle = 0 .
+$$
+
+La ortogonalidad depende del producto interno: $(1, 1)$ y $(1, -2)$ son ortogonales con los pesos
+$(2, 1)$ y no con el producto punto, que da $-1$. El vector $\mathbf{0}$ es ortogonal a todos, en
+cualquier producto interno: $\langle \mathbf{0}, \mathbf{v} \rangle = 0$ (sección 1).
+
+**El teorema de Pitágoras.** Dos vectores son ortogonales exactamente cuando el cuadrado de la norma
+de su suma es la suma de los cuadrados de sus normas:
+
+$$
+\|\mathbf{u} + \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2
+\iff \langle \mathbf{u}, \mathbf{v} \rangle = 0 .
+$$
+
+*Demostración.* Por los axiomas (2) y (3) en cada lugar y la simetría,
+
+$$
+\|\mathbf{u} + \mathbf{v}\|^2 = \langle \mathbf{u} + \mathbf{v}, \mathbf{u} + \mathbf{v} \rangle
+= \langle \mathbf{u}, \mathbf{u} \rangle + 2\langle \mathbf{u}, \mathbf{v} \rangle + \langle \mathbf{v}, \mathbf{v} \rangle
+= \|\mathbf{u}\|^2 + 2\langle \mathbf{u}, \mathbf{v} \rangle + \|\mathbf{v}\|^2 .
+$$
+
+Así que $\|\mathbf{u} + \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2$ exactamente cuando
+$2\langle \mathbf{u}, \mathbf{v} \rangle = 0$, es decir, cuando $\langle \mathbf{u}, \mathbf{v} \rangle = 0$.
+$\square$
+
+Con los pesos $(2, 1)$, $\mathbf{u} + \mathbf{v} = (2, -1)$, y las normas al cuadrado suman:
+
+$$
+\begin{aligned}
+\|\mathbf{u}\|^2 + \|\mathbf{v}\|^2 &= 3 + 6 = 9 \\
+\|\mathbf{u} + \mathbf{v}\|^2 &= 2(2)^2 + (-1)^2 = 9
+\end{aligned}
+$$
+
+El control: con el producto punto, los mismos vectores dan $2 + 5 = 7$, y
+$\|\mathbf{u} + \mathbf{v}\|^2 = 4 + 1 = 5$, que es $7 + 2(-1)$: el término
+$2\,\mathbf{u} \cdot \mathbf{v}$ no se va.
+
+**Las varianzas de variables no correlacionadas se suman.** Dos variables son **no correlacionadas**
+cuando su covarianza es 0, $\operatorname{cov}(\mathbf{x}, \mathbf{y}) = 0$: cuando sus vectores
+centrados son ortogonales. El teorema de Pitágoras en la covarianza dice entonces
+
+$$
+\operatorname{var}(\mathbf{x} + \mathbf{y}) = \operatorname{var}\mathbf{x} + \operatorname{var}\mathbf{y}
++ 2\operatorname{cov}(\mathbf{x}, \mathbf{y}),
+$$
+
+y el último término es 0. Con las cuatro observaciones de la sección 1, $\mathbf{x} + \mathbf{y} = (5, 7, 7, 9)$,
+centrado $(-2, 0, 0, 2)$, y $\operatorname{var}(\mathbf{x} + \mathbf{y}) = \frac{8}{3} = \frac{4}{3} + \frac{4}{3}$.
+Con $\mathbf{x}$ y $\mathbf{z}$, que sí están correlacionadas,
+$\operatorname{var}(\mathbf{x} + \mathbf{z}) = 10 = \frac{4}{3} + \frac{14}{3} + 2 \cdot 2$.
+
+::: {.callout-note title="No correlacionadas quiere decir ortogonales después de centrar"}
+"No correlacionadas" es "ortogonales" para la covarianza: los vectores **centrados** forman un ángulo
+recto. Dos columnas ortogonales sin centrar, como las indicadoras de especie, pueden estar muy
+correlacionadas.
+:::
+
+**Centrar con pesos.** La L04 centró restando la media, y el resultado quedó ortogonal a $\mathbf{1}$.
+Con un producto interno con pesos, la media que corresponde cuenta cada valor tantas veces como su
+peso. La **media con pesos** es
+
+$$
+\bar x_{\mathbf{d}} = \frac{\langle \mathbf{x}, \mathbf{1} \rangle_{\mathbf{d}}}{\langle \mathbf{1}, \mathbf{1} \rangle_{\mathbf{d}}}
+= \frac{d_1x_1 + \cdots + d_nx_n}{d_1 + \cdots + d_n} ,
+$$
+
+donde el subíndice $\mathbf{d}$ dice qué pesos usa el producto interno. Con todos los pesos iguales a 1
+es la media de la L04, $\bar x = (\mathbf{1} \cdot \mathbf{x})/n$. Con $\mathbf{x} = (1, 2, 6)$ y los
+pesos $\mathbf{d} = (1, 2, 1)$,
+
+$$
+\bar x_{\mathbf{d}} = \frac{1 \cdot 1 + 2 \cdot 2 + 1 \cdot 6}{1 + 2 + 1} = \frac{11}{4} = 2.75 ,
+$$
+
+y no la media sin pesos, 3. El vector centrado con pesos, $\mathbf{x} - 2.75\,\mathbf{1} = (-1.75, -0.75, 3.25)$,
+es ortogonal a $\mathbf{1}$ con los pesos y no con el producto punto:
+
+$$
+\begin{aligned}
+\langle \mathbf{x} - 2.75\,\mathbf{1}, \mathbf{1} \rangle_{\mathbf{d}} &= -1.75 - 1.5 + 3.25 = 0 \\
+(\mathbf{x} - 2.75\,\mathbf{1}) \cdot \mathbf{1} &= -1.75 - 0.75 + 3.25 = 0.75
+\end{aligned}
+$$
+
+Siempre pasa así, porque
+$\langle \mathbf{x} - \bar x_{\mathbf{d}}\mathbf{1}, \mathbf{1} \rangle_{\mathbf{d}} = \langle \mathbf{x}, \mathbf{1} \rangle_{\mathbf{d}} - \bar x_{\mathbf{d}}\langle \mathbf{1}, \mathbf{1} \rangle_{\mathbf{d}} = 0$.
+El "$\mathbf{x}_c \perp \mathbf{1}$" de la L04 vale en el producto interno con que se centra. La
+correlación con pesos es el coseno de ese producto interno entre los vectores centrados con pesos.
+
+## 3. El complemento ortogonal
+
+**El complemento ortogonal de un subespacio $W$ son todos los vectores ortogonales a cada vector de
+$W$.** En $\mathbb{R}^3$, el de un plano por el origen es su recta normal.
+
+**Definición.** El **complemento ortogonal** de un subespacio $W$ de $\mathbb{R}^n$ es
+
+$$
+W^{\perp} = \{\mathbf{x} \in \mathbb{R}^n : \mathbf{x} \cdot \mathbf{w} = 0 \text{ para todo } \mathbf{w} \in W\} .
+$$
+
+Se lee "$W$ perpendicular". Con otro producto interno se define igual; en esta lección, los
+complementos usan el producto punto.
+
+**Teorema.** Sea $W$ un subespacio de $\mathbb{R}^n$.
+
+**(a)** $W^{\perp}$ es un subespacio de $\mathbb{R}^n$.
+
+**(b)** Si $W = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, un vector $\mathbf{x}$ está en
+$W^{\perp}$ si y solo si es ortogonal a cada $\mathbf{v}_i$.
+
+**(c)** $W \cap W^{\perp} = \{\mathbf{0}\}$.
+
+*Demostración.* (a) $\mathbf{0} \cdot \mathbf{w} = 0$ para todo $\mathbf{w}$, así que
+$\mathbf{0} \in W^{\perp}$. Si $\mathbf{x}$ y $\mathbf{y}$ están en $W^{\perp}$, para cada
+$\mathbf{w} \in W$, $(\mathbf{x} + \mathbf{y}) \cdot \mathbf{w} = \mathbf{x} \cdot \mathbf{w} + \mathbf{y} \cdot \mathbf{w} = 0$
+y $(c\mathbf{x}) \cdot \mathbf{w} = c\,(\mathbf{x} \cdot \mathbf{w}) = 0$.
+
+**(b)** Si $\mathbf{x} \in W^{\perp}$, es ortogonal a cada $\mathbf{v}_i$, porque cada $\mathbf{v}_i$ está en
+$W$. Al revés, si $\mathbf{x} \cdot \mathbf{v}_i = 0$ para cada $i$, todo $\mathbf{w}$ de $W$ es una
+combinación $c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k$, y
+
+$$
+\mathbf{x} \cdot \mathbf{w} = c_1\,(\mathbf{x} \cdot \mathbf{v}_1) + \cdots + c_k\,(\mathbf{x} \cdot \mathbf{v}_k) = 0 .
+$$
+
+**(c)** Si $\mathbf{x}$ está en $W$ y en $W^{\perp}$, es ortogonal a sí mismo:
+$\mathbf{x} \cdot \mathbf{x} = 0$, y por la positividad, $\mathbf{x} = \mathbf{0}$. $\square$
+
+**El complemento es un espacio nulo.** Por (b), $\mathbf{x} \in W^{\perp}$ exactamente cuando
+$\mathbf{v}_1 \cdot \mathbf{x} = 0, \ldots, \mathbf{v}_k \cdot \mathbf{x} = 0$. Esas son las componentes
+de $B\mathbf{x}$, con $B$ la matriz cuyas **filas** son $\mathbf{v}_1, \ldots, \mathbf{v}_k$ (L05). Así
+que $W^{\perp} = \operatorname{Nul} B$, y se calcula como en la L11.
+
+**Un plano de $\mathbb{R}^3$.** Con $W = \operatorname{Gen}\{(1, 1, 1), (1, 0, -1)\}$:
+
+$$
+\begin{pmatrix} 1 & 1 & 1 \\ 1 & 0 & -1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -1 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to -F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - F_2}
+\begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 2 \end{pmatrix}
+$$
+
+$x_3$ es libre, $x_1 = x_3$ y $x_2 = -2x_3$. Con $x_3 = 1$:
+$W^{\perp} = \operatorname{Gen}\{(1, -2, 1)\}$, una recta. Las comprobaciones, un producto por
+generador:
+
+$$
+\begin{aligned}
+(1, -2, 1) \cdot (1, 1, 1) &= 1 - 2 + 1 = 0 \\
+(1, -2, 1) \cdot (1, 0, -1) &= 1 + 0 - 1 = 0
+\end{aligned}
+$$
+
+Las dimensiones suman $2 + 1 = 3$. $W$ es el $\operatorname{Col} A$ de la L11, y $(1, -2, 1)$ es la base
+de su $\operatorname{Nul} A^T$: la sección 4 dice por qué no es casualidad. El laboratorio hace la misma
+cuenta con SymPy (paso 2).
+
+![El plano $W$ y su complemento ortogonal, la recta normal.](assets/l16_plano_normal.svg){#fig-plano-normal width="70%" fig-alt="Unos ejes x1, x2, x3 en tres dimensiones. Un plano gris semitransparente, marcado W, pasa por el origen y contiene una flecha azul, (1, 1, 1), y una roja, (1, 0, -1). Una recta verde discontinua, marcada W perpendicular, atraviesa el plano por el origen, y sobre ella una flecha verde, (1, -2, 1), sale del plano hacia un lado."}
+
+**Cómo leer la figura.** Las flechas azul y roja generan el plano gris $W$. La recta verde es
+$W^{\perp}$: cada uno de sus vectores, como $(1, -2, 1)$, forma un ángulo recto con todas las
+direcciones del plano, no solo con las dos flechas. Es lo que dice (b): basta comprobar con los
+generadores. Las dos se cortan solo en el origen, como dice (c).
+
+**Los vectores centrados.** Con $W = \operatorname{Gen}\{\mathbf{1}\}$ en $\mathbb{R}^3$, $B = (1\ 1\ 1)$,
+y $x_1 = -x_2 - x_3$ con $x_2$ y $x_3$ libres:
+$W^{\perp} = \operatorname{Gen}\{(-1, 1, 0), (-1, 0, 1)\}$, un plano. Son los vectores cuyas
+componentes suman 0, las columnas centradas de la L09: el complemento de $\operatorname{Gen}\{\mathbf{1}\}$
+es $\operatorname{Nul}\mathbf{1}^T$. En $\mathbb{R}^n$ tiene dimensión $n - 1$.
+
+**Una recta de $\mathbb{R}^3$.** Con $W = \operatorname{Gen}\{(1, 2, 2)\}$, $B = (1\ 2\ 2)$ y
+$x_1 = -2x_2 - 2x_3$: $W^{\perp} = \operatorname{Gen}\{(-2, 1, 0), (-2, 0, 1)\}$, el plano
+$x_1 + 2x_2 + 2x_3 = 0$, que tiene a $(1, 2, 2)$ como vector normal. Las dimensiones suman
+$1 + 2 = 3$. En $\mathbb{R}^3$, el complemento de un plano por el origen es una recta, y el de una recta,
+un plano.
+
+## 4. Los cuatro subespacios, como complementos
+
+La L11 vio que cada vector de $\operatorname{Nul} A$ es ortogonal a cada fila de $A$, y que cada vector
+de $\operatorname{Nul} A^T$ es ortogonal a cada columna, y terminó con una pregunta: si **todo** vector
+ortogonal a las filas está en $\operatorname{Nul} A$. La respuesta es sí, y con ella cada pareja es un
+par de complementos.
+
+**Teorema.** Para una matriz $A$ de $m \times n$,
+
+$$
+(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A
+\qquad \text{y} \qquad
+(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T .
+$$
+
+*Demostración.* La componente $i$ de $A\mathbf{x}$ es el producto punto de la fila $i$ de $A$ con
+$\mathbf{x}$ (L05). Así que $A\mathbf{x} = \mathbf{0}$ exactamente cuando $\mathbf{x}$ es ortogonal a
+cada fila. Las filas generan $\operatorname{Fil} A$, y por (b) de la sección 3, ser ortogonal a cada
+fila es estar en $(\operatorname{Fil} A)^{\perp}$. Las dos inclusiones dan la igualdad
+$\operatorname{Nul} A = (\operatorname{Fil} A)^{\perp}$. Aplicado a $A^T$, cuyas filas son las columnas de
+$A$, da $\operatorname{Nul} A^T = (\operatorname{Fil} A^T)^{\perp} = (\operatorname{Col} A)^{\perp}$. $\square$
+
+**Las dimensiones.** Para todo subespacio $W$ de $\mathbb{R}^n$,
+
+$$
+\dim W + \dim W^{\perp} = n .
+$$
+
+*Demostración.* Si $W = \{\mathbf{0}\}$, todo vector es ortogonal a $\mathbf{0}$, $W^{\perp} = \mathbb{R}^n$,
+y $0 + n = n$. Si no, sea $\mathbf{v}_1, \ldots, \mathbf{v}_k$ una base de $W$ y $B$ la matriz de
+$k \times n$ con esas filas. Entonces $W = \operatorname{Fil} B$, y $\operatorname{rango} B = k$ porque
+sus filas son independientes; y $W^{\perp} = \operatorname{Nul} B$ (sección 3). Por el teorema de rango y
+nulidad (L12), $\operatorname{rango} B + \dim \operatorname{Nul} B = n$, es decir,
+$k + \dim W^{\perp} = n$. $\square$
+
+En el plano de la sección 3, la matriz de dos filas tiene rango 2 y nulidad 1: $2 + 1 = 3$.
+
+**El complemento del complemento.** Para todo subespacio $W$ de $\mathbb{R}^n$,
+$(W^{\perp})^{\perp} = W$.
+
+*Demostración.* Cada $\mathbf{w}$ de $W$ es ortogonal a todos los vectores de $W^{\perp}$, por la
+definición de $W^{\perp}$; así que $W \subseteq (W^{\perp})^{\perp}$. Por las dimensiones, aplicadas dos
+veces, $\dim (W^{\perp})^{\perp} = n - \dim W^{\perp} = n - (n - \dim W) = \dim W$. Si
+$\dim W = k > 0$, una base de $W$ son $k$ vectores independientes dentro de $(W^{\perp})^{\perp}$, que
+tiene dimensión $k$; por la L10, $k$ vectores independientes en un espacio de dimensión $k$ forman una
+base, así que generan $(W^{\perp})^{\perp}$, y $(W^{\perp})^{\perp} = W$. Si $k = 0$, los dos son
+$\{\mathbf{0}\}$. $\square$
+
+En el ejemplo, $W^{\perp} = \operatorname{Gen}\{(1, -2, 1)\}$, y su complemento es el espacio nulo de
+$(1\ {-2}\ 1)$: $x_1 = 2x_2 - x_3$, con base $\{(2, 1, 0), (-1, 0, 1)\}$. Es el mismo plano $W$:
+
+$$
+\begin{aligned}
+(1, 1, 1) &= (2, 1, 0) + (-1, 0, 1) \\
+(1, 0, -1) &= -(-1, 0, 1)
+\end{aligned}
+$$
+
+**Las consecuencias.** Tomando el complemento en los dos lados del teorema,
+$(\operatorname{Nul} A)^{\perp} = \operatorname{Fil} A$ y $(\operatorname{Nul} A^T)^{\perp} = \operatorname{Col} A$.
+La segunda dice que
+
+$$
+\mathbf{b} \in \operatorname{Col} A \iff \mathbf{b} \perp \operatorname{Nul} A^T ,
+$$
+
+y por (b) basta ser ortogonal a una base de $\operatorname{Nul} A^T$. Con la $A$ de la L11,
+$\operatorname{Nul} A^T = \operatorname{Gen}\{(1, -2, 1)\}$, y
+
+$$
+\begin{aligned}
+(1, -2, 1) \cdot (3, 1, -1) &= 3 - 2 - 1 = 0 \\
+(1, -2, 1) \cdot (1, 2, 4) &= 1 - 4 + 4 = 1
+\end{aligned}
+$$
+
+Así que $(3, 1, -1) \in \operatorname{Col} A$ (es $\mathbf{v}_1 + 2\mathbf{v}_2$, como mostró la L11) y
+$(1, 2, 4) \notin \operatorname{Col} A$. El certificado de la L11 es ahora una igualdad de subespacios:
+un $\mathbf{b}$ ortogonal a $\operatorname{Nul} A^T$ siempre está en $\operatorname{Col} A$.
+
+**Un subespacio dado por ecuaciones.** Si $W = \operatorname{Nul} B$, por la primera consecuencia
+$W^{\perp} = \operatorname{Fil} B$: lo generan las filas de los coeficientes. El plano
+$x_1 - 2x_2 + x_3 = 0$ es $\operatorname{Nul}(1\ {-2}\ 1)$, así que su complemento es
+$\operatorname{Gen}\{(1, -2, 1)\}$. Es el mismo plano $W$ de la sección 3: $(1, 1, 1)$ y $(1, 0, -1)$
+cumplen la ecuación, que la L11 encontró como la de $\operatorname{Col} A$. La recta
+$\{x_1 - x_3 = 0,\ x_2 - 2x_3 = 0\} = \operatorname{Gen}\{(1, 2, 1)\}$ tiene complemento
+$\operatorname{Gen}\{(1, 0, -1), (0, 1, -2)\}$, el de las filas de sus coeficientes. En $\mathbb{R}^4$, las
+ecuaciones $x_1 + x_3 = 0$ y $x_2 + x_3 - x_4 = 0$ son las filas no nulas de la forma reducida $R$ de la
+$A$ de la L11, así que describen $\operatorname{Nul} A$, y su complemento es
+$\operatorname{Gen}\{(1, 0, 1, 0), (0, 1, 1, -1)\} = \operatorname{Fil} A$.
+
+**Las dos parejas de la L11.** Con $A = \begin{pmatrix} 1 & 1 & 2 & -1 \\ 1 & 0 & 1 & 0 \\ 1 & -1 & 0 & 1 \end{pmatrix}$,
+de $3 \times 4$ y rango $r = 2$:
+
+| Pareja | Vive en | Bases | Dimensiones |
+|---|---|---|---|
+| $\operatorname{Fil} A$ y $\operatorname{Nul} A$ | $\mathbb{R}^4$ | ${\{(1, 0, 1, 0), (0, 1, 1, -1)\}}$ y ${\{(-1, -1, 1, 0), (0, 1, 0, 1)\}}$ | ${r + (n - r) = 2 + 2 = 4}$ |
+| $\operatorname{Col} A$ y $\operatorname{Nul} A^T$ | $\mathbb{R}^3$ | ${\{(1, 1, 1), (1, 0, -1)\}}$ y ${\{(1, -2, 1)\}}$ | ${r + (m - r) = 2 + 1 = 3}$ |
+
+Las cuatro bases salen de una sola reducción (L11). Con la matriz de $2 \times 2$ de la L11,
+$A_2 = \begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$, las dos parejas son pares de rectas
+perpendiculares: $\operatorname{Fil} A_2 = \operatorname{Gen}\{(1, 2)\}$ y
+$\operatorname{Nul} A_2 = \operatorname{Gen}\{(-2, 1)\}$ en el plano de los $\mathbf{x}$;
+$\operatorname{Col} A_2 = \operatorname{Gen}\{(1, 3)\}$ y $\operatorname{Nul} A_2^T = \operatorname{Gen}\{(-3, 1)\}$
+en el de los $\mathbf{b}$, con $1 + 1 = 2$ en cada uno
+([la figura de la L11](../u03_subespacios/l11_concept_subespacios_fundamentales.qmd#fig-cuatro-subespacios)).
+
+## 5. Ortogonalidad en los datos
+
+**Tres cosenos, a mano.** Cuatro observaciones en dos grupos (las dos primeras en el grupo 1, las dos
+últimas en el grupo 2), con $\mathbf{x} = (1, 2, 4, 5)$ y $\mathbf{y} = (4, 5, 1, 2)$. El coseno de las
+columnas tal como son, **en bruto**:
+
+$$
+\cos = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\|\,\|\mathbf{y}\|} = \frac{4 + 10 + 4 + 10}{\sqrt{46}\sqrt{46}} = \frac{28}{46} \approx 0.6087 .
+$$
+
+**Centradas** (las dos medias son 3), $\mathbf{x}_c = (-2, -1, 1, 2)$ y $\mathbf{y}_c = (1, 2, -2, -1)$:
+$\mathbf{x}_c \cdot \mathbf{y}_c = -8$ y $\|\mathbf{x}_c\|^2 = \|\mathbf{y}_c\|^2 = 10$, así que
+$r = -8/10 = -0.8$. **Centradas por grupo**, restando a cada observación la media de su grupo (para
+$\mathbf{x}$, 1.5 y 4.5; para $\mathbf{y}$, 4.5 y 1.5): $\mathbf{x}_w = \mathbf{y}_w = (-0.5, 0.5, -0.5, 0.5)$, y
+el coseno es 1. Tres números para las mismas dos columnas, porque cada uno les quita algo distinto
+antes de medir: nada, la media de todas, o la media de cada grupo. El primero compara direcciones de
+vectores de componentes positivas; el segundo dice que, entre todas las observaciones, una $x$ grande
+va con una $y$ pequeña; el tercero, que dentro de cada grupo una $x$ más grande va con una $y$ más
+grande.
+
+**La parte de dentro y la de entre grupos.** $\mathbf{x}_c = \mathbf{x}_w + \mathbf{x}_b$, con
+$\mathbf{x}_b = (-1.5, -1.5, 1.5, 1.5)$, que da a cada observación la media de su grupo menos la media
+de todas. $\mathbf{x}_w$ suma 0 dentro de cada grupo, así que es ortogonal a las dos indicadoras de
+grupo; $\mathbf{x}_b$ es una combinación de ellas. Son ortogonales,
+$\mathbf{x}_w \cdot \mathbf{x}_b = 0.75 - 0.75 - 0.75 + 0.75 = 0$, y por el teorema de Pitágoras
+
+$$
+\|\mathbf{x}_c\|^2 = \|\mathbf{x}_w\|^2 + \|\mathbf{x}_b\|^2 = 1 + 9 = 10 :
+$$
+
+el 90% de la suma de los cuadrados de las desviaciones de $\mathbf{x}$ está entre los grupos.
+
+**Las indicadoras de los 342 pingüinos.** Sea $S$ la matriz de $342 \times 3$ con las indicadoras de
+especie como columnas (Adelie, Chinstrap y Gentoo, como en la L12). El laboratorio (paso 3) calcula
+$S^TS$, que reúne los productos punto de todas sus columnas:
+
+$$
+S^TS = \begin{pmatrix} 151 & 0 & 0 \\ 0 & 68 & 0 \\ 0 & 0 & 123 \end{pmatrix} .
+$$
+
+Fuera de la diagonal, ceros: las tres columnas son ortogonales, porque ningún pingüino es de dos
+especies. En la diagonal, $\mathbf{a} \cdot \mathbf{a}$ cuenta los unos: 151 Adelie, 68 Chinstrap y 123
+Gentoo. Sus correlaciones, en cambio, son $-0.443$, $-0.666$ y $-0.373$ (L12), y los productos de las
+indicadoras centradas son $-30.023$, $-54.307$ y $-24.456$: centrar resta a cada indicadora su
+proporción, y los ceros dejan de serlo. **Ortogonales no quiere decir no correlacionadas.** Al revés sí
+hay una regla: no correlacionadas quiere decir ortogonales después de centrar.
+
+**Dos complementos en $\mathbb{R}^{342}$.** El de $\operatorname{Gen}\{\mathbf{1}\}$ son los vectores
+centrados, de dimensión $342 - 1 = 341$. Sea $W_{\text{esp}} = \operatorname{Col} S$, el subespacio que
+generan las tres indicadoras. Su complemento son los vectores ortogonales a las tres: los que suman 0
+**dentro de cada especie**, de dimensión $342 - 3 = 339$, porque $S$ tiene rango 3. Como las tres
+indicadoras suman $\mathbf{1}$ (cada pingüino es de una especie), $\operatorname{Gen}\{\mathbf{1}\}$ está
+dentro de $W_{\text{esp}}$, y con los complementos es al revés: $W_{\text{esp}}^{\perp}$ está dentro de
+$\operatorname{Gen}\{\mathbf{1}\}^{\perp}$. Un vector ortogonal a todo $W_{\text{esp}}$ es ortogonal, en
+particular, a $\mathbf{1}$: si suma 0 dentro de cada especie, suma 0 en total.
+
+**Centrar por especie.** La masa centrada, $\mathbf{m}_c = \mathbf{m} - \bar m\,\mathbf{1}$, está en
+$\operatorname{Gen}\{\mathbf{1}\}^{\perp}$ y no en $W_{\text{esp}}^{\perp}$: sus sumas dentro de cada
+especie, las componentes de $S^T\mathbf{m}_c$, son $-75\,664.9$, $-31\,869.3$ y $107\,534.2$. Las medias
+de las especies son 3700.66 g (Adelie), 3733.09 g (Chinstrap) y 5076.02 g (Gentoo). Restando a cada
+pingüino la media de su especie queda $\mathbf{m}_w$, y $S^T\mathbf{m}_w$ es $\mathbf{0}$ hasta el
+redondeo (paso 4): $\mathbf{m}_w$ está en $W_{\text{esp}}^{\perp}$. Centrar por especie es pasar de un
+complemento al otro.
+
+**Los tres cosenos del pico.** El largo y la profundidad del pico de los 342 pingüinos (paso 4):
+
+| Las columnas | Coseno | Responde |
+|---|---|---|
+| en bruto | $0.9826$ | nada sobre las dos medidas: dos columnas de componentes positivas |
+| centradas | $-0.2351$ | entre todos los pingüinos, con las especies mezcladas (la $r$ de la L04) |
+| centradas por especie | $0.5279$ | dentro de cada especie: ¿un pico más largo va con uno más profundo? |
+
+Es la inversión de la L04 ($-0.235$ con todos; $0.391$, $0.654$ y $0.643$ dentro de cada especie), leída
+como un cambio de subespacio: el coseno de las columnas en $\operatorname{Gen}\{\mathbf{1}\}^{\perp}$ o en
+$W_{\text{esp}}^{\perp}$. Con la aleta y la masa, los tres cosenos son $0.9913$, $0.8712$ y $0.5848$
+(laboratorio, paso 4).
+
+![El pico de los pingüinos, centrado y centrado por especie.](assets/l16_pico_centrados.svg){#fig-pico-centrados width="100%" fig-alt="Dos diagramas de dispersión con los mismos ejes: largo del pico (mm) en horizontal y profundidad del pico (mm) en vertical, con 342 puntos: Adelie en anaranjado, Chinstrap en morado y Gentoo en verde. (a) Centrados, coseno -0.235: los Adelie a la izquierda, arriba; los Chinstrap a la derecha, arriba; los Gentoo abajo, a la derecha; la nube entera baja un poco hacia la derecha. (b) Centrados por especie, coseno 0.528: las tres nubes, una encima de otra alrededor del origen, y cada una sube hacia la derecha."}
+
+**Cómo leer la figura.** En (a), cada especie ocupa su propia zona: los Gentoo, con picos largos y poco
+profundos, abajo a la derecha, y los Adelie, con picos cortos y profundos, arriba a la izquierda. La
+nube entera baja hacia la derecha, y el coseno es negativo. En (b), las tres nubes se juntan alrededor
+del origen, y cada una sube hacia la derecha: dentro de cada especie, un pico más largo va con uno más
+profundo.
+
+**La masa, partida en dos.** $\mathbf{m}_c = \mathbf{m}_w + \mathbf{m}_b$, con $\mathbf{m}_b$ la media de
+la especie de cada pingüino menos la media de todos, una combinación de las indicadoras. La primera
+parte está en $W_{\text{esp}}^{\perp}$ y la segunda en $W_{\text{esp}}$, así que son ortogonales, y por
+el teorema de Pitágoras (paso 4)
+
+$$
+\|\mathbf{m}_c\|^2 = \|\mathbf{m}_w\|^2 + \|\mathbf{m}_b\|^2 :
+\qquad 219\,307\,697.4 = 72\,443\,483.2 + 146\,864\,214.2 .
+$$
+
+La parte entre especies es $0.6697$ del total: el 67% de la suma de los cuadrados de las desviaciones
+de la masa está entre las especies, y el 33%, dentro de ellas. Para la aleta es el 77.8%; para el largo
+del pico, el 70.8%; para su profundidad, el 68.0%. Es una proporción de normas al cuadrado, no una
+afirmación sobre causas.
+
+**La varianza de una suma.** La aleta y la masa estandarizadas, $\mathbf{z}_a$ y $\mathbf{z}_m$, tienen
+varianza 1 cada una. Si fueran no correlacionadas, la varianza de su suma sería $1 + 1 = 2$. Tienen
+$r = 0.8712$, así que $\operatorname{var}(\mathbf{z}_a + \mathbf{z}_m) = 1 + 1 + 2r$:
+
+$$
+1 + 1 + 2(0.8712) = 3.7424 ,
+$$
+
+como da el laboratorio (paso 4): no son ortogonales en la covarianza, y el término $2r$ no se va. Es el
+$1 + r$ de la L14, multiplicado por 2.
+
+## Para leer después
+
+**Cauchy-Schwarz en cualquier producto interno.** La demostración de la L03, con
+$\langle \cdot, \cdot \rangle$ en lugar del punto. Si $\mathbf{v} = \mathbf{0}$, los dos lados valen 0.
+Si no, sea $\mathbf{w} = \mathbf{v}/\|\mathbf{v}\|$, de norma 1, y
+$\mathbf{p} = \langle \mathbf{u}, \mathbf{w} \rangle\,\mathbf{w}$. Por los axiomas,
+
+$$
+0 \le \|\mathbf{u} - \mathbf{p}\|^2
+= \|\mathbf{u}\|^2 - 2\langle \mathbf{u}, \mathbf{w} \rangle^2 + \langle \mathbf{u}, \mathbf{w} \rangle^2 \langle \mathbf{w}, \mathbf{w} \rangle
+= \|\mathbf{u}\|^2 - \langle \mathbf{u}, \mathbf{w} \rangle^2 .
+$$
+
+Así que $\langle \mathbf{u}, \mathbf{w} \rangle^2 \le \|\mathbf{u}\|^2$, y multiplicando por $\|\mathbf{v}\|^2$,
+$\langle \mathbf{u}, \mathbf{v} \rangle^2 \le \|\mathbf{u}\|^2\|\mathbf{v}\|^2$. La raíz cuadrada da la
+desigualdad. $\square$ Solo se usaron los axiomas, así que vale con pesos, en $\mathbb{P}_2$ y con la
+covarianza en los vectores centrados: allí dice que $\lvert r \rvert \le 1$.
+
+**El producto con pesos, como producto de matrices.** Con $D = \operatorname{diag}(d_1, \ldots, d_n)$,
+$\langle \mathbf{u}, \mathbf{v} \rangle = \mathbf{u}^TD\mathbf{v}$. Cambiar $D$ por otra matriz simétrica
+$M$ da $\mathbf{u}^TM\mathbf{v}$, que es un producto interno cuando $\mathbf{x}^TM\mathbf{x} > 0$ para todo
+$\mathbf{x} \neq \mathbf{0}$. Con $M = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$,
+$\mathbf{x}^TM\mathbf{x} = 2x_1^2 + 2x_1x_2 + x_2^2 = x_1^2 + (x_1 + x_2)^2$, que es 0 solo si
+$x_1 = 0$ y $x_1 + x_2 = 0$. Esas matrices son el tema de las formas cuadráticas de la Unidad VI.
+
+**Un producto interno de funciones.** Con más y más puntos de evaluación en $[-1, 1]$, igualmente
+espaciados, la suma de los productos de los valores, multiplicada por la distancia entre puntos, se
+acerca a una integral:
+
+$$
+\langle f, g \rangle = \int_{-1}^{1} f(t)\,g(t)\,dt .
+$$
+
+Por ejemplo, $\langle 1, t \rangle = \int_{-1}^{1} t\,dt = 0$: $1$ y $t$ son ortogonales también aquí.
+
+**Todo vector es una parte de $W$ más una de $W^{\perp}$.** Sean $\mathbf{w}_1, \ldots, \mathbf{w}_k$ una
+base de $W$ y $\mathbf{z}_1, \ldots, \mathbf{z}_{n-k}$ una de $W^{\perp}$. Juntas son independientes: si
+$a_1\mathbf{w}_1 + \cdots + a_k\mathbf{w}_k + b_1\mathbf{z}_1 + \cdots + b_{n-k}\mathbf{z}_{n-k} = \mathbf{0}$,
+el vector $a_1\mathbf{w}_1 + \cdots + a_k\mathbf{w}_k$ es igual a $-(b_1\mathbf{z}_1 + \cdots)$, así que
+está en $W \cap W^{\perp} = \{\mathbf{0}\}$; las dos partes son $\mathbf{0}$, y por la independencia de
+cada base todos los coeficientes son 0. Son $n$ vectores independientes de $\mathbb{R}^n$, una base
+(L10). Así que todo $\mathbf{x}$ es $\mathbf{w} + \mathbf{z}$, con $\mathbf{w} \in W$ y
+$\mathbf{z} \in W^{\perp}$. De una sola manera: si $\mathbf{w} + \mathbf{z} = \mathbf{w}' + \mathbf{z}'$,
+entonces $\mathbf{w} - \mathbf{w}' = \mathbf{z}' - \mathbf{z}$ está en $W \cap W^{\perp}$, y es
+$\mathbf{0}$. La masa centrada, $\mathbf{m}_c = \mathbf{m}_b + \mathbf{m}_w$, es un ejemplo con
+$W = W_{\text{esp}}$. La L18 calcula las dos partes para cualquier $W$.
+
+**La correlación de dos indicadoras.** Sean $\mathbf{a}$ y $\mathbf{b}$ las indicadoras de dos grupos
+sin elementos en común, con proporciones $p_a$ y $p_b$ de los $n$. Entonces $\mathbf{a} \cdot \mathbf{b} = 0$,
+$\mathbf{a} \cdot \mathbf{a} = \mathbf{a} \cdot \mathbf{1} = np_a$ y $\mathbf{b} \cdot \mathbf{1} = np_b$, y
+las centradas son $\mathbf{a}_c = \mathbf{a} - p_a\mathbf{1}$ y $\mathbf{b}_c = \mathbf{b} - p_b\mathbf{1}$:
+
+$$
+\mathbf{a}_c \cdot \mathbf{b}_c = \mathbf{a} \cdot \mathbf{b} - p_b\,(\mathbf{a} \cdot \mathbf{1}) - p_a\,(\mathbf{1} \cdot \mathbf{b}) + p_ap_b\,(\mathbf{1} \cdot \mathbf{1}) ,
+$$
+
+y con esos valores y $\mathbf{1} \cdot \mathbf{1} = n$,
+
+$$
+\begin{aligned}
+0 - np_ap_b - np_ap_b + np_ap_b &= -np_ap_b \\
+np_a - 2np_a^2 + np_a^2 &= np_a(1 - p_a)
+\end{aligned}
+$$
+
+son $\mathbf{a}_c \cdot \mathbf{b}_c$ y $\|\mathbf{a}_c\|^2$ (el segundo, con $\mathbf{b} = \mathbf{a}$ y
+$\mathbf{a} \cdot \mathbf{a} = np_a$).
+
+Así que
+
+$$
+r(\mathbf{a}, \mathbf{b}) = \frac{-np_ap_b}{n\sqrt{p_a(1 - p_a)\,p_b(1 - p_b)}} = -\sqrt{\frac{p_ap_b}{(1 - p_a)(1 - p_b)}} ,
+$$
+
+siempre negativa. Con los cinco pingüinos, $p_a = 0.4$ y $p_c = 0.2$ dan $-\sqrt{0.08/0.48} \approx -0.408$;
+con los 342, las tres correlaciones de la sección 5.
+
+**NumPy y SymPy.** El laboratorio (paso 2) calcula el complemento de un espacio generado con SymPy:
+`sp.Matrix([v1, v2])` pone los generadores como **filas**, y `nullspace()` da una base del espacio nulo.
+
+```python
+v1, v2 = [1, 1, 1], [1, 0, -1]
+B = sp.Matrix([v1, v2])                  # las filas generan W
+print("forma escalonada reducida:", B.rref()[0].tolist())
+perp = B.nullspace()
+print("base de W perp:", [list(h) for h in perp])
+print("productos con v1 y v2:", list(B @ perp[0]))
+print("dim W + dim W perp =", B.rank(), "+", len(perp), "=", B.rank() + len(perp))
+```
+
+~~~text
+forma escalonada reducida: [[1, 0, -1], [0, 1, 2]]
+base de W perp: [[1, -2, 1]]
+productos con v1 y v2: [0, 0]
+dim W + dim W perp = 2 + 1 = 3
+~~~
+
+Con los pingüinos (paso 3), `S.T @ S` da todos los productos punto de las columnas de $S$ a la vez, y
+`np.corrcoef(S, rowvar=False)`, todas sus correlaciones:
+
+```python
+S = pd.get_dummies(completos["species"]).astype(float)    # una columna por especie
+print(S.T @ S)
+print("correlaciones:")
+print(np.round(np.corrcoef(S, rowvar=False), 3))
+```
+
+~~~text
+           Adelie  Chinstrap  Gentoo
+Adelie      151.0        0.0     0.0
+Chinstrap     0.0       68.0     0.0
+Gentoo        0.0        0.0   123.0
+correlaciones:
+[[ 1.    -0.443 -0.666]
+ [-0.443  1.    -0.373]
+ [-0.666 -0.373  1.   ]]
+~~~
+
+## Errores comunes
+
+- **Comprobar la ortogonalidad con el producto interno equivocado.** $(1, 1)$ y $(1, -2)$ son
+  ortogonales con los pesos $(2, 1)$; con el producto punto, $(1, 1) \cdot (1, -2) = -1$.
+- **"Ortogonales, así que no correlacionadas".** Las indicadoras de Adelie y de Gentoo tienen producto
+  punto 0 y correlación $-0.666$.
+- **Poner los generadores como columnas.** El complemento de
+  $W = \operatorname{Gen}\{(1, 1, 1), (1, 0, -1)\}$ es el espacio nulo de la matriz con esas **filas**.
+  Con ellas como columnas, la matriz es de $3 \times 2$, de rango 2, y su espacio nulo es $\{\mathbf{0}\}$:
+  ni siquiera vive en $\mathbb{R}^3$.
+- **Tomar el complemento de un plano de $\mathbb{R}^3$ como otro plano.** Su dimensión es $3 - 2 = 1$:
+  es una recta.
+- **"$\dim W^{\perp} = \dim W$".** Es $n - \dim W$: la recta de $(1, 2, 2)$ tiene dimensión 1, y su
+  complemento, 2.
+- **Emparejar $\operatorname{Nul} A$ con $\operatorname{Col} A$.** Con la $A$ de $3 \times 4$ de la L11,
+  $\operatorname{Nul} A$ vive en $\mathbb{R}^4$ y $\operatorname{Col} A$ en $\mathbb{R}^3$. El complemento
+  de $\operatorname{Nul} A$ es $\operatorname{Fil} A$; el de $\operatorname{Col} A$, $\operatorname{Nul} A^T$.
+- **Comprobar una fórmula en un solo par.** $u_1v_2 + u_2v_1$ da $2 > 0$ en $\mathbf{u} = \mathbf{v} = (1, 1)$,
+  y $-2$ en $(1, -1)$: no es un producto interno.
+
+## Pregunta frecuente
+
+**¿Para qué otro producto interno, si el producto punto funciona?** Porque cada producto interno responde
+su propia pregunta. La covarianza es uno, en los vectores centrados: con ella, "perpendiculares" quiere
+decir "no correlacionadas", y la norma es la desviación estándar. Los pesos de una encuesta dan otro:
+si cada municipio cuenta según su población, la media, el centrado y la correlación con pesos hablan de
+los habitantes, y los de sin pesos, de los municipios. El producto punto es el caso de todos los pesos
+iguales. Antes de decir "ortogonales", hay que decir en qué producto interno.
+
+## Ejercicios
+
+- En el [laboratorio](l16_lab_producto_interno_ortogonalidad.md) programas el producto interno con pesos
+  y el de evaluación en $\mathbb{P}_2$ como funciones de Python y pones a prueba sus axiomas con muestras,
+  y con la covarianza, que falla en $\mathbf{1}$; calculas complementos ortogonales con SymPy, por un
+  conjunto generador y por ecuaciones, y ves los cuatro subespacios de la matriz de la L11 como dos
+  parejas de complementos; con los pingüinos, calculas $S^TS$ y las correlaciones de las indicadoras de
+  especie y las dimensiones de dos complementos en $\mathbb{R}^{342}$, centras por especie, mides los tres
+  cosenos del pico y de la aleta con la masa, y partes la masa en dos partes ortogonales. En tu turno usas
+  la población como peso en cuatro municipios, evalúas polinomios en cuatro puntos en $\mathbb{P}_3$, y
+  predices los tres cosenos de dos columnas que escoges.
+- En los [ejercicios resueltos](l16_exercises_producto_interno_ortogonalidad.qmd) decides si una fórmula es
+  un producto interno y calculas productos, normas, distancias y ángulos con pesos y por evaluación en
+  $\mathbb{P}_2$; calculas covarianzas y correlaciones como productos internos de vectores centrados, y la
+  varianza de una suma; hallas complementos ortogonales por un conjunto generador y por ecuaciones, y los
+  cuatro subespacios de una matriz como dos parejas de complementos; demuestras los teoremas de la lección;
+  juzgas afirmaciones sobre las indicadoras de isla de los pingüinos y qué pregunta responde cada uno de
+  tres cosenos; y decides qué correlación, sin pesos o con pesos, responde una pregunta sobre los
+  habitantes de cuatro municipios.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| $\langle \mathbf{u}, \mathbf{v} \rangle$ | un producto interno: simétrico, lineal en cada lugar, positivo | |
+| ${\mathbf{u} \cdot \mathbf{v}}$ | el producto punto: el producto interno de ${\mathbb{R}^n}$ con todos los pesos 1 | `u @ v` |
+| ${d_1u_1v_1 + \cdots + d_nu_nv_n}$ | el producto interno con pesos, con ${d_i > 0}$ | `(d * u) @ v` |
+| ${p(-1)q(-1) + p(0)q(0) + p(1)q(1)}$ | un producto interno en ${\mathbb{P}_2}$; en ${\mathbb{P}_3}$ no lo es | |
+| ${\|\mathbf{v}\| = \sqrt{\langle \mathbf{v}, \mathbf{v} \rangle}}$ | la norma; la distancia es ${\|\mathbf{u} - \mathbf{v}\|}$ | |
+| ${\cos\theta = \langle \mathbf{u}, \mathbf{v} \rangle / (\|\mathbf{u}\|\,\|\mathbf{v}\|)}$ | el ángulo, entre ${-1}$ y ${1}$ por Cauchy-Schwarz | |
+| ${\operatorname{cov}(\mathbf{x}, \mathbf{y})}$ | un producto interno en los vectores centrados, no en ${\mathbb{R}^n}$; $s$ es su norma y $r$ su coseno | |
+| ${\mathbf{u} \perp \mathbf{v}}$ | ${\langle \mathbf{u}, \mathbf{v} \rangle = 0}$: depende del producto interno | |
+| ${\|\mathbf{u} + \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2}$ | el teorema de Pitágoras: vale si y solo si ${\mathbf{u} \perp \mathbf{v}}$ | |
+| ${\operatorname{cov}(\mathbf{x}, \mathbf{y}) = 0}$ | no correlacionadas: ortogonales después de centrar; las varianzas se suman | |
+| ${\bar x_{\mathbf{d}}}$ | la media con pesos; ${\mathbf{x} - \bar x_{\mathbf{d}}\mathbf{1}}$ es ortogonal a ${\mathbf{1}}$ con los pesos | |
+| ${W^{\perp}}$ | el complemento ortogonal: los vectores ortogonales a todo ${W}$ | |
+| ${W^{\perp} = \operatorname{Nul} B}$ | con las filas de $B$ generando ${W}$ | `sp.Matrix([v1, v2]).nullspace()` |
+| ${(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A}$ | las filas y el espacio nulo, en ${\mathbb{R}^n}$ | `A.nullspace()` |
+| ${(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T}$ | las columnas y el espacio nulo de ${A^T}$, en ${\mathbb{R}^m}$ | `A.T.nullspace()` |
+| ${\dim W + \dim W^{\perp} = n}$ | las dimensiones de un par de complementos suman $n$ | |
+| ${(W^{\perp})^{\perp} = W}$ | el complemento del complemento | |
+| ${\mathbf{b} \in \operatorname{Col} A \iff \mathbf{b} \perp \operatorname{Nul} A^T}$ | basta un producto con cada vector de una base de ${\operatorname{Nul} A^T}$ | |
+| ${S^TS}$ | los productos punto de las indicadoras: diagonal, con los conteos | `S.T @ S` |
+| ${W_{\text{esp}}^{\perp}}$ | los vectores que suman 0 dentro de cada especie | `groupby(...).transform("mean")` |
+| ${\|\mathbf{m}_c\|^2 = \|\mathbf{m}_w\|^2 + \|\mathbf{m}_b\|^2}$ | Pitágoras: la parte dentro y la parte entre especies | |
+
+## Ideas clave
+
+- El complemento ortogonal $W^{\perp}$ de $W = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ es el espacio nulo de la matriz cuyas filas son $\mathbf{v}_1, \ldots, \mathbf{v}_k$, y $\dim W + \dim W^{\perp} = n$. Para una matriz $A$, $(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$ y $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^T$.
+- Un producto interno $\langle \mathbf{u}, \mathbf{v} \rangle$ es simétrico, lineal en cada argumento y positivo: $\langle \mathbf{v}, \mathbf{v} \rangle > 0$ si $\mathbf{v} \neq \mathbf{0}$. Define una norma, una distancia y ángulos, y con ellos la ortogonalidad, que depende del producto interno: dos vectores ortogonales para uno pueden no serlo para otro.
+- Ortogonales no quiere decir no correlacionadas: la correlación es el coseno de las columnas centradas, el de la covarianza como producto interno. El coseno de dos columnas cambia según lo que se les quite antes (nada, la media, la media de cada grupo), y cada versión responde una pregunta distinta.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 6.1
+  (producto interno, longitud y ortogonalidad, con el complemento ortogonal y los subespacios
+  fundamentales) y 6.7 (espacios con producto interno).
+- **Strang**, *Introduction to Linear Algebra*, sección 4.1 (la ortogonalidad de los cuatro subespacios).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** SymPy, `Matrix.nullspace` y `Matrix.rowspace`; NumPy, `numpy.corrcoef`; pandas,
+  `DataFrame.groupby` y `transform`.
