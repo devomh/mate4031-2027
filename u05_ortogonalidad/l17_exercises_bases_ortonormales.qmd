@@ -1,0 +1,1568 @@
+---
+title: "Bases ortonormales, matrices ortogonales y proyección sobre un vector: ejercicios"
+unit: "V"
+lesson: 17
+type: exercises
+tags: [proyección, conjunto ortogonal, base ortonormal, coordenadas, matriz ortogonal, rotación, reflexión, producto interno con pesos, polinomios, pingüinos, demostraciones]
+difficulty: intermediate
+---
+
+# Bases ortonormales, matrices ortogonales y proyección sobre un vector: ejercicios
+
+> **Página de conceptos:** [Bases ortonormales, matrices ortogonales y proyección sobre un vector](l17_concept_bases_ortonormales.qmd). Léela primero.
+
+La proyección de $\mathbf{v}$ sobre $\mathbf{u} \neq \mathbf{0}$ es
+$\operatorname{proj}_{\mathbf{u}}(\mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|^2}\,\mathbf{u}$:
+el número que multiplica a $\mathbf{u}$ es el coeficiente, y $\mathbf{v} - \operatorname{proj}_{\mathbf{u}}(\mathbf{v})$
+es el resto. Los vectores $\mathbf{u}_i$ son perpendiculares de dos en dos; los $\mathbf{q}_i$, además, unitarios. Una
+matriz ortogonal es siempre cuadrada. Intenta cada ejercicio antes de abrir la solución. El ejercicio 5 tiene un
+recuadro **Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores**
+practicas el mismo ejercicio con otros números. El ejercicio 11 es una demostración guiada: escoge la razón de
+cada paso.
+
+## Proyección sobre un vector
+
+#### Ejercicio 1 (Básico)
+
+**(a)** Sean $\mathbf{u} = (1, -2, 2)$ y $\mathbf{v} = (4, -3, 4)$. Halla la proyección de $\mathbf{v}$ sobre
+$\mathbf{u}$ y el resto. Comprueba que el resto es perpendicular a $\mathbf{u}$, y comprueba el teorema de Pitágoras.
+
+**(b)** Halla la proyección de $(-1, 2, 3, 5)$ sobre $(1, 1, 0, -1)$ y el resto, y comprueba el ángulo recto.
+
+**(c)** Vuelve a (a) y proyecta $\mathbf{v}$ sobre $-3\mathbf{u}$. ¿Cuál es el coeficiente? ¿Y la proyección?
+
+**(d)** Proyecta $(2, 1, 0)$ y $(-2, 4, -4)$ sobre $\mathbf{u} = (1, -2, 2)$. ¿Qué pasa en cada caso, y por qué?
+
+::: {.solucion}
+**Respuesta:** (a) El coeficiente es $2$, la proyección es $(2, -4, 4)$ y el resto, $(2, 1, 0)$; Pitágoras:
+$41 = 36 + 5$. (b) El coeficiente es $-\frac{4}{3}$, la proyección,
+$\left(-\frac{4}{3}, -\frac{4}{3}, 0, \frac{4}{3}\right)$, y el resto,
+$\left(\frac{1}{3}, \frac{10}{3}, 3, \frac{11}{3}\right)$. (c) El coeficiente es $-\frac{2}{3}$ y la proyección
+es la misma. (d) $(0, 0, 0)$ y $(-2, 4, -4)$: el primero es perpendicular a $\mathbf{u}$ y el segundo es un
+múltiplo de $\mathbf{u}$.
+
+**(a)** Los dos números del coeficiente:
+
+$$
+\begin{aligned}
+1 \cdot 4 + (-2) \cdot (-3) + 2 \cdot 4 &= 18 && \mathbf{u} \cdot \mathbf{v} \\
+1^2 + (-2)^2 + 2^2 &= 9 && \|\mathbf{u}\|^2 \\
+\frac{18}{9} &= 2 && \text{el coeficiente}
+\end{aligned}
+$$
+
+La proyección es el coeficiente por $\mathbf{u}$, y el resto es lo que le falta para llegar a $\mathbf{v}$:
+
+$$
+\begin{aligned}
+2(1, -2, 2) &= (2, -4, 4) && \text{la proyección} \\
+(4, -3, 4) - (2, -4, 4) &= (2, 1, 0) && \text{el resto}
+\end{aligned}
+$$
+
+El ángulo recto y Pitágoras:
+
+$$
+\begin{aligned}
+1 \cdot 2 + (-2) \cdot 1 + 2 \cdot 0 &= 0 && \mathbf{u} \text{ por el resto} \\
+4^2 + (-3)^2 + 4^2 &= 41 && \|\mathbf{v}\|^2 \\
+2^2 + (-4)^2 + 4^2 &= 36 && \text{la proyección, al cuadrado} \\
+2^2 + 1^2 + 0^2 &= 5 && \text{el resto, al cuadrado} \\
+36 + 5 &= 41
+\end{aligned}
+$$
+
+Se divide entre $\|\mathbf{u}\|^2 = 9$, no entre $\|\mathbf{u}\| = 3$. Con $\frac{18}{3} = 6$ saldría $6\mathbf{u}$, y
+$\mathbf{v} - 6\mathbf{u}$ no es perpendicular a $\mathbf{u}$: la comprobación del ángulo recto descubre el error.
+
+**(b)** El numerador es negativo, y ese signo se queda hasta el final:
+
+$$
+\begin{aligned}
+1 \cdot (-1) + 1 \cdot 2 + 0 \cdot 3 + (-1) \cdot 5 &= -4 && \text{el producto} \\
+1^2 + 1^2 + 0^2 + (-1)^2 &= 3 && \text{la longitud al cuadrado} \\
+\frac{-4}{3} &= -\frac{4}{3} && \text{el coeficiente}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+-\frac{4}{3}(1, 1, 0, -1) &= \left(-\frac{4}{3}, -\frac{4}{3}, 0, \frac{4}{3}\right) && \text{la proyección} \\[6pt]
+(-1, 2, 3, 5) - \left(-\frac{4}{3}, -\frac{4}{3}, 0, \frac{4}{3}\right) &= \left(\frac{1}{3}, \frac{10}{3}, 3, \frac{11}{3}\right) && \text{el resto}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+1 \cdot \frac{1}{3} + 1 \cdot \frac{10}{3} + 0 \cdot 3 + (-1) \cdot \frac{11}{3} &= 0 && \text{el ángulo recto}
+\end{aligned}
+$$
+
+El coeficiente negativo dice que la proyección apunta en sentido contrario a $(1, 1, 0, -1)$.
+
+**(c)** $-3\mathbf{u} = (-3, 6, -6)$:
+
+$$
+\begin{aligned}
+(-3) \cdot 4 + 6 \cdot (-3) + (-6) \cdot 4 &= -54 && \text{el producto} \\
+(-3)^2 + 6^2 + (-6)^2 &= 81 && \text{la longitud al cuadrado} \\
+\frac{-54}{81} &= -\frac{2}{3} && \text{el coeficiente}
+\end{aligned}
+$$
+
+La proyección es $-\frac{2}{3}(-3, 6, -6) = (2, -4, 4)$, la de (a). El coeficiente cambia y la proyección no: depende de la recta, no del vector que se escoge en ella (sección 1 de la
+página de conceptos).
+
+**(d)** Los dos coeficientes:
+
+$$
+\begin{aligned}
+\frac{1 \cdot 2 + (-2) \cdot 1 + 2 \cdot 0}{9} &= 0 && \text{con } (2, 1, 0) \\[6pt]
+\frac{1 \cdot (-2) + (-2) \cdot 4 + 2 \cdot (-4)}{9} &= -2 && \text{con } (-2, 4, -4)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+0(1, -2, 2) &= (0, 0, 0) \\
+-2(1, -2, 2) &= (-2, 4, -4)
+\end{aligned}
+$$
+
+$(2, 1, 0)$ es perpendicular a $\mathbf{u}$: su proyección es $\mathbf{0}$ y todo él es resto (es el resto de (a)).
+$(-2, 4, -4)$ ya está en la recta de $\mathbf{u}$: es su propia proyección, y el resto es $\mathbf{0}$.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Sean $\mathbf{u} = (3, 1)$ y $\mathbf{p} = (6, 2)$.
+
+**(a)** ¿Cuáles de los vectores $(3, 11)$ y $(7, 1)$ tienen proyección $\mathbf{p}$ sobre $\mathbf{u}$?
+
+**(b)** Halla todos los vectores $\mathbf{v}$ del plano que tienen proyección $\mathbf{p}$ sobre $\mathbf{u}$.
+
+**(c)** ¿Hay algún vector del plano cuya proyección sobre $\mathbf{u}$ sea $(1, 2)$?
+
+**(d)** De los vectores de (b), halla los que cumplen $\|\mathbf{v}\|^2 = 80$.
+
+::: {.solucion}
+**Respuesta:** (a) Solo $(3, 11)$; la proyección de $(7, 1)$ es $\left(\frac{33}{5}, \frac{11}{5}\right)$. (b) Los
+$\mathbf{v} = (6, 2) + s(-1, 3)$, con $s$ cualquier número: una recta perpendicular a $\mathbf{u}$. (c)
+No. (d) $(4, 8)$ y $(8, -4)$.
+
+**(a)** Con $\|\mathbf{u}\|^2 = 10$:
+
+$$
+\begin{aligned}
+\frac{3 \cdot 3 + 1 \cdot 11}{10}(3, 1) &= (6, 2) && \text{la de } (3, 11) \\[6pt]
+\frac{3 \cdot 7 + 1 \cdot 1}{10}(3, 1) &= \left(\frac{33}{5}, \frac{11}{5}\right) && \text{la de } (7, 1)
+\end{aligned}
+$$
+
+**(b)** Si $\mathbf{v}$ tiene proyección $\mathbf{p}$, el resto $\mathbf{v} - \mathbf{p}$ es perpendicular a
+$\mathbf{u}$. En el plano, los vectores perpendiculares a $(3, 1)$ son los múltiplos de $(-1, 3)$, así que
+$\mathbf{v} = \mathbf{p} + s(-1, 3)$ para algún $s$. Al revés, todos esos sirven, porque el término con $s$ no
+cambia el producto con $\mathbf{u}$:
+
+$$
+\begin{aligned}
+\frac{3(6 - s) + 1(2 + 3s)}{10} &= \frac{20}{10} \\
+&= 2 && \text{el coeficiente, para todo } s
+\end{aligned}
+$$
+
+y $2\mathbf{u} = (6, 2)$. Son los puntos de una recta, no un solo vector: $(3, 11)$ es el de $s = 3$, y $\mathbf{p}$
+mismo, el de $s = 0$. Dar solo uno de ellos deja fuera a los demás.
+
+**(c)** No. Una proyección sobre $\mathbf{u}$ es un múltiplo de $\mathbf{u}$, y $(1, 2)$ no lo es: la primera
+componente pediría el factor $\frac{1}{3}$, y la segunda, el factor $2$.
+
+**(d)** $\mathbf{p}$ y $(-1, 3)$ son perpendiculares, y los dos tienen longitudes conocidas:
+$\|\mathbf{p}\|^2 = 40$ y $\|(-1, 3)\|^2 = 10$. Por Pitágoras, $\|\mathbf{v}\|^2 = 40 + 10s^2$:
+
+$$
+\begin{aligned}
+40 + 10s^2 &= 80 \\
+s^2 &= 4 \\
+s = 2 \quad &\text{o} \quad s = -2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(6, 2) + 2(-1, 3) &= (4, 8) \\
+(6, 2) - 2(-1, 3) &= (8, -4)
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Las horas de estudio semanales de seis estudiantes (datos inventados) son $\mathbf{x} = (2, 4, 9, 7, 5, 3)$. Los dos
+primeros son del grupo A y los otros cuatro, del grupo B: $\mathbf{a} = (1, 1, 0, 0, 0, 0)$ y
+$\mathbf{b} = (0, 0, 1, 1, 1, 1)$ son las columnas indicadoras de los grupos.
+
+**(a)** Halla los coeficientes de las proyecciones de $\mathbf{x}$ sobre $\mathbf{1}$, sobre $\mathbf{a}$ y sobre
+$\mathbf{b}$. ¿Qué significa cada uno?
+
+**(b)** Suma las proyecciones sobre $\mathbf{a}$ y sobre $\mathbf{b}$, y halla lo que queda al restarle esa suma a
+$\mathbf{x}$. ¿Qué dice cada componente de la suma y de lo que queda? Comprueba el teorema de Pitágoras.
+
+**(c)** Halla el coeficiente de $\mathbf{x}$ sobre $\mathbf{k} = (2, 2, -1, -1, -1, -1)$. ¿Qué significaría un
+coeficiente 0?
+
+::: {.solucion}
+**Respuesta:** (a) $5$, $3$ y $6$: la media de los seis, la del grupo A y la del grupo B. (b) La suma es
+$(3, 3, 6, 6, 6, 6)$, la media del grupo de cada estudiante; queda $(-1, 1, 3, 1, -1, -3)$, lo que cada uno se aparta
+de la media de su grupo, con signo; Pitágoras: $184 = 162 + 22$. (c) $-1$: la media de A es menor que la de B; un
+0 significaría medias iguales.
+
+**(a)** Los productos suman horas, y la longitud al cuadrado de una indicadora cuenta estudiantes:
+
+$$
+\begin{aligned}
+\frac{2 + 4 + 9 + 7 + 5 + 3}{6} &= 5 && \text{sobre } \mathbf{1} \\[6pt]
+\frac{2 + 4}{2} &= 3 && \text{sobre } \mathbf{a} \\[6pt]
+\frac{9 + 7 + 5 + 3}{4} &= 6 && \text{sobre } \mathbf{b}
+\end{aligned}
+$$
+
+Se divide entre $\|\mathbf{a}\|^2 = 2$ y $\|\mathbf{b}\|^2 = 4$, los tamaños de los grupos, no entre los seis
+estudiantes.
+
+**(b)** La suma y lo que queda:
+
+$$
+\begin{aligned}
+3(1, 1, 0, 0, 0, 0) + 6(0, 0, 1, 1, 1, 1) &= (3, 3, 6, 6, 6, 6) \\
+(2, 4, 9, 7, 5, 3) - (3, 3, 6, 6, 6, 6) &= (-1, 1, 3, 1, -1, -3)
+\end{aligned}
+$$
+
+El tercer estudiante, del grupo B, estudia 3 horas más que la media de su grupo; el último, 3 horas menos. Dentro de
+cada grupo lo que queda suma 0, así que es perpendicular a $\mathbf{a}$ y a $\mathbf{b}$, y también a su
+combinación $(3, 3, 6, 6, 6, 6)$. Por eso vale Pitágoras:
+
+$$
+\begin{aligned}
+2^2 + 4^2 + 9^2 + 7^2 + 5^2 + 3^2 &= 184 && \|\mathbf{x}\|^2 \\
+3^2 + 3^2 + 6^2 + 6^2 + 6^2 + 6^2 &= 162 && \text{la suma} \\
+(-1)^2 + 1^2 + 3^2 + 1^2 + (-1)^2 + (-3)^2 &= 22 && \text{lo que queda} \\
+162 + 22 &= 184
+\end{aligned}
+$$
+
+**(c)** El producto y la longitud al cuadrado:
+
+$$
+\begin{aligned}
+2 \cdot 2 + 2 \cdot 4 - 9 - 7 - 5 - 3 &= -12 && \mathbf{k} \cdot \mathbf{x} \\
+2^2 + 2^2 + (-1)^2 + (-1)^2 + (-1)^2 + (-1)^2 &= 12 && \|\mathbf{k}\|^2 \\
+\frac{-12}{12} &= -1 && \text{el coeficiente}
+\end{aligned}
+$$
+
+En $\mathbf{k} \cdot \mathbf{x}$, el grupo A aporta 2 veces su suma, que es 4 veces su media, y el grupo B resta su
+suma, que también es 4 veces su media. El coeficiente es entonces un tercio de la diferencia de las medias:
+
+$$
+\begin{aligned}
+\frac{4 \cdot 3 - 4 \cdot 6}{12} &= \frac{3 - 6}{3} \\
+&= -1
+\end{aligned}
+$$
+
+Es negativo porque la media de A es menor que la de B. Sería 0 si las dos medias fueran iguales: $\mathbf{x}$ sería
+perpendicular a $\mathbf{k}$. En el Paso 3 del laboratorio, los coeficientes sobre las indicadoras son
+las masas medias de las especies de pingüinos.
+:::
+
+## Conjuntos ortogonales y coordenadas
+
+#### Ejercicio 4 (Básico)
+
+Para cada conjunto, decide si es ortogonal, ortonormal o ninguna de las dos cosas, y si es una base de $\mathbb{R}^3$.
+
+**(a)** $(2, 1, -2)$, $(1, 2, 2)$, $(-2, 2, -1)$
+
+**(b)** $\left(\frac{3}{5}, 0, \frac{4}{5}\right)$, $(0, 1, 0)$
+
+**(c)** $(1, 1, 0)$, $(1, -1, 1)$, $(1, 0, -1)$
+
+**(d)** $(1, 2, 0)$, $(0, 0, 0)$, $(-2, 1, 0)$
+
+**(e)** Normaliza los vectores de (a).
+
+::: {.solucion}
+**Respuesta:** (a) Ortogonal, no ortonormal; es una base. (b) Ortonormal; no es una base, son dos vectores. (c) Ni
+ortogonal ni ortonormal; es una base. (d) Ortogonal, no ortonormal; no es una base, contiene a
+$\mathbf{0}$. (e) $\left(\frac{2}{3}, \frac{1}{3}, -\frac{2}{3}\right)$, $\left(\frac{1}{3}, \frac{2}{3}, \frac{2}{3}\right)$ y
+$\left(-\frac{2}{3}, \frac{2}{3}, -\frac{1}{3}\right)$.
+
+Dos condiciones, en este orden: perpendiculares, en todas las parejas, y unitarios. Con tres vectores hay tres
+parejas: 1 y 2, 1 y 3, 2 y 3.
+
+**(a)** Las tres parejas:
+
+$$
+\begin{aligned}
+2 \cdot 1 + 1 \cdot 2 + (-2) \cdot 2 &= 0 && \text{1 y 2} \\
+2 \cdot (-2) + 1 \cdot 2 + (-2) \cdot (-1) &= 0 && \text{1 y 3} \\
+1 \cdot (-2) + 2 \cdot 2 + 2 \cdot (-1) &= 0 && \text{2 y 3}
+\end{aligned}
+$$
+
+Son perpendiculares. Las longitudes:
+
+$$
+\begin{aligned}
+\sqrt{2^2 + 1^2 + (-2)^2} &= 3 \\
+\sqrt{1^2 + 2^2 + 2^2} &= 3 \\
+\sqrt{(-2)^2 + 2^2 + (-1)^2} &= 3
+\end{aligned}
+$$
+
+No son unitarios: el conjunto es ortogonal y no ortonormal. Como ninguno es $\mathbf{0}$, son independientes (sección 2 de la
+página de conceptos), y tres vectores independientes de $\mathbb{R}^3$ son una base.
+
+**(b)** Una sola pareja y dos longitudes:
+
+$$
+\begin{aligned}
+\frac{3}{5} \cdot 0 + 0 \cdot 1 + \frac{4}{5} \cdot 0 &= 0 && \text{1 y 2} \\[6pt]
+\sqrt{\left(\frac{3}{5}\right)^2 + 0^2 + \left(\frac{4}{5}\right)^2} &= 1 \\
+\sqrt{0^2 + 1^2 + 0^2} &= 1
+\end{aligned}
+$$
+
+Es ortonormal. No es una base de $\mathbb{R}^3$: hacen falta tres vectores. Sí es una base ortonormal del plano
+que generan.
+
+**(c)** Las tres parejas:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 1 \cdot (-1) + 0 \cdot 1 &= 0 && \text{1 y 2} \\
+1 \cdot 1 + 1 \cdot 0 + 0 \cdot (-1) &= 1 && \text{1 y 3} \\
+1 \cdot 1 + (-1) \cdot 0 + 1 \cdot (-1) &= 0 && \text{2 y 3}
+\end{aligned}
+$$
+
+La pareja 1 y 3 falla, así que no es ortogonal, y sin ser ortogonal no puede ser ortonormal. Quien prueba solo 1 y 2, y
+2 y 3, no lo ve. Las longitudes son $\sqrt{2}$, $\sqrt{3}$ y $\sqrt{2}$: tampoco son unitarios. Para decidir si es una
+base, los pivotes de la matriz que los tiene como columnas (L10):
+
+$$
+\begin{pmatrix} 1 & 1 & 1 \\ 1 & -1 & 0 \\ 0 & 1 & -1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -2 & -1 \\ 0 & 1 & -1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + \frac{1}{2}F_2}
+\begin{pmatrix} 1 & 1 & 1 \\ 0 & -2 & -1 \\ 0 & 0 & -\frac{3}{2} \end{pmatrix}
+$$
+
+Tres pivotes: es una base de $\mathbb{R}^3$, aunque no ortogonal.
+
+**(d)** Las tres parejas:
+
+$$
+\begin{aligned}
+1 \cdot 0 + 2 \cdot 0 + 0 \cdot 0 &= 0 && \text{1 y 2} \\
+1 \cdot (-2) + 2 \cdot 1 + 0 \cdot 0 &= 0 && \text{1 y 3} \\
+0 \cdot (-2) + 0 \cdot 1 + 0 \cdot 0 &= 0 && \text{2 y 3}
+\end{aligned}
+$$
+
+Es ortogonal. Las longitudes son $\sqrt{5}$, $0$ y $\sqrt{5}$: no es ortonormal. Y no es una base, porque un conjunto
+que contiene a $\mathbf{0}$ es dependiente. "Es ortogonal, luego es independiente" pide además que ningún vector
+sea $\mathbf{0}$.
+
+**(e)** Cada vector entre su longitud, 3:
+
+$$
+\begin{aligned}
+\frac{1}{3}(2, 1, -2) &= \left(\frac{2}{3}, \frac{1}{3}, -\frac{2}{3}\right) \\[6pt]
+\frac{1}{3}(1, 2, 2) &= \left(\frac{1}{3}, \frac{2}{3}, \frac{2}{3}\right) \\[6pt]
+\frac{1}{3}(-2, 2, -1) &= \left(-\frac{2}{3}, \frac{2}{3}, -\frac{1}{3}\right)
+\end{aligned}
+$$
+
+Normalizar no cambia las direcciones, así que siguen siendo perpendiculares: ahora son una base ortonormal.
+:::
+
+#### Ejercicio 5 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Halla las coordenadas de $\mathbf{x} = (4, -2, 5)$ en la base ortogonal $\mathbf{u}_1 = (2, 2, 1)$,
+$\mathbf{u}_2 = (1, -1, 0)$, $\mathbf{u}_3 = (1, 1, -4)$ de $\mathbb{R}^3$, y comprueba tu respuesta.
+
+::: {.guiado}
+$c_1 =$ [$1$]{.casilla}, $c_2 =$ [$3$]{.casilla} y $c_3 =$ [$-1$]{.casilla}
+
+::: {.paso}
+Como la base es ortogonal, cada coordenada sale sin resolver un sistema:
+
+- $c_i = \mathbf{x} \cdot \mathbf{u}_i$
+
+  Al multiplicar $\mathbf{x} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3$ por $\mathbf{u}_i$ queda
+  $c_i\|\mathbf{u}_i\|^2$, no $c_i$. Ese producto da la coordenada cuando $\mathbf{u}_i$ es unitario, y estos vectores no lo son.
+- $c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|}$
+
+  Esa es la coordenada en la base normalizada, la que multiplica a $\mathbf{q}_i = \mathbf{u}_i / \|\mathbf{u}_i\|$. Para
+  multiplicar a $\mathbf{u}_i$ hay que dividir entre $\|\mathbf{u}_i\|$ una vez más.
+- [$c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$]{.correcta}
+:::
+
+::: {.paso}
+Los productos:
+
+- $\mathbf{x} \cdot \mathbf{u}_1 =$ [$9$]{.casilla}
+- $\mathbf{x} \cdot \mathbf{u}_2 =$ [$6$]{.casilla}
+- $\mathbf{x} \cdot \mathbf{u}_3 =$ [$-18$]{.casilla}
+:::
+
+::: {.paso}
+Las longitudes al cuadrado:
+
+- $\|\mathbf{u}_1\|^2 =$ [$9$]{.casilla}
+- $\|\mathbf{u}_2\|^2 =$ [$2$]{.casilla}
+- $\|\mathbf{u}_3\|^2 =$ [$18$]{.casilla}
+
+Con cada producto y su longitud al cuadrado ya tienes las tres coordenadas.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $(c_1, c_2, c_3) = (1, 3, -1)$.
+
+Un cociente por coordenada (sección 3 de la página de conceptos). Los productos:
+
+$$
+\begin{aligned}
+4 \cdot 2 + (-2) \cdot 2 + 5 \cdot 1 &= 9 && \mathbf{x} \cdot \mathbf{u}_1 \\
+4 \cdot 1 + (-2) \cdot (-1) + 5 \cdot 0 &= 6 && \mathbf{x} \cdot \mathbf{u}_2 \\
+4 \cdot 1 + (-2) \cdot 1 + 5 \cdot (-4) &= -18 && \mathbf{x} \cdot \mathbf{u}_3
+\end{aligned}
+$$
+
+Las longitudes al cuadrado, una por vector:
+
+$$
+\begin{aligned}
+2^2 + 2^2 + 1^2 &= 9 && \|\mathbf{u}_1\|^2 \\
+1^2 + (-1)^2 + 0^2 &= 2 && \|\mathbf{u}_2\|^2 \\
+1^2 + 1^2 + (-4)^2 &= 18 && \|\mathbf{u}_3\|^2
+\end{aligned}
+$$
+
+Las coordenadas:
+
+$$
+\begin{aligned}
+\left(\frac{9}{9}, \frac{6}{2}, \frac{-18}{18}\right) &= (1, 3, -1) && (c_1, c_2, c_3)
+\end{aligned}
+$$
+
+La comprobación: $(2, 2, 1) + 3(1, -1, 0) - (1, 1, -4) = (4, -2, 5)$, que es $\mathbf{x}$.
+
+Los productos $9, 6, -18$ no son las coordenadas, y cada uno se divide entre la longitud al cuadrado de **su**
+vector: aquí las tres son distintas.
+:::
+::::
+
+:::: {.variante}
+Halla las coordenadas de $\mathbf{x} = (2, 0, -7)$ en la base ortogonal $\mathbf{u}_1 = (1, 1, 0)$,
+$\mathbf{u}_2 = (1, -1, 2)$, $\mathbf{u}_3 = (1, -1, -1)$ de $\mathbb{R}^3$, y comprueba tu respuesta.
+
+::: {.guiado}
+$c_1 =$ [$1$]{.casilla}, $c_2 =$ [$-2$]{.casilla} y $c_3 =$ [$3$]{.casilla}
+
+::: {.paso}
+Como la base es ortogonal, cada coordenada sale sin resolver un sistema:
+
+- $c_i = \mathbf{x} \cdot \mathbf{u}_i$
+
+  Al multiplicar $\mathbf{x} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3$ por $\mathbf{u}_i$ queda
+  $c_i\|\mathbf{u}_i\|^2$, no $c_i$. Ese producto da la coordenada cuando $\mathbf{u}_i$ es unitario, y estos vectores no lo son.
+- [$c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$]{.correcta}
+- $c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|}$
+
+  Esa es la coordenada en la base normalizada, la que multiplica a $\mathbf{q}_i = \mathbf{u}_i / \|\mathbf{u}_i\|$. Para
+  multiplicar a $\mathbf{u}_i$ hay que dividir entre $\|\mathbf{u}_i\|$ una vez más.
+:::
+
+::: {.paso}
+Los productos:
+
+- $\mathbf{x} \cdot \mathbf{u}_1 =$ [$2$]{.casilla}
+- $\mathbf{x} \cdot \mathbf{u}_2 =$ [$-12$]{.casilla}
+- $\mathbf{x} \cdot \mathbf{u}_3 =$ [$9$]{.casilla}
+:::
+
+::: {.paso}
+Las longitudes al cuadrado:
+
+- $\|\mathbf{u}_1\|^2 =$ [$2$]{.casilla}
+- $\|\mathbf{u}_2\|^2 =$ [$6$]{.casilla}
+- $\|\mathbf{u}_3\|^2 =$ [$3$]{.casilla}
+
+Con cada producto y su longitud al cuadrado ya tienes las tres coordenadas.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $(c_1, c_2, c_3) = (1, -2, 3)$.
+
+Los productos:
+
+$$
+\begin{aligned}
+2 \cdot 1 + 0 \cdot 1 + (-7) \cdot 0 &= 2 && \mathbf{x} \cdot \mathbf{u}_1 \\
+2 \cdot 1 + 0 \cdot (-1) + (-7) \cdot 2 &= -12 && \mathbf{x} \cdot \mathbf{u}_2 \\
+2 \cdot 1 + 0 \cdot (-1) + (-7) \cdot (-1) &= 9 && \mathbf{x} \cdot \mathbf{u}_3
+\end{aligned}
+$$
+
+Las longitudes al cuadrado:
+
+$$
+\begin{aligned}
+1^2 + 1^2 + 0^2 &= 2 && \|\mathbf{u}_1\|^2 \\
+1^2 + (-1)^2 + 2^2 &= 6 && \|\mathbf{u}_2\|^2 \\
+1^2 + (-1)^2 + (-1)^2 &= 3 && \|\mathbf{u}_3\|^2
+\end{aligned}
+$$
+
+Las coordenadas:
+
+$$
+\begin{aligned}
+\left(\frac{2}{2}, \frac{-12}{6}, \frac{9}{3}\right) &= (1, -2, 3) && (c_1, c_2, c_3)
+\end{aligned}
+$$
+
+La comprobación: $(1, 1, 0) - 2(1, -1, 2) + 3(1, -1, -1) = (2, 0, -7)$, que es $\mathbf{x}$.
+:::
+::::
+
+:::: {.variante}
+Halla las coordenadas de $\mathbf{x} = (6, 3, -6)$ en la base ortogonal $\mathbf{u}_1 = (2, 1, 0)$,
+$\mathbf{u}_2 = (1, -2, 1)$, $\mathbf{u}_3 = (1, -2, -5)$ de $\mathbb{R}^3$, y comprueba tu respuesta.
+
+::: {.guiado}
+$c_1 =$ [$3$]{.casilla}, $c_2 =$ [$-1$]{.casilla} y $c_3 =$ [$1$]{.casilla}
+
+::: {.paso}
+Como la base es ortogonal, cada coordenada sale sin resolver un sistema:
+
+- [$c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$]{.correcta}
+- $c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|}$
+
+  Esa es la coordenada en la base normalizada, la que multiplica a $\mathbf{q}_i = \mathbf{u}_i / \|\mathbf{u}_i\|$. Para
+  multiplicar a $\mathbf{u}_i$ hay que dividir entre $\|\mathbf{u}_i\|$ una vez más.
+- $c_i = \mathbf{x} \cdot \mathbf{u}_i$
+
+  Al multiplicar $\mathbf{x} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3$ por $\mathbf{u}_i$ queda
+  $c_i\|\mathbf{u}_i\|^2$, no $c_i$. Ese producto da la coordenada cuando $\mathbf{u}_i$ es unitario, y estos vectores no lo son.
+:::
+
+::: {.paso}
+Los productos:
+
+- $\mathbf{x} \cdot \mathbf{u}_1 =$ [$15$]{.casilla}
+- $\mathbf{x} \cdot \mathbf{u}_2 =$ [$-6$]{.casilla}
+- $\mathbf{x} \cdot \mathbf{u}_3 =$ [$30$]{.casilla}
+:::
+
+::: {.paso}
+Las longitudes al cuadrado:
+
+- $\|\mathbf{u}_1\|^2 =$ [$5$]{.casilla}
+- $\|\mathbf{u}_2\|^2 =$ [$6$]{.casilla}
+- $\|\mathbf{u}_3\|^2 =$ [$30$]{.casilla}
+
+Con cada producto y su longitud al cuadrado ya tienes las tres coordenadas.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $(c_1, c_2, c_3) = (3, -1, 1)$.
+
+Los productos:
+
+$$
+\begin{aligned}
+6 \cdot 2 + 3 \cdot 1 + (-6) \cdot 0 &= 15 && \mathbf{x} \cdot \mathbf{u}_1 \\
+6 \cdot 1 + 3 \cdot (-2) + (-6) \cdot 1 &= -6 && \mathbf{x} \cdot \mathbf{u}_2 \\
+6 \cdot 1 + 3 \cdot (-2) + (-6) \cdot (-5) &= 30 && \mathbf{x} \cdot \mathbf{u}_3
+\end{aligned}
+$$
+
+Las longitudes al cuadrado:
+
+$$
+\begin{aligned}
+2^2 + 1^2 + 0^2 &= 5 && \|\mathbf{u}_1\|^2 \\
+1^2 + (-2)^2 + 1^2 &= 6 && \|\mathbf{u}_2\|^2 \\
+1^2 + (-2)^2 + (-5)^2 &= 30 && \|\mathbf{u}_3\|^2
+\end{aligned}
+$$
+
+Las coordenadas:
+
+$$
+\begin{aligned}
+\left(\frac{15}{5}, \frac{-6}{6}, \frac{30}{30}\right) &= (3, -1, 1) && (c_1, c_2, c_3)
+\end{aligned}
+$$
+
+La comprobación: $3(2, 1, 0) - (1, -2, 1) + (1, -2, -5) = (6, 3, -6)$, que es $\mathbf{x}$.
+:::
+::::
+:::::
+
+#### Ejercicio 6 (Intermedio)
+
+Los vectores $\mathbf{u}_1 = (1, 1, 2)$ y $\mathbf{u}_2 = (1, 1, -1)$ son perpendiculares.
+
+**(a)** Complétalos hasta una base ortogonal $\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}$ de $\mathbb{R}^3$. (El
+vector que falta está en el complemento ortogonal de los otros dos, L16.)
+
+**(b)** Halla las coordenadas de $\mathbf{x} = (5, 1, 0)$ en tu base.
+
+**(c)** Halla las coordenadas de $\mathbf{x}$ en la base normalizada $\{\mathbf{q}_1, \mathbf{q}_2, \mathbf{q}_3\}$.
+
+**(d)** Calcula $\|\mathbf{x}\|^2$ con las coordenadas de (c), y después con las de (b).
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{u}_3 = (1, -1, 0)$, o cualquier múltiplo suyo distinto de $\mathbf{0}$. (b) $(1, 2, 2)$; con
+otro múltiplo cambia solo $c_3$. (c) $(\sqrt{6}, 2\sqrt{3}, 2\sqrt{2})$; la última cambia de signo si escogiste
+un múltiplo negativo. (d) $26$ de las dos maneras.
+
+**(a)** $\mathbf{u}_3 = (x, y, z)$ tiene que cumplir $x + y + 2z = 0$ y $x + y - z = 0$. Al restar las dos ecuaciones
+queda $3z = 0$, así que $z = 0$ y $y = -x$: los múltiplos de $(1, -1, 0)$. La comprobación:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 1 \cdot (-1) + 2 \cdot 0 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_3 \\
+1 \cdot 1 + 1 \cdot (-1) + (-1) \cdot 0 &= 0 && \mathbf{u}_2 \cdot \mathbf{u}_3
+\end{aligned}
+$$
+
+Tres vectores perpendiculares de dos en dos, ninguno $\mathbf{0}$, son independientes: una base de $\mathbb{R}^3$.
+
+**(b)** Un cociente por coordenada, con longitudes al cuadrado $6$, $3$ y $2$:
+
+$$
+\begin{aligned}
+5 \cdot 1 + 1 \cdot 1 + 0 \cdot 2 &= 6 && \mathbf{x} \cdot \mathbf{u}_1 \\
+5 \cdot 1 + 1 \cdot 1 + 0 \cdot (-1) &= 6 && \mathbf{x} \cdot \mathbf{u}_2 \\
+5 \cdot 1 + 1 \cdot (-1) + 0 \cdot 0 &= 4 && \mathbf{x} \cdot \mathbf{u}_3
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\left(\frac{6}{6}, \frac{6}{3}, \frac{4}{2}\right) &= (1, 2, 2) && (c_1, c_2, c_3)
+\end{aligned}
+$$
+
+En efecto, $(1, 1, 2) + 2(1, 1, -1) + 2(1, -1, 0) = (5, 1, 0)$.
+
+**(c)** Las longitudes son $\sqrt{6}$, $\sqrt{3}$ y $\sqrt{2}$. Como $\mathbf{u}_i = \|\mathbf{u}_i\|\,\mathbf{q}_i$,
+el término $c_i\mathbf{u}_i$ es $(c_i\|\mathbf{u}_i\|)\,\mathbf{q}_i$: cada coordenada se **multiplica** por la
+longitud.
+
+$$
+\begin{aligned}
+1 \cdot \sqrt{6} &= \sqrt{6} \\
+2 \cdot \sqrt{3} &= 2\sqrt{3} \\
+2 \cdot \sqrt{2} &= 2\sqrt{2}
+\end{aligned}
+$$
+
+Son los productos $\mathbf{x} \cdot \mathbf{q}_i$: el vector $\mathbf{q}_i$ es más corto que $\mathbf{u}_i$, y por eso
+hace falta más de él.
+
+**(d)** En la base ortonormal basta sumar los cuadrados; en la ortogonal, cada cuadrado va por $\|\mathbf{u}_i\|^2$:
+
+$$
+\begin{aligned}
+(\sqrt{6})^2 + (2\sqrt{3})^2 + (2\sqrt{2})^2 &= 26 && \text{con (c)} \\
+1^2 \cdot 6 + 2^2 \cdot 3 + 2^2 \cdot 2 &= 26 && \text{con (b)} \\
+5^2 + 1^2 + 0^2 &= 26 && \text{directamente}
+\end{aligned}
+$$
+
+Sumar solo los cuadrados de (b) da $1 + 4 + 4 = 9$, que no es $\|\mathbf{x}\|^2$: esos vectores no son unitarios.
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+**(a)** Con el producto interno $\langle \mathbf{u}, \mathbf{v} \rangle = 2u_1v_1 + u_2v_2$, de pesos $(2, 1)$, los
+vectores $\mathbf{u}_1 = (1, 1)$ y $\mathbf{u}_2 = (1, -2)$ son ortogonales (L16). Halla las coordenadas de
+$\mathbf{x} = (5, -1)$ en esa base. Calcula después los cocientes con el producto punto: ¿qué vector reconstruyen, y
+por qué?
+
+**(b)** En los polinomios de grado a lo más 2, $\langle p, q \rangle$ es la suma de $p(s)q(s)$ en
+$s = -2, -1, 0, 1, 2$. Demuestra que $1$, $t$ y $t^2 - 2$ son ortogonales, y halla las coordenadas de
+$p = 3t^2 - t + 1$ en ellos.
+
+**(c)** ¿Siguen siendo ortogonales los tres si los puntos son $-1, 0, 1$?
+
+::: {.solucion}
+**Respuesta:** (a) Las coordenadas son $(3, 2)$. Los cocientes con el producto punto son $\left(2, \frac{7}{5}\right)$ y
+reconstruyen $\left(\frac{17}{5}, -\frac{4}{5}\right)$, no $\mathbf{x}$: para el producto punto, esa base es
+oblicua. (b) Las coordenadas son $(7, -1, 3)$: $p = 7 - t + 3(t^2 - 2)$. (c) No: $\langle 1, t^2 - 2 \rangle = -4$.
+
+**(a)** El mismo producto arriba y abajo:
+
+$$
+\begin{aligned}
+\frac{2 \cdot 5 \cdot 1 + (-1) \cdot 1}{2 \cdot 1^2 + 1^2} &= 3 && c_1 \\[6pt]
+\frac{2 \cdot 5 \cdot 1 + (-1) \cdot (-2)}{2 \cdot 1^2 + (-2)^2} &= 2 && c_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+3(1, 1) + 2(1, -2) &= (5, -1) && \text{la comprobación}
+\end{aligned}
+$$
+
+Con el producto punto:
+
+$$
+\begin{aligned}
+\frac{5 \cdot 1 + (-1) \cdot 1}{1^2 + 1^2} &= 2 \\[6pt]
+\frac{5 \cdot 1 + (-1) \cdot (-2)}{1^2 + (-2)^2} &= \frac{7}{5}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(1, 1) + \frac{7}{5}(1, -2) &= \left(\frac{17}{5}, -\frac{4}{5}\right)
+\end{aligned}
+$$
+
+El cociente da la coordenada cuando los vectores de la base son ortogonales para el producto que se usa, y aquí
+$(1, 1) \cdot (1, -2) = -1$. Tampoco sirve mezclar: con los pesos en el numerador y sin ellos en $\|\mathbf{u}_i\|^2$,
+el cociente no es una coordenada.
+
+**(b)** Cada polinomio, por sus valores en $-2, -1, 0, 1, 2$:
+
+$$
+\begin{aligned}
+1 &\mapsto (1, 1, 1, 1, 1) \\
+t &\mapsto (-2, -1, 0, 1, 2) \\
+t^2 - 2 &\mapsto (2, -1, -2, -1, 2) \\
+p &\mapsto (15, 5, 1, 3, 11)
+\end{aligned}
+$$
+
+Las tres parejas:
+
+$$
+\begin{aligned}
+-2 - 1 + 0 + 1 + 2 &= 0 && \langle 1, t \rangle \\
+2 - 1 - 2 - 1 + 2 &= 0 && \langle 1, t^2 - 2 \rangle \\
+(-2) \cdot 2 + (-1) \cdot (-1) + 0 \cdot (-2) + 1 \cdot (-1) + 2 \cdot 2 &= 0 && \langle t, t^2 - 2 \rangle
+\end{aligned}
+$$
+
+Las normas al cuadrado:
+
+$$
+\begin{aligned}
+1 + 1 + 1 + 1 + 1 &= 5 && \|1\|^2 \\
+4 + 1 + 0 + 1 + 4 &= 10 && \|t\|^2 \\
+4 + 1 + 4 + 1 + 4 &= 14 && \|t^2 - 2\|^2
+\end{aligned}
+$$
+
+Y un cociente por coordenada:
+
+$$
+\begin{aligned}
+\frac{15 + 5 + 1 + 3 + 11}{5} &= 7 && c_1 \\[6pt]
+\frac{(-2) \cdot 15 + (-1) \cdot 5 + 0 \cdot 1 + 1 \cdot 3 + 2 \cdot 11}{10} &= -1 && c_2 \\[6pt]
+\frac{2 \cdot 15 + (-1) \cdot 5 + (-2) \cdot 1 + (-1) \cdot 3 + 2 \cdot 11}{14} &= 3 && c_3
+\end{aligned}
+$$
+
+La comprobación, igualando coeficientes: $7 - t + 3(t^2 - 2) = 3t^2 - t + 1$.
+
+**(c)** En $-1, 0, 1$, el polinomio $1$ vale $(1, 1, 1)$ y $t^2 - 2$ vale $(-1, -2, -1)$:
+
+$$
+\begin{aligned}
+-1 - 2 - 1 &= -4 && \langle 1, t^2 - 2 \rangle
+\end{aligned}
+$$
+
+La ortogonalidad es de los polinomios **con** un producto interno; si cambian los puntos, cambia el producto.
+:::
+
+## Matrices ortogonales
+
+#### Ejercicio 8 (Básico)
+
+Sean
+
+$$
+A = \frac{1}{5}\begin{pmatrix} 4 & 3 \\ -3 & 4 \end{pmatrix}, \qquad
+B = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad
+D = \frac{1}{5}\begin{pmatrix} 5 & 3 \\ 0 & 4 \end{pmatrix},
+$$
+
+$$
+C = \frac{1}{3}\begin{pmatrix} 2 & 1 \\ -2 & 2 \\ 1 & 2 \end{pmatrix}, \qquad
+E = \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix}.
+$$
+
+Para cada matriz $M$ de las cinco, calcula $M^TM$ y decide:
+
+**(a)** ¿Son ortonormales sus columnas? ¿Es una matriz ortogonal?
+
+**(b)** Si es ortogonal, ¿cuál es su inversa? Si no lo es, ¿qué condición falla?
+
+**(c)** ¿Se puede arreglar alguna de las que no son ortogonales normalizando sus columnas?
+
+::: {.solucion}
+**Respuesta:** (a) Tienen columnas ortonormales $A$, $C$ y $E$; son matrices ortogonales $A$ y $E$. (b) $A^{-1} = A^T$ y
+$E^{-1} = E^T$. A $B$ le falta que sus columnas sean unitarias; a $D$, que sean perpendiculares; a $C$, ser
+cuadrada. (c) Solo $B$: $\frac{1}{\sqrt{2}}B$ es ortogonal.
+
+Los cinco productos. La entrada $(i, j)$ de $M^TM$ es el producto de la columna $i$ con la columna $j$ (sección 4 de la página de
+conceptos): fuera de la diagonal se lee si son perpendiculares, y en la diagonal, si son unitarias.
+
+$$
+\begin{aligned}
+A^TA &= \frac{1}{25}\begin{pmatrix} 4 & -3 \\ 3 & 4 \end{pmatrix}
+\begin{pmatrix} 4 & 3 \\ -3 & 4 \end{pmatrix} \\[6pt]
+&= \frac{1}{25}\begin{pmatrix} 25 & 0 \\ 0 & 25 \end{pmatrix} \\[6pt]
+&= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+B^TB &= \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} \\
+&= \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+C^TC &= \frac{1}{9}\begin{pmatrix} 2 & -2 & 1 \\ 1 & 2 & 2 \end{pmatrix}
+\begin{pmatrix} 2 & 1 \\ -2 & 2 \\ 1 & 2 \end{pmatrix} \\[6pt]
+&= \frac{1}{9}\begin{pmatrix} 9 & 0 \\ 0 & 9 \end{pmatrix} \\[6pt]
+&= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+D^TD &= \frac{1}{25}\begin{pmatrix} 5 & 0 \\ 3 & 4 \end{pmatrix}
+\begin{pmatrix} 5 & 3 \\ 0 & 4 \end{pmatrix} \\[6pt]
+&= \frac{1}{25}\begin{pmatrix} 25 & 15 \\ 15 & 25 \end{pmatrix} \\[6pt]
+&= \begin{pmatrix} 1 & 3/5 \\ 3/5 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+E^TE &= \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}
+\begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix} \\
+&= \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+**(a)** Lo que dice cada producto:
+
+::: {.tabla}
+| Matriz | Perpend. | Unitarias | Cuadrada | Ortogonal |
+|---|---|---|---|---|
+| $A$ | sí | sí | sí | sí |
+| $B$ | sí | no | sí | no |
+| $C$ | sí | sí | no | no |
+| $D$ | no | sí | sí | no |
+| $E$ | sí | sí | sí | sí |
+:::
+
+$B$ engaña por el nombre: sus columnas son ortogonales, pero una **matriz ortogonal** las tiene ortonormales. $C$ tiene
+$C^TC = I$ y tampoco lo es: con tres filas y dos columnas, no es cuadrada y no tiene inversa.
+
+**(b)** Para $A$ y $E$ la inversa es la transpuesta:
+
+$$
+A^{-1} = \frac{1}{5}\begin{pmatrix} 4 & -3 \\ 3 & 4 \end{pmatrix}, \qquad
+E^{-1} = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}.
+$$
+
+**(c)** Las dos columnas de $B$ tienen longitud $\sqrt{2}$ y ya son perpendiculares: al dividirlas entre $\sqrt{2}$, el
+producto queda $\frac{1}{2}B^TB = I$. Las de $D$ ya son unitarias: normalizarlas no cambia nada, y siguen sin ser
+perpendiculares. Las de $C$ ya son ortonormales; lo que falta es una columna.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+Sea $Q = \frac{1}{7}\begin{pmatrix} 2 & 6 & 3 \\ 3 & 2 & -6 \\ 6 & -3 & 2 \end{pmatrix}$.
+
+**(a)** Comprueba que $Q$ es ortogonal.
+
+**(b)** Resuelve $Q\mathbf{x} = \mathbf{b}$ con $\mathbf{b} = (7, 0, 7)$, y compara $\|\mathbf{x}\|^2$ con
+$\|\mathbf{b}\|^2$.
+
+**(c)** Para $\mathbf{z} = (1, 2, 2)$ y $\mathbf{w} = (1, -1, 0)$, halla $\|Q\mathbf{z}\|$,
+$(Q\mathbf{z}) \cdot (Q\mathbf{w})$ y la distancia de $Q\mathbf{z}$ a $Q\mathbf{w}$ sin calcular $Q\mathbf{z}$ ni
+$Q\mathbf{w}$.
+
+**(d)** Resuelve $Q^T\mathbf{y} = \mathbf{c}$ con $\mathbf{c} = (0, 7, -7)$.
+
+::: {.solucion}
+**Respuesta:** (a) $Q$ es cuadrada y $Q^TQ = I$. (b) $\mathbf{x} = (8, 3, 5)$, y las dos longitudes al cuadrado son
+$98$. (c) $3$, $-1$ y $\sqrt{13}$. (d) $\mathbf{y} = (3, 8, -5)$.
+
+**(a)** Las columnas, sin el factor $\frac{1}{7}$:
+
+$$
+\begin{aligned}
+2 \cdot 6 + 3 \cdot 2 + 6 \cdot (-3) &= 0 && \text{1 y 2} \\
+2 \cdot 3 + 3 \cdot (-6) + 6 \cdot 2 &= 0 && \text{1 y 3} \\
+6 \cdot 3 + 2 \cdot (-6) + (-3) \cdot 2 &= 0 && \text{2 y 3} \\
+2^2 + 3^2 + 6^2 &= 49 && \text{la columna 1} \\
+6^2 + 2^2 + (-3)^2 &= 49 && \text{la columna 2} \\
+3^2 + (-6)^2 + 2^2 &= 49 && \text{la columna 3}
+\end{aligned}
+$$
+
+Con el factor $\frac{1}{7}$ en cada columna, los productos quedan divididos entre 49: $Q^TQ = I$, y $Q$ es cuadrada.
+
+**(b)** $Q^{-1} = Q^T$, así que $\mathbf{x} = Q^T\mathbf{b}$: cada componente es una **columna** de $Q$ por $\mathbf{b}$.
+
+$$
+\begin{aligned}
+2 \cdot 7 + 3 \cdot 0 + 6 \cdot 7 &= 56 && \text{la columna 1} \\
+6 \cdot 7 + 2 \cdot 0 + (-3) \cdot 7 &= 21 && \text{la columna 2} \\
+3 \cdot 7 + (-6) \cdot 0 + 2 \cdot 7 &= 35 && \text{la columna 3}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{1}{7}(56, 21, 35) &= (8, 3, 5) && \mathbf{x} = Q^T\mathbf{b}
+\end{aligned}
+$$
+
+Las longitudes: $\|\mathbf{x}\|^2 = 64 + 9 + 25 = 98$ y $\|\mathbf{b}\|^2 = 49 + 0 + 49 = 98$. Son iguales, como debe ser: $Q$ conserva las longitudes. $Q\mathbf{b}$ no es la solución, aunque su longitud también
+sería la correcta: $Q$ no es simétrica, y $Q\mathbf{b} \neq Q^T\mathbf{b}$.
+
+**(c)** $Q$ conserva longitudes, productos y distancias (sección 4 de la página de conceptos): se calculan con $\mathbf{z}$ y
+$\mathbf{w}$. Con $\mathbf{z} - \mathbf{w} = (0, 3, 2)$:
+
+$$
+\begin{aligned}
+\sqrt{1^2 + 2^2 + 2^2} &= 3 && \|Q\mathbf{z}\| = \|\mathbf{z}\| \\
+1 \cdot 1 + 2 \cdot (-1) + 2 \cdot 0 &= -1 && (Q\mathbf{z}) \cdot (Q\mathbf{w}) = \mathbf{z} \cdot \mathbf{w} \\
+\sqrt{0^2 + 3^2 + 2^2} &= \sqrt{13} && \|Q\mathbf{z} - Q\mathbf{w}\| = \|\mathbf{z} - \mathbf{w}\|
+\end{aligned}
+$$
+
+**(d)** La inversa de $Q^T$ es $Q$, así que $\mathbf{y} = Q\mathbf{c}$: ahora son las **filas** de $Q$. Multiplicar otra vez
+por $Q^T$ no deshace el $Q^T$ de la ecuación.
+
+$$
+\begin{aligned}
+\frac{2 \cdot 0 + 6 \cdot 7 + 3 \cdot (-7)}{7} &= 3 && y_1 \\[6pt]
+\frac{3 \cdot 0 + 2 \cdot 7 + (-6) \cdot (-7)}{7} &= 8 && y_2 \\[6pt]
+\frac{6 \cdot 0 + (-3) \cdot 7 + 2 \cdot (-7)}{7} &= -5 && y_3
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+Cada panel de la figura muestra, en gris, el cuadrado y la circunferencia unitarios y, en anaranjado, sus imágenes por
+una matriz de $2 \times 2$. Las flechas son las imágenes de $\mathbf{e}_1$ (azul) y de $\mathbf{e}_2$ (roja).
+
+![Cuatro matrices dibujadas con `plot_transform`, sobre una cuadrícula de enteros.](assets/l17_ej10.svg){#fig-ej10 width="100%" fig-alt="Cuatro paneles, numerados del 1 al 4, con ejes de -2 a 3. En el panel 1, la flecha azul apunta arriba a la derecha y la roja arriba a la izquierda, en ángulo recto, y las dos terminan fuera de la circunferencia gris; la circunferencia anaranjada tiene radio 1.5. En el panel 2, la flecha azul apunta arriba, un poco a la derecha, y la roja a la derecha, un poco hacia abajo, en ángulo recto; la circunferencia anaranjada cubre a la gris. En el panel 3, la flecha azul va por el eje horizontal hasta (1, 0) y la roja apunta arriba a la izquierda, con un ángulo mayor que el recto; las dos terminan en la circunferencia gris, y la imagen de la circunferencia es una elipse inclinada. En el panel 4, la flecha azul apunta abajo, un poco a la derecha, y la roja a la derecha, un poco hacia arriba, en ángulo recto; la circunferencia anaranjada cubre a la gris."}
+
+**(a)** ¿Qué paneles son de matrices ortogonales? En los demás, ¿qué condición falla?
+
+**(b)** De las ortogonales, ¿cuál es una rotación y cuál una reflexión? ¿Cuál es el determinante de cada una?
+
+**(c)** ¿Qué longitud tiene la imagen de $\mathbf{v} = (3, 4)$ en el panel 2? ¿Y en el panel 4?
+
+**(d)** ¿Qué matriz resulta de aplicar dos veces la del panel 2? Si se aplica primero la del panel 4 y después la del
+panel 2, ¿resulta una rotación o una reflexión?
+
+::: {.solucion}
+**Respuesta:** (a) Los paneles 2 y 4. En el 1 las flechas son perpendiculares, pero no unitarias: miden $\frac{3}{2}$.
+En el 3 son unitarias, pero no perpendiculares. (b) La del panel 4 es una rotación, con determinante $1$; la del panel 2
+es una reflexión, con determinante $-1$. (c) $5$ en los dos. (d) La identidad; una reflexión.
+
+**(a)** Las flechas son las columnas de la matriz, y la matriz es ortogonal si las columnas son perpendiculares y
+unitarias. Que una flecha sea unitaria se ve en la circunferencia gris: la punta cae sobre ella. En los
+paneles 2 y 4 la circunferencia anaranjada la cubre. El ángulo recto del panel 1 no basta: las dos puntas quedan fuera, a $\frac{3}{2}$ del origen, y ese panel agranda todas las longitudes.
+
+**(b)** De $\mathbf{e}_1$ a $\mathbf{e}_2$ se gira un cuarto de vuelta en sentido contrario a las manecillas del reloj.
+En el panel 4, de la flecha azul a la roja se gira igual: es una rotación. En el 2 se gira al revés: es una reflexión. Los
+determinantes son $1$ y $-1$. En el 1 y en el 3, que no son ortogonales, también se gira como de $\mathbf{e}_1$ a
+$\mathbf{e}_2$, y sus determinantes, positivos, son las áreas de las imágenes del cuadrado, $\frac{9}{4}$ y $\frac{4}{5}$.
+
+**(c)** Las dos matrices son ortogonales y conservan las longitudes:
+
+$$
+\begin{aligned}
+\sqrt{3^2 + 4^2} &= 5 && \|\mathbf{v}\| \text{, y la longitud de sus dos imágenes}
+\end{aligned}
+$$
+
+**(d)** Reflejar dos veces sobre la misma recta deja cada vector donde estaba: la matriz es $I$. La composición de las
+dos matrices es ortogonal (Ejercicio 11), y su determinante es el producto de los determinantes:
+
+$$
+\begin{aligned}
+1 \cdot (-1) &= -1 && \text{una reflexión}
+\end{aligned}
+$$
+
+El Paso 2 del laboratorio dibuja otras matrices con la misma función.
+:::
+
+## Demostraciones
+
+#### Ejercicio 11 (Básico)
+
+Sean $Q_1$ y $Q_2$ matrices ortogonales de $n \times n$. Demuestra que $P = Q_1Q_2$ es ortogonal, escogiendo la razón de
+cada paso. Después, sin ayuda, demuestra que $Q_1^{-1}$ también es ortogonal.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+Para calcular $P^TP$ hace falta la transpuesta del producto, que es
+
+- $P^T = Q_1^TQ_2^T$
+
+  La transpuesta de un producto invierte el orden (L05). Con los factores en el mismo orden, $Q_1^T$ y $Q_1$ no
+  quedarían juntas en el paso siguiente.
+- [$P^T = Q_2^TQ_1^T$]{.correcta}
+:::
+
+::: {.paso}
+Entonces $P^TP = Q_2^TQ_1^TQ_1Q_2 = Q_2^TQ_2$, porque
+
+- [$Q_1^TQ_1 = I$]{.correcta}
+- el producto de matrices se puede reordenar
+
+  El producto de matrices no conmuta. Aquí nada cambia de lugar: $Q_1^T$ y $Q_1$ ya están juntas en el centro, y
+  su producto es $I$ porque $Q_1$ es ortogonal.
+:::
+
+::: {.paso}
+Y $Q_2^TQ_2 = I$, porque
+
+- $\det Q_2 = \pm 1$
+
+  Es cierto, pero no basta: una cizalla del plano tiene determinante 1, y sus columnas no
+  son perpendiculares.
+- [las columnas de $Q_2$ son ortonormales]{.correcta}
+:::
+
+::: {.paso}
+Así que $P$ es ortogonal, porque
+
+- [es cuadrada y $P^TP = I$]{.correcta}
+- sus columnas son vectores unitarios
+
+  Es una de las dos condiciones. Falta que sean perpendiculares, y las dos juntas son lo que dice $P^TP = I$.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** las razones son, en orden: $P^T = Q_2^TQ_1^T$; $Q_1^TQ_1 = I$; las columnas de $Q_2$ son ortonormales; $P$ es
+cuadrada y $P^TP = I$. Para la inversa, $Q_1^{-1} = Q_1^T$, cuyas columnas son las filas de $Q_1$, que son ortonormales.
+
+**El producto.** $P = Q_1Q_2$ es de $n \times n$.
+
+1. $P^T = (Q_1Q_2)^T = Q_2^TQ_1^T$: la transpuesta de un producto invierte el orden (L05).
+2. $P^TP = Q_2^T(Q_1^TQ_1)Q_2 = Q_2^TIQ_2 = Q_2^TQ_2$: las columnas de $Q_1$ son ortonormales, y por eso $Q_1^TQ_1 = I$.
+3. $Q_2^TQ_2 = I$: las columnas de $Q_2$ son ortonormales.
+4. $P$ es cuadrada y $P^TP = I$: es una matriz ortogonal.
+
+**La inversa.** Como $Q_1$ es ortogonal, $Q_1^{-1} = Q_1^T$. Las columnas de $Q_1^T$ son las filas de $Q_1$, y las filas de una
+matriz ortogonal también son ortonormales (sección 4 de la página de conceptos). $Q_1^{-1}$ es entonces cuadrada, con columnas
+ortonormales: es ortogonal.
+
+Multiplicar matrices ortogonales e invertirlas nunca produce una que no lo sea. En el plano: girar y después reflejar, o
+deshacer un giro, siguen siendo movimientos que no cambian ninguna distancia.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+Sea $\mathbf{u} \neq \mathbf{0}$ un vector de un espacio con producto interno $\langle \cdot, \cdot \rangle$, y sea
+$T(\mathbf{v}) = \operatorname{proj}_{\mathbf{u}}(\mathbf{v}) = \frac{\langle \mathbf{u}, \mathbf{v} \rangle}{\|\mathbf{u}\|^2}\,\mathbf{u}$.
+
+**(a)** Demuestra que $T$ es lineal.
+
+**(b)** Demuestra que $T(T(\mathbf{v})) = T(\mathbf{v})$ para todo $\mathbf{v}$.
+
+**(c)** Demuestra que $\|T(\mathbf{v})\| \le \|\mathbf{v}\|$, y que la igualdad se da solo si $\mathbf{v}$ es un múltiplo de
+$\mathbf{u}$.
+
+**(d)** Deduce de (c) que $|\langle \mathbf{u}, \mathbf{v} \rangle| \le \|\mathbf{u}\|\,\|\mathbf{v}\|$.
+
+::: {.solucion}
+**Respuesta:** (a) El coeficiente es lineal en $\mathbf{v}$. (b) $T(\mathbf{u}) = \mathbf{u}$, y se aplica (a). (c) Por
+Pitágoras, lo que le falta a $\|T(\mathbf{v})\|^2$ para llegar a $\|\mathbf{v}\|^2$ es la longitud al cuadrado del resto. (d) Se calcula
+$\|T(\mathbf{v})\|$ con la fórmula y se usa (c).
+
+**(a)** Para $\mathbf{v}, \mathbf{w}$ y números $a, b$, la linealidad del producto interno en el segundo lugar da
+
+$$
+\begin{aligned}
+T(a\mathbf{v} + b\mathbf{w}) &= \frac{\langle \mathbf{u}, a\mathbf{v} + b\mathbf{w} \rangle}{\|\mathbf{u}\|^2}\,\mathbf{u} \\[6pt]
+&= \frac{a\langle \mathbf{u}, \mathbf{v} \rangle + b\langle \mathbf{u}, \mathbf{w} \rangle}{\|\mathbf{u}\|^2}\,\mathbf{u} && \text{linealidad del producto} \\
+&= aT(\mathbf{v}) + bT(\mathbf{w})
+\end{aligned}
+$$
+
+**(b)** Primero, $T(\mathbf{u}) = \mathbf{u}$, porque $\langle \mathbf{u}, \mathbf{u} \rangle = \|\mathbf{u}\|^2$ y el coeficiente es 1.
+Ahora, $T(\mathbf{v}) = c\,\mathbf{u}$, con $c$ el coeficiente de $\mathbf{v}$, y por (a)
+
+$$
+\begin{aligned}
+T(T(\mathbf{v})) &= T(c\,\mathbf{u}) \\
+&= c\,T(\mathbf{u}) && \text{por (a)} \\
+&= c\,\mathbf{u} && T(\mathbf{u}) = \mathbf{u} \\
+&= T(\mathbf{v})
+\end{aligned}
+$$
+
+**(c)** El resto $\mathbf{v} - T(\mathbf{v})$ es ortogonal a $\mathbf{u}$, y por tanto a $T(\mathbf{v})$, y vale Pitágoras. Son los dos
+hechos de la sección 1 de la página de conceptos, y se demuestran igual con cualquier producto interno, porque solo usan sus
+propiedades:
+
+$$
+\|\mathbf{v}\|^2 = \|T(\mathbf{v})\|^2 + \|\mathbf{v} - T(\mathbf{v})\|^2 \ge \|T(\mathbf{v})\|^2.
+$$
+
+Las normas no son negativas, así que $\|T(\mathbf{v})\| \le \|\mathbf{v}\|$. Si hay igualdad, $\|\mathbf{v} - T(\mathbf{v})\|^2 = 0$,
+el resto es $\mathbf{0}$ y $\mathbf{v} = T(\mathbf{v})$, un múltiplo de $\mathbf{u}$ ($\mathbf{v} = \mathbf{0}$ es el múltiplo
+$0\mathbf{u}$).
+
+**(d)** El número $|\langle \mathbf{u}, \mathbf{v} \rangle| / \|\mathbf{u}\|^2$ multiplica a la longitud de $\mathbf{u}$:
+
+$$
+\begin{aligned}
+\|T(\mathbf{v})\| &= \frac{|\langle \mathbf{u}, \mathbf{v} \rangle|}{\|\mathbf{u}\|^2}\,\|\mathbf{u}\| \\[6pt]
+&= \frac{|\langle \mathbf{u}, \mathbf{v} \rangle|}{\|\mathbf{u}\|}
+\end{aligned}
+$$
+
+Por (c), ese número es a lo más $\|\mathbf{v}\|$, y al multiplicar por $\|\mathbf{u}\| > 0$ queda
+$|\langle \mathbf{u}, \mathbf{v} \rangle| \le \|\mathbf{u}\|\,\|\mathbf{v}\|$, la desigualdad de Cauchy-Schwarz. Si $\mathbf{u}$ fuera
+$\mathbf{0}$ no habría proyección, pero la desigualdad también vale: los dos lados son 0.
+
+En (c) no se puede usar Cauchy-Schwarz. Da el resultado en una línea, pero entonces (d) sería circular: deduciría la
+desigualdad de ella misma.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Sean $\mathbf{q}_1, \ldots, \mathbf{q}_k$ vectores ortonormales de $\mathbb{R}^n$ y $\mathbf{x}$ un vector cualquiera de
+$\mathbb{R}^n$. Sean $c_i = \mathbf{x} \cdot \mathbf{q}_i$ y
+$\mathbf{r} = \mathbf{x} - (c_1\mathbf{q}_1 + \cdots + c_k\mathbf{q}_k)$.
+
+**(a)** Demuestra que $\mathbf{r}$ es ortogonal a cada $\mathbf{q}_j$.
+
+**(b)** Demuestra que $c_1^2 + \cdots + c_k^2 \le \|\mathbf{x}\|^2$.
+
+**(c)** Demuestra que la igualdad se da si y solo si $\mathbf{x}$ está en
+$\operatorname{Gen}\{\mathbf{q}_1, \ldots, \mathbf{q}_k\}$.
+
+**(d)** Muestra que (b) puede fallar si los vectores son solo unitarios, con $\mathbf{q}_1 = (1, 0)$,
+$\mathbf{q}_2 = \left(\frac{4}{5}, \frac{3}{5}\right)$ y $\mathbf{x} = (3, 1)$.
+
+**(e)** Demuestra que $k \le n$.
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{r} \cdot \mathbf{q}_j = c_j - c_j = 0$. (b) Por Pitágoras,
+$\|\mathbf{x}\|^2 = c_1^2 + \cdots + c_k^2 + \|\mathbf{r}\|^2$. (c) La igualdad equivale a
+$\mathbf{r} = \mathbf{0}$. (d) $c_1 = 3$ y $c_2 = 3$, y la suma de sus cuadrados es $18$, mayor que
+$\|\mathbf{x}\|^2 = 10$. (e) Son independientes, y más de $n$ vectores de $\mathbb{R}^n$ no lo son.
+
+Nada dice que $\mathbf{x}$ sea la suma $c_1\mathbf{q}_1 + \cdots + c_k\mathbf{q}_k$: suponerlo es suponer que está en el
+espacio generado. Lo que falta es $\mathbf{r}$.
+
+**(a)** Al multiplicar la suma por $\mathbf{q}_j$, los productos $\mathbf{q}_i \cdot \mathbf{q}_j$ con $i \neq j$ son 0 y
+$\mathbf{q}_j \cdot \mathbf{q}_j = 1$: queda solo $c_j$.
+
+$$
+\begin{aligned}
+\mathbf{r} \cdot \mathbf{q}_j &= \mathbf{x} \cdot \mathbf{q}_j - (c_1\mathbf{q}_1 + \cdots + c_k\mathbf{q}_k) \cdot \mathbf{q}_j \\
+&= c_j - c_j && \text{son ortonormales} \\
+&= 0
+\end{aligned}
+$$
+
+**(b)** Sea $\mathbf{s} = c_1\mathbf{q}_1 + \cdots + c_k\mathbf{q}_k$. Por (a), $\mathbf{r}$ es ortogonal a cada
+$\mathbf{q}_j$, y por tanto a su combinación $\mathbf{s}$. Como $\mathbf{x} = \mathbf{s} + \mathbf{r}$, vale Pitágoras, y
+$\|\mathbf{s}\|^2 = c_1^2 + \cdots + c_k^2$ por la sección 3 de la página de conceptos:
+
+$$
+\|\mathbf{x}\|^2 = \|\mathbf{s}\|^2 + \|\mathbf{r}\|^2 = c_1^2 + \cdots + c_k^2 + \|\mathbf{r}\|^2 \ge c_1^2 + \cdots + c_k^2.
+$$
+
+**(c)** Por (b), hay igualdad si y solo si $\|\mathbf{r}\|^2 = 0$, es decir, $\mathbf{r} = \mathbf{0}$.
+
+- Si $\mathbf{r} = \mathbf{0}$, entonces $\mathbf{x} = \mathbf{s}$, que está en el espacio generado.
+- Si $\mathbf{x}$ está en el espacio generado, sus coordenadas en la base ortonormal $\mathbf{q}_1, \ldots, \mathbf{q}_k$ son
+  los productos $c_i$ (sección 3), así que $\mathbf{x} = \mathbf{s}$ y $\mathbf{r} = \mathbf{0}$.
+
+**(d)** Los productos y los dos lados:
+
+$$
+\begin{aligned}
+3 \cdot 1 + 1 \cdot 0 &= 3 && c_1 \\
+3 \cdot \frac{4}{5} + 1 \cdot \frac{3}{5} &= 3 && c_2 \\
+3^2 + 3^2 &= 18 && c_1^2 + c_2^2 \\
+3^2 + 1^2 &= 10 && \|\mathbf{x}\|^2
+\end{aligned}
+$$
+
+Los dos vectores son unitarios, pero $\mathbf{q}_1 \cdot \mathbf{q}_2 = \frac{4}{5}$: los dos miden en parte lo mismo, y la suma
+de los cuadrados se pasa de $\|\mathbf{x}\|^2$. En cambio, cuando son ortonormales y $\mathbf{x}$ no está en el espacio
+generado, al vector $\mathbf{s}$ le falta $\mathbf{r}$; qué es $\mathbf{s}$ es la pregunta de la L18.
+
+**(e)** Los vectores $\mathbf{q}_1, \ldots, \mathbf{q}_k$ son ortogonales y ninguno es $\mathbf{0}$, porque son unitarios:
+son linealmente independientes (sección 2 de la página de conceptos). Más de $n$ vectores de $\mathbb{R}^n$ son dependientes
+(L10), así que $k \le n$. El caso $k = n$ es posible: los vectores son entonces una base ortonormal de $\mathbb{R}^n$.
+:::
+
+#### Ejercicio 14 (Avanzado)
+
+Sea $A$ una matriz de $n \times n$ tal que $\|A\mathbf{x}\| = \|\mathbf{x}\|$ para todo $\mathbf{x}$ de $\mathbb{R}^n$.
+
+**(a)** Demuestra que las columnas de $A$ son unitarias.
+
+**(b)** Con $\mathbf{x} = \mathbf{e}_i + \mathbf{e}_j$, $i \neq j$, demuestra que las columnas son perpendiculares de dos en
+dos.
+
+**(c)** Concluye que $A$ es una matriz ortogonal.
+
+**(d)** Demuestra: si las coordenadas en una base de $\mathbb{R}^n$ conservan todas las longitudes (el vector de
+coordenadas de $\mathbf{x}$ mide siempre lo mismo que $\mathbf{x}$), la base es ortonormal.
+
+**(e)** Si de una matriz cuadrada $A$ solo se sabe que lleva vectores perpendiculares a vectores perpendiculares, ¿tiene
+que ser ortogonal?
+
+::: {.solucion}
+**Respuesta:** (a) La columna $i$ es $A\mathbf{e}_i$, y $\|A\mathbf{e}_i\| = \|\mathbf{e}_i\| = 1$. (b)
+$\|\mathbf{a}_i + \mathbf{a}_j\|^2 = 2 = \|\mathbf{a}_i\|^2 + \|\mathbf{a}_j\|^2$, y vale el recíproco de Pitágoras (L16). (c)
+$A^TA = I$ y $A$ es cuadrada. (d) Se aplica (c) a $P^{-1}$, y después el Ejercicio 11. (e) No: $2I$.
+
+Escribe $\mathbf{a}_1, \ldots, \mathbf{a}_n$ para las columnas de $A$.
+
+**(a)** $A\mathbf{e}_i$ es la columna $i$ (L05). Por hipótesis,
+$\|\mathbf{a}_i\| = \|A\mathbf{e}_i\| = \|\mathbf{e}_i\| = 1$.
+
+**(b)** Por linealidad, $A(\mathbf{e}_i + \mathbf{e}_j) = \mathbf{a}_i + \mathbf{a}_j$. La hipótesis, con
+$\mathbf{x} = \mathbf{e}_i + \mathbf{e}_j$, da
+
+$$
+\begin{aligned}
+\|\mathbf{a}_i + \mathbf{a}_j\|^2 &= \|\mathbf{e}_i + \mathbf{e}_j\|^2 && \text{la hipótesis} \\
+&= 2 && \text{dos componentes iguales a 1}
+\end{aligned}
+$$
+
+y por (a), $\|\mathbf{a}_i\|^2 + \|\mathbf{a}_j\|^2 = 1 + 1 = 2$. Cuando
+$\|\mathbf{a}_i + \mathbf{a}_j\|^2 = \|\mathbf{a}_i\|^2 + \|\mathbf{a}_j\|^2$, los dos vectores son perpendiculares: es el
+recíproco de Pitágoras (L16).
+
+**(c)** Por (a) y (b), las columnas de $A$ son ortonormales, así que $A^TA = I$ (sección 4 de la página de conceptos). Como $A$ es
+cuadrada, es ortogonal. La página de conceptos demuestra que una matriz ortogonal conserva las longitudes; este es el
+recíproco.
+
+La hipótesis pide la igualdad para **todo** $\mathbf{x}$. Si solo se comprueba con $\mathbf{e}_1, \ldots, \mathbf{e}_n$, se
+obtiene (a) y nada más: la matriz $D$ del Ejercicio 8 pasa esa prueba, porque sus columnas son unitarias, y no es
+ortogonal.
+
+**(d)** Sea $P$ la matriz que tiene como columnas los vectores de la base. Las coordenadas de $\mathbf{x}$ son
+$P^{-1}\mathbf{x}$ (L14), y conservan todas las longitudes: $\|P^{-1}\mathbf{x}\| = \|\mathbf{x}\|$ para todo $\mathbf{x}$. Por (c),
+$P^{-1}$ es ortogonal. Su inversa, $P$, también lo es (Ejercicio 11), y sus columnas, los vectores de la base, son
+ortonormales.
+
+**(e)** No. $2I$ lleva $\mathbf{x}$ a $2\mathbf{x}$, y
+
+$$
+\begin{aligned}
+(2\mathbf{x}) \cdot (2\mathbf{y}) &= 4(\mathbf{x} \cdot \mathbf{y})
+\end{aligned}
+$$
+
+es 0 cuando $\mathbf{x} \cdot \mathbf{y} = 0$. Pero $2\mathbf{e}_1$ tiene longitud 2: las columnas de $2I$ no son unitarias.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 15 (Intermedio)
+
+De los 342 pingüinos de la L01 se toman dos medidas, el largo de la aleta y la profundidad del pico, en ese orden, y se
+estandarizan. Cada pingüino es un vector $\mathbf{z}$ del plano, y la varianza total de la nube es 2. ¿Es cada afirmación
+verdadera o falsa? Explica por qué y, si es falsa, di qué es lo cierto.
+
+**(1)** En la base $(1, 1), (-1, 1)$, perpendicular, $\|\mathbf{z}\|^2$ es la suma de los cuadrados de las coordenadas
+de $\mathbf{z}$.
+
+**(2)** En la base $(1, 1), (-1, 1)$ se puede asegurar, sin calcular, que ningún pingüino cambia de vecinos más cercanos.
+
+**(3)** En la base $(1, 0), \left(\frac{5}{13}, \frac{12}{13}\right)$, de vectores unitarios, se puede asegurar, sin
+calcular, que ningún pingüino cambia de vecinos más cercanos.
+
+**(4)** En la base $\left(\frac{5}{13}, \frac{12}{13}\right), \left(-\frac{12}{13}, \frac{5}{13}\right)$, las varianzas de
+las dos coordenadas suman 2.
+
+**(5)** En la base $(1, 0), (0, 3)$, perpendicular, se puede asegurar, sin calcular, que ningún pingüino cambia de vecinos
+más cercanos.
+
+::: {.solucion}
+**Respuesta:** (1) Falsa: es el doble de esa suma. (2) Verdadera. (3) Falsa. (4) Verdadera. (5) Falsa.
+
+En cada base se miran las dos condiciones, perpendiculares y unitarios, y qué pide la afirmación.
+
+**(1) Falsa.** Los vectores son perpendiculares, pero no unitarios:
+
+$$
+\begin{aligned}
+1 \cdot (-1) + 1 \cdot 1 &= 0 && \text{perpendiculares} \\
+1^2 + 1^2 &= 2 && \text{la longitud al cuadrado de } (1, 1) \\
+(-1)^2 + 1^2 &= 2 && \text{la de } (-1, 1)
+\end{aligned}
+$$
+
+Si $\mathbf{z} = c_1(1, 1) + c_2(-1, 1)$, cada cuadrado va por la longitud al cuadrado de su vector:
+$\|\mathbf{z}\|^2 = 2c_1^2 + 2c_2^2$, el doble de la suma. Basta la suma de los cuadrados cuando la base es ortonormal.
+
+**(2) Verdadera.** Los dos vectores miden lo mismo, $\sqrt{2}$. Lo que vale para $\mathbf{z}$ en (1) vale para la diferencia
+de dos pingüinos: la distancia entre sus coordenadas es la verdadera dividida entre $\sqrt{2}$. Todas las distancias se
+dividen entre el mismo número, el orden no cambia, y los vecinos tampoco. "No es ortonormal, luego los vecinos cambian" es
+falso: la base no conserva las distancias, pero sí su orden. Al contar, cambian 0 de los 342.
+
+**(3) Falsa.** Los vectores son unitarios, pero no perpendiculares:
+
+$$
+\begin{aligned}
+1 \cdot \frac{5}{13} + 0 \cdot \frac{12}{13} &= \frac{5}{13} && \text{no es } 0
+\end{aligned}
+$$
+
+Las distancias cambian en proporciones distintas según la dirección. Lo cierto es que esta base no garantiza nada: hay que
+contar, y cambian de vecinos más cercanos 25 de los 342.
+
+**(4) Verdadera.** La base es ortonormal:
+
+$$
+\begin{aligned}
+\frac{5}{13} \cdot \left(-\frac{12}{13}\right) + \frac{12}{13} \cdot \frac{5}{13} &= 0 && \text{perpendiculares} \\[6pt]
+\left(\frac{5}{13}\right)^2 + \left(\frac{12}{13}\right)^2 &= 1 && \text{el primero es unitario} \\[6pt]
+\left(-\frac{12}{13}\right)^2 + \left(\frac{5}{13}\right)^2 &= 1 && \text{el segundo también}
+\end{aligned}
+$$
+
+Las coordenadas conservan $\|\mathbf{z}\|^2$ en cada pingüino, así que reparten la misma varianza total entre las dos
+columnas (sección 5 de la página de conceptos; la razón está en su **Para leer después**). Calculada, la suma es 2.0000. En la base de (2) es 1.0000: la mitad, como en (1).
+
+**(5) Falsa.** Los vectores son perpendiculares, pero miden 1 y 3: la segunda coordenada se divide entre 3 y la primera
+queda igual, de modo que la profundidad del pico pesa menos en cada distancia. Tampoco aquí hay garantía; al contar,
+cambian 113 de los 342.
+
+Ni "perpendiculares" ni "unitarios" basta por separado. Las dos juntas conservan todas las distancias; perpendiculares y
+todos de la misma longitud, como en (2), conservan su orden. El Paso 4 del laboratorio hace la misma cuenta con las
+cuatro medidas.
+:::
+
+## Transferencia
+
+#### Ejercicio 16 (Avanzado)
+
+El consumo de electricidad de una clínica en los cuatro turnos de un día (datos inventados, en kWh) es
+$\mathbf{x} = (19, 9, 7, 5)$. Los vectores
+
+$$
+\mathbf{w}_1 = (1, 1, 1, 1), \quad \mathbf{w}_2 = (1, 1, -1, -1), \quad
+\mathbf{w}_3 = (1, -1, 0, 0), \quad \mathbf{w}_4 = (0, 0, 1, -1)
+$$
+
+son una base ortogonal de $\mathbb{R}^4$.
+
+**(a)** Halla las coordenadas de $\mathbf{x}$ en esta base. ¿Qué dicen la primera y la tercera?
+
+**(b)** Halla sus coordenadas en la base normalizada.
+
+**(c)** El medidor puede enviar solo dos números. Una colega envía las dos coordenadas de (a) más grandes en valor
+absoluto. Reconstruye $\mathbf{x}$ con esas dos, y después con las dos de (b) más grandes en valor absoluto. Si $\hat{\mathbf{x}}$ es cada reconstrucción, compara
+$\|\mathbf{x} - \hat{\mathbf{x}}\|^2$. ¿Escogió bien la colega? ¿Por qué?
+
+**(d)** Si solo interesa el cambio del turno 1 al turno 2, ¿qué coordenada envías? ¿Para qué pregunta era correcta la pareja
+de la colega?
+
+::: {.solucion}
+**Respuesta:** (a) $(10, 4, 5, 1)$: la primera es el consumo medio por turno, y la tercera, la mitad de lo que baja del turno 1
+al 2. (b) $(20, 8, 5\sqrt{2}, \sqrt{2})$. (c) La colega reconstruye $(15, 5, 10, 10)$, con error $66$; con las dos más
+grandes de (b) sale $(14, 14, 6, 6)$, con error $52$. Las que hay que comparar son las de (b). (d) La tercera. La
+pareja de la colega era correcta para saber la media y el cambio del turno 1 al 2.
+
+**(a)** Las longitudes al cuadrado son $4, 4, 2, 2$:
+
+$$
+\begin{aligned}
+\frac{19 + 9 + 7 + 5}{4} &= 10 && c_1 \\[6pt]
+\frac{19 + 9 - 7 - 5}{4} &= 4 && c_2 \\[6pt]
+\frac{19 - 9}{2} &= 5 && c_3 \\[6pt]
+\frac{7 - 5}{2} &= 1 && c_4
+\end{aligned}
+$$
+
+$c_1$ es la media de los cuatro turnos. $c_3$ es la mitad de la bajada del turno 1 al 2, que es de 10 kWh.
+
+**(b)** Cada coordenada, por la longitud de su vector ($2$, $2$, $\sqrt{2}$, $\sqrt{2}$):
+
+$$
+\begin{aligned}
+10 \cdot 2 &= 20 \\
+4 \cdot 2 &= 8 \\
+5 \cdot \sqrt{2} &= 5\sqrt{2} \\
+1 \cdot \sqrt{2} &= \sqrt{2}
+\end{aligned}
+$$
+
+**(c)** En (a), las dos más grandes son $c_1 = 10$ y $c_3 = 5$. En (b), como $5\sqrt{2} \approx 7.07$, son $20$ y $8$, las de
+$\mathbf{w}_1$ y $\mathbf{w}_2$:
+
+$$
+\begin{aligned}
+10(1, 1, 1, 1) + 5(1, -1, 0, 0) &= (15, 5, 10, 10) && \text{la colega} \\
+10(1, 1, 1, 1) + 4(1, 1, -1, -1) &= (14, 14, 6, 6) && \text{con (b)}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(19 - 15)^2 + (9 - 5)^2 + (7 - 10)^2 + (5 - 10)^2 &= 66 && \text{la colega} \\
+(19 - 14)^2 + (9 - 14)^2 + (7 - 6)^2 + (5 - 6)^2 &= 52 && \text{con (b)}
+\end{aligned}
+$$
+
+No escogió bien, si lo que se quiere es reconstruir los cuatro turnos con poco error. Lo que falta en cada reconstrucción es la
+suma de los términos que no se enviaron, y en la base normalizada su longitud al cuadrado es la suma de los
+cuadrados de esas coordenadas (sección 3 de la página de conceptos):
+
+$$
+\begin{aligned}
+8^2 + (\sqrt{2})^2 &= 66 && \text{la colega deja fuera } 8 \text{ y } \sqrt{2} \\
+(5\sqrt{2})^2 + (\sqrt{2})^2 &= 52 && \text{con (b) quedan fuera } 5\sqrt{2} \text{ y } \sqrt{2}
+\end{aligned}
+$$
+
+Por eso conviene dejar fuera las más pequeñas en valor absoluto **de la base normalizada**. En (a) los números 5 y 4 no se pueden comparar así,
+porque multiplican a vectores de distinta longitud: $\mathbf{w}_2$ mide 2 y $\mathbf{w}_3$, $\sqrt{2}$.
+
+**(d)** La tercera. El cambio del turno 1 al 2 depende solo de $c_3$, porque los otros tres vectores tienen iguales sus dos
+primeras componentes; la bajada es $2c_3$:
+
+$$
+\begin{aligned}
+2 \cdot 5 &= 10 && \text{de 19 a 9 kWh}
+\end{aligned}
+$$
+
+La pareja de la colega, $c_1$ y $c_3$, es la correcta si se pregunta por la media y por el cambio del turno 1 al 2. Su
+reconstrucción, $(15, 5, 10, 10)$, tiene exactas las dos cosas: la media es $10$ y la bajada, $10$ kWh. La otra,
+$(14, 14, 6, 6)$, tiene la media, pero no muestra la bajada: sus dos primeros turnos son iguales.
+
+La coordenada que más reduce el error no siempre es la que responde la pregunta: la pregunta decide. En Tu turno 1 del
+laboratorio escoges las de otro registro, de ocho horas.
+:::
+
+## Casos especiales y errores comunes
+
+Cuatro errores que aparecen al usar estas ideas, cada uno con su corrección.
+
+::: {.error-comun}
+**Proyectar sobre $\mathbf{0}$.** Alguien aplica la fórmula con $\mathbf{u} = \mathbf{0}$, llega a $\frac{0}{0}$ y lo simplifica:
+
+$$
+\begin{aligned}
+\frac{0}{0} &= 1 && \text{Incorrecto: la fórmula divide entre } \|\mathbf{0}\|^2 = 0
+\end{aligned}
+$$
+
+No hay coeficiente ni recta: los múltiplos de $\mathbf{0}$ son un solo punto. La proyección
+$\operatorname{proj}_{\mathbf{u}}(\mathbf{v})$ pide $\mathbf{u} \neq \mathbf{0}$. Lo que sí puede ser $\mathbf{0}$ es
+$\mathbf{v}$, y entonces la proyección es $\mathbf{0}$.
+:::
+
+::: {.error-comun}
+**"La" base ortonormal.** Dos estudiantes hallan las coordenadas de $\mathbf{x} = (5, 1, 0)$ en la base normalizada del
+Ejercicio 6, pero uno tomó $\mathbf{u}_3 = (1, -1, 0)$ y el otro, $-\mathbf{u}_3$. Creen que uno se equivocó, porque
+tendría que cumplirse
+
+$$
+\begin{aligned}
+(\sqrt{6}, 2\sqrt{3}, 2\sqrt{2}) &= (\sqrt{6}, 2\sqrt{3}, -2\sqrt{2}) && \text{Incorrecto: son las coordenadas en dos bases distintas}
+\end{aligned}
+$$
+
+Los dos tienen razón. Cambiar el signo de un vector, o el orden, da otra base ortonormal, con otras coordenadas. Lo que
+no cambia es la longitud:
+
+$$
+\begin{aligned}
+(\sqrt{6})^2 + (2\sqrt{3})^2 + (2\sqrt{2})^2 &= 26 \\
+(\sqrt{6})^2 + (2\sqrt{3})^2 + (-2\sqrt{2})^2 &= 26
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**$U^T\mathbf{b}$ como solución de $U\mathbf{x} = \mathbf{b}$.** Las columnas de $U$ son los vectores $(1, 1, 2)$,
+$(1, 1, -1)$ y $(1, -1, 0)$ del Ejercicio 6, perpendiculares, y $\mathbf{b} = (5, 1, 0)$. Alguien da como solución
+$U^T\mathbf{b} = (6, 6, 4)$. La comprobación lo delata:
+
+$$
+\begin{aligned}
+6(1, 1, 2) + 6(1, 1, -1) + 4(1, -1, 0) &= (5, 1, 0) && \text{Incorrecto: la suma es } (16, 8, 6)
+\end{aligned}
+$$
+
+La inversa es la transpuesta cuando las columnas, además de perpendiculares, son unitarias. Aquí cada entrada de
+$U^T\mathbf{b}$ se divide todavía entre la longitud al cuadrado de su columna, $6$, $3$ y $2$:
+
+$$
+\begin{aligned}
+\left(\frac{6}{6}, \frac{6}{3}, \frac{4}{2}\right) &= (1, 2, 2) \\
+1(1, 1, 2) + 2(1, 1, -1) + 2(1, -1, 0) &= (5, 1, 0)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Cuatro vectores ortonormales en $\mathbb{R}^3$.** A la base canónica $\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3$ alguien le añade
+$\frac{1}{\sqrt{3}}(1, 1, 1)$, que es unitario, y lo toma por un cuarto vector ortonormal. Su producto con $\mathbf{e}_1$ tendría
+que ser 0:
+
+$$
+\begin{aligned}
+\frac{1}{\sqrt{3}}(1 \cdot 1 + 0 \cdot 1 + 0 \cdot 1) &= 0 && \text{Incorrecto: es } \frac{1}{\sqrt{3}} \neq 0
+\end{aligned}
+$$
+
+Ningún otro vector sirve. Cuatro vectores ortonormales serían independientes (sección 2 de la página de conceptos), y en
+$\mathbb{R}^3$ caben a lo más tres (Ejercicio 13, parte (e)). El único vector perpendicular a los tres es $\mathbf{0}$, que no
+es unitario. Dicho con matrices: si $Q^TQ = I$, las columnas
+de $Q$ son independientes, así que $Q$ nunca tiene más columnas que filas. Puede tener menos, como la matriz $C$ del
+Ejercicio 8.
+:::

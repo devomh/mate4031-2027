@@ -1,0 +1,861 @@
+---
+title: "Bases ortonormales, matrices ortogonales y proyección sobre un vector"
+unit: "V"
+lesson: 17
+type: concept
+tags: [proyección, conjunto ortogonal, base ortonormal, coordenadas, matriz ortogonal, rotación, reflexión, varianza total, vecinos más cercanos, pingüinos, numpy]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** con la ortogonalidad: (a) la proyección de un vector sobre otro, y lo que sobra; (b) si un conjunto es ortogonal u ortonormal, y cómo normalizarlo o completarlo; (c) las coordenadas de un vector en una base ortogonal con productos internos, sin resolver un sistema. *(Aplicar)*
+- **Usar** $Q^TQ$: (a) para decidir si una matriz tiene columnas ortonormales, y si es una matriz ortogonal; (b) para resolver $Q\mathbf{x} = \mathbf{b}$ con $Q^T$, y hallar las longitudes, los productos y las distancias que $Q$ conserva. *(Aplicar)*
+- **Demostrar** (a) las propiedades de la proyección sobre un vector; (b) lo que un conjunto ortogonal u ortonormal implica sobre la independencia, las coordenadas y las longitudes; (c) qué hace ortogonal a una matriz. *(Analizar)*
+- **Interpretar** (a) el coeficiente de una proyección y, en los datos, una media como uno de ellos; (b) una matriz ortogonal como un movimiento rígido (en el plano, una rotación o una reflexión), y una base ortonormal como otra manera de repartir la misma varianza total. *(Comprender)*
+- **Evaluar** (a) si las longitudes y las distancias calculadas con las coordenadas, o después de aplicar una matriz, son las verdaderas, y cuál de las dos condiciones falla si no lo son; (b) qué coordenadas conservar cuando hay que resumir un vector con pocos números. *(Evaluar)*
+
+> **Dónde encaja:** La L16 definió la ortogonalidad y halló todos los vectores ortogonales a un
+> subespacio. Esta lección usa vectores ortogonales como base: las coordenadas salen sin resolver un
+> sistema, y se contesta la pregunta que la L14 dejó abierta, por qué unas bases conservan las distancias y otras no.
+
+> **Práctica:** [Lab — Bases ortonormales, matrices ortogonales y proyección sobre un vector](l17_lab_bases_ortonormales.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ortogonalidad/l17_lab_bases_ortonormales.ipynb) ·
+> [Ejercicios resueltos](l17_exercises_bases_ortonormales.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 5. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+En una base del plano, un vector son dos números: sus coordenadas (L10). ¿Se puede leer en esos dos
+números cuánto mide el vector? Toma $\mathbf{x} = (-2, 4)$, que cumple
+$\|\mathbf{x}\|^2 = 4 + 16 = 20$, y escríbelo en tres bases:
+
+| Base | Sus dos vectores | Coordenadas de $\mathbf{x}$ | Suma de sus cuadrados |
+|---|---|---|---|
+| primera | $(3/5, 4/5)$ y $(-4/5, 3/5)$ | $(2, 4)$ | $20$ |
+| segunda | $(3, 4)$ y $(-4, 3)$ | $(2/5, 4/5)$ | $4/5$ |
+| tercera | $(1, 0)$ y $(3/5, 4/5)$ | $(-5, 5)$ | $50$ |
+
+Las coordenadas de las tres filas son correctas; compruébalo reconstruyendo $\mathbf{x}$:
+
+$$
+\begin{aligned}
+2(3/5, 4/5) + 4(-4/5, 3/5) &= (-2, 4) \\
+\frac{2}{5}(3, 4) + \frac{4}{5}(-4, 3) &= (-2, 4) \\
+-5(1, 0) + 5(3/5, 4/5) &= (-2, 4)
+\end{aligned}
+$$
+
+Sin embargo, solo en la primera base la suma de los cuadrados da $20$. Con los datos pasó lo mismo en la
+[L14](../u04_transformaciones/l14_concept_composicion_cambio_base.qmd): al buscar los vecinos más
+cercanos de los 342 pingüinos (aleta y masa) con las coordenadas en la base $\mathcal{U}$ no cambió ninguno, y con
+las coordenadas en otra base, también de vectores de longitud 1 pero no perpendiculares, cambiaron 109.
+
+¿Qué tiene la primera base que no tienen las otras dos? La sección 3 lo contesta para las longitudes, la
+sección 4 lo escribe con una matriz y la sección 5 vuelve a los pingüinos, esta vez con sus cuatro medidas.
+
+## 1. Proyección sobre un vector
+
+[]{#c1-proyeccion}La proyección de $\mathbf{v}$ sobre $\mathbf{u}$ es la sombra de $\mathbf{v}$ en la
+recta de $\mathbf{u}$: el punto de la recta al que se llega desde $\mathbf{v}$ en ángulo recto. La L03 la
+calculó cuando el vector de la recta es unitario: $(\mathbf{v} \cdot \mathbf{w})\,\mathbf{w}$, con
+$\|\mathbf{w}\| = 1$. Para un vector $\mathbf{u} \neq \mathbf{0}$ de cualquier longitud hace falta un
+paso más, dividir entre $\|\mathbf{u}\|^2$:
+
+$$
+\operatorname{proj}_{\mathbf{u}}(\mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|^2}\,\mathbf{u}
+$$
+
+Se lee "la proyección de $\mathbf{v}$ sobre $\mathbf{u}$". El número que multiplica a $\mathbf{u}$ es **el
+coeficiente**, y $\mathbf{v} - \operatorname{proj}_{\mathbf{u}}(\mathbf{v})$ es **el resto**.
+
+**De dónde sale la fórmula.** Un vector de la recta es $c\mathbf{u}$, y buscamos el $c$ que deja el resto
+$\mathbf{v} - c\mathbf{u}$ ortogonal a $\mathbf{u}$. El producto punto se reparte:
+
+$$
+(\mathbf{v} - c\mathbf{u}) \cdot \mathbf{u} = \mathbf{v} \cdot \mathbf{u} - c\,\|\mathbf{u}\|^2
+$$
+
+Como $\|\mathbf{u}\|^2 \neq 0$, esto es $0$ para un solo número,
+$c = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|^2}$. Así que el resto es ortogonal a $\mathbf{u}$,
+y con ningún otro múltiplo de $\mathbf{u}$ lo es. $\square$
+
+**Pitágoras.** La proyección es un múltiplo de $\mathbf{u}$, así que el resto también es ortogonal a ella.
+Como $\mathbf{v}$ es la suma de las dos, el teorema de Pitágoras (L16) da
+
+$$
+\|\mathbf{v}\|^2 = \|\operatorname{proj}_{\mathbf{u}}(\mathbf{v})\|^2 + \|\mathbf{v} - \operatorname{proj}_{\mathbf{u}}(\mathbf{v})\|^2
+$$
+
+La fórmula de la L03 es el caso $\|\mathbf{u}\| = 1$: se divide entre 1.
+
+**Un ejemplo.** Con $\mathbf{u} = (2, 1)$ y $\mathbf{v} = (5, 5)$:
+
+$$
+\begin{aligned}
+\mathbf{u} \cdot \mathbf{v} &= 2 \cdot 5 + 1 \cdot 5 = 15 \\
+\|\mathbf{u}\|^2 &= 2^2 + 1^2 = 5 \\
+\operatorname{proj}_{\mathbf{u}}(\mathbf{v}) &= \frac{15}{5}(2, 1) = 3(2, 1) = (6, 3) \\
+\mathbf{v} - \operatorname{proj}_{\mathbf{u}}(\mathbf{v}) &= (5, 5) - (6, 3) = (-1, 2)
+\end{aligned}
+$$
+
+El coeficiente es $3$. El resto es ortogonal a $\mathbf{u}$, porque $(-1, 2) \cdot (2, 1) = -2 + 2 = 0$,
+y los cuadrados de las longitudes cumplen Pitágoras: $\|(5, 5)\|^2 = 50$, $\|(6, 3)\|^2 = 45$ y
+$\|(-1, 2)\|^2 = 5$, con $45 + 5 = 50$.
+
+![La proyección de $\mathbf{v} = (5, 5)$ sobre $\mathbf{u} = (2, 1)$, y el resto.](assets/l17_proyeccion.svg){#fig-proyeccion-vector width="65%" fig-alt="El plano con ejes de -2 a 7 y la misma escala en los dos. Una recta anaranjada pasa por el origen con la dirección de la flecha anaranjada u = (2, 1). Una flecha azul, v, va del origen a (5, 5). Una flecha verde, la proyección de v sobre u, va del origen a (6, 3) por la recta. Una flecha roja discontinua, el resto, va de (6, 3) a (5, 5); una marca de ángulo recto en (6, 3) señala que es perpendicular a la recta."}
+
+En la figura, la proyección es tres veces $\mathbf{u}$, y el resto sale de su punta en ángulo recto y llega
+a $\mathbf{v}$.
+
+[]{#c1-recta}**La recta, no el vector.** En la recta de $(2, 1)$ también están $(4, 2)$ y $(-2, -1)$.
+Proyecta el mismo $\mathbf{v} = (5, 5)$ sobre cada uno:
+
+$$
+\begin{aligned}
+\operatorname{proj}_{(4, 2)}(\mathbf{v}) &= \frac{30}{20}(4, 2) = \frac{3}{2}(4, 2) = (6, 3) \\[6pt]
+\operatorname{proj}_{(-2, -1)}(\mathbf{v}) &= \frac{-15}{5}(-2, -1) = -3(-2, -1) = (6, 3)
+\end{aligned}
+$$
+
+Los tres coeficientes, $3$, $3/2$ y $-3$, son distintos, y la proyección es la misma. Siempre es así: si
+cambias $\mathbf{u}$ por $k\mathbf{u}$, con $k \neq 0$, la $k$ se cancela:
+
+$$
+\frac{(k\mathbf{u}) \cdot \mathbf{v}}{\|k\mathbf{u}\|^2}\,(k\mathbf{u})
+= \frac{k\,(\mathbf{u} \cdot \mathbf{v})}{k^2\,\|\mathbf{u}\|^2}\,(k\mathbf{u})
+= \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|^2}\,\mathbf{u}
+$$
+
+El coeficiente compensa la longitud y el sentido del vector que escogiste: con el doble de longitud, la mitad
+de coeficiente; con el sentido contrario, el signo contrario. Por eso **el coeficiente no es una
+longitud**: es el número por el que hay que multiplicar $\mathbf{u}$ para llegar a la proyección. Con
+$\mathbf{u} = (2, 1)$ es $3$, y la proyección mide $\sqrt{45}$.
+
+[]{#c1-medias}**Una media es un coeficiente.** Proyecta una variable $\mathbf{x}$ de $n$ observaciones
+sobre el vector de unos $\mathbf{1}$. El producto $\mathbf{1} \cdot \mathbf{x}$ suma los valores y
+$\|\mathbf{1}\|^2 = n$ los cuenta, así que el coeficiente es la media:
+
+$$
+\operatorname{proj}_{\mathbf{1}}(\mathbf{x}) = \frac{\mathbf{1} \cdot \mathbf{x}}{\|\mathbf{1}\|^2}\,\mathbf{1} = \bar{x}\,\mathbf{1}
+$$
+
+Centrar (L04) es quedarse con el resto, $\mathbf{x} - \bar{x}\,\mathbf{1}$. Con la columna indicadora de
+un grupo pasa lo mismo dentro del grupo: el producto suma solo los valores del grupo, y el cuadrado de
+la norma cuenta sus miembros. El coeficiente es **la media del grupo**.
+
+Cinco pingüinos, dos Adelie y tres Gentoo, con una variable $\mathbf{x} = (1, 3, 5, 9, 7)$ y las
+indicadoras $\mathbf{a} = (1, 1, 0, 0, 0)$ y $\mathbf{g} = (0, 0, 1, 1, 1)$:
+
+$$
+\begin{aligned}
+\frac{\mathbf{1} \cdot \mathbf{x}}{\|\mathbf{1}\|^2} &= \frac{1 + 3 + 5 + 9 + 7}{5} = 5 \\[6pt]
+\frac{\mathbf{a} \cdot \mathbf{x}}{\|\mathbf{a}\|^2} &= \frac{1 + 3}{2} = 2 \\[6pt]
+\frac{\mathbf{g} \cdot \mathbf{x}}{\|\mathbf{g}\|^2} &= \frac{5 + 9 + 7}{3} = 7
+\end{aligned}
+$$
+
+La media de los cinco es $5$, y las de los grupos son $2$ y $7$. Las proyecciones sobre las dos
+indicadoras suman $2\mathbf{a} + 7\mathbf{g} = (2, 2, 7, 7, 7)$: en el lugar de cada pingüino queda la
+media de su grupo. Esa suma no es $\mathbf{x}$; la sección 3 dice cuándo lo sería.
+
+## 2. Conjuntos ortogonales y ortonormales
+
+[]{#c2-conjunto}**Perpendiculares de dos en dos.** Un conjunto de vectores es **ortogonal** si cada par de
+vectores distintos del conjunto es ortogonal:
+
+$$
+\mathbf{u}_i \cdot \mathbf{u}_j = 0 \quad \text{para todo } i \neq j
+$$
+
+Son **todos** los pares, no solo los que van seguidos en la lista. Con tres vectores hay que
+comprobar tres productos. La L16 halló el complemento ortogonal del plano
+$W = \operatorname{Gen}\{(1, 1, 1), (1, 0, -1)\}$: la recta de $(1, -2, 1)$. Pon ahora los tres en un solo
+conjunto, $\mathbf{u}_1 = (1, 1, 1)$, $\mathbf{u}_2 = (1, 0, -1)$ y $\mathbf{u}_3 = (1, -2, 1)$:
+
+$$
+\begin{aligned}
+\mathbf{u}_1 \cdot \mathbf{u}_2 &= 1 + 0 - 1 = 0 \\
+\mathbf{u}_1 \cdot \mathbf{u}_3 &= 1 - 2 + 1 = 0 \\
+\mathbf{u}_2 \cdot \mathbf{u}_3 &= 1 + 0 - 1 = 0
+\end{aligned}
+$$
+
+El conjunto es ortogonal. Si solo tienes los dos primeros, el tercero se halla como en la L16, resolviendo
+$\mathbf{u}_1 \cdot \mathbf{x} = 0$ y $\mathbf{u}_2 \cdot \mathbf{x} = 0$: la segunda ecuación dice
+$x_1 = x_3$, la primera deja entonces $x_2 = -2x_3$, y las soluciones son los múltiplos de $(1, -2, 1)$.
+
+[]{#c2-independencia}**Ortogonales, luego independientes.** Los ángulos rectos dan la independencia lineal
+sin reducir una matriz.
+
+::: {.callout-note title="Teorema"}
+Un conjunto ortogonal que no contiene a $\mathbf{0}$ es linealmente independiente. Por tanto, es una base
+del subespacio que genera, y $n$ vectores así en $\mathbb{R}^n$ son una base de $\mathbb{R}^n$.
+:::
+
+**Demostración.** Supón que una combinación da cero:
+
+$$
+c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + \cdots + c_k\mathbf{u}_k = \mathbf{0}
+$$
+
+Toma el producto punto de los dos lados con uno de los vectores, $\mathbf{u}_j$. A la derecha queda $0$. A la
+izquierda, cada término $c_i\,(\mathbf{u}_i \cdot \mathbf{u}_j)$ con $i \neq j$ es $0$, porque ese par es
+ortogonal, y queda uno solo:
+
+$$
+c_j\,\|\mathbf{u}_j\|^2 = 0
+$$
+
+Como $\mathbf{u}_j \neq \mathbf{0}$, $\|\mathbf{u}_j\|^2 \neq 0$, y entonces $c_j = 0$. Esto vale para cada
+$j$: todos los coeficientes son $0$, y el conjunto es independiente. Una base de un subespacio es un conjunto
+independiente que lo genera, y $n$ vectores independientes de $\mathbb{R}^n$ son una base, porque la dimensión
+es $n$ (L10). $\square$
+
+En el ejemplo, si $c_1(1, 1, 1) + c_2(1, 0, -1) + c_3(1, -2, 1) = \mathbf{0}$, el producto con $(1, 0, -1)$
+borra el primer término y el tercero y deja $2c_2 = 0$. Los tres vectores son una base de $\mathbb{R}^3$, sin
+eliminación. Una base así se llama **base ortogonal**.
+
+Hay dos cosas que el teorema no dice. El vector $\mathbf{0}$ es ortogonal a todos, así que puede estar en un
+conjunto ortogonal, pero un conjunto que lo contiene es dependiente: por eso se excluye. Y el recíproco es
+falso: $(1, 0)$ y $(1, 1)$ son independientes, y su producto es $1$, no $0$.
+
+[]{#c2-ortonormal}**Normalizar.** Un conjunto es **ortonormal** si cumple dos condiciones: sus vectores
+son *perpendiculares* (cada par) y *unitarios* (cada uno de longitud 1). De un conjunto ortogonal sin
+$\mathbf{0}$ se pasa a uno ortonormal dividiendo cada vector entre su longitud (L02):
+
+$$
+\mathbf{q}_i = \frac{\mathbf{u}_i}{\|\mathbf{u}_i\|}, \qquad
+\mathbf{q}_i \cdot \mathbf{q}_j = \frac{\mathbf{u}_i \cdot \mathbf{u}_j}{\|\mathbf{u}_i\|\,\|\mathbf{u}_j\|} = 0
+\quad \text{si } i \neq j
+$$
+
+Las direcciones y los ángulos rectos quedan como estaban, y el conjunto genera lo mismo, porque cada
+$\mathbf{q}_i$ es un múltiplo no nulo de $\mathbf{u}_i$. Las longitudes de los tres vectores del ejemplo son
+$\sqrt{3}$, $\sqrt{2}$ y $\sqrt{6}$, así que
+
+$$
+\mathbf{q}_1 = \frac{1}{\sqrt{3}}(1, 1, 1), \qquad
+\mathbf{q}_2 = \frac{1}{\sqrt{2}}(1, 0, -1), \qquad
+\mathbf{q}_3 = \frac{1}{\sqrt{6}}(1, -2, 1)
+$$
+
+es una **base ortonormal** de $\mathbb{R}^3$. Ya conoces otras dos: la base canónica de $\mathbb{R}^n$, y la
+base $\mathcal{U}$ de la L14, con $\frac{1}{\sqrt{2}}(1, 1)$ y $\frac{1}{\sqrt{2}}(-1, 1)$.
+
+## 3. Coordenadas sin resolver un sistema
+
+[]{#c3-coordenadas}**Un cociente por coordenada.** Hallar las coordenadas de un vector en una base era
+resolver un sistema (L10). En una base ortogonal cada coordenada se halla por separado, y es el coeficiente
+de una proyección.
+
+::: {.callout-note title="Teorema"}
+Sea $\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$ una base ortogonal de un subespacio $W$, y sea $\mathbf{x}$ un
+vector **de $W$**. Las coordenadas de $\mathbf{x}$ en ella son
+
+$$
+c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}
+$$
+
+Es decir, $\mathbf{x}$ es la suma de sus proyecciones sobre los vectores de la base. Si la base es ortonormal,
+$c_i = \mathbf{x} \cdot \mathbf{q}_i$.
+:::
+
+**Demostración.** Como $\mathbf{x}$ está en $W$, es una combinación
+$\mathbf{x} = c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k$. El producto de los dos lados con $\mathbf{u}_j$
+anula todos los términos menos uno, como en la sección 2:
+
+$$
+\mathbf{x} \cdot \mathbf{u}_j = c_j\,\|\mathbf{u}_j\|^2
+$$
+
+Se despeja $c_j$ dividiendo entre $\|\mathbf{u}_j\|^2$, que no es $0$. Cada término $c_j\mathbf{u}_j$ es
+entonces $\operatorname{proj}_{\mathbf{u}_j}(\mathbf{x})$. Si los vectores son unitarios, el
+denominador es $1$ y queda $\mathbf{x} \cdot \mathbf{q}_j$. $\square$
+
+**Un ejemplo.** Escribe $\mathbf{x} = (6, 1, 2)$ en la base $(1, 1, 1)$, $(1, 0, -1)$, $(1, -2, 1)$ de
+la sección 2, que son vectores de $\mathbb{R}^3$ con cuadrados de longitud $3$, $2$ y $6$:
+
+| Vector de la base | $\mathbf{x} \cdot \mathbf{u}_i$ | $\|\mathbf{u}_i\|^2$ | $c_i$ | Proyección |
+|---|---|---|---|---|
+| $(1, 1, 1)$ | ${6 + 1 + 2 = 9}$ | $3$ | $3$ | $(3, 3, 3)$ |
+| $(1, 0, -1)$ | ${6 + 0 - 2 = 4}$ | $2$ | $2$ | $(2, 0, -2)$ |
+| $(1, -2, 1)$ | ${6 - 2 + 2 = 6}$ | $6$ | $1$ | $(1, -2, 1)$ |
+
+Las coordenadas son $(3, 2, 1)$, y las tres proyecciones suman el vector:
+
+$$
+(3, 3, 3) + (2, 0, -2) + (1, -2, 1) = (6, 1, 2)
+$$
+
+Fueron tres productos, tres longitudes al cuadrado y tres divisiones, sin resolver un sistema. Además, cada
+coordenada se puede calcular sin las otras dos.
+
+[]{#c3-oblicua}**Sin ángulos rectos no funciona.** Los cocientes
+$\frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$ se pueden calcular con cualquier base, pero en una base
+**oblicua**, con vectores que no son todos perpendiculares, no tienen por qué ser las coordenadas. Toma
+$\mathbf{x} = (3, 4)$ y dos bases del plano.
+
+Con la base perpendicular $(2, 1)$, $(-1, 2)$, los cocientes son $10/5 = 2$ y $5/5 = 1$. Las proyecciones
+suman $\mathbf{x}$:
+
+$$
+2(2, 1) + 1(-1, 2) = (4, 2) + (-1, 2) = (3, 4)
+$$
+
+Con la base oblicua $(1, 0)$, $(1, 1)$, los cocientes son $3/1 = 3$ y $7/2$. Las proyecciones suman otra cosa:
+
+$$
+3(1, 0) + \frac{7}{2}(1, 1) = (3, 0) + (7/2, 7/2) = (13/2, 7/2)
+$$
+
+![El mismo $\mathbf{x} = (3, 4)$ y la suma de sus dos proyecciones, en una base perpendicular y en una oblicua.](assets/l17_dos_bases.svg){#fig-dos-bases width="100%" fig-alt="Dos paneles con los mismos ejes, de -2 a 7 en horizontal y de -1 a 5 en vertical, con la misma escala. En los dos, una flecha azul x va del origen a (3, 4), dos rectas anaranjadas pasan por el origen, dos flechas verdes sobre ellas son las proyecciones de x, y unas líneas negras discontinuas completan el paralelogramo hasta su suma, marcada con un círculo negro. (a) Base perpendicular: las proyecciones (4, 2) y (-1, 2) forman un rectángulo que termina en la punta de x. (b) Base oblicua, rectas de (1, 0) y (1, 1): las proyecciones (3, 0) y (7/2, 7/2) forman un paralelogramo que termina en (13/2, 7/2), lejos de la punta de x."}
+
+A la izquierda, las proyecciones son los lados de un rectángulo y la suma cae en la punta de $\mathbf{x}$. A
+la derecha, la suma no cae en $\mathbf{x}$, porque cada cociente mezcla las dos coordenadas. Las coordenadas
+se hallan con el sistema $c_1 + c_2 = 3$, $c_2 = 4$, y son $(-1, 4)$. Con ellas se ve de dónde sale el primer
+cociente: al multiplicar $\mathbf{x} = -1(1, 0) + 4(1, 1)$ por $(1, 0)$, el segundo término ya no desaparece, y
+
+$$
+\mathbf{x} \cdot (1, 0) = -1 \cdot 1 + 4 \cdot 1 = 3
+$$
+
+[]{#c3-fuera}**Si el vector no está en el espacio generado.** El teorema pide que $\mathbf{x}$ esté en $W$. Vuelve a
+$\mathbf{x} = (6, 1, 2)$ y usa solo $\mathbf{u}_1 = (1, 1, 1)$ y $\mathbf{u}_2 = (1, 0, -1)$, que generan un
+plano:
+
+$$
+\begin{aligned}
+3(1, 1, 1) + 2(1, 0, -1) &= (5, 3, 1) \\
+(6, 1, 2) - (5, 3, 1) &= (1, -2, 1)
+\end{aligned}
+$$
+
+La suma de las dos proyecciones no es $\mathbf{x}$. Falta $(1, -2, 1)$, la parte de $\mathbf{x}$ a lo largo de
+$\mathbf{u}_3$, que es ortogonal a $\mathbf{u}_1$ y a $\mathbf{u}_2$. Con las dos indicadoras de la sección 1
+ocurrió eso mismo: la variable no estaba en lo que generan. Qué significa la suma que sí se obtuvo es el tema de la L18.
+
+::: {.callout-important title="Antes de usar los cocientes"}
+Comprueba dos cosas: que los vectores son ortogonales de dos en dos, y que $\mathbf{x}$ está en el subespacio
+que generan. La primera se ve con los productos; la segunda, sumando las proyecciones y comparando con
+$\mathbf{x}$.
+:::
+
+[]{#c3-polinomios}**Con otro producto interno.** Las demostraciones de las secciones 1, 2 y 3 solo usaron que el
+producto punto no depende del orden, se reparte en las sumas, saca los escalares y da un número positivo con un
+vector no nulo: son los axiomas de la L16. Por eso valen en todo producto interno. La proyección tiene la misma
+fórmula,
+
+$$
+\operatorname{proj}_{\mathbf{u}}(\mathbf{v}) = \frac{\langle \mathbf{u}, \mathbf{v} \rangle}{\langle \mathbf{u}, \mathbf{u} \rangle}\,\mathbf{u}
+$$
+
+y las coordenadas también, en una base que sea ortogonal **en ese mismo producto interno**:
+
+$$
+c_i = \frac{\langle \mathbf{x}, \mathbf{u}_i \rangle}{\langle \mathbf{u}_i, \mathbf{u}_i \rangle}
+$$
+
+En $\mathbb{P}_2$, con el producto de evaluación en $-1$, $0$ y $1$ de la L16,
+$\langle p, q \rangle = p(-1)q(-1) + p(0)q(0) + p(1)q(1)$, un polinomio entra en la cuenta por sus tres
+valores. Los de $p(t) = 4 - 2t + 3t^2$ son $(9, 4, 5)$. Sus coordenadas en la base $1$, $t$, $3t^2 - 2$ salen de esta
+tabla:
+
+| Polinomio de la base | Valores en $-1, 0, 1$ | Su producto con $p$ | Cuadrado de su norma | Coordenada de $p$ |
+|---|---|---|---|---|
+| $1$ | $(1, 1, 1)$ | ${9 + 4 + 5 = 18}$ | $3$ | $6$ |
+| $t$ | $(-1, 0, 1)$ | ${-9 + 0 + 5 = -4}$ | $2$ | $-2$ |
+| $3t^2 - 2$ | $(1, -2, 1)$ | ${9 - 8 + 5 = 6}$ | $6$ | $1$ |
+
+Los valores de la segunda columna son los vectores de la base de la sección 2, con el segundo cambiado de signo: los
+tres polinomios son ortogonales, y los cuadrados de sus normas son otra vez $3$, $2$ y $6$. Las coordenadas de $p$ son
+$(6, -2, 1)$, y al desarrollar se recupera el polinomio:
+
+$$
+6 \cdot 1 - 2t + 1(3t^2 - 2) = 4 - 2t + 3t^2
+$$
+
+[]{#c3-longitudes}**Longitudes con las coordenadas.** Ya se puede contestar la pregunta del principio. En una
+base ortogonal de $\mathbb{R}^n$, $\mathbf{x}$ es la suma de sus proyecciones $c_i\mathbf{u}_i$, que son
+ortogonales de dos en dos. Pitágoras se aplica una vez por cada sumando que se añade: lo ya sumado es una
+combinación de vectores ortogonales al siguiente, así que también es ortogonal a él. Al final queda
+
+$$
+\|\mathbf{x}\|^2 = c_1^2\,\|\mathbf{u}_1\|^2 + \cdots + c_n^2\,\|\mathbf{u}_n\|^2
+$$
+
+En una base ortonormal cada $\|\mathbf{q}_i\|^2$ es 1 y los factores desaparecen:
+
+$$
+\|\mathbf{x}\|^2 = c_1^2 + \cdots + c_n^2
+$$
+
+Nada cambia si $\mathbf{x}$ está en un subespacio $W$ y la base ortogonal, u ortonormal, es una de $W$, con $k$
+vectores: la suma termina en $k$.
+
+Con los productos punto pasa igual: si $\mathbf{y}$ tiene coordenadas $d_1, \ldots, d_n$ en la misma base
+ortonormal, al multiplicar las dos sumas solo quedan los términos de un vector consigo mismo, y
+$\mathbf{x} \cdot \mathbf{y} = c_1d_1 + \cdots + c_nd_n$. Las coordenadas de $\mathbf{x} - \mathbf{y}$ son las
+diferencias $c_i - d_i$, así que las distancias también se calculan con las coordenadas como con las
+componentes.
+
+**El ejemplo.** Para $\mathbf{x} = (6, 1, 2)$, $\|\mathbf{x}\|^2 = 36 + 1 + 4 = 41$. En la base
+$(1, 1, 1)$, $(1, 0, -1)$, $(1, -2, 1)$ sus coordenadas son $(3, 2, 1)$:
+
+$$
+3^2 \cdot 3 + 2^2 \cdot 2 + 1^2 \cdot 6 = 27 + 8 + 6 = 41
+$$
+
+Los cuadrados solos dan $9 + 4 + 1 = 14$, que no es el cuadrado de la longitud. Ahora normaliza la base. Como
+$\mathbf{u}_i = \|\mathbf{u}_i\|\,\mathbf{q}_i$, cada término se escribe
+
+$$
+c_i\mathbf{u}_i = (c_i\,\|\mathbf{u}_i\|)\,\mathbf{q}_i
+$$
+
+y cada coordenada queda multiplicada por la longitud de su vector. Las nuevas son
+$(3\sqrt{3}, 2\sqrt{2}, \sqrt{6})$, y sus cuadrados, $27$, $8$ y $6$, ya suman $41$.
+
+**Lo que cuesta dejar algunas fuera.** Si resumes $\mathbf{x}$ sin el término $c_i\mathbf{u}_i$, el error es ese
+término, y el cuadrado de su longitud es $c_i^2\,\|\mathbf{u}_i\|^2$. Aquí, quitar la primera coordenada
+cuesta $27$, quitar la segunda cuesta $8$ y quitar la tercera cuesta $6$. Si quitas varias, los términos que faltan son
+ortogonales entre sí y, por Pitágoras, sus costos se suman: quitar la primera y la tercera cuesta $27 + 6 = 33$.
+
+En una base ortonormal el costo de cada una es $c_i^2$, y el de varias, la suma de los cuadrados de las que dejas
+fuera: las coordenadas mismas dicen cuánto cuestan.
+
+**La tabla del principio.** Las tres bases de $\mathbf{x} = (-2, 4)$ ya tienen explicación:
+
+- La primera es ortonormal, y $2^2 + 4^2 = 20$ es la respuesta correcta.
+- La segunda es perpendicular, pero no unitaria: sus vectores miden $5$. Faltan los factores
+  $\|\mathbf{u}_i\|^2 = 25$, y con ellos $25 \cdot \frac{4}{5} = 20$.
+- La tercera es unitaria, pero no perpendicular: el producto de sus dos vectores es $3/5$. Pitágoras no se
+  aplica, y $50$ no es $20$.
+
+::: {.callout-important title="Las dos condiciones"}
+Para leer longitudes y distancias en las coordenadas como si fueran componentes, la base tiene que ser de
+vectores **perpendiculares** y **unitarios**. Una sola de las dos no basta.
+:::
+
+## 4. Matrices ortogonales
+
+[]{#c4-qtq}**Todos los productos a la vez.** Pon los vectores de un conjunto como columnas de una matriz $Q$. Las
+filas de $Q^T$ son esas mismas columnas, así que la entrada $(i, j)$ de $Q^TQ$ es la columna $i$ por la columna
+$j$ (L05). Un solo producto de matrices hace todas las comprobaciones de la sección 2:
+
+$$
+Q^TQ = I \quad \text{si y solo si las columnas de } Q \text{ son ortonormales}
+$$
+
+Los ceros fuera de la diagonal dicen que las columnas son **perpendiculares**, y los unos de la diagonal, que son
+**unitarias**. Con los vectores $(1, 1, 1)$, $(1, 0, -1)$ y $(1, -2, 1)$ se cumple lo primero y no lo segundo:
+
+$$
+U = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 0 & -2 \\ 1 & -1 & 1 \end{pmatrix}, \qquad
+U^TU = \begin{pmatrix} 3 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 6 \end{pmatrix}
+$$
+
+En la diagonal están los cuadrados de las longitudes. Ahora una matriz que cumple las dos condiciones:
+
+$$
+Q = \frac{1}{3}\begin{pmatrix} 2 & -2 & 1 \\ 1 & 2 & 2 \\ 2 & 1 & -2 \end{pmatrix}, \qquad
+Q^TQ = \frac{1}{9}\begin{pmatrix} 9 & 0 & 0 \\ 0 & 9 & 0 \\ 0 & 0 & 9 \end{pmatrix} = I
+$$
+
+Por ejemplo, la primera columna por la segunda es $\frac{1}{9}(-4 + 2 + 2) = 0$, y la primera por sí misma,
+$\frac{1}{9}(4 + 1 + 4) = 1$.
+
+La matriz no tiene que ser cuadrada. Quita la tercera columna de $Q$ y queda
+
+$$
+K = \frac{1}{3}\begin{pmatrix} 2 & -2 \\ 1 & 2 \\ 2 & 1 \end{pmatrix}, \qquad
+K^TK = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad
+KK^T = \frac{1}{9}\begin{pmatrix} 8 & -2 & 2 \\ -2 & 5 & 4 \\ 2 & 4 & 5 \end{pmatrix}
+$$
+
+Las columnas de $K$ son ortonormales, y $K^TK = I$. El producto en el otro orden multiplica filas de $K$, y
+no da la identidad: $KK^T \neq I$.
+
+[]{#c4-cuadrada}**La inversa es la transpuesta.** Una **matriz ortogonal** es una matriz **cuadrada** con
+columnas ortonormales.
+
+::: {.callout-note title="Teorema"}
+Si $Q$ es una matriz ortogonal, entonces es invertible, y su inversa es su transpuesta:
+
+$$
+Q^{-1} = Q^T
+$$
+
+Además, las filas de $Q$ también son ortonormales.
+:::
+
+**Demostración.** Como las columnas de $Q$ son ortonormales, $Q^TQ = I$. Para una matriz cuadrada basta una de
+las dos igualdades de la inversa (el teorema de la matriz invertible, L08): $Q$ es invertible y
+$Q^{-1} = Q^T$. Entonces también $QQ^T = I$. Las entradas de $QQ^T$ son los productos de las filas de $Q$ entre
+sí, así que las filas también son ortonormales. $\square$
+
+::: {.callout-important title="El nombre engaña"}
+"Matriz ortogonal" es el nombre que dejó la tradición, aunque pide columnas **ortonormales**. Con columnas solo
+perpendiculares no basta: $U^TU$ tiene $3$, $2$ y $6$ en la diagonal, así que $U$ no es una matriz ortogonal. Y
+$K$ tampoco lo es, porque no es cuadrada.
+:::
+
+**Resolver sin eliminar.** El sistema $Q\mathbf{x} = \mathbf{b}$ con una matriz ortogonal se resuelve con un
+producto, $\mathbf{x} = Q^T\mathbf{b}$. Con la $Q$ de arriba y $\mathbf{b} = (3, 6, 0)$:
+
+$$
+\mathbf{x} = \frac{1}{3}\begin{pmatrix} 2 & 1 & 2 \\ -2 & 2 & 1 \\ 1 & 2 & -2 \end{pmatrix}
+\begin{pmatrix} 3 \\ 6 \\ 0 \end{pmatrix}
+= \frac{1}{3}\begin{pmatrix} 12 \\ 6 \\ 15 \end{pmatrix}
+= \begin{pmatrix} 4 \\ 2 \\ 5 \end{pmatrix}
+$$
+
+La solución es $(4, 2, 5)$. Comprobación, con las filas de $Q$:
+
+$$
+\frac{1}{3}(8 - 4 + 5,\ 4 + 4 + 10,\ 8 + 2 - 10) = \frac{1}{3}(9, 18, 0) = (3, 6, 0)
+$$
+
+Esto es la sección 3 escrita con matrices. Las coordenadas de $\mathbf{x}$ en la base de las columnas de $Q$
+son $Q^{-1}\mathbf{x}$ (L14), es decir $Q^T\mathbf{x}$, y la entrada $i$ de $Q^T\mathbf{x}$ es
+$\mathbf{q}_i \cdot \mathbf{x}$. La $P_{\mathcal{U}}^{-1}$ de aquella lección era una transpuesta.
+
+[]{#c4-conserva}**Lo que una matriz ortogonal conserva.** Multiplicar por una matriz de columnas
+ortonormales no cambia los productos punto.
+
+::: {.callout-note title="Teorema"}
+Si $Q^TQ = I$, sea $Q$ cuadrada o no, entonces para todo par de vectores $\mathbf{x}$, $\mathbf{y}$
+
+$$
+(Q\mathbf{x}) \cdot (Q\mathbf{y}) = \mathbf{x} \cdot \mathbf{y}, \qquad \|Q\mathbf{x}\| = \|\mathbf{x}\|
+$$
+:::
+
+**Demostración.** Cada paso tiene su razón:
+
+1. El producto punto es un producto de matrices:
+   ${(Q\mathbf{x}) \cdot (Q\mathbf{y}) = (Q\mathbf{x})^T(Q\mathbf{y})}$.
+2. La transpuesta de un producto invierte el orden (L05), ${(Q\mathbf{x})^T = \mathbf{x}^TQ^T}$, y queda
+   ${\mathbf{x}^T(Q^TQ)\mathbf{y}}$.
+3. Como ${Q^TQ = I}$, eso es ${\mathbf{x}^T\mathbf{y} = \mathbf{x} \cdot \mathbf{y}}$.
+
+Con $\mathbf{y} = \mathbf{x}$ queda $\|Q\mathbf{x}\|^2 = \|\mathbf{x}\|^2$. $\square$
+
+De ahí salen las distancias, porque $Q\mathbf{x} - Q\mathbf{y} = Q(\mathbf{x} - \mathbf{y})$, y los ángulos,
+porque el coseno se calcula con productos y longitudes. Un ejemplo, con la misma $Q$ y los vectores
+$\mathbf{x} = (3, 3, 0)$ y $\mathbf{y} = (0, 3, -3)$:
+
+$$
+\begin{aligned}
+Q\mathbf{x} &= \frac{1}{3}(6 - 6,\ 3 + 6,\ 6 + 3) = (0, 3, 3) \\[6pt]
+Q\mathbf{y} &= \frac{1}{3}(-6 - 3,\ 6 - 6,\ 3 + 6) = (-3, 0, 3)
+\end{aligned}
+$$
+
+Antes, $\|\mathbf{x}\|^2 = 9 + 9 + 0 = 18$ y $\mathbf{x} \cdot \mathbf{y} = 0 + 9 + 0 = 9$. Después,
+$\|Q\mathbf{x}\|^2 = 0 + 9 + 9 = 18$ y $(Q\mathbf{x}) \cdot (Q\mathbf{y}) = 0 + 0 + 9 = 9$.
+
+**Lo que la L14 dejó abierto.** Si $Q$ es cuadrada, sus filas también son ortonormales, así que $Q^T$ es otra
+matriz ortogonal y también conserva las distancias. Pasar a coordenadas en una base ortonormal es multiplicar por
+$Q^T$. Por eso ningún pingüino cambió de vecinos más cercanos en la base $\mathcal{U}$. El recíproco, que una
+matriz cuadrada que conserva las longitudes es ortogonal, es el
+[Ejercicio 14](l17_exercises_bases_ortonormales.qmd).
+
+[]{#c4-plano}**En el plano: girar o reflejar.** El determinante de una matriz ortogonal solo puede ser $1$ o
+$-1$. Las reglas de la L15 ($\det(AB) = \det A \cdot \det B$ y $\det A^T = \det A$) dan
+
+$$
+(\det Q)^2 = \det(Q^T)\det(Q) = \det(Q^TQ) = \det I = 1
+$$
+
+En el plano, las de determinante $1$ son las rotaciones y las de determinante $-1$ son las reflexiones sobre una
+recta por el origen. No hay otras; la demostración está en **Para leer después**. Una de cada clase, y una que no
+es ortogonal:
+
+$$
+R = \frac{1}{5}\begin{pmatrix} 3 & -4 \\ 4 & 3 \end{pmatrix}, \qquad
+F = \frac{1}{5}\begin{pmatrix} 3 & 4 \\ 4 & -3 \end{pmatrix}, \qquad
+C = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+$$
+
+- $R$ es la rotación por el ángulo de coseno $3/5$ y seno $4/5$, unos $53.1^\circ$. Su determinante es
+  $\frac{9 + 16}{25} = 1$.
+- $F$ es la reflexión sobre la recta de $(2, 1)$: deja $(2, 1)$ donde está, y lleva $(-1, 2)$, que es
+  perpendicular, a $(1, -2)$. Su determinante es $\frac{-9 - 16}{25} = -1$.
+- $C$ es una cizalla (L13). Su determinante es $1$, pero sus columnas no son perpendiculares, y la segunda no es
+  unitaria: $C^TC = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix} \neq I$.
+
+![El cuadrado y la circunferencia unitarios (gris) y su imagen (anaranjado) por una rotación, una reflexión y una cizalla. Las flechas son las imágenes de $\mathbf{e}_1$ (azul) y de $\mathbf{e}_2$ (roja). En los dos primeros paneles la circunferencia anaranjada cubre a la gris.](assets/l17_plano.svg){#fig-girar-reflejar width="100%" fig-alt="Tres paneles con ejes de -2 a 3 y la misma escala, cada uno con el cuadrado y la circunferencia unitarios en gris y sus imágenes en anaranjado; una flecha azul es la primera columna de la matriz y una roja, la segunda. (a) Rotación, determinante 1: la imagen de la circunferencia es la misma circunferencia y el cuadrado aparece girado en sentido contrario a las manecillas del reloj; la flecha azul va a (3/5, 4/5) y la roja a (-4/5, 3/5). (b) Reflexión, determinante -1: la circunferencia también queda igual; la azul va a (3/5, 4/5) y la roja a (4/5, -3/5). (c) Cizalla, determinante 1: la imagen de la circunferencia es una elipse inclinada y la del cuadrado, un paralelogramo; la azul va a (1, 0) y la roja a (1, 1)."}
+
+En los dos primeros paneles la circunferencia queda sobre sí misma: todo vector unitario va a un vector unitario. En
+el tercero se vuelve una elipse, aunque el área no cambia. El determinante habla de áreas (L15), y un área se
+puede conservar sin conservar las longitudes: **$\det A = \pm 1$ no basta** para que $A$ sea ortogonal.
+
+## 5. Bases ortonormales con datos
+
+[]{#c5-medias}**Tres medias, tres cocientes.** Los datos son los 342 pingüinos de Palmer con las cuatro medidas
+completas. Cada especie da una columna indicadora en $\mathbb{R}^{342}$, y las tres son ortogonales (L16). Para la
+columna de la masa, el [Paso 3 del laboratorio](l17_lab_bases_ortonormales.md) calcula el cociente sobre
+$\mathbf{1}$ y los cocientes sobre las tres indicadoras:
+
+~~~text
+sobre el vector 1: 4201.8
+sobre cada especie: [3700.7 3733.1 5076. ]
+~~~
+
+Son las medias de la sección 1, en gramos: $4201.8$ para todos, y $3700.7$ para los Adelie, $3733.1$ para los
+Chinstrap y $5076.0$ para los Gentoo. Las tres proyecciones suman
+el vector que pone, en el lugar de cada pingüino, la media de su especie. No suman la masa, porque tres vectores no
+generan $\mathbb{R}^{342}$ y la masa no está en lo que generan: los pingüinos de una especie no pesan todos lo mismo.
+
+[]{#c5-bases}**Cuatro medidas en tres bases.** Pon las cuatro medidas (largo del pico, profundidad del pico, largo
+de la aleta y masa) en una tabla $Z$ de $342 \times 4$, con cada columna estandarizada. Cada pingüino es un punto de $\mathbb{R}^4$. Esa
+nube no se puede ver, y el teorema de la sección 4 vale para ella igual que en el plano. Compara tres bases de
+$\mathbb{R}^4$:
+
+- $G$ tiene columnas $\mathbf{g}_1 = (1, -1, 1, 1)$, $\mathbf{g}_2 = (1, 1, 0, 0)$, $\mathbf{g}_3 = (0, 0, 1, -1)$ y
+  $\mathbf{g}_4 = (1, -1, -1, -1)$. Son perpendiculares; por ejemplo,
+  $\mathbf{g}_1 \cdot \mathbf{g}_2 = 1 - 1 + 0 + 0 = 0$. No son unitarias: miden $2$, $\sqrt{2}$, $\sqrt{2}$ y $2$.
+- $Q_G$ tiene las columnas de $G$ divididas cada una entre su longitud: es una matriz ortogonal.
+- $B$ tiene la primera columna de $Q_G$ y los vectores canónicos $\mathbf{e}_2$, $\mathbf{e}_3$ y $\mathbf{e}_4$. Son
+  unitarios, pero no todos perpendiculares.
+
+El [Paso 4 del laboratorio](l17_lab_bases_ortonormales.md) calcula las coordenadas de los 342 pingüinos en cada base.
+Luego cuenta cuántos pingüinos cambian de vecinos más cercanos si las distancias se calculan con esas coordenadas, y
+suma las varianzas de las cuatro columnas de coordenadas, la **varianza total** de la tabla:
+
+~~~text
+QG  cambian de vecinos:   0   varianza total: 4.0000
+G   cambian de vecinos:  77   varianza total: 1.2234
+B   cambian de vecinos: 172   varianza total: 7.0273
+~~~
+
+La varianza total de $Z$ es $4$, porque cada columna estandarizada tiene varianza 1.
+
+| Base | Perpendiculares | Unitarios | Cambian de vecinos | Varianza total |
+|---|---|---|---|---|
+| $Q_G$ | sí | sí | $0$ | $4.0000$ |
+| $G$ | sí | no | $77$ | $1.2234$ |
+| $B$ | no | sí | $172$ | $7.0273$ |
+
+Con las dos condiciones, los vecinos y la varianza total son los de $Z$. En $G$ y en $B$, donde falta una, cambiaron
+las dos cosas. Los conteos $77$ y $172$ son de estos datos, y con otra nube serían otros. Lo que vale para toda
+nube estandarizada de cuatro variables son el $0$ y el $4$ de $Q_G$. Las coordenadas en $Q_G$ conservan la longitud de
+cada fila y la distancia entre dos filas, y la varianza total se calcula con las longitudes de las filas. La razón
+completa está en [Por qué se conserva la varianza total](#por-que-se-conserva-la-varianza-total), para leer después.
+
+[]{#c5-varianza}**La misma varianza, repartida de otro modo.** En $Z$ cada medida tiene varianza 1, la cuarta parte
+del total. En $Q_G$ el total sigue siendo 4, pero la repartición es otra:
+
+~~~text
+varianzas: [2.7067 0.7649 0.1288 0.3996]   suma: 4.0
+parte de cada una: [0.6767 0.1912 0.0322 0.0999]
+~~~
+
+![Cuatro varianzas que suman 4: las de las medidas y las de las coordenadas en $Q_G$.](assets/l17_varianzas.svg){#fig-varianzas width="100%" fig-alt="Dos gráficas de barras horizontales con el mismo eje, la varianza de 0 a 3, las dos tituladas con el total, 4. A la izquierda, las cuatro medidas estandarizadas (largo del pico, profundidad del pico, aleta y masa): cuatro barras iguales, de varianza 1. A la derecha, las cuatro coordenadas en la base ortonormal: la primera, el tamaño, 2.7067; la segunda, 0.7649; la tercera, 0.1288; la cuarta, 0.3996."}
+
+La primera coordenada lleva $2.7067$ de $4$, una parte de $0.6767$: unas dos terceras partes del total en un solo
+número. Su dirección, $(1, -1, 1, 1)$ dividida entre $2$, crece con un pico largo y poco profundo, una aleta larga y
+una masa grande. Es **el tamaño** del pingüino. Las otras tres se reparten el resto: $0.1912$, $0.0322$ y $0.0999$.
+
+La tercera compara la aleta con la masa, $(z_3 - z_4)/\sqrt{2}$, y su varianza, $0.1288$, es $1 - r$, con $r = 0.8712$ la
+correlación de esas dos medidas. Ya la viste: es la segunda coordenada de la L14, con el signo contrario.
+
+Nadie escogió estas cuatro direcciones por ser las mejores; se escogieron por ser perpendiculares y fáciles de
+leer. Buscar la dirección que lleva más varianza es un problema de la Unidad VI.
+
+## Para leer después {#leer-despues}
+
+### Girar o reflejar: no hay más
+
+Sea $Q$ una matriz ortogonal de $2 \times 2$. Su primera columna es un vector unitario del plano, así que es
+$(\cos\theta, \operatorname{sen}\theta)$ para algún ángulo $\theta$. La segunda es perpendicular a ella: está en la
+recta de $(-\operatorname{sen}\theta, \cos\theta)$, y en una recta por el origen solo hay dos vectores unitarios, uno
+opuesto al otro. Quedan dos matrices posibles:
+
+$$
+\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}
+\qquad \text{y} \qquad
+\begin{pmatrix} \cos\theta & \operatorname{sen}\theta \\ \operatorname{sen}\theta & -\cos\theta \end{pmatrix}
+$$
+
+La primera es la rotación por $\theta$ (L13), con determinante
+$\cos^2\theta + \operatorname{sen}^2\theta = 1$. La segunda tiene determinante $-1$ y es la reflexión sobre la recta
+de ángulo $\theta/2$. Para verlo, aplícala a $(\cos\frac{\theta}{2}, \operatorname{sen}\frac{\theta}{2})$: la fórmula
+del coseno y la del seno de una diferencia, con $\theta - \frac{\theta}{2} = \frac{\theta}{2}$, devuelven ese mismo
+vector. Al vector perpendicular, $(-\operatorname{sen}\frac{\theta}{2}, \cos\frac{\theta}{2})$, las mismas fórmulas lo
+llevan a su opuesto. Dejar fijo un vector de la recta y voltear el perpendicular es reflejar (L13). $\square$
+
+### El producto en el otro orden
+
+La $K$ de la sección 4, con columnas $\mathbf{q}_1 = \frac{1}{3}(2, 1, 2)$ y
+$\mathbf{q}_2 = \frac{1}{3}(-2, 2, 1)$, cumple $K^TK = I$ y $KK^T \neq I$. Entonces, ¿qué hace $KK^T$? Las entradas
+de $K^T\mathbf{x}$ son $\mathbf{q}_1 \cdot \mathbf{x}$ y $\mathbf{q}_2 \cdot \mathbf{x}$, y multiplicar por $K$ combina
+las columnas con esos dos números:
+
+$$
+KK^T\mathbf{x} = (\mathbf{q}_1 \cdot \mathbf{x})\,\mathbf{q}_1 + (\mathbf{q}_2 \cdot \mathbf{x})\,\mathbf{q}_2
+$$
+
+Es la suma de las proyecciones de $\mathbf{x}$ sobre las dos columnas. Por la sección 3, da $\mathbf{x}$ cuando
+$\mathbf{x}$ está en el plano que generan; si no está, falta algo. La L18 estudia esa suma y lo que falta.
+
+### Por qué se conserva la varianza total {#por-que-se-conserva-la-varianza-total}
+
+La fila $i$ de $Z$ es un pingüino $\mathbf{z}_i$, y la fila $i$ de la tabla de coordenadas es $Q^T\mathbf{z}_i$, de la
+misma longitud, porque $Q^T$ también es ortogonal. La suma de los cuadrados de toda la tabla, que es la suma de los
+cuadrados de las longitudes de sus filas, no cambia.
+
+Falta pasar de cuadrados a varianzas. La varianza de una columna centrada es la suma de sus cuadrados entre $n - 1$
+(L04). Las columnas de $Z$ están centradas, y cada columna de coordenadas es una combinación de ellas, así que
+también suma 0. La varianza total de cada tabla es entonces la suma de todos sus cuadrados entre $n - 1$, y es la
+misma en las dos.
+
+### Una transformación en una base ortonormal
+
+La matriz de una transformación $T$, con matriz estándar $A$, en una base $\mathcal{B}$ es $P^{-1}AP$, con los
+vectores de la base como columnas de $P$ (L14). Si la base es ortonormal, $P$ es una matriz ortogonal $Q$ y no hay
+inversa que calcular:
+
+$$
+[T]_{\mathcal{B}} = Q^TAQ
+$$
+
+### En NumPy
+
+Los cocientes de la sección 3 se calculan todos en una línea. `U.T @ x` da los productos
+$\mathbf{x} \cdot \mathbf{u}_i$, y la diagonal de `U.T @ U`, los cuadrados de las longitudes. Es la función del
+[Paso 1 del laboratorio](l17_lab_bases_ortonormales.md):
+
+```python
+def coordenadas(U, x):
+    """x . u_i / u_i . u_i para cada columna u_i de U. Solo si son ortogonales."""
+    return (U.T @ x) / np.diag(U.T @ U)
+
+U = np.array([[1, 1, 1],
+              [1, 0, -2],
+              [1, -1, 1]])          # u1, u2, u3 por columnas
+x = np.array([6, 1, 2])
+print(U.T @ U)
+print("coordenadas:", coordenadas(U, x))
+```
+
+~~~text
+[[3 0 0]
+ [0 2 0]
+ [0 0 6]]
+coordenadas: [3. 2. 1.]
+~~~
+
+Son las coordenadas $(3, 2, 1)$ de la sección 3. La función no comprueba nada: con columnas que no son
+perpendiculares devuelve los cocientes sin avisar.
+
+Para decidir si las columnas de una matriz son ortonormales, el Paso 2 compara $M^TM$ con $I$:
+
+```python
+def columnas_ortonormales(M):
+    return np.allclose(M.T @ M, np.eye(M.shape[1]))
+
+Q = np.array([[2, -2, 1],
+              [1, 2, 2],
+              [2, 1, -2]]) / 3
+K = Q[:, :2]                        # las dos primeras columnas
+for nombre, M in [("Q", Q), ("K", K)]:
+    print(nombre, M.shape, " M^T M = I:", columnas_ortonormales(M),
+          " M M^T = I:", np.allclose(M @ M.T, np.eye(len(M))))
+b = np.array([3, 6, 0])
+print("solucion de Qx = b:", np.round(Q.T @ b, 10))
+```
+
+~~~text
+Q (3, 3)  M^T M = I: True  M M^T = I: True
+K (3, 2)  M^T M = I: True  M M^T = I: False
+solucion de Qx = b: [4. 2. 5.]
+~~~
+
+La comparación se hace con `np.allclose`, y no con `==`, porque las entradas de $Q$ son decimales redondeados y
+$Q^TQ$ sale igual a $I$ salvo un error de redondeo. La última línea es la solución $(4, 2, 5)$ de la sección 4, sin
+`np.linalg.solve`.
+
+## Errores comunes {#errores-comunes}
+
+- **Dividir entre $\|\mathbf{u}\|$ y no entre $\|\mathbf{u}\|^2$.** Una de las dos longitudes normaliza el vector del
+  producto punto, y la otra, el vector que se multiplica al final. Con $\mathbf{u} = (2, 1)$ se divide entre $5$, no
+  entre $\sqrt{5}$.
+- **Intercambiar $\operatorname{proj}_{\mathbf{u}}(\mathbf{v})$ y $\operatorname{proj}_{\mathbf{v}}(\mathbf{u})$.** La
+  primera es un múltiplo de $\mathbf{u}$ y se divide entre $\|\mathbf{u}\|^2$; la segunda es un múltiplo de
+  $\mathbf{v}$ y se divide entre $\|\mathbf{v}\|^2$. El subíndice es el vector de la recta.
+- **Usar los cocientes en una base que no es ortogonal.** Para $(3, 4)$ en la base $(1, 0)$, $(1, 1)$ los cocientes
+  dan $3$ y $7/2$, y las coordenadas son $-1$ y $4$. En una base oblicua se resuelve el sistema.
+- **Comprobar solo los pares seguidos.** Que $\mathbf{u}_1 \perp \mathbf{u}_2$ y $\mathbf{u}_2 \perp \mathbf{u}_3$ no
+  garantiza que $\mathbf{u}_1 \perp \mathbf{u}_3$. Con tres vectores son tres productos; $U^TU$ los da todos.
+- **"Tiene columnas perpendiculares, así que es una matriz ortogonal".** Faltan dos cosas: que las columnas sean
+  unitarias y que la matriz sea cuadrada. Con las columnas $(1, 1, 1)$, $(1, 0, -1)$ y $(1, -2, 1)$,
+  $U^TU$ es diagonal y no es $I$.
+- **Escribir $QQ^T = I$ para una $Q$ que no es cuadrada.** De $Q^TQ = I$ solo se pasa a $QQ^T = I$ si $Q$ es cuadrada.
+  La $K$ de $3 \times 2$ de la sección 4 cumple la primera igualdad y no la segunda.
+- **"$\det A = \pm 1$, así que $A$ es ortogonal".** Es al revés: toda matriz ortogonal tiene determinante $1$ o $-1$. La
+  cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ tiene determinante $1$ y no conserva las longitudes.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**¿Por qué normalizar, si la base ya es ortogonal?** Para hallar coordenadas no hace falta: los cocientes
+funcionan con cualquier base ortogonal, y a mano normalizar suele traer raíces. Hace falta para dos cosas.
+Una es leer longitudes y distancias directamente en las coordenadas, como hace un método de vecinos más cercanos, que no sabe
+cuánto mide cada vector de la base. La otra es usar $Q^{-1} = Q^T$, que pide columnas unitarias. Si solo quieres las
+coordenadas, deja la base como está; si vas a comparar coordenadas entre sí o a medir con ellas, normaliza.
+
+## Ejercicios
+
+- En el [laboratorio](l17_lab_bases_ortonormales.md) programas la proyección y las coordenadas por cocientes (Paso 1),
+  decides con $Q^TQ$ qué matrices son ortogonales y resuelves un sistema con la transpuesta (Paso 2), recuperas las
+  medias de las especies como coeficientes (Paso 3) y pones la nube de las cuatro medidas en tres bases (Paso 4). En tu
+  turno resumes ocho horas de visitas a una página web en tres números (Tu turno 1), trabajas con polinomios ortogonales
+  (Tu turno 2) y ves lo que le pasa a una rotación redondeada (Tu turno 3).
+- En los [ejercicios resueltos](l17_exercises_bases_ortonormales.qmd):
+    - *Proyección sobre un vector* (Ejercicios 1 a 3): proyecciones a mano y lo que dice un coeficiente.
+    - *Conjuntos ortogonales y coordenadas* (Ejercicios 4 a 7): clasificar conjuntos, coordenadas por cocientes,
+      completar una base, y las mismas cuentas con pesos y con polinomios.
+    - *Matrices ortogonales* (Ejercicios 8 a 10): reconocerlas por sus columnas y en un dibujo, y resolver sin eliminar.
+    - *Demostraciones* (Ejercicios 11 a 14): el producto de dos matrices ortogonales, las propiedades de la
+      proyección, los cocientes con menos vectores de los necesarios, y el recíproco del teorema de la sección 4.
+    - *Datos y juicio* (Ejercicio 15): cinco afirmaciones sobre una nube de pingüinos.
+    - *Transferencia* (Ejercicio 16): cuatro turnos de una clínica en dos números.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\operatorname{proj}_{\mathbf{u}}(\mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\Vert\mathbf{u}\Vert^2}\,\mathbf{u}}$ | la sombra de $\mathbf{v}$ en la recta de ${\mathbf{u} \neq \mathbf{0}}$; el resto es ortogonal a $\mathbf{u}$ | `(u @ v) / (u @ u) * u` |
+| ${\operatorname{proj}_{\mathbf{1}}(\mathbf{x}) = \bar{x}\,\mathbf{1}}$ | la media es el coeficiente sobre el vector de unos | |
+| ${\mathbf{u}_i \cdot \mathbf{u}_j = 0}$, ${i \neq j}$ | conjunto ortogonal: todos los pares; sin $\mathbf{0}$, es linealmente independiente | `U.T @ U` |
+| ${c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\Vert\mathbf{u}_i\Vert^2}}$ | las coordenadas de $\mathbf{x}$ en una base ortogonal, si $\mathbf{x}$ está en lo que genera | `coordenadas(U, x)` |
+| ${c_i = \mathbf{x} \cdot \mathbf{q}_i}$ | las coordenadas en una base ortonormal | `Q.T @ x` |
+| ${\Vert\mathbf{x}\Vert^2 = c_1^2 + \cdots + c_n^2}$ | la longitud, con las coordenadas en una base ortonormal; si la base es solo ortogonal, cada ${c_i^2}$ va por ${\Vert\mathbf{u}_i\Vert^2}$ | |
+| ${Q^TQ = I}$ | las columnas de $Q$ son perpendiculares y unitarias | `columnas_ortonormales(Q)` |
+| ${Q^{-1} = Q^T}$ | $Q$ es una matriz ortogonal: además, cuadrada; ${Q\mathbf{x} = \mathbf{b}}$ se resuelve con ${\mathbf{x} = Q^T\mathbf{b}}$ | `Q.T @ b` |
+| ${\Vert Q\mathbf{x}\Vert = \Vert\mathbf{x}\Vert}$ | si ${Q^TQ = I}$, se conservan longitudes, productos punto, distancias y ángulos | |
+| ${\det Q = \pm 1}$ | toda matriz ortogonal lo cumple; en el plano, rotación o reflexión; no basta para ser ortogonal | |
+| varianza total | la suma de las varianzas de las columnas; igual en toda base ortonormal | `C.var(axis=0, ddof=1).sum()` |
+
+## Ideas clave
+
+- Un conjunto ortogonal sin el vector cero es linealmente independiente, y en una base ortogonal cada coordenada sale de un cociente, $c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$, sin resolver un sistema: $\mathbf{x}$ es la suma de sus proyecciones. Si la base no es ortogonal, esa suma no tiene por qué dar $\mathbf{x}$.
+- $Q^TQ = I$ dice que las columnas de $Q$ son perpendiculares y unitarias. Si además $Q$ es cuadrada, es una matriz ortogonal: $Q^{-1} = Q^T$. No basta con columnas perpendiculares, ni con determinante $\pm 1$.
+- En una base ortonormal, las longitudes y las distancias calculadas con las coordenadas son las verdaderas, y la varianza total de unos datos no cambia. Hacen falta las dos condiciones: vectores perpendiculares y unitarios.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 6.2 (conjuntos ortogonales:
+  independencia, coordenadas por cocientes, proyección sobre un vector y matrices con columnas ortonormales).
+- **Strang**, *Introduction to Linear Algebra*, sección 4.4 (bases ortonormales y matrices $Q$; el proceso de
+  Gram-Schmidt que aparece ahí es de la L19).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** NumPy, `numpy.allclose`, `numpy.diag` y `numpy.linalg.norm`.
