@@ -1,0 +1,785 @@
+---
+title: "Proyección sobre un subespacio, vector más cercano y matriz de proyección"
+unit: "V"
+lesson: 18
+type: concept
+tags: [descomposición ortogonal, proyección sobre un subespacio, distancia a un subespacio, matriz de proyección, proyección oblicua, complemento ortogonal, pingüinos, numpy]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Partir** un vector en $\mathbf{x} = \mathbf{w} + \mathbf{z}$, con $\mathbf{w}$ en $W$ y $\mathbf{z}$ en $W^{\perp}$: (a) con una base ortogonal de $W$; (b) por el complemento, cuando es más fácil proyectar sobre él; (c) y dar el vector de $W$ más cercano a $\mathbf{x}$ y la distancia de $\mathbf{x}$ a $W$. *(Aplicar)*
+- **Trabajar** con la matriz de proyección: (a) construir $P$ con una base ortonormal o con una ortogonal, y también $I - P$; (b) decidir con $P^2 = P$ y $P^T = P$ si una matriz lo es, y sobre qué subespacio proyecta. *(Aplicar)*
+- **Demostrar** (a) que la descomposición existe y es única, y lo que se sigue de ella; (b) que la proyección es el vector más cercano, y qué pasa cuando un subespacio está dentro de otro; (c) las propiedades de $P$. *(Analizar)*
+- **Interpretar** (a) una proyección en un dibujo: qué conserva $P$, qué manda a $\mathbf{0}$ y en qué dirección mueve un punto; (b) en los datos, la proyección de una variable como el vector más cercano que se puede construir con unas pocas columnas, y lo que queda. *(Comprender)*
+- **Juzgar** (a) si un vector que dice ser el más cercano lo es, y qué condición falla si no lo es; (b) si el vector más cercano contesta la pregunta que se hizo, y si vale la pena un subespacio mayor, que nunca queda más lejos. *(Evaluar)*
+
+> **Dónde encaja:** La L17 sumó las proyecciones de un vector sobre una base ortogonal y vio que, si el vector
+> no está en lo que la base genera, la suma no lo devuelve. Esta lección dice qué es esa suma, y qué hace la
+> matriz $QQ^T$, que la L17 dejó para esta.
+
+> **Práctica:** [Lab — Proyección sobre un subespacio, vector más cercano y matriz de proyección](l18_lab_proyeccion_subespacio.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ortogonalidad/l18_lab_proyeccion_subespacio.ipynb) ·
+> [Ejercicios resueltos](l18_exercises_proyeccion_subespacio.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 4. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Se puede acercar más?** La L17 tomó $\mathbf{x} = (6, 1, 2)$ y el plano $W$ generado por los vectores
+ortogonales $\mathbf{u}_1 = (1, 1, 1)$ y $\mathbf{u}_2 = (1, 0, -1)$, y sumó las dos proyecciones. Le dio
+$(5, 3, 1)$, que no es $\mathbf{x}$: ningún vector del plano lo es. Pero en el trabajo con datos es
+normal no poder reproducir un vector con las pocas columnas que se tienen, y entonces la pregunta es otra: ¿es esa
+suma, al menos, el vector del plano **más cercano** a $\mathbf{x}$?
+
+Prueba con cuatro vectores de $W$: esa suma y otros tres, $3\mathbf{u}_1 + 3\mathbf{u}_2$, $4\mathbf{u}_1 + \mathbf{u}_2$ y
+$3\mathbf{u}_1$. La distancia de $\mathbf{x}$ al primero de los tres, $(6, 3, 0)$, al cuadrado, es
+
+$$
+\begin{aligned}
+\|(6, 1, 2) - (6, 3, 0)\|^2 &= 0^2 + (-2)^2 + 2^2 \\
+&= 8
+\end{aligned}
+$$
+
+y las otras tres se calculan del mismo modo. Se comparan los cuadrados de las distancias, que evitan las raíces: la distancia
+menor es también la que tiene el cuadrado menor.
+
+| Vector $\mathbf{v}$ de $W$ | ${\mathbf{x} - \mathbf{v}}$ | Distancia al cuadrado |
+|---|---|---|
+| $(5, 3, 1)$, la suma de las proyecciones | $(1, -2, 1)$ | $6$ |
+| $(6, 3, 0)$ | $(0, -2, 2)$ | $8$ |
+| $(5, 4, 3)$ | $(1, -3, -1)$ | $11$ |
+| $(3, 3, 3)$ | $(3, -2, -1)$ | $14$ |
+
+La suma gana entre los cuatro. Pero $W$ tiene infinitos vectores, y no se pueden probar uno por uno. La sección 2
+los descarta a todos con un solo argumento, y la clave está en lo que tiene de especial $(1, -2, 1)$.
+
+## 1. La descomposición ortogonal
+
+[]{#c1-suma}**Lo que falta es perpendicular.** Repite la cuenta de la L17 para ver qué queda al final. Los
+cocientes de $\mathbf{x} = (6, 1, 2)$ sobre $\mathbf{u}_1 = (1, 1, 1)$ y $\mathbf{u}_2 = (1, 0, -1)$ son
+
+$$
+\begin{aligned}
+c_1 &= \frac{\mathbf{x} \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} = \frac{6 + 1 + 2}{3} = 3 \\[12pt]
+c_2 &= \frac{\mathbf{x} \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} = \frac{6 + 0 - 2}{2} = 2
+\end{aligned}
+$$
+
+es decir, $(c_1, c_2) = (3, 2)$. Llama $\mathbf{w}$ a la suma de las dos proyecciones y $\mathbf{z}$ a *lo que
+queda* de $\mathbf{x}$:
+
+$$
+\begin{aligned}
+\mathbf{w} &= 3(1, 1, 1) + 2(1, 0, -1) = (5, 3, 1) \\
+\mathbf{z} &= (6, 1, 2) - (5, 3, 1) = (1, -2, 1)
+\end{aligned}
+$$
+
+El vector $\mathbf{w}$ está en $W$, porque es una combinación lineal de $\mathbf{u}_1$ y $\mathbf{u}_2$. Y
+$\mathbf{z}$ es ortogonal a los dos:
+
+$$
+\begin{aligned}
+\mathbf{z} \cdot \mathbf{u}_1 &= 1 - 2 + 1 = 0 \\
+\mathbf{z} \cdot \mathbf{u}_2 &= 1 + 0 - 1 = 0
+\end{aligned}
+$$
+
+Por la L16, ser ortogonal a un conjunto generador de $W$ basta para ser ortogonal a todos los vectores de $W$.
+Entonces $\mathbf{z}$ está en $W^{\perp}$: lo que le falta a $\mathbf{w}$ para llegar a $\mathbf{x}$ es
+perpendicular al plano entero.
+
+![El vector $\mathbf{x}$, sus proyecciones sobre las rectas de $\mathbf{u}_1$ y $\mathbf{u}_2$, su suma $\mathbf{w}$ en el plano $W$, y lo que queda, $\mathbf{z}$.](assets/l18_descomposicion.svg){#fig-descomposicion width="75%" fig-alt="Dibujo en tres dimensiones con los tres ejes de -2 a 6 y la misma escala. Un plano gris, W, pasa por el origen y contiene dos rectas anaranjadas, las de u1 y u2. Sobre ellas, dos flechas verdes van del origen a 3u1 = (3, 3, 3) y a 2u2 = (2, 0, -2). Una tercera flecha verde, w, va del origen a (5, 3, 1) y está en el plano. Una flecha azul, x, va del origen a (6, 1, 2), fuera del plano. Una flecha roja discontinua, z, va de la punta de w a la punta de x, con una marca de ángulo recto en la punta de w."}
+
+Sigue el camino en la @fig-descomposicion: del origen a $\mathbf{w}$ se llega sin salir del plano, por las dos
+flechas verdes que se suman, y de $\mathbf{w}$ a $\mathbf{x}$ se sale en ángulo recto. La flecha $\mathbf{w}$ es
+la sombra de $\mathbf{x}$ en el plano, como la proyección de la L17 era la sombra en una recta.
+
+[]{#c1-teorema}**El teorema, y el nombre de las partes.** Todo vector se puede partir así, y de una sola manera:
+una parte dentro del subespacio y otra perpendicular a él.
+
+::: {.callout-note title="Teorema de la descomposición ortogonal"}
+Sea $W$ un subespacio de $\mathbb{R}^n$. Cada $\mathbf{x}$ de $\mathbb{R}^n$ se escribe de una sola manera como
+
+$$
+\mathbf{x} = \mathbf{w} + \mathbf{z}, \qquad \mathbf{w} \text{ en } W, \quad \mathbf{z} \text{ en } W^{\perp}.
+$$
+
+La parte $\mathbf{w}$ es la **proyección de $\mathbf{x}$ sobre $W$**, y se escribe $\operatorname{proj}_W(\mathbf{x})$.
+Si $\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$ es una base **ortogonal** de $W$,
+
+$$
+\operatorname{proj}_W(\mathbf{x}) = \frac{\mathbf{x} \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2}\,\mathbf{u}_1 + \cdots + \frac{\mathbf{x} \cdot \mathbf{u}_k}{\|\mathbf{u}_k\|^2}\,\mathbf{u}_k.
+$$
+:::
+
+*Existe.* Toma una base ortogonal de $W$, los cocientes $c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$,
+la suma $\mathbf{w} = c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k$ y $\mathbf{z} = \mathbf{x} - \mathbf{w}$. La suma está
+en $W$. Para ver que $\mathbf{z}$ está en $W^{\perp}$, multiplícalo por un vector cualquiera de la base,
+$\mathbf{u}_j$. Como los demás $\mathbf{u}_i$ son ortogonales a $\mathbf{u}_j$, de $\mathbf{w} \cdot \mathbf{u}_j$
+solo queda el término $c_j(\mathbf{u}_j \cdot \mathbf{u}_j)$:
+
+$$
+\mathbf{z} \cdot \mathbf{u}_j = \mathbf{x} \cdot \mathbf{u}_j - c_j\|\mathbf{u}_j\|^2 = 0, \qquad j = 1, \ldots, k,
+$$
+
+porque $c_j\|\mathbf{u}_j\|^2$ es justamente $\mathbf{x} \cdot \mathbf{u}_j$. Así, $\mathbf{z}$ es ortogonal a toda la base y,
+por la L16, a todo $W$. En el ejemplo, con $j = 1$: $\mathbf{x} \cdot \mathbf{u}_1 = 9$ y
+$c_1\|\mathbf{u}_1\|^2 = 3 \cdot 3 = 9$.
+
+*Es única.* Si $\mathbf{w} + \mathbf{z} = \mathbf{w}' + \mathbf{z}'$ son dos descomposiciones del mismo $\mathbf{x}$, pasa
+las partes de $W$ a un lado y las de $W^{\perp}$ al otro:
+
+$$
+\mathbf{w} - \mathbf{w}' = \mathbf{z}' - \mathbf{z}.
+$$
+
+El vector de la izquierda está en $W$ y el de la derecha en $W^{\perp}$. Como son el mismo vector, está en
+$W \cap W^{\perp}$, que solo contiene a $\mathbf{0}$ (L16). Luego $\mathbf{w} = \mathbf{w}'$ y
+$\mathbf{z} = \mathbf{z}'$. $\blacksquare$
+
+En el ejemplo, si alguien encuentra por otro camino un vector de $W$ y uno de $W^{\perp}$ que suman
+$(6, 1, 2)$, son $(5, 3, 1)$ y $(1, -2, 1)$. Por eso, para **comprobar una proyección** bastan dos preguntas, en
+este orden: ¿está $\mathbf{w}$ en $W$?, y ¿es $\mathbf{x} - \mathbf{w}$ ortogonal a cada vector de una base de $W$?
+
+La demostración supone que $W$ tiene una base ortogonal. La tiene todo subespacio, salvo $\{\mathbf{0}\}$, que no
+tiene vectores que poner en ella; la L19 enseña a construirla. Para $W = \{\mathbf{0}\}$ la descomposición es
+$\mathbf{x} = \mathbf{0} + \mathbf{x}$. La sección *Para leer después* de la
+[página de la L16](l16_concept_producto_interno_ortogonalidad.qmd) demuestra el teorema sin usar una base ortogonal.
+
+Como $\mathbf{w}$ y $\mathbf{z}$ son ortogonales, vale el teorema de Pitágoras:
+
+$$
+\|\mathbf{x}\|^2 = \|\mathbf{w}\|^2 + \|\mathbf{z}\|^2, \qquad \text{en el ejemplo, } 41 = 35 + 6.
+$$
+
+Los dos casos extremos también están en el teorema. Si $\mathbf{x}$ ya está en $W$, entonces $\mathbf{w} = \mathbf{x}$ y
+$\mathbf{z} = \mathbf{0}$: es el resultado de la L17, $\mathbf{x}$ es la suma de sus proyecciones. Si
+$\mathbf{x}$ está en $W^{\perp}$, entonces $\mathbf{w} = \mathbf{0}$ y $\mathbf{z} = \mathbf{x}$.
+
+[]{#c1-base}**Otra base ortogonal, la misma proyección.** Un plano tiene muchas bases ortogonales, y los cocientes
+cambian de una a otra. La proyección no: el teorema dice que $\mathbf{w}$ es único, y sus dos condiciones hablan de $W$,
+no de una base. Compruébalo con el mismo $\mathbf{x} = (6, 1, 2)$ y el mismo plano, descrito ahora por
+$(2, 1, 0) = \mathbf{u}_1 + \mathbf{u}_2$ y $(-1, 2, 5) = 2\mathbf{u}_1 - 3\mathbf{u}_2$, que son ortogonales entre sí. Los
+cocientes son
+
+$$
+\begin{aligned}
+\frac{(6, 1, 2) \cdot (2, 1, 0)}{\|(2, 1, 0)\|^2} &= \frac{13}{5} \\[6pt]
+\frac{(6, 1, 2) \cdot (-1, 2, 5)}{\|(-1, 2, 5)\|^2} &= \frac{6}{30} = \frac{1}{5}
+\end{aligned}
+$$
+
+así que $\left(\frac{13}{5}, \frac{1}{5}\right)$ ocupa el lugar de $(3, 2)$. Las dos proyecciones también son
+otras, $\left(\frac{26}{5}, \frac{13}{5}, 0\right)$ y $\left(-\frac{1}{5}, \frac{2}{5}, 1\right)$, pero su suma es la misma:
+
+$$
+\left(\frac{26}{5}, \frac{13}{5}, 0\right) + \left(-\frac{1}{5}, \frac{2}{5}, 1\right) = (5, 3, 1).
+$$
+
+[]{#c1-oblicua}**Con una base que no es ortogonal.** La fórmula pide una base **ortogonal**. Describe el mismo plano con
+$(1, 1, 1) = \mathbf{u}_1$ y $(0, 1, 2) = \mathbf{u}_1 - \mathbf{u}_2$, que no son ortogonales: su producto es $3$. Los cocientes de
+$\mathbf{x} = (6, 1, 2)$ son ahora
+
+$$
+\begin{aligned}
+\frac{(6, 1, 2) \cdot (1, 1, 1)}{\|(1, 1, 1)\|^2} &= \frac{9}{3} = 3 \\[6pt]
+\frac{(6, 1, 2) \cdot (0, 1, 2)}{\|(0, 1, 2)\|^2} &= \frac{5}{5} = 1
+\end{aligned}
+$$
+
+o sea, $(3, 1)$. La suma de las dos proyecciones sigue en el plano, pero ya no es $(5, 3, 1)$:
+
+$$
+\begin{aligned}
+3(1, 1, 1) + 1(0, 1, 2) &= (3, 4, 5) \\
+(6, 1, 2) - (3, 4, 5) &= (3, -3, -3)
+\end{aligned}
+$$
+
+Lo que queda, $(3, -3, -3)$, no es perpendicular al plano: sus productos con $(1, 1, 1)$ y $(0, 1, 2)$ son $-3$ y
+$-9$. Falla la segunda condición, así que $(3, 4, 5)$ no es la proyección, y está más lejos: su distancia a
+$\mathbf{x}$ al cuadrado es $27$, frente a $6$.
+
+::: {.callout-important title="Antes de sumar proyecciones"}
+Comprueba que los vectores que generan $W$ son ortogonales de dos en dos. Si no lo son, no sumes las proyecciones: el
+resultado no tiene por qué ser $\operatorname{proj}_W(\mathbf{x})$. Para un plano de $\mathbb{R}^3$ sirve el camino que
+sigue, por el complemento; para el caso general, la L19 construye una base ortogonal y la L20 proyecta sin ella.
+:::
+
+[]{#c1-complemento}**Por el complemento.** La descomposición es simétrica: $\mathbf{x} = \mathbf{z} + \mathbf{w}$ tiene una parte
+en $W^{\perp}$ y otra ortogonal a $W^{\perp}$, porque $(W^{\perp})^{\perp} = W$ (L16). Por la unicidad, $\mathbf{z}$
+es la proyección de $\mathbf{x}$ sobre $W^{\perp}$:
+
+$$
+\operatorname{proj}_{W^{\perp}}(\mathbf{x}) = \mathbf{x} - \operatorname{proj}_W(\mathbf{x}).
+$$
+
+Es un atajo: proyecta sobre el que tenga menor dimensión de los dos y resta. Un plano de $\mathbb{R}^3$ por el
+origen pide una base ortogonal y dos cocientes; su complemento es la recta de la normal, y pide uno solo.
+
+Proyecta $\mathbf{y} = (5, 3, 8)$ sobre el plano $x_1 + 2x_2 + 2x_3 = 0$. Los coeficientes de la ecuación dan la normal,
+$\mathbf{n} = (1, 2, 2)$. Con $\mathbf{y} \cdot \mathbf{n} = 5 + 6 + 16 = 27$ y $\|\mathbf{n}\|^2 = 9$, la parte en la recta de
+$\mathbf{n}$ es $\mathbf{z}$, y la del plano es lo demás:
+
+$$
+\begin{aligned}
+\mathbf{z} &= \frac{27}{9}(1, 2, 2) = (3, 6, 6) \\
+\mathbf{w} &= (5, 3, 8) - (3, 6, 6) = (2, -3, 2)
+\end{aligned}
+$$
+
+Y $\mathbf{w}$ cumple la ecuación del plano: $2 + 2(-3) + 2(2) = 0$. No te detengas en $\mathbf{z}$: es la proyección sobre la recta
+normal, no sobre el plano.
+
+Si el plano viene dado por dos vectores que no son ortogonales, halla primero la normal: un vector ortogonal a los dos, con el
+sistema de dos ecuaciones de la L16. Después basta un cociente.
+
+## 2. El vector más cercano
+
+[]{#c2-cercano}**Ningún otro vector está más cerca.** Ahora la pregunta del principio. Si te mueves de $\mathbf{w}$ a otro vector
+$\mathbf{v}$ del subespacio, el camino de $\mathbf{x}$ a $\mathbf{v}$ es la hipotenusa de un triángulo rectángulo, y la
+hipotenusa es más larga que el cateto que va de $\mathbf{x}$ a $\mathbf{w}$.
+
+::: {.callout-note title="Teorema del vector más cercano"}
+Sea $W$ un subespacio de $\mathbb{R}^n$. Para todo $\mathbf{v}$ de $W$ distinto de $\operatorname{proj}_W(\mathbf{x})$,
+
+$$
+\|\mathbf{x} - \operatorname{proj}_W(\mathbf{x})\| < \|\mathbf{x} - \mathbf{v}\|.
+$$
+:::
+
+*Demostración.* Con $\mathbf{w} = \operatorname{proj}_W(\mathbf{x})$ y $\mathbf{z} = \mathbf{x} - \mathbf{w}$, suma y resta
+$\mathbf{w}$:
+
+$$
+\mathbf{x} - \mathbf{v} = \mathbf{z} + (\mathbf{w} - \mathbf{v}).
+$$
+
+El primer sumando está en $W^{\perp}$. El segundo está en $W$, porque $\mathbf{w}$ y $\mathbf{v}$ lo están. Son
+ortogonales, y por Pitágoras
+
+$$
+\|\mathbf{x} - \mathbf{v}\|^2 = \|\mathbf{z}\|^2 + \|\mathbf{w} - \mathbf{v}\|^2.
+$$
+
+Como $\mathbf{v} \neq \mathbf{w}$, el último término es positivo, y $\|\mathbf{x} - \mathbf{v}\|^2 > \|\mathbf{z}\|^2$. $\blacksquare$
+
+Con $\mathbf{v} = (5, 4, 3)$, de la tabla del principio, $\mathbf{w} - \mathbf{v} = (0, -1, -2)$, de longitud al cuadrado $5$. Entonces
+$\|\mathbf{x} - \mathbf{v}\|^2 = 6 + 5 = 11$, lo que decía la tabla. El $6$ no cambia con $\mathbf{v}$: para
+cada vector del plano, la distancia a $\mathbf{x}$ al cuadrado es $6$ más el cuadrado de lo que se apartó de $\mathbf{w}$. Por eso la suma de las
+proyecciones les gana a todos, no solo a los tres que se probaron.
+
+![El triángulo rectángulo de $\mathbf{x}$, $\mathbf{w}$ y $\mathbf{v}$, con la longitud al cuadrado de cada lado.](assets/l18_cercano.svg){#fig-cercano width="75%" fig-alt="Dibujo en tres dimensiones con la misma vista y los mismos ejes que el anterior, de -2 a 6. El plano gris W contiene dos puntos, w = (5, 3, 1), verde, y v = (5, 4, 3), negro. El punto azul x = (6, 1, 2) está fuera del plano. Los tres forman un triángulo con un ángulo recto en w. El lado de w a x es rojo y discontinuo y lleva el número 6; el de w a v, dentro del plano, lleva el 5; el de v a x, la hipotenusa, lleva el 11."}
+
+En la @fig-cercano, el ángulo recto está en $\mathbf{w}$. Si arrastras $\mathbf{v}$ por el plano, el lado negro que está dentro de $W$
+cambia, el rojo se queda igual y la hipotenusa solo se acorta cuando $\mathbf{v}$ se acerca a $\mathbf{w}$.
+
+La demostración solo usó la descomposición y el teorema de Pitágoras, que salen de los axiomas del producto interno (L16). Por eso vale
+con cualquier producto interno, con los cocientes y las longitudes de ese producto: con polinomios, por ejemplo, da el polinomio más
+cercano (Ejercicio 6 de los [ejercicios resueltos](l18_exercises_proyeccion_subespacio.qmd)).
+
+[]{#c2-distancia}**La distancia a un subespacio.** Entre todas las distancias de $\mathbf{x}$ a los vectores de $W$ hay una menor
+que las demás, y esa es **la distancia de $\mathbf{x}$ a $W$**:
+
+$$
+\|\mathbf{x} - \operatorname{proj}_W(\mathbf{x})\|.
+$$
+
+Es la longitud de lo que queda, $\|\mathbf{z}\|$, no la de $\mathbf{w}$. Del $\mathbf{x} = (6, 1, 2)$ del principio al plano $W$ es
+$\|(1, -2, 1)\| = \sqrt{6}$. Aquí sí va la raíz: $6$ es la distancia al cuadrado.
+
+Si $W$ es un plano por el origen con normal $\mathbf{n}$, basta el cociente del complemento. Como
+$\mathbf{z} = \frac{\mathbf{x} \cdot \mathbf{n}}{\|\mathbf{n}\|^2}\,\mathbf{n}$, su longitud es
+
+$$
+\frac{|\mathbf{x} \cdot \mathbf{n}|}{\|\mathbf{n}\|}.
+$$
+
+De $\mathbf{y} = (5, 3, 8)$ al plano de normal $\mathbf{n} = (1, 2, 2)$, las dos cuentas dan lo mismo:
+
+$$
+\begin{aligned}
+\|(3, 6, 6)\| &= \sqrt{9 + 36 + 36} = 9 \\
+\frac{|27|}{\sqrt{9}} &= \frac{27}{3} = 9
+\end{aligned}
+$$
+
+La distancia es $0$ exactamente cuando $\mathbf{x}$ está en $W$, porque entonces $\mathbf{z} = \mathbf{0}$, y solo entonces.
+
+[]{#c2-encajados}**Un vector más nunca aleja.** Supón que a una base ortogonal de $W$ le añades un vector $\mathbf{u} \neq \mathbf{0}$ que es
+ortogonal a ella, y llama $W'$ a lo que generan todos juntos. La proyección gana un solo término, $c\,\mathbf{u}$, con
+$c = \frac{\mathbf{x} \cdot \mathbf{u}}{\|\mathbf{u}\|^2}$; los cocientes que ya tenías no cambian. ¿Cuánto se acerca?
+
+Lo que quedaba antes, $\mathbf{x} - \operatorname{proj}_W(\mathbf{x})$, es lo que queda ahora más el término nuevo:
+
+$$
+\mathbf{x} - \operatorname{proj}_W(\mathbf{x}) = \left(\mathbf{x} - \operatorname{proj}_{W'}(\mathbf{x})\right) + c\,\mathbf{u}.
+$$
+
+El primer sumando es ortogonal a $W'$, y $\mathbf{u}$ está en $W'$. Por Pitágoras, y despejando,
+
+$$
+\|\mathbf{x} - \operatorname{proj}_{W'}(\mathbf{x})\|^2 = \|\mathbf{x} - \operatorname{proj}_W(\mathbf{x})\|^2 - c^2\|\mathbf{u}\|^2.
+$$
+
+El cuadrado de la distancia baja en $c^2\|\mathbf{u}\|^2$, que puede ser $0$, si $\mathbf{x}$ es ortogonal a $\mathbf{u}$, pero nunca negativo.
+Con $\mathbf{x} = (6, 1, 2)$, empieza en el subespacio $\{\mathbf{0}\}$ y añade de uno en uno $\mathbf{u}_1$, $\mathbf{u}_2$ y
+$(1, -2, 1)$:
+
+| Subespacio | Se añade | Baja ${c^2\Vert\mathbf{u}\Vert^2}$ | Distancia al cuadrado |
+|---|---|---|---|
+| $\{\mathbf{0}\}$ | | | $41$ |
+| $\operatorname{Gen}\{\mathbf{u}_1\}$ | $(1, 1, 1)$, con ${c = 3}$ | ${9 \cdot 3 = 27}$ | $14$ |
+| $W$ | $(1, 0, -1)$, con ${c = 2}$ | ${4 \cdot 2 = 8}$ | $6$ |
+| $\mathbb{R}^3$ | $(1, -2, 1)$, con ${c = 1}$ | ${1 \cdot 6 = 6}$ | $0$ |
+
+::: {.callout-warning title="Acercarse no es una prueba"}
+Un subespacio que contiene a otro nunca queda más lejos, sirva o no el vector que se añadió: la proyección sobre el menor también
+es un vector del mayor, así que el más cercano del mayor no puede quedar más lejos que ella. Con $n$ vectores linealmente
+independientes de $\mathbb{R}^n$ la distancia es $0$ para **todo** $\mathbf{x}$, también para uno elegido al azar. "Con esta columna
+queda más cerca" no dice, por sí solo, que la columna tenga que ver con $\mathbf{x}$.
+:::
+
+## 3. La matriz de proyección
+
+[]{#c3-qqt}**Una matriz que proyecta.** Proyectar cien vectores sobre el mismo $W$ repite las mismas cuentas cien veces. Se pueden
+guardar en una matriz. Pon una base **ortonormal** de $W$ en las columnas de $Q$. Las componentes de $Q^T\mathbf{x}$ son los productos
+$\mathbf{q}_1 \cdot \mathbf{x}, \ldots, \mathbf{q}_k \cdot \mathbf{x}$, los coeficientes de las proyecciones, y multiplicar por $Q$
+combina las columnas con ellos:
+
+$$
+Q(Q^T\mathbf{x}) = (\mathbf{q}_1 \cdot \mathbf{x})\,\mathbf{q}_1 + \cdots + (\mathbf{q}_k \cdot \mathbf{x})\,\mathbf{q}_k = \operatorname{proj}_W(\mathbf{x}).
+$$
+
+::: {.callout-note title="Matriz de proyección"}
+La **matriz de proyección sobre $W$** es la matriz $P$ que cumple $P\mathbf{x} = \operatorname{proj}_W(\mathbf{x})$ para todo
+$\mathbf{x}$. Si las columnas de $Q$ son una base ortonormal de $W$,
+
+$$
+P = QQ^T.
+$$
+:::
+
+Hay una sola, aunque $W$ tenga muchas bases: la columna $j$ de $P$ es $P\mathbf{e}_j$, la proyección de $\mathbf{e}_j$, que depende de
+$W$ y no de la base. (La letra $P$ fue una permutación en la L08 y un cambio de base en la L14; en esta lección es solo una proyección.)
+
+Esto contesta la pregunta de la L17, ¿qué hace $QQ^T$? Los dos productos hacen cosas distintas: $Q^TQ = I$ **compara** las columnas entre
+sí, y $QQ^T$ **proyecta** sobre lo que generan. Solo es $QQ^T = I$ cuando $W = \mathbb{R}^n$, es decir, cuando $Q$ es
+cuadrada. La $K$ de la L17 tiene dos columnas ortonormales en $\mathbb{R}^3$:
+
+$$
+K = \frac{1}{3}\begin{pmatrix} 2 & -2 \\ 1 & 2 \\ 2 & 1 \end{pmatrix}, \qquad
+KK^T = \frac{1}{9}\begin{pmatrix} 8 & -2 & 2 \\ -2 & 5 & 4 \\ 2 & 4 & 5 \end{pmatrix}.
+$$
+
+Toma $\mathbf{x} = (9, 0, 0)$. Primero los coeficientes, $K^T\mathbf{x} = (6, -6)$, y después la combinación:
+
+$$
+6\left(\frac{2}{3}, \frac{1}{3}, \frac{2}{3}\right) - 6\left(-\frac{2}{3}, \frac{2}{3}, \frac{1}{3}\right) = (8, -2, 2).
+$$
+
+Es también $KK^T\mathbf{x}$: $9$ veces la primera columna de $KK^T$. Queda $(9, 0, 0) - (8, -2, 2) = (1, 2, -2)$, que es ortogonal a las dos
+columnas de $K$, como tiene que ser:
+
+$$
+\begin{aligned}
+(1, 2, -2) \cdot (2, 1, 2) &= 2 + 2 - 4 = 0 \\
+(1, 2, -2) \cdot (-2, 2, 1) &= -2 + 4 - 2 = 0
+\end{aligned}
+$$
+
+[]{#c3-ortogonal}**Sin raíces.** Normalizar una base suele traer raíces, y no hace falta. Con una base ortogonal, cada proyección tiene su
+propia matriz: como $\mathbf{u}^T\mathbf{x}$ es el número $\mathbf{u} \cdot \mathbf{x}$,
+
+$$
+\frac{1}{\|\mathbf{u}\|^2}\,\mathbf{u}\mathbf{u}^T\mathbf{x} = \frac{\mathbf{u} \cdot \mathbf{x}}{\|\mathbf{u}\|^2}\,\mathbf{u} = \operatorname{proj}_{\mathbf{u}}(\mathbf{x}),
+$$
+
+y la matriz de proyección sobre $W$ es la suma, una matriz por cada vector de la base:
+
+$$
+P = \frac{1}{\|\mathbf{u}_1\|^2}\,\mathbf{u}_1\mathbf{u}_1^T + \cdots + \frac{1}{\|\mathbf{u}_k\|^2}\,\mathbf{u}_k\mathbf{u}_k^T.
+$$
+
+Ya conoces un caso: la matriz de proyección sobre una recta de la [L13](../u04_transformaciones/l13_concept_transformaciones_lineales.qmd),
+hecha con un solo vector unitario, en la que la fracción vale $1$. Con $\mathbf{u}_1 = (1, 1, 1)$ y
+$\mathbf{u}_2 = (1, 0, -1)$, de longitudes al cuadrado $3$ y $2$:
+
+$$
+\begin{aligned}
+P &= \frac{1}{3}\begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix} + \frac{1}{2}\begin{pmatrix} 1 & 0 & -1 \\ 0 & 0 & 0 \\ -1 & 0 & 1 \end{pmatrix} \\[6pt]
+&= \frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{pmatrix}
+\end{aligned}
+$$
+
+Multiplica por $\mathbf{x} = (6, 1, 2)$ y sale la proyección de la sección 1:
+
+$$
+\frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{pmatrix}\begin{pmatrix} 6 \\ 1 \\ 2 \end{pmatrix} = \frac{1}{6}\begin{pmatrix} 30 \\ 18 \\ 6 \end{pmatrix} = \begin{pmatrix} 5 \\ 3 \\ 1 \end{pmatrix}
+$$
+
+**La otra parte también tiene matriz.** Como $(I - P)\mathbf{x} = \mathbf{x} - P\mathbf{x} = \mathbf{z}$, la matriz $I - P$ es la de proyección sobre
+$W^{\perp}$:
+
+$$
+I - P = \frac{1}{6}\begin{pmatrix} 1 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 1 \end{pmatrix}
+$$
+
+Es $\frac{1}{6}\mathbf{z}\mathbf{z}^T$ con $\mathbf{z} = (1, -2, 1)$, la matriz de la recta de $\mathbf{z}$, y con
+$\mathbf{x} = (6, 1, 2)$ da $(1, -2, 1)$. La matriz de centrar de la L13 es una de estas: le resta a cada variable su proyección sobre
+$\operatorname{Gen}\{\mathbf{1}\}$, que es la media repetida.
+
+[]{#c3-propiedades}**Proyectar dos veces es proyectar una.** Una sombra ya está en el suelo: su sombra es ella misma. Esa es la primera de las
+dos igualdades que cumple toda matriz de proyección:
+
+$$
+P^2 = P, \qquad P^T = P.
+$$
+
+*La primera.* El vector $P\mathbf{x}$ está en $W$, y la proyección de un vector de $W$ es él mismo. Luego $P(P\mathbf{x}) = P\mathbf{x}$ para todo
+$\mathbf{x}$, y las matrices $P^2$ y $P$ son iguales. *La segunda.* Escribe $P = QQ^T$; por la regla $(AB)^T = B^TA^T$, su transpuesta es
+$(QQ^T)^T = (Q^T)^TQ^T = QQ^T$, otra vez $P$. $\blacksquare$
+
+También se leen en $P$ los dos subespacios:
+
+- $\operatorname{Col} P = W$: cada $P\mathbf{x}$ está en $W$, y cada $\mathbf{w}$ de $W$ es $P\mathbf{w}$.
+- $\operatorname{Nul} P = W^{\perp}$: $P\mathbf{x} = \mathbf{0}$ exactamente cuando $\mathbf{w} = \mathbf{0}$, es decir, cuando $\mathbf{x} = \mathbf{z}$.
+
+De la primera, $\operatorname{rango} P = \dim W$. Entonces $P$ no tiene inversa, salvo si $W = \mathbb{R}^n$: al proyectar se pierde
+$\mathbf{z}$, y desde $\mathbf{w}$ no se puede volver a $\mathbf{x}$. Tampoco es una de las *matrices ortogonales* de la L17, con esa
+misma excepción: no conserva las longitudes.
+
+Míralo en la matriz de antes,
+
+$$
+P = \frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{pmatrix}.
+$$
+
+Es simétrica a simple vista. La entrada $(1, 1)$ de $P^2$ es la primera fila por la primera columna, con $\frac{1}{6}$ dos veces:
+
+$$
+\frac{1}{36}\left(5 \cdot 5 + 2 \cdot 2 + (-1)(-1)\right) = \frac{30}{36} = \frac{5}{6},
+$$
+
+que es la entrada $(1, 1)$ de $P$. Por $\mathbf{w} = (5, 3, 1)$ da $(5, 3, 1)$, él mismo; por
+$\mathbf{z} = (1, -2, 1)$ da $\mathbf{0}$. Y su rango es $2$, la dimensión del plano.
+
+[]{#c3-reconocer}**Las dos igualdades bastan.** Te dan una matriz y no te dicen de dónde salió. ¿Proyecta? Las dos igualdades lo deciden.
+
+::: {.callout-note title="Teorema"}
+Una matriz $P$ es una matriz de proyección si y solo si $P^2 = P$ y $P^T = P$. En ese caso, proyecta sobre $\operatorname{Col} P$.
+:::
+
+Que toda matriz de proyección las cumple se acaba de ver. Falta la otra dirección: con las dos igualdades, $P\mathbf{x}$ tiene que pasar la
+comprobación de la sección 1 con $W = \operatorname{Col} P$. Primero, $P\mathbf{x}$ está en $\operatorname{Col} P$. Segundo, lo que queda,
+$\mathbf{x} - P\mathbf{x}$, tiene que ser ortogonal a todo vector de $\operatorname{Col} P$, y esos vectores son los $P\mathbf{y}$:
+
+$$
+(P\mathbf{y}) \cdot (\mathbf{x} - P\mathbf{x}) = \mathbf{y}^TP^T(\mathbf{x} - P\mathbf{x}) = \mathbf{y}^T(P - P^2)\mathbf{x} = 0 \qquad \text{para todo } \mathbf{x}, \mathbf{y}.
+$$
+
+El segundo paso cambia $P^T$ por $P$ y reparte; el último usa $P^2 = P$. Cada igualdad hizo su parte. $\blacksquare$
+
+¿Y con una sola? Compara dos matrices que llevan el plano a la recta $W$ de $(2, 1)$, y mira a dónde mandan $\mathbf{v} = (2, 6)$:
+
+$$
+P = \frac{1}{5}\begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}, \qquad
+C = \frac{1}{2}\begin{pmatrix} 2 & 0 \\ 1 & 0 \end{pmatrix}.
+$$
+
+La primera es la matriz de proyección sobre la recta, y $P\mathbf{v} = (4, 2)$. La segunda cumple $C^2 = C$: lo que ya está en la recta no se mueve. Pero no es
+simétrica, y $C\mathbf{v} = (2, 1)$. Lo que queda en cada caso es
+
+$$
+\begin{aligned}
+\mathbf{v} - P\mathbf{v} &= (2, 6) - (4, 2) = (-2, 4) \\
+\mathbf{v} - C\mathbf{v} &= (2, 6) - (2, 1) = (0, 5)
+\end{aligned}
+$$
+
+El producto con $(2, 1)$ es $0$ para el primero y $5$ para el segundo, y las distancias al cuadrado son $20$ y $25$. La imagen $C\mathbf{v}$
+está en la recta, pero no es el punto más cercano.
+
+![Dos matrices que mandan $\mathbf{v}$ a la misma recta: $P$, en ángulo recto; $C$, en vertical.](assets/l18_oblicua.svg){#fig-oblicua width="100%" fig-alt="Dos paneles con los mismos ejes, de -1 a 7 y la misma escala. En los dos, una recta anaranjada W pasa por el origen y por (2, 1), y una flecha azul v va del origen a (2, 6). (a) P, ortogonal: una flecha verde va del origen a Pv = (4, 2), en la recta; un segmento rojo discontinuo une Pv con la punta de v, con una marca de ángulo recto en Pv. (b) C, oblicua: la flecha verde va a Cv = (2, 1), en la misma recta; el segmento rojo discontinuo que la une con la punta de v es vertical y no forma un ángulo recto con la recta."}
+
+En la @fig-oblicua se ve la diferencia en el segmento rojo: $P$ mueve los puntos en dirección perpendicular a la recta, y $C$ los mueve en
+vertical. Una matriz con $P^2 = P$ y sin $P^T = P$ se llama **proyección oblicua**: llega al subespacio, pero no siempre al vector más
+cercano. "Matriz de proyección", en este curso, es siempre la ortogonal.
+
+Con la simetría sola tampoco basta: $\begin{pmatrix} 2 & 0 \\ 0 & 0 \end{pmatrix}$ es simétrica y lleva el plano al eje horizontal, pero duplica
+los vectores que ya estaban en él. No proyecta.
+
+## 4. Proyectar datos
+
+[]{#c4-medias}**Un número por especie.** Las masas de los 342 pingüinos de Palmer forman un vector $\mathbf{m}$ de
+$\mathbb{R}^{342}$, una componente por pingüino. Si solo puedes dar **un número por especie**, y se lo asignas a cada pingüino según la suya, ¿qué tres
+números dejan el vector más cerca de $\mathbf{m}$?
+
+Los vectores que dan un solo número por especie son las combinaciones de las tres columnas indicadoras de la L16, las de la matriz $S$. Forman el subespacio
+$W_{\text{esp}} = \operatorname{Col} S$, y las indicadoras son una base ortogonal de él. El más cercano es
+$\operatorname{proj}_{W_{\text{esp}}}(\mathbf{m})$, y la L17 ya hizo esa suma: el cociente sobre cada indicadora es la media de la especie.
+
+Para leer la distancia en gramos se divide entre $\sqrt{n}$. La **distancia típica** entre $\mathbf{x}$ y $\mathbf{w}$ en
+$\mathbb{R}^n$ es
+
+$$
+\frac{\|\mathbf{x} - \mathbf{w}\|}{\sqrt{n}},
+$$
+
+la raíz de la media de los cuadrados: el tamaño de lo que queda por pingüino, en las unidades de la variable. Dividir todas entre el mismo
+número no cambia cuál es la menor. El [Paso 3 del laboratorio](l18_lab_proyeccion_subespacio.md) proyecta la masa y obtiene:
+
+~~~text
+media: [4201.8]   por especie: [3700.7 3733.1 5076. ]
+Gen{1}    distancia tipica: 800.8 g
+W_esp     distancia tipica: 460.2 g
+medianas  distancia tipica: 462.7 g
+~~~
+
+Con un solo número para todos, el subespacio es $\operatorname{Gen}\{\mathbf{1}\}$ y el número es la media, $4201.8$ g: la masa queda a
+$800.8$ g por pingüino. Con uno por especie, las medias $3700.7$, $3733.1$ y $5076.0$ g (Adelie, Chinstrap y Gentoo) bajan la distancia a $460.2$ g. Con las medianas de las especies sube a $462.7$ g.
+No hacía falta calcularlo para saberlo: el vector de las medianas está en $W_{\text{esp}}$ y no es la proyección, así que queda más lejos, como cualquier otra elección.
+
+"Más cercano" quiere decir aquí más cercano **en esta distancia**. No quiere decir que la media sea el mejor resumen para cualquier pregunta: si te importa
+el pingüino del medio de cada especie, o que unos pocos valores extremos no muevan el número, la mediana puede convenir más.
+
+[]{#c4-aleta}**Añadir la aleta.** Dentro de una especie también hay pingüinos grandes y pequeños, y el largo de la aleta, $\mathbf{a}$, lo refleja. Para
+usarlo no puedes sumar sin más la proyección sobre $\mathbf{a}$: no es ortogonal a las indicadoras. Pero lo que queda de la aleta al proyectarla sobre
+ellas sí lo es:
+
+$$
+\mathbf{r} = \mathbf{a} - \operatorname{proj}_{W_{\text{esp}}}(\mathbf{a}).
+$$
+
+Es la aleta de cada pingüino menos la media de su especie. Las tres indicadoras y $\mathbf{r}$ forman un conjunto ortogonal, y generan lo mismo que las indicadoras y
+$\mathbf{a}$, porque $\mathbf{a}$ es $\mathbf{r}$ más una combinación de las indicadoras. Llama $W_4$ a ese subespacio. Los tres cocientes que ya tenías no
+cambian, y para $\operatorname{proj}_{W_4}(\mathbf{m})$ solo falta uno, el de $\mathbf{r}$. Lo da el Paso 3 del laboratorio:
+
+~~~text
+S^T r = 0: True
+coeficientes: [3700.7 3733.1 5076.    40.7]
+distancia tipica: 373.3 g
+~~~
+
+El número que le toca a un pingüino es la media de su especie más $40.7$ g por cada milímetro que su aleta pasa de la media de aleta de su especie (o menos, si
+no llega). La distancia típica baja de $460.2$ a $373.3$ g, y su cuadrado baja un $34.2$%.
+
+![La masa de 342 pingüinos y, en negro, el número que le da a cada uno su proyección sobre tres subespacios, cada uno dentro del siguiente. En los dos últimos paneles, el segmento de la derecha es el de Gentoo; los de Adelie y Chinstrap casi coinciden en el panel central (los separan unos 32 g).](assets/l18_tres_proyecciones.svg){#fig-tres-proyecciones width="100%" fig-alt="Tres diagramas de dispersión con los mismos ejes: el largo de la aleta de 170 a 235 milímetros y la masa de 2500 a 6500 gramos, con los Adelie en azul, los Chinstrap en anaranjado y los Gentoo en verde, en colores claros. En negro, el número que da la proyección. Panel 1, Gen{1}: 800.8 g; una recta horizontal a la altura de 4201.8 gramos. Panel 2, W_esp: 460.2 g; tres segmentos horizontales, uno por especie; los de Adelie y Chinstrap casi coinciden, cerca de 3700 gramos, y el de Gentoo está a 5076. Panel 3, W_4: 373.3 g; tres segmentos paralelos que suben de izquierda a derecha, uno por especie."}
+
+En la @fig-tres-proyecciones, lo que queda de cada pingüino es, sin el signo, la distancia vertical de su punto al negro. En el tercer panel
+los tres segmentos son paralelos, porque el coeficiente de $\mathbf{r}$ es el mismo para todas las especies.
+
+Que la distancia haya bajado **no** es una razón para quedarse con la aleta: por la sección 2, nunca sube. Lo que hay que mirar es cuánto baja, comparado
+con lo que quita una columna que no tiene que ver con la masa. Esa comparación la haces en Tu turno 1 del laboratorio. Y el paso que hizo falta aquí, quitarle a una columna su proyección sobre las anteriores, es el
+que la L19 convierte en método.
+
+[]{#c4-nube}**Una nube sobre un plano.** Hasta aquí se proyectaron columnas, una variable entera cada vez. Ahora, las filas. En la tabla $Z$ de la L17,
+de $342 \times 4$ (largo del pico, profundidad del pico, aleta y masa, estandarizadas), cada pingüino es un punto de $\mathbb{R}^4$. Si $P$ es la
+matriz de proyección sobre un plano de $\mathbb{R}^4$ y $\mathbf{f}$ es una fila de $Z$ escrita como columna, su proyección es $P\mathbf{f}$. Escrita otra vez como
+fila, es $(P\mathbf{f})^T = \mathbf{f}^TP^T = \mathbf{f}^TP$. Por eso $P$ va a la derecha: **cada fila de $ZP$ es el punto del plano más cercano a
+ese pingüino**.
+
+Toma el plano de $\mathbf{g}_1 = (1, -1, 1, 1)$ y $\mathbf{g}_2 = (1, 1, 0, 0)$, los dos primeros vectores de la base ortogonal que la L17 usó con esta nube. Son
+ortogonales, de longitudes al cuadrado $4$ y $2$. Su matriz sale a mano:
+
+$$
+\begin{aligned}
+P &= \frac{1}{4}\begin{pmatrix} 1 & -1 & 1 & 1 \\ -1 & 1 & -1 & -1 \\ 1 & -1 & 1 & 1 \\ 1 & -1 & 1 & 1 \end{pmatrix} + \frac{1}{2}\begin{pmatrix} 1 & 1 & 0 & 0 \\ 1 & 1 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{pmatrix} \\[6pt]
+&= \frac{1}{4}\begin{pmatrix} 3 & 1 & 1 & 1 \\ 1 & 3 & -1 & -1 \\ 1 & -1 & 1 & 1 \\ 1 & -1 & 1 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+Las dos últimas filas son iguales, y, como $P$ es simétrica, las dos últimas columnas también. En el plano, la aleta y la masa cuentan igual: todo pingüino
+proyectado tiene el mismo valor en las dos. El [Paso 4 del laboratorio](l18_lab_proyeccion_subespacio.md) proyecta la nube:
+
+~~~text
+[[ 3.  1.  1.  1.]
+ [ 1.  3. -1. -1.]
+ [ 1. -1.  1.  1.]
+ [ 1. -1.  1.  1.]]
+varianza total: 3.4716 + 0.5284
+el mas lejano: 291 Chinstrap   a distancia 2.2176
+~~~
+
+Pitágoras vale en cada fila: la longitud al cuadrado de un pingüino es la de su proyección más la de lo que queda. Las columnas de $Z$ tienen media 0, y las de
+$ZP$ y $Z - ZP$ también, porque son combinaciones lineales de ellas. Y los cuadrados de las entradas de una tabla suman lo mismo por filas que por columnas: con medias 0, las
+longitudes al cuadrado de las filas, sumadas y divididas entre $n - 1$, dan la suma de las varianzas de las columnas, que es la varianza total. Así, la varianza total se reparte del mismo modo,
+
+$$
+4 = 3.4716 + 0.5284,
+$$
+
+y el plano conserva el $86.8$% de ella. Dos coordenadas en lugar de cuatro guardan la mayor parte de la dispersión, pero no a todos los pingüinos por
+igual. El más lejano del plano es el pingüino $291$ (las filas se cuentan desde 0), a distancia $2.2176$: un Chinstrap con un pico muy largo y una aleta corta,
+$(58, 181)$ mm. ¿Qué plano conserva más varianza que ningún otro? Es la pregunta de la Unidad VII.
+
+## Para leer después {#leer-despues}
+
+### La proyección en una base hecha a su medida
+
+En la L14, la matriz de una transformación cambiaba con la base. Para una proyección hay bases en las que no queda nada que calcular: toma una base ortogonal
+de $W$, sigue con una de $W^{\perp}$ y llama $\mathcal{B}$ a la lista completa. Los vectores de $W$ cumplen $P\mathbf{b} = \mathbf{b}$, y los de $W^{\perp}$,
+$P\mathbf{b} = \mathbf{0}$. Entonces $[P]_{\mathcal{B}}$ es diagonal, con $\dim W$ unos y después ceros. Para el plano de la sección 1, con
+$\mathbf{u}_1$, $\mathbf{u}_2$ y $(1, -2, 1)$:
+
+$$
+[P]_{\mathcal{B}} = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Los unos son lo que se conserva, y el cero, lo que se pierde.
+
+### La solución más corta de un sistema
+
+La L16 demostró que $(\operatorname{Fil} A)^{\perp} = \operatorname{Nul} A$. Con $W = \operatorname{Fil} A$, cada $\mathbf{x}$ se parte en $\mathbf{w}$, del espacio fila, y
+$\mathbf{z}$, del espacio nulo, y la matriz solo ve la primera parte: $A\mathbf{x} = A\mathbf{w} + A\mathbf{z} = A\mathbf{w}$. Pon los vectores de la sección 1 por filas:
+
+$$
+A = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 0 & -1 \end{pmatrix}, \qquad \mathbf{x} = (6, 1, 2), \qquad A\mathbf{x} = (9, 4).
+$$
+
+El vector $\mathbf{w} = (5, 3, 1)$ da el mismo producto, $(9, 4)$. Como $\operatorname{Nul} A$ es la recta de $\mathbf{z} = (1, -2, 1)$, todas las soluciones de
+$A\mathbf{x} = (9, 4)$ son $(5, 3, 1) + s(1, -2, 1)$: una solución más el espacio nulo (L07). Por Pitágoras, su longitud al cuadrado es
+
+$$
+\|\mathbf{w} + s\mathbf{z}\|^2 = \|\mathbf{w}\|^2 + s^2\|\mathbf{z}\|^2 = 35 + 6s^2,
+$$
+
+que es mínima con $s = 0$. De todas las soluciones, la más corta es la del espacio fila, $(5, 3, 1)$. La Unidad VII vuelve a ella.
+
+### En NumPy
+
+El laboratorio programa la proyección con los cocientes. `U.T @ x` calcula los productos $\mathbf{u}_i \cdot \mathbf{x}$, y la diagonal de `U.T @ U` tiene las longitudes al
+cuadrado:
+
+```python
+def coordenadas(U, x):
+    """x . u_i / u_i . u_i para cada columna u_i de U. Solo si son ortogonales."""
+    return (U.T @ x) / np.diag(U.T @ U)
+
+def proyectar(U, x):
+    """La proyeccion de x sobre Col U. Solo si las columnas de U son ortogonales."""
+    return U @ coordenadas(U, x)
+
+U = np.array([[1, 1],
+              [1, 0],
+              [1, -1]])                 # u1, u2 por columnas
+x = np.array([6, 1, 2])
+w = proyectar(U, x)
+z = x - w
+print("w =", w, "  z =", z)
+print("U^T z =", U.T @ z, "  distancia:", round(np.linalg.norm(z), 4))
+```
+
+~~~text
+w = [5. 3. 1.]   z = [ 1. -2.  1.]
+U^T z = [0. 0.]   distancia: 2.4495
+~~~
+
+Es la sección 1: los mismos $\mathbf{w}$ y $\mathbf{z}$, la comprobación con los dos vectores de la base, y $\sqrt{6} \approx 2.4495$. Las funciones no comprueban que las columnas
+sean ortogonales; eso te toca a ti.
+
+Para la matriz, `U / np.diag(U.T @ U)` divide cada columna entre su longitud al cuadrado, y el producto con `U.T` suma las matrices
+$\frac{1}{\|\mathbf{u}_i\|^2}\mathbf{u}_i\mathbf{u}_i^T$:
+
+```python
+def matriz_proyeccion(U):
+    """La matriz P de la proyeccion sobre Col U. Solo si las columnas de U son ortogonales."""
+    return (U / np.diag(U.T @ U)) @ U.T
+
+def es_proyeccion(M):
+    return np.allclose(M @ M, M) and np.allclose(M.T, M)
+
+P = matriz_proyeccion(U)
+print(np.round(6 * P, 10))
+print("P x =", np.round(P @ x, 10), "  rango:", np.linalg.matrix_rank(P))
+C = np.array([[1, 0],
+              [0.5, 0]])                # oblicua
+for nombre, M in [("P", P), ("I - P", np.eye(3) - P), ("C", C)]:
+    print(nombre, "  M M = M:", np.allclose(M @ M, M), "  proyeccion:", es_proyeccion(M))
+```
+
+~~~text
+[[ 5.  2. -1.]
+ [ 2.  2.  2.]
+ [-1.  2.  5.]]
+P x = [5. 3. 1.]   rango: 2
+P   M M = M: True   proyeccion: True
+I - P   M M = M: True   proyeccion: True
+C   M M = M: True   proyeccion: False
+~~~
+
+Las dos igualdades se comparan con `np.allclose`, que admite el error de redondeo. La última línea es la proyección oblicua de la sección 3: pasa la primera prueba y no la
+segunda.
+
+Para proyectar una columna de $\mathbb{R}^{342}$ el laboratorio usa los cocientes, no la matriz: $P$ tendría $342^2 = 116964$ entradas, y `proyectar` solo necesita los vectores de la
+base. Para la nube, en $\mathbb{R}^4$, sí usa la matriz, de $4 \times 4$.
+
+## Errores comunes {#errores-comunes}
+
+1. **Sumar proyecciones sobre vectores que no son ortogonales.** La suma está en $W$, pero no tiene por qué ser la proyección: en la sección 1 dio $(3, 4, 5)$ en vez de
+   $(5, 3, 1)$. Comprueba primero los productos de dos en dos.
+2. **Dar $\mathbf{z}$ en lugar de $\mathbf{w}$ al ir por el complemento.** El cociente con la normal da la parte en $W^{\perp}$. Falta restar:
+   $\mathbf{w} = \mathbf{x} - \mathbf{z}$. Para descubrirlo, sustituye tu respuesta en la ecuación del plano.
+3. **Dar $\|\mathbf{w}\|$ como distancia.** La distancia de $\mathbf{x}$ a $W$ es la longitud de lo que queda, $\|\mathbf{x} - \mathbf{w}\|$.
+4. **Comprobar $\mathbf{z}$ con un solo vector de la base.** Ser ortogonal a $\mathbf{u}_1$ no dice nada de $\mathbf{u}_2$. Hay que comprobarlos todos.
+5. **Usar $Q^TQ$ en lugar de $QQ^T$.** El producto $Q^TQ$ compara las columnas y, si son ortonormales, da $I$. La que proyecta es $QQ^T$, de tamaño $n \times n$.
+6. **"$P^2 = P$, así que da el más cercano".** Esa igualdad sola también la cumplen las proyecciones oblicuas. Falta $P^T = P$.
+7. **"Queda más cerca, así que la variable añadida importa".** Al añadir una columna la distancia nunca sube. Compara cuánto baja con lo que quita una columna que no tenga que
+   ver.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**¿Por qué la perpendicular?** Porque es la señal de que ya no se puede mejorar. Imagina que estás en un vector del subespacio y miras lo que te falta para llegar a $\mathbf{x}$. Si
+eso que falta tuviera una parte a lo largo del subespacio, podrías moverte un poco en esa dirección, sin salir de él, y quedarías más cerca. En el vector más cercano ya no hay
+ningún movimiento así: de lo que falta no queda nada en la dirección de $W$. Eso es ser perpendicular a $W$.
+
+## Ejercicios
+
+- En el [laboratorio](l18_lab_proyeccion_subespacio.md) programas la proyección sobre un subespacio (Paso 1) y su matriz (Paso 2), proyectas la masa de los 342 pingüinos
+  (Paso 3) y la nube de las cuatro medidas sobre un plano (Paso 4). En tu turno mides si una columna más siempre ayuda (Tu turno 1), trabajas con el ciclo de un año (Tu turno 2) y
+  juzgas tres candidatos a ser el vector más cercano (Tu turno 3).
+- En los [ejercicios resueltos](l18_exercises_proyeccion_subespacio.qmd):
+    - *La descomposición ortogonal* (Ejercicios 1 a 4): partir un vector en dos, con una base ortogonal o por el complemento.
+    - *El vector más cercano* (Ejercicios 5 y 6): subespacios cada vez mayores, y el polinomio más cercano.
+    - *La matriz de proyección* (Ejercicios 7 a 9): construirla, reconocerla con las dos igualdades y leerla en un dibujo.
+    - *Demostraciones* (Ejercicios 10 a 13): la otra parte, la unicidad y lo que se sigue de ella, proyectar sobre un subespacio que está dentro de otro, y cuándo se
+      pueden sumar dos proyecciones.
+    - *Datos y juicio* (Ejercicios 14 y 15): cinco afirmaciones sobre el vector más cercano, y el consumo de agua de seis casas.
+    - *Transferencia* (Ejercicio 16): unos pronósticos que no suman lo que deben.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\mathbf{x} = \mathbf{w} + \mathbf{z}}$ | la descomposición ortogonal: $\mathbf{w}$ en $W$ y $\mathbf{z}$ en $W^{\perp}$, de una sola manera; ${\Vert\mathbf{x}\Vert^2 = \Vert\mathbf{w}\Vert^2 + \Vert\mathbf{z}\Vert^2}$ | `z = x - w` |
+| ${\operatorname{proj}_W(\mathbf{x}) = c_1\mathbf{u}_1 + \cdots + c_k\mathbf{u}_k}$ | la parte $\mathbf{w}$, el vector de $W$ más cercano a $\mathbf{x}$; con una base **ortogonal** de $W$ y ${c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\Vert\mathbf{u}_i\Vert^2}}$ | `proyectar(U, x)` |
+| ${\operatorname{proj}_{W^{\perp}}(\mathbf{x}) = \mathbf{x} - \operatorname{proj}_W(\mathbf{x})}$ | la parte $\mathbf{z}$, lo que queda; si es más fácil, se calcula primero | `x - proyectar(U, x)` |
+| ${\Vert\mathbf{x} - \operatorname{proj}_W(\mathbf{x})\Vert}$ | la distancia de $\mathbf{x}$ a $W$; si $W$ es un plano por el origen de normal $\mathbf{n}$, ${\vert\mathbf{x} \cdot \mathbf{n}\vert / \Vert\mathbf{n}\Vert}$ | `np.linalg.norm(x - w)` |
+| ${P = QQ^T}$ | la matriz de proyección sobre $W$, con una base ortonormal en las columnas de $Q$ | `Q @ Q.T` |
+| ${P = \frac{1}{\Vert\mathbf{u}_1\Vert^2}\mathbf{u}_1\mathbf{u}_1^T + \cdots + \frac{1}{\Vert\mathbf{u}_k\Vert^2}\mathbf{u}_k\mathbf{u}_k^T}$ | la misma matriz, con una base ortogonal sin normalizar | `matriz_proyeccion(U)` |
+| ${I - P}$ | la matriz de proyección sobre $W^{\perp}$ | `np.eye(n) - P` |
+| ${P^2 = P = P^T}$ | las dos igualdades que reconocen una matriz de proyección; ${\operatorname{Col} P = W}$ y ${\operatorname{Nul} P = W^{\perp}}$; sin la simetría, proyección oblicua | `es_proyeccion(P)` |
+
+## Ideas clave
+
+- Todo $\mathbf{x}$ se parte de una sola manera en $\mathbf{w} + \mathbf{z}$, con $\mathbf{w}$ en $W$ y $\mathbf{z}$ ortogonal a $W$. Con una base ortogonal de $W$, $\mathbf{w} = \operatorname{proj}_W(\mathbf{x})$ es la suma de las proyecciones sobre sus vectores, y $\|\mathbf{z}\|$ es la distancia de $\mathbf{x}$ a $W$.
+- La matriz de proyección sobre $W$ es $P = QQ^T$, con una base ortonormal de $W$ en las columnas de $Q$. Se reconoce por dos igualdades: $P^2 = P$ y $P^T = P$. Con la primera sola, la proyección es oblicua y no siempre da el vector más cercano.
+- $\operatorname{proj}_W(\mathbf{x})$ es el vector de $W$ más cercano a $\mathbf{x}$, y se reconoce porque $\mathbf{x} - \mathbf{w}$ es ortogonal a $W$. Si los vectores que generan $W$ no son ortogonales, la suma de las proyecciones sobre ellos no tiene por qué ser ese vector.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 6.3 (proyecciones ortogonales: la
+  descomposición, el vector más cercano y la matriz $UU^T$).
+- **Strang**, *Introduction to Linear Algebra*, sección 4.2 (proyecciones sobre una recta y sobre un subespacio, y su matriz; la fórmula general
+  que aparece ahí es de la L20).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** NumPy, `numpy.allclose`, `numpy.diag`, `numpy.linalg.norm` y `numpy.linalg.matrix_rank`.

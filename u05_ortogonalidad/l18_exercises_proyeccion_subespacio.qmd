@@ -1,0 +1,1510 @@
+---
+title: "Proyección sobre un subespacio, vector más cercano y matriz de proyección: ejercicios"
+unit: "V"
+lesson: 18
+type: exercises
+tags: [proyección sobre un subespacio, descomposición ortogonal, vector más cercano, distancia, matriz de proyección, proyección oblicua, complemento ortogonal, polinomios, pingüinos, demostraciones]
+difficulty: intermediate
+---
+
+# Proyección sobre un subespacio, vector más cercano y matriz de proyección: ejercicios
+
+> **Página de conceptos:** [Proyección sobre un subespacio, vector más cercano y matriz de proyección](l18_concept_proyeccion_subespacio.qmd). Léela primero.
+
+En toda la página, $W$ es un subespacio de $\mathbb{R}^n$ y $\mathbf{x} = \mathbf{w} + \mathbf{z}$:
+$\mathbf{w} = \operatorname{proj}_W(\mathbf{x})$ es la proyección de $\mathbf{x}$ sobre $W$, y
+$\mathbf{z} = \mathbf{x} - \mathbf{w}$, que está en $W^{\perp}$, es lo que queda. Con una base **ortogonal** de $W$,
+$\mathbf{w}$ es la suma de las proyecciones sobre sus vectores, cada una con su cociente
+$c_i = \frac{\mathbf{x} \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$. "Matriz de proyección" es siempre la ortogonal: la que
+cumple $P^2 = P$ y $P^T = P$. Intenta cada ejercicio antes de abrir la solución. El ejercicio 2 tiene un recuadro
+**Inténtalo**: escribe tu respuesta y, si no sale, pide el **paso a paso**; con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 10 es una demostración guiada: escoge la razón de cada paso.
+
+## La descomposición ortogonal
+
+#### Ejercicio 1 (Básico)
+
+**(a)** Sea $W$ el plano generado por $\mathbf{u}_1 = (2, 1, 2)$ y $\mathbf{u}_2 = (1, -2, 0)$, y sea
+$\mathbf{x} = (7, 6, -1)$. Comprueba que esa base es ortogonal y halla $\mathbf{w}$ y $\mathbf{z}$. Haz las dos
+comprobaciones de una proyección y verifica el teorema de Pitágoras con las longitudes al cuadrado.
+
+**(b)** Haz lo mismo, sin Pitágoras, en $\mathbb{R}^4$, con $W$ generado por $\mathbf{u}_1 = (1, 1, 0, 1)$ y
+$\mathbf{u}_2 = (1, -1, 1, 0)$, y $\mathbf{x} = (6, -1, 2, 1)$.
+
+**(c)** Proyecta $(1, 3, 2)$ y $(8, 4, -10)$ sobre el $W$ de (a). ¿Qué pasa con cada uno, y por qué?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{w} = (3, 4, 4)$ y $\mathbf{z} = (4, 2, -5)$; $86 = 41 + 45$. (b)
+$\mathbf{w} = (5, -1, 3, 2)$ y $\mathbf{z} = (1, 0, -1, -1)$. (c) $(1, 3, 2)$ no cambia, porque está en $W$;
+$(8, 4, -10)$ va a $\mathbf{0}$, porque está en $W^{\perp}$.
+
+**(a)** La base es ortogonal, así que basta un cociente por vector (sección 1 de la página de conceptos):
+
+$$
+\begin{aligned}
+2 \cdot 1 + 1 \cdot (-2) + 2 \cdot 0 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{7 \cdot 2 + 6 \cdot 1 + (-1) \cdot 2}{2^2 + 1^2 + 2^2} &= \frac{18}{9} = 2 && c_1 \\[6pt]
+\frac{7 \cdot 1 + 6 \cdot (-2) + (-1) \cdot 0}{1^2 + (-2)^2 + 0^2} &= \frac{-5}{5} = -1 && c_2
+\end{aligned}
+$$
+
+Con los cocientes $(c_1, c_2) = (2, -1)$, la proyección es la suma, y lo que queda es la diferencia:
+
+$$
+\begin{aligned}
+2(2, 1, 2) - (1, -2, 0) &= (3, 4, 4) && \mathbf{w} \\
+(7, 6, -1) - (3, 4, 4) &= (4, 2, -5) && \mathbf{z}
+\end{aligned}
+$$
+
+*Primera comprobación:* $\mathbf{w}$ está en $W$, porque es $2\mathbf{u}_1 - \mathbf{u}_2$. *Segunda:* $\mathbf{z}$ es
+ortogonal a cada vector de la base.
+
+$$
+\begin{aligned}
+4 \cdot 2 + 2 \cdot 1 + (-5) \cdot 2 &= 0 && \mathbf{z} \cdot \mathbf{u}_1 \\
+4 \cdot 1 + 2 \cdot (-2) + (-5) \cdot 0 &= 0 && \mathbf{z} \cdot \mathbf{u}_2
+\end{aligned}
+$$
+
+Hacen falta los dos productos. Con uno solo no basta: $\mathbf{x} - 2\mathbf{u}_1 = (3, 4, -5)$ es ortogonal a
+$\mathbf{u}_1$, pero no a $\mathbf{u}_2$, y por eso $2\mathbf{u}_1$ no es la proyección.
+
+Pitágoras, porque $\mathbf{w}$ y $\mathbf{z}$ son perpendiculares:
+
+$$
+\begin{aligned}
+7^2 + 6^2 + (-1)^2 &= 86 && \|\mathbf{x}\|^2 \\
+3^2 + 4^2 + 4^2 &= 41 && \|\mathbf{w}\|^2 \\
+4^2 + 2^2 + (-5)^2 &= 45 && \|\mathbf{z}\|^2 \\
+41 + 45 &= 86
+\end{aligned}
+$$
+
+**(b)** La base es ortogonal:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 1 \cdot (-1) + 0 \cdot 1 + 1 \cdot 0 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+\frac{6 - 1 + 0 + 1}{1 + 1 + 0 + 1} &= \frac{6}{3} = 2 && c_1 \\[6pt]
+\frac{6 + 1 + 2 + 0}{1 + 1 + 1 + 0} &= \frac{9}{3} = 3 && c_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(1, 1, 0, 1) + 3(1, -1, 1, 0) &= (5, -1, 3, 2) && \mathbf{w} \\
+(6, -1, 2, 1) - (5, -1, 3, 2) &= (1, 0, -1, -1) && \mathbf{z}
+\end{aligned}
+$$
+
+$\mathbf{w} = 2\mathbf{u}_1 + 3\mathbf{u}_2$ está en $W$, y $\mathbf{z}$ es ortogonal a los dos vectores:
+
+$$
+\begin{aligned}
+1 + 0 + 0 - 1 &= 0 && \mathbf{z} \cdot \mathbf{u}_1 \\
+1 + 0 - 1 + 0 &= 0 && \mathbf{z} \cdot \mathbf{u}_2
+\end{aligned}
+$$
+
+**(c)** Para el primero, los cocientes son
+
+$$
+\begin{aligned}
+\frac{1 \cdot 2 + 3 \cdot 1 + 2 \cdot 2}{9} &= 1 && c_1 \\[6pt]
+\frac{1 \cdot 1 + 3 \cdot (-2) + 2 \cdot 0}{5} &= -1 && c_2 \\
+(2, 1, 2) - (1, -2, 0) &= (1, 3, 2)
+\end{aligned}
+$$
+
+La proyección es el mismo vector: $(1, 3, 2) = \mathbf{u}_1 - \mathbf{u}_2$ ya está en $W$, y no queda nada. Para el
+segundo, los dos productos son $0$:
+
+$$
+\begin{aligned}
+8 \cdot 2 + 4 \cdot 1 + (-10) \cdot 2 &= 0 \\
+8 \cdot 1 + 4 \cdot (-2) + (-10) \cdot 0 &= 0
+\end{aligned}
+$$
+
+Está en $W^{\perp}$: su proyección es $\mathbf{0}$ y lo que queda es él mismo.
+:::
+
+#### Ejercicio 2 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sea $W = \operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\}$, con $\mathbf{u}_1 = (2, 2, -1)$ y
+$\mathbf{u}_2 = (1, -1, 0)$. Halla el vector de $W$ más cercano a $\mathbf{x} = (4, -2, -5)$ y la distancia al cuadrado
+de $\mathbf{x}$ a $W$.
+
+::: {.guiado}
+La distancia al cuadrado de $\mathbf{x}$ a $W$ es [$18$]{.casilla}
+
+::: {.paso}
+El vector más cercano es $\mathbf{w} = \operatorname{proj}_W(\mathbf{x})$, y aquí es la suma de las proyecciones de
+$\mathbf{x}$ sobre $\mathbf{u}_1$ y $\mathbf{u}_2$, porque
+
+- $\mathbf{u}_1$ y $\mathbf{u}_2$ son linealmente independientes
+
+  No basta: si los dos vectores no son perpendiculares, la suma de las dos proyecciones puede ser otro vector de $W$
+  (Ejercicio 3).
+- [$\mathbf{u}_1 \cdot \mathbf{u}_2 = 0$]{.correcta}
+- $\mathbf{u}_1$ y $\mathbf{u}_2$ son unitarios
+
+  No lo son, y no hace falta: cada cociente ya divide entre $\|\mathbf{u}_i\|^2$.
+:::
+
+::: {.paso}
+Los cocientes:
+
+- $c_1 = \dfrac{\mathbf{x} \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$1$]{.casilla}
+
+- $c_2 = \dfrac{\mathbf{x} \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} =$ [$3$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{w} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2$, en orden:
+[$5$]{.casilla}, [$-1$]{.casilla} y [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{z} = \mathbf{x} - \mathbf{w}$, en orden:
+[$-1$]{.casilla}, [$-1$]{.casilla} y [$-4$]{.casilla}
+
+La distancia de $\mathbf{x}$ a $W$ es $\|\mathbf{z}\|$: la suma de los cuadrados de estas tres componentes es la
+distancia al cuadrado.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** el más cercano es $\mathbf{w} = (5, -1, -1)$, y la distancia al cuadrado es $\|\mathbf{z}\|^2 = 18$.
+
+La base es ortogonal, así que $\mathbf{w}$ es la suma de las dos proyecciones:
+
+$$
+\begin{aligned}
+2 \cdot 1 + 2 \cdot (-1) + (-1) \cdot 0 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+\frac{4 \cdot 2 + (-2) \cdot 2 + (-5) \cdot (-1)}{2^2 + 2^2 + (-1)^2} &= \frac{9}{9} = 1 && c_1 \\[6pt]
+\frac{4 \cdot 1 + (-2) \cdot (-1) + (-5) \cdot 0}{1^2 + (-1)^2 + 0^2} &= \frac{6}{2} = 3 && c_2
+\end{aligned}
+$$
+
+El vector más cercano y lo que queda:
+
+$$
+\begin{aligned}
+1(2, 2, -1) + 3(1, -1, 0) &= (5, -1, -1) && \mathbf{w} \\
+(4, -2, -5) - (5, -1, -1) &= (-1, -1, -4) && \mathbf{z}
+\end{aligned}
+$$
+
+La distancia al cuadrado es $\|\mathbf{z}\|^2$:
+
+$$
+\begin{aligned}
+(-1)^2 + (-1)^2 + (-4)^2 &= 18
+\end{aligned}
+$$
+
+*Un error típico* es dar $\|\mathbf{w}\|^2 = 27$ como respuesta: eso es la distancia al cuadrado de $\mathbf{w}$ al
+origen, no la de $\mathbf{x}$ a $W$.
+:::
+::::
+
+:::: {.variante}
+Sea $W = \operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\}$, con $\mathbf{u}_1 = (1, 0, 2)$ y
+$\mathbf{u}_2 = (-2, 5, 1)$. Halla el vector de $W$ más cercano a $\mathbf{x} = (6, 7, 7)$ y la distancia al cuadrado
+de $\mathbf{x}$ a $W$.
+
+::: {.guiado}
+La distancia al cuadrado de $\mathbf{x}$ a $W$ es [$24$]{.casilla}
+
+::: {.paso}
+El vector más cercano es $\mathbf{w} = \operatorname{proj}_W(\mathbf{x})$, y aquí es la suma de las proyecciones de
+$\mathbf{x}$ sobre $\mathbf{u}_1$ y $\mathbf{u}_2$, porque
+
+- $\mathbf{u}_1$ y $\mathbf{u}_2$ son unitarios
+
+  No lo son, y no hace falta: cada cociente ya divide entre $\|\mathbf{u}_i\|^2$.
+- $\mathbf{u}_1$ y $\mathbf{u}_2$ son linealmente independientes
+
+  No basta: si los dos vectores no son perpendiculares, la suma de las dos proyecciones puede ser otro vector de $W$
+  (Ejercicio 3).
+- [$\mathbf{u}_1 \cdot \mathbf{u}_2 = 0$]{.correcta}
+:::
+
+::: {.paso}
+Los cocientes:
+
+- $c_1 = \dfrac{\mathbf{x} \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$4$]{.casilla}
+
+- $c_2 = \dfrac{\mathbf{x} \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} =$ [$1$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{w} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2$, en orden:
+[$2$]{.casilla}, [$5$]{.casilla} y [$9$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{z} = \mathbf{x} - \mathbf{w}$, en orden:
+[$4$]{.casilla}, [$2$]{.casilla} y [$-2$]{.casilla}
+
+La distancia de $\mathbf{x}$ a $W$ es $\|\mathbf{z}\|$: la suma de los cuadrados de estas tres componentes es la
+distancia al cuadrado.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** el más cercano es $\mathbf{w} = (2, 5, 9)$, y la distancia al cuadrado es $\|\mathbf{z}\|^2 = 24$.
+
+$$
+\begin{aligned}
+1 \cdot (-2) + 0 \cdot 5 + 2 \cdot 1 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+\frac{6 \cdot 1 + 7 \cdot 0 + 7 \cdot 2}{1^2 + 0^2 + 2^2} &= \frac{20}{5} = 4 && c_1 \\[6pt]
+\frac{6 \cdot (-2) + 7 \cdot 5 + 7 \cdot 1}{(-2)^2 + 5^2 + 1^2} &= \frac{30}{30} = 1 && c_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+4(1, 0, 2) + 1(-2, 5, 1) &= (2, 5, 9) && \mathbf{w} \\
+(6, 7, 7) - (2, 5, 9) &= (4, 2, -2) && \mathbf{z}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+4^2 + 2^2 + (-2)^2 &= 24 && \|\mathbf{z}\|^2
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sea $W = \operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\}$, con $\mathbf{u}_1 = (1, 3, -1)$ y
+$\mathbf{u}_2 = (1, 0, 1)$. Halla el vector de $W$ más cercano a $\mathbf{x} = (4, 4, -6)$ y la distancia al cuadrado
+de $\mathbf{x}$ a $W$.
+
+::: {.guiado}
+La distancia al cuadrado de $\mathbf{x}$ a $W$ es [$22$]{.casilla}
+
+::: {.paso}
+El vector más cercano es $\mathbf{w} = \operatorname{proj}_W(\mathbf{x})$, y aquí es la suma de las proyecciones de
+$\mathbf{x}$ sobre $\mathbf{u}_1$ y $\mathbf{u}_2$, porque
+
+- [$\mathbf{u}_1 \cdot \mathbf{u}_2 = 0$]{.correcta}
+- $\mathbf{u}_1$ y $\mathbf{u}_2$ son unitarios
+
+  No lo son, y no hace falta: cada cociente ya divide entre $\|\mathbf{u}_i\|^2$.
+- $\mathbf{u}_1$ y $\mathbf{u}_2$ son linealmente independientes
+
+  No basta: si los dos vectores no son perpendiculares, la suma de las dos proyecciones puede ser otro vector de $W$
+  (Ejercicio 3).
+:::
+
+::: {.paso}
+Los cocientes:
+
+- $c_1 = \dfrac{\mathbf{x} \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$2$]{.casilla}
+
+- $c_2 = \dfrac{\mathbf{x} \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} =$ [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{w} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2$, en orden:
+[$1$]{.casilla}, [$6$]{.casilla} y [$-3$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{z} = \mathbf{x} - \mathbf{w}$, en orden:
+[$3$]{.casilla}, [$-2$]{.casilla} y [$-3$]{.casilla}
+
+La distancia de $\mathbf{x}$ a $W$ es $\|\mathbf{z}\|$: la suma de los cuadrados de estas tres componentes es la
+distancia al cuadrado.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** el más cercano es $\mathbf{w} = (1, 6, -3)$, y la distancia al cuadrado es $\|\mathbf{z}\|^2 = 22$.
+
+$$
+\begin{aligned}
+1 \cdot 1 + 3 \cdot 0 + (-1) \cdot 1 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+\frac{4 \cdot 1 + 4 \cdot 3 + (-6) \cdot (-1)}{1^2 + 3^2 + (-1)^2} &= \frac{22}{11} = 2 && c_1 \\[6pt]
+\frac{4 \cdot 1 + 4 \cdot 0 + (-6) \cdot 1}{1^2 + 0^2 + 1^2} &= \frac{-2}{2} = -1 && c_2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2(1, 3, -1) - (1, 0, 1) &= (1, 6, -3) && \mathbf{w} \\
+(4, 4, -6) - (1, 6, -3) &= (3, -2, -3) && \mathbf{z}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+3^2 + (-2)^2 + (-3)^2 &= 22 && \|\mathbf{z}\|^2
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 3 (Intermedio)
+
+**(a)** Halla la proyección de $\mathbf{x} = (4, 1, 1)$ sobre el plano $2x_1 - x_2 + 2x_3 = 0$, y la distancia de
+$\mathbf{x}$ al plano.
+
+**(b)** Halla la proyección de $\mathbf{x} = (4, 3, 5)$ sobre el plano generado por $\mathbf{v}_1 = (1, 1, 0)$ y
+$\mathbf{v}_2 = (0, 1, 1)$. Después calcula la suma de las proyecciones de $\mathbf{x}$ sobre $\mathbf{v}_1$ y sobre
+$\mathbf{v}_2$. ¿Por qué es otro vector?
+
+**(c)** Sea $L$ la recta de $\mathbf{l} = (2, 1, -1, 0)$ en $\mathbb{R}^4$. Halla la proyección de
+$\mathbf{x} = (5, 1, -1, 3)$ sobre $L^{\perp}$. ¿Cuántos cocientes pediría una base ortogonal de $L^{\perp}$?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{w} = (2, 2, -1)$, a distancia $3$. (b) $\mathbf{w} = (2, 5, 3)$; la suma es
+$\left(\frac{7}{2}, \frac{15}{2}, 4\right)$, otro vector: $\mathbf{v}_1$ y $\mathbf{v}_2$ no son
+ortogonales, y lo que queda con esa suma tampoco es ortogonal al plano. (c) $(1, -1, 1, 3)$; tres cocientes.
+
+El camino corto (sección 1 de la página de conceptos): cuando el complemento es una recta, se proyecta sobre la recta con un
+solo cociente y se resta.
+
+**(a)** El complemento del plano es la recta de su normal, $\mathbf{n} = (2, -1, 2)$. La proyección sobre esa recta es
+$\mathbf{z}$:
+
+$$
+\begin{aligned}
+\frac{4 \cdot 2 + 1 \cdot (-1) + 1 \cdot 2}{2^2 + (-1)^2 + 2^2} &= \frac{9}{9} = 1 && \frac{\mathbf{x} \cdot \mathbf{n}}{\|\mathbf{n}\|^2} \\
+1(2, -1, 2) &= (2, -1, 2) && \mathbf{z} \\
+(4, 1, 1) - (2, -1, 2) &= (2, 2, -1) && \mathbf{w}
+\end{aligned}
+$$
+
+La respuesta es $\mathbf{w}$, no $\mathbf{z}$. Se nota al sustituir en la ecuación del plano: $\mathbf{w}$ la cumple, y
+$\mathbf{z}$ da $9$.
+
+$$
+\begin{aligned}
+2 \cdot 2 - 2 + 2 \cdot (-1) &= 0 && \mathbf{w} \text{ está en el plano} \\
+\sqrt{2^2 + (-1)^2 + 2^2} &= 3 && \|\mathbf{z}\|, \text{ la distancia}
+\end{aligned}
+$$
+
+**(b)** Una normal $\mathbf{n} = (n_1, n_2, n_3)$ cumple $n_1 + n_2 = 0$ y $n_2 + n_3 = 0$: sirve
+$\mathbf{n} = (1, -1, 1)$.
+
+$$
+\begin{aligned}
+\frac{4 - 3 + 5}{1 + 1 + 1} &= \frac{6}{3} = 2 && \frac{\mathbf{x} \cdot \mathbf{n}}{\|\mathbf{n}\|^2} \\
+2(1, -1, 1) &= (2, -2, 2) && \mathbf{z} \\
+(4, 3, 5) - (2, -2, 2) &= (2, 5, 3) && \mathbf{w}
+\end{aligned}
+$$
+
+Está en el plano: $(2, 5, 3) = 2\mathbf{v}_1 + 3\mathbf{v}_2$. La otra suma:
+
+$$
+\begin{aligned}
+\frac{4 + 3}{1 + 1} &= \frac{7}{2} && \frac{\mathbf{x} \cdot \mathbf{v}_1}{\|\mathbf{v}_1\|^2} \\[12pt]
+\frac{3 + 5}{1 + 1} &= 4 && \frac{\mathbf{x} \cdot \mathbf{v}_2}{\|\mathbf{v}_2\|^2} \\[12pt]
+\frac{7}{2}(1, 1, 0) + 4(0, 1, 1) &= \left(\frac{7}{2}, \frac{15}{2}, 4\right)
+\end{aligned}
+$$
+
+También está en el plano, pero no es $\mathbf{w}$. Como $\mathbf{v}_1 \cdot \mathbf{v}_2 = 1$, lo que queda con esta suma tiene
+con $\mathbf{v}_1$ el producto $7 - 7 - 4 \cdot 1 = -4$, que no es $0$. La suma de proyecciones pide una base ortogonal; cómo
+construir una es el tema de la L19.
+
+**(c)** Primero sobre $L$, después la resta:
+
+$$
+\begin{aligned}
+\frac{5 \cdot 2 + 1 \cdot 1 + (-1) \cdot (-1) + 3 \cdot 0}{2^2 + 1^2 + (-1)^2 + 0^2} &= \frac{12}{6} = 2 && \frac{\mathbf{x} \cdot \mathbf{l}}{\|\mathbf{l}\|^2} \\
+2(2, 1, -1, 0) &= (4, 2, -2, 0) && \operatorname{proj}_L(\mathbf{x}) \\
+(5, 1, -1, 3) - (4, 2, -2, 0) &= (1, -1, 1, 3) && \operatorname{proj}_{L^{\perp}}(\mathbf{x})
+\end{aligned}
+$$
+
+Por el otro camino harían falta tres cocientes, porque $\dim L^{\perp} = 4 - 1 = 3$, y antes habría que hallar una base
+ortogonal de $L^{\perp}$.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Sean $\mathbf{x} = (3, 2, 2)$, $\mathbf{p} = (2, -1, 1)$ y $\mathbf{q} = (1, 2, 1)$.
+
+**(a)** ¿Cuál de los dos, $\mathbf{p}$ o $\mathbf{q}$, puede ser la proyección de $\mathbf{x}$ sobre algún subespacio?
+
+**(b)** Para ese vector, da una recta y un plano de $\mathbb{R}^3$ sobre los que lo es. ¿Hay otro plano?
+
+**(c)** Da todos los vectores que tienen esa misma proyección sobre ese plano.
+
+::: {.solucion}
+**Respuesta:** (a) Solo $\mathbf{p}$. (b) La recta $\operatorname{Gen}\{\mathbf{p}\}$ y el plano de normal
+$\mathbf{x} - \mathbf{p} = (1, 3, 1)$; no hay otro plano. (c) Los vectores $\mathbf{p} + s(1, 3, 1)$, con $s$ en
+$\mathbb{R}$.
+
+**(a)** Si $\mathbf{p}$ es la proyección sobre $W$, está en $W$ y lo que queda es ortogonal a todo $W$; en particular,
+a $\mathbf{p}$. Esa condición se puede comprobar sin conocer $W$:
+
+$$
+\begin{aligned}
+(3, 2, 2) - (2, -1, 1) &= (1, 3, 1) && \mathbf{x} - \mathbf{p} \\
+(3, 2, 2) - (1, 2, 1) &= (2, 0, 1) && \mathbf{x} - \mathbf{q}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2 \cdot 1 + (-1) \cdot 3 + 1 \cdot 1 &= 0 && \mathbf{p} \cdot (\mathbf{x} - \mathbf{p}) \\
+1 \cdot 2 + 2 \cdot 0 + 1 \cdot 1 &= 3 && \mathbf{q} \cdot (\mathbf{x} - \mathbf{q})
+\end{aligned}
+$$
+
+$\mathbf{q}$ queda descartado para cualquier subespacio. Que sea más corto que $\mathbf{x}$ ($6$ contra $17$, en
+longitudes al cuadrado) no lo salva: una proyección nunca es más larga que $\mathbf{x}$, pero no todo vector más corto
+es una proyección.
+
+**(b)** Sobre la recta $\operatorname{Gen}\{\mathbf{p}\}$: $\mathbf{p}$ está en ella y $\mathbf{x} - \mathbf{p}$ es
+ortogonal a su base. Sobre un plano $W$: $\mathbf{x} - \mathbf{p} = (1, 3, 1)$ tiene que estar en $W^{\perp}$, que es una
+recta, y no es $\mathbf{0}$; entonces $W^{\perp}$ es la recta de $(1, 3, 1)$, y $W$ es el plano de esa normal,
+$x_1 + 3x_2 + x_3 = 0$. No hay otro. Contiene a $\mathbf{p}$, por el primer producto de (a).
+
+**(c)** Un vector tiene proyección $\mathbf{p}$ sobre $W$ cuando es $\mathbf{p}$ más un vector de $W^{\perp}$. Como
+$W^{\perp} = \operatorname{Gen}\{(1, 3, 1)\}$, son los $\mathbf{p} + s(1, 3, 1)$: una recta perpendicular al plano, que
+pasa por $\mathbf{p}$. Con $s = 1$ sale $\mathbf{x}$, y con $s = 0$, $\mathbf{p}$.
+:::
+
+## El vector más cercano
+
+#### Ejercicio 5 (Intermedio)
+
+Los vectores $\mathbf{u}_1 = (1, 1, 1, 1)$, $\mathbf{u}_2 = (1, -1, 1, -1)$ y $\mathbf{u}_3 = (1, 0, -1, 0)$ son
+ortogonales, y $\mathbf{x} = (5, 8, -3, 6)$.
+
+**(a)** A partir de $\|\mathbf{x}\|^2$ y de los cocientes, halla las distancias al cuadrado de $\mathbf{x}$ a
+$\operatorname{Gen}\{\mathbf{u}_1\}$, a $\operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\}$ y a
+$\operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}$.
+
+**(b)** Con $\mathbf{u}_1$ y solo uno más, ¿cuál acerca más, $\mathbf{u}_2$ o $\mathbf{u}_3$?
+
+**(c)** ¿Cuál es la distancia si a los tres se añade un vector cualquiera que no está en
+$\operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}$?
+
+::: {.solucion}
+**Respuesta:** (a) $70$, $34$ y $2$. (b) $\mathbf{u}_2$: deja $34$, y $\mathbf{u}_3$ deja $38$. (c) $0$.
+
+**(a)** Cada vector ortogonal que se añade baja el cuadrado de la distancia en $c_i^2\|\mathbf{u}_i\|^2$ (sección 2 de la
+página de conceptos), así que no hace falta calcular ninguna proyección.
+
+$$
+\begin{aligned}
+5^2 + 8^2 + (-3)^2 + 6^2 &= 134 && \|\mathbf{x}\|^2 \\
+\frac{5 + 8 - 3 + 6}{4} &= 4 && c_1 \\[6pt]
+\frac{5 - 8 - 3 - 6}{4} &= -3 && c_2 \\[6pt]
+\frac{5 + 3}{2} &= 4 && c_3
+\end{aligned}
+$$
+
+Los cocientes son $(4, -3, 4)$. Lo que quita cada vector:
+
+$$
+\begin{aligned}
+4^2 \cdot 4 &= 64 && c_1^2\|\mathbf{u}_1\|^2 \\
+(-3)^2 \cdot 4 &= 36 && c_2^2\|\mathbf{u}_2\|^2 \\
+4^2 \cdot 2 &= 32 && c_3^2\|\mathbf{u}_3\|^2
+\end{aligned}
+$$
+
+Las distancias al cuadrado:
+
+$$
+\begin{aligned}
+134 - 64 &= 70 && \text{a } \operatorname{Gen}\{\mathbf{u}_1\} \\
+70 - 36 &= 34 && \text{a } \operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\} \\
+34 - 32 &= 2 && \text{a } \operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}
+\end{aligned}
+$$
+
+**(b)** Con $\mathbf{u}_1$ y $\mathbf{u}_3$:
+
+$$
+\begin{aligned}
+70 - 32 &= 38
+\end{aligned}
+$$
+
+Gana $\mathbf{u}_2$, con $34$. El cociente de $\mathbf{u}_3$ es mayor ($4$ contra $3$, sin el signo), pero lo que decide
+es $c_i^2\|\mathbf{u}_i\|^2$, y $\mathbf{u}_2$ es más largo.
+
+**(c)** Los tres vectores son ortogonales y ninguno es $\mathbf{0}$, así que son independientes; con uno fuera de lo que
+generan hay cuatro vectores independientes, una base de $\mathbb{R}^4$. El subespacio es entonces todo $\mathbb{R}^4$,
+$\mathbf{x}$ está en él y la distancia es $0$.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+En los polinomios de grado a lo sumo 4, $\langle p, q \rangle$ es la suma de los productos $p(s)q(s)$ en
+$s = -2, -1, 0, 1, 2$. Con él, $1$, $t$ y $t^2 - 2$ son ortogonales (L17). Sea $p = t^3 + t^2$.
+
+**(a)** Halla el polinomio de grado a lo sumo 1 más cercano a $p$.
+
+**(b)** Halla el de grado a lo sumo 2.
+
+**(c)** ¿Cuál es la distancia al cuadrado en cada caso? ¿Cuánto quitó $t^2 - 2$?
+
+**(d)** Ahora cada producto $p(s)q(s)$ cuenta con su peso, $(1, 4, 6, 4, 1)$ en el orden de $s$. Los pesos son todos
+positivos, así que es un producto interno (L16). ¿Siguen siendo ortogonales $1$ y $t$? Halla el polinomio de grado a lo
+sumo 1 más cercano a $p$ con este producto interno.
+
+::: {.solucion}
+**Respuesta:** (a) $2 + \frac{17}{5}t$. (b) $t^2 + \frac{17}{5}t$. (c) $\frac{142}{5}$ y $\frac{72}{5}$; quitó $14$. (d) Sí;
+$1 + \frac{5}{2}t$.
+
+Las fórmulas son las de siempre, con $\langle p, q \rangle$ en el lugar del producto punto. Hacen falta los valores de
+cada polinomio en $s = -2, -1, 0, 1, 2$:
+
+- $p$: $(-4, 0, 0, 2, 12)$
+- $1$: $(1, 1, 1, 1, 1)$
+- $t$: $(-2, -1, 0, 1, 2)$
+- $t^2 - 2$: $(2, -1, -2, -1, 2)$
+
+**(a)** Las normas al cuadrado son $5$ y $10$. Los cocientes:
+
+$$
+\begin{aligned}
+\frac{-4 + 0 + 0 + 2 + 12}{5} &= \frac{10}{5} = 2 && \text{con } 1 \\[6pt]
+\frac{8 + 0 + 0 + 2 + 24}{10} &= \frac{34}{10} = \frac{17}{5} && \text{con } t
+\end{aligned}
+$$
+
+El más cercano es $2 + \frac{17}{5}t$.
+
+**(b)** Los dos cocientes anteriores no cambian; se añade uno, con norma al cuadrado $14$:
+
+$$
+\begin{aligned}
+\frac{-8 + 0 + 0 - 2 + 24}{4 + 1 + 4 + 1 + 4} &= \frac{14}{14} = 1 && \text{con } t^2 - 2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+2 + \frac{17}{5}t + 1(t^2 - 2) &= t^2 + \frac{17}{5}t
+\end{aligned}
+$$
+
+No es $t^2$, lo que sale al borrar $t^3$ de $p$. Proyectar no es borrar: $t^2$ no cambia, porque ya tiene grado 2, y
+$t^3$ se cambia por su proyección, $\frac{17}{5}t$.
+
+**(c)** La distancia al cuadrado es $\|p\|^2$ menos lo que quita cada polinomio:
+
+$$
+\begin{aligned}
+16 + 0 + 0 + 4 + 144 &= 164 && \|p\|^2 \\
+164 - 2^2 \cdot 5 - \left(\frac{17}{5}\right)^2 \cdot 10 &= \frac{142}{5} && \text{grado a lo sumo 1} \\[6pt]
+\frac{142}{5} - 1^2 \cdot 14 &= \frac{72}{5} && \text{grado a lo sumo 2}
+\end{aligned}
+$$
+
+$t^2 - 2$ quitó $14$. Con $t^2$ quedaría $t^3$, cuyo cuadrado es $64 + 1 + 0 + 1 + 64 = 130$, mucho más que
+$\frac{72}{5}$.
+
+**(d)** El producto de $1$ y $t$, con los pesos, sigue siendo $0$, y las normas al cuadrado son iguales:
+
+$$
+\begin{aligned}
+1 \cdot (-2) + 4 \cdot (-1) + 6 \cdot 0 + 4 \cdot 1 + 1 \cdot 2 &= 0 && \langle 1, t \rangle \\
+1 + 4 + 6 + 4 + 1 &= 16 && \|1\|^2 \\
+1 \cdot 4 + 4 \cdot 1 + 6 \cdot 0 + 4 \cdot 1 + 1 \cdot 4 &= 16 && \|t\|^2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{1 \cdot (-4) + 4 \cdot 0 + 6 \cdot 0 + 4 \cdot 2 + 1 \cdot 12}{16} &= \frac{16}{16} = 1 && \text{con } 1 \\[6pt]
+\frac{1 \cdot 8 + 4 \cdot 0 + 6 \cdot 0 + 4 \cdot 2 + 1 \cdot 24}{16} &= \frac{40}{16} = \frac{5}{2} && \text{con } t
+\end{aligned}
+$$
+
+El más cercano es ahora $1 + \frac{5}{2}t$, distinto del de (a): cuál es el más cercano depende del producto interno, que
+es el que mide las distancias.
+:::
+
+## La matriz de proyección
+
+#### Ejercicio 7 (Básico)
+
+Halla la matriz de proyección $P$ en cada caso, y úsala.
+
+**(a)** Sobre la recta de $\mathbf{u} = (1, 2)$. Proyecta $\mathbf{x} = (4, 3)$.
+
+**(b)** Sobre el plano que tiene como base ortonormal las columnas de
+$Q = \frac{1}{3}\begin{pmatrix} 1 & 2 \\ 2 & 1 \\ 2 & -2 \end{pmatrix}$. Proyecta $\mathbf{x} = (0, 9, 0)$ y calcula
+$I - P$. ¿Sobre qué proyecta $I - P$?
+
+**(c)** Sobre $\operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\}$, con $\mathbf{u}_1 = (1, 0, 1, 0)$ y
+$\mathbf{u}_2 = (0, 1, 0, 1)$. Proyecta $\mathbf{x} = (7, 2, 1, 4)$. ¿Qué le hace esta $P$ a un $\mathbf{x}$ cualquiera?
+Dilo en palabras.
+
+::: {.solucion}
+**Respuesta:** (a) $P = \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ y $P\mathbf{x} = (2, 4)$. (b)
+$P = \frac{1}{9}\begin{pmatrix} 5 & 4 & -2 \\ 4 & 5 & 2 \\ -2 & 2 & 8 \end{pmatrix}$ y $P\mathbf{x} = (4, 5, 2)$;
+$I - P = \frac{1}{9}\begin{pmatrix} 4 & -4 & 2 \\ -4 & 4 & -2 \\ 2 & -2 & 1 \end{pmatrix}$ proyecta sobre la recta de
+$(2, -2, 1)$. (c) $P = \frac{1}{2}\begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \end{pmatrix}$
+y $P\mathbf{x} = (4, 3, 4, 3)$: las entradas 1 y 3 pasan a ser su media, y las entradas 2 y 4, la suya.
+
+**(a)** Con un solo vector, $P = \frac{1}{\|\mathbf{u}\|^2}\mathbf{u}\mathbf{u}^T$, y $\|\mathbf{u}\|^2 = 5$:
+
+$$
+\begin{aligned}
+P &= \frac{1}{5}\begin{pmatrix} 1 \\ 2 \end{pmatrix}\begin{pmatrix} 1 & 2 \end{pmatrix} \\[6pt]
+&= \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{1}{5}(1 \cdot 4 + 2 \cdot 3) &= 2 && \text{primera componente de } P\mathbf{x} \\[6pt]
+\frac{1}{5}(2 \cdot 4 + 4 \cdot 3) &= 4 && \text{segunda}
+\end{aligned}
+$$
+
+Sin dividir entre $\|\mathbf{u}\|^2$ saldría $\mathbf{u}\mathbf{u}^T\mathbf{x} = (10, 20)$, que está en la recta, pero
+es cinco veces la proyección.
+
+**(b)** La base es ortonormal, así que $P = QQ^T$ (sección 3 de la página de conceptos):
+
+$$
+\begin{aligned}
+P &= \frac{1}{9}\begin{pmatrix} 1 & 2 \\ 2 & 1 \\ 2 & -2 \end{pmatrix}\begin{pmatrix} 1 & 2 & 2 \\ 2 & 1 & -2 \end{pmatrix} \\[6pt]
+&= \frac{1}{9}\begin{pmatrix} 5 & 4 & -2 \\ 4 & 5 & 2 \\ -2 & 2 & 8 \end{pmatrix}
+\end{aligned}
+$$
+
+El orden importa: $Q^TQ$ es la identidad de $2 \times 2$, porque las columnas son ortonormales, y no proyecta nada.
+$P\mathbf{x}$ es $9$ veces la segunda columna de $P$, $(4, 5, 2)$. Y
+
+$$
+\begin{aligned}
+I - P &= \frac{1}{9}\begin{pmatrix} 9 & 0 & 0 \\ 0 & 9 & 0 \\ 0 & 0 & 9 \end{pmatrix} - \frac{1}{9}\begin{pmatrix} 5 & 4 & -2 \\ 4 & 5 & 2 \\ -2 & 2 & 8 \end{pmatrix} \\[6pt]
+&= \frac{1}{9}\begin{pmatrix} 4 & -4 & 2 \\ -4 & 4 & -2 \\ 2 & -2 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$I - P$ proyecta sobre el complemento del plano, una recta. Todas sus columnas son múltiplos de $(2, -2, 1)$, que es
+ortogonal a las dos columnas de $Q$: esa es la recta, la de la normal.
+
+**(c)** La base es ortogonal, pero no ortonormal: se divide cada producto entre su $\|\mathbf{u}_i\|^2$, que aquí es $2$
+las dos veces.
+
+$$
+\begin{aligned}
+P &= \frac{1}{2}\begin{pmatrix} 1 \\ 0 \\ 1 \\ 0 \end{pmatrix}\begin{pmatrix} 1 & 0 & 1 & 0 \end{pmatrix} + \frac{1}{2}\begin{pmatrix} 0 \\ 1 \\ 0 \\ 1 \end{pmatrix}\begin{pmatrix} 0 & 1 & 0 & 1 \end{pmatrix} \\[6pt]
+&= \frac{1}{2}\begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{1}{2}(7 + 1) &= 4 && \text{entradas 1 y 3 de } P\mathbf{x} \\[6pt]
+\frac{1}{2}(2 + 4) &= 3 && \text{entradas 2 y 4}
+\end{aligned}
+$$
+
+La primera fila y la tercera dan $\frac{x_1 + x_3}{2}$; la segunda y la cuarta, $\frac{x_2 + x_4}{2}$. $P$ cambia cada
+entrada por la media de su grupo.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+Considera
+
+$$
+A = \frac{1}{2}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}, \quad
+B = \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}, \quad
+C = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix},
+$$
+
+$$
+D =\frac{1}{3}\begin{pmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{pmatrix}, \quad
+E = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+**(a)** Para cada una, comprueba si $M^2 = M$ y si $M^T = M$. Si se cumplen las dos, da una base del subespacio sobre el
+que proyecta y una de su complemento. Si no, di cuál falla.
+
+**(b)** Para $\mathbf{v} = (1, 2)$, halla $B\mathbf{v}$, el vector de $\operatorname{Col} B$ más cercano a $\mathbf{v}$, y
+las distancias al cuadrado de $\mathbf{v}$ a los dos.
+
+::: {.solucion}
+**Respuesta:** (a) $A$, $D$ y $E$ son matrices de proyección. $A$: base $\{(1, -1)\}$, complemento $\{(1, 1)\}$. $D$:
+base $\{(1, -1, 0), (1, 0, -1)\}$, complemento $\{(1, 1, 1)\}$. $E$: base $\{\mathbf{e}_1, \mathbf{e}_3\}$, complemento
+$\{\mathbf{e}_2, \mathbf{e}_4\}$. $B$ no es simétrica, y $C^2 = I \neq C$. (b) $B\mathbf{v} = (3, 0)$, a $8$; el más
+cercano es $(1, 0)$, a $4$.
+
+**(a)** Las cinco, menos $B$, son iguales a su transpuesta. Los cuadrados:
+
+$$
+\begin{aligned}
+A^2 &= \frac{1}{4}\begin{pmatrix} 2 & -2 \\ -2 & 2 \end{pmatrix} \\[6pt]
+&= \frac{1}{2}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+B^2 &= \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix} \\
+&= \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+C^2 &= \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \\
+&= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+D^2 &= \frac{1}{9}\begin{pmatrix} 6 & -3 & -3 \\ -3 & 6 & -3 \\ -3 & -3 & 6 \end{pmatrix} \\[6pt]
+&= \frac{1}{3}\begin{pmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{pmatrix}
+\end{aligned}
+$$
+
+- **$A$** cumple las dos: proyecta sobre $\operatorname{Col} A$, la recta de $(1, -1)$. El complemento es la recta de
+  $(1, 1)$, y $A(1, 1) = \mathbf{0}$.
+- **$B$** cumple $B^2 = B$, pero $B^T \neq B$. Es una proyección oblicua sobre el eje horizontal, no una matriz de
+  proyección.
+- **$C$** es simétrica, pero $C^2 = I \neq C$. Es la reflexión respecto a la recta de $(1, 1)$: intercambia las dos
+  coordenadas.
+- **$D$** cumple las dos. Deja igual a $(1, -1, 0)$ y a $(1, 0, -1)$, que son independientes y por tanto generan un plano
+  dentro de $\operatorname{Col} D$, y manda $(1, 1, 1)$ a $\mathbf{0}$. Como $\operatorname{Col} D$ no es todo
+  $\mathbb{R}^3$, es ese plano, $x_1 + x_2 + x_3 = 0$, y su complemento es la recta de $(1, 1, 1)$.
+- **$E$** cumple las dos: $E^2$ solo eleva al cuadrado los unos y los ceros de la diagonal. Conserva las entradas 1 y 3
+  y borra las otras dos.
+
+Con una sola de las dos igualdades no basta: $B$ cumple la primera y $C$ la segunda, y ninguna es una matriz de proyección.
+
+**(b)** $\operatorname{Col} B$ es el eje horizontal, la recta de $(1, 0)$:
+
+$$
+\begin{aligned}
+(1 \cdot 1 + 1 \cdot 2, 0 \cdot 1 + 0 \cdot 2) &= (3, 0) && B\mathbf{v} \\
+\frac{1 \cdot 1 + 2 \cdot 0}{1^2 + 0^2}(1, 0) &= (1, 0) && \text{el más cercano}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(1 - 3)^2 + (2 - 0)^2 &= 8 && \text{a } B\mathbf{v} \\
+(1 - 1)^2 + (2 - 0)^2 &= 4 && \text{al más cercano}
+\end{aligned}
+$$
+
+$B\mathbf{v}$ está en la recta, pero no es el punto más cercano: $B$ no baja perpendicularmente.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+En cada panel de la figura están la misma recta, la de $(3, 1)$, en anaranjado, y los mismos cuatro puntos, en azul:
+$(1, 3)$, $(-2, 1)$, $(2, -1)$ y $(-3, -2)$. Cada flecha va de un punto a su imagen por una matriz de $2 \times 2$. Las
+cuatro matrices, en otro orden, son
+
+$$
+A = \frac{1}{10}\begin{pmatrix} 9 & 3 \\ 3 & 1 \end{pmatrix}, \quad
+B = \frac{1}{20}\begin{pmatrix} 19 & 3 \\ 3 & 11 \end{pmatrix}, \quad
+C = \frac{1}{3}\begin{pmatrix} 3 & 0 \\ 1 & 0 \end{pmatrix}, \quad
+D = \frac{1}{5}\begin{pmatrix} 4 & 3 \\ 3 & -4 \end{pmatrix}
+$$
+
+![Cuatro matrices: cada flecha va de un punto a su imagen.](assets/l18_ej9.svg){#fig-ej9 width="100%" fig-alt="Cuatro paneles, numerados del 1 al 4, con ejes de -4 a 4. En todos, una recta anaranjada que sube despacio de izquierda a derecha y pasa por el origen, y cuatro puntos azules, dos por encima de la recta y dos por debajo, cada uno con una flecha negra hacia su imagen. En el panel 1 las flechas son verticales y terminan en la recta. En el panel 2 son perpendiculares a la recta, la cruzan y terminan al otro lado, a la misma distancia. En el panel 3 son perpendiculares a la recta y terminan en ella. En el panel 4 son perpendiculares a la recta y terminan antes de llegar, a mitad de camino."}
+
+**(a)** ¿Qué panel es la proyección ortogonal sobre la recta? ¿Qué se ve en el dibujo que descarta a cada uno de los otros?
+
+**(b)** Empareja las matrices con los paneles.
+
+**(c)** En los paneles 1 y 3, ¿qué puntos van a $\mathbf{0}$?
+
+**(d)** ¿Qué hace cada una si se aplica dos veces?
+
+::: {.solucion}
+**Respuesta:** (a) El panel 3. (b) $A$ es el 3, $B$ el 4, $C$ el 1 y $D$ el 2. (c) En el 1, los del eje vertical; en el
+3, los de la recta de $(1, -3)$. (d) La 1 y la 3 hacen lo mismo que aplicadas una vez; la 2 devuelve cada punto a su
+lugar; la 4 recorre tres cuartos del camino a la recta.
+
+**(a)** La proyección ortogonal termina en la recta y llega a ella en perpendicular. En el panel 1 las flechas terminan en
+la recta, pero son verticales: terminar en la recta no basta. En el 2 son perpendiculares, pero la cruzan y terminan al
+otro lado. En el 4 son perpendiculares, pero se quedan a mitad de camino.
+
+**(b)** La matriz de proyección sobre la recta de $(3, 1)$ es $A$, porque $\|(3, 1)\|^2 = 10$:
+
+$$
+\begin{aligned}
+A &= \frac{1}{10}\begin{pmatrix} 3 \\ 1 \end{pmatrix}\begin{pmatrix} 3 & 1 \end{pmatrix} \\[6pt]
+&= \frac{1}{10}\begin{pmatrix} 9 & 3 \\ 3 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+La primera fila de $C$ da $x_1$: la primera coordenada no cambia, y por eso las flechas del panel 1 son verticales. Para
+las otras dos basta seguir un punto, $(2, -1)$:
+
+$$
+\begin{aligned}
+\frac{1}{5}(4 \cdot 2 + 3 \cdot (-1), 3 \cdot 2 - 4 \cdot (-1)) &= (1, 2) && D, \text{ el panel 2} \\[6pt]
+\frac{1}{20}(19 \cdot 2 + 3 \cdot (-1), 3 \cdot 2 + 11 \cdot (-1)) &= \left(\frac{7}{4}, -\frac{1}{4}\right) && B, \text{ el panel 4}
+\end{aligned}
+$$
+
+La imagen por $D$ cruza la recta; la imagen por $B$ queda del mismo lado que el punto. De hecho, $B = \frac{1}{2}(I + A)$,
+el punto medio entre cada punto y su proyección.
+
+**(c)** En el panel 1, $C\mathbf{x} = \left(x_1, \frac{x_1}{3}\right)$ es $\mathbf{0}$ cuando $x_1 = 0$: el eje vertical,
+la dirección de sus flechas. En el 3, $A\mathbf{x} = \mathbf{0}$ cuando $3x_1 + x_2 = 0$: la recta de $(1, -3)$, la
+perpendicular a la de $(3, 1)$. Las dos mandan a $\mathbf{0}$ la dirección en la que mueven los puntos, y solo en el panel 3
+esa dirección es perpendicular a la recta.
+
+**(d)** Tras la primera vez, en los paneles 1 y 3 el punto ya está en la recta, y no se mueve más: $C^2 = C$ y $A^2 = A$. En
+el 2, la segunda reflexión deshace la primera: $D^2 = I$. En el 4, la primera vez queda la mitad de la distancia a la recta
+y la segunda, la mitad de esa mitad: se ha recorrido $\frac{1}{2} + \frac{1}{4} = \frac{3}{4}$ del camino.
+:::
+
+## Demostraciones
+
+#### Ejercicio 10 (Básico)
+
+Sea $P$ una matriz con $P^2 = P$ y $P^T = P$, y sea $R = I - P$. Demuestra, solo con álgebra de matrices, que $R^2 = R$ y
+$R^T = R$, escogiendo la razón de cada paso. Después, sin ayuda, demuestra que $PR = 0$ y que
+$\|\mathbf{x}\|^2 = \|P\mathbf{x}\|^2 + \|R\mathbf{x}\|^2$ para todo $\mathbf{x}$.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$R^2 = (I - P)(I - P) = I - 2P + P^2$, porque
+
+- [$IP = PI = P$]{.correcta}
+- dos matrices del mismo tamaño siempre conmutan
+
+  En general no conmutan (L05). Aquí solo hace falta que la identidad conmute con $P$, y eso es cierto para cualquier
+  matriz cuadrada.
+:::
+
+::: {.paso}
+$I - 2P + P^2 = I - 2P + P = I - P = R$, porque
+
+- $P = I$
+
+  Eso sale de cancelar $P$ en $P^2 = P$, y solo se puede cancelar si $P$ tiene inversa. Las proyecciones sobre una recta o
+  un plano de $\mathbb{R}^3$ no la tienen.
+- [$P^2 = P$]{.correcta}
+:::
+
+::: {.paso}
+$R^T = (I - P)^T = I - P^T$, porque
+
+- $P$ tiene inversa
+
+  No hace falta, y casi nunca es cierto: la única matriz de proyección con inversa es $I$.
+- [la transpuesta de una suma es la suma de las transpuestas, y $I^T = I$]{.correcta}
+:::
+
+::: {.paso}
+$I - P^T = I - P = R$, porque
+
+- [$P^T = P$]{.correcta}
+- $P^2 = P$
+
+  Esa igualdad ya se usó en $R^2 = R$, y no dice nada de la transpuesta: una proyección oblicua también la cumple.
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $R^2 = I - 2P + P = R$ y $R^T = I - P^T = R$. Además, $PR = P - P^2 = 0$, y con Pitágoras sale la última
+igualdad.
+
+*El cuadrado.*
+
+1. $R^2 = (I - P)(I - P) = I - IP - PI + P^2 = I - 2P + P^2$, porque $IP = PI = P$.
+2. $I - 2P + P^2 = I - 2P + P = I - P = R$, porque $P^2 = P$.
+
+*La transpuesta.*
+
+1. $R^T = (I - P)^T = I^T - P^T = I - P^T$: la transpuesta de una suma es la suma de las transpuestas, y $I^T = I$.
+2. $I - P^T = I - P = R$, porque $P^T = P$.
+
+*El producto.* $PR = P(I - P) = P - P^2 = 0$, porque $P^2 = P$.
+
+*La suma de cuadrados.* Para todo $\mathbf{x}$:
+
+1. $(P\mathbf{x}) \cdot (R\mathbf{x}) = (P\mathbf{x})^T(R\mathbf{x}) = \mathbf{x}^TP^TR\mathbf{x}$, por la transpuesta de un
+   producto.
+2. $\mathbf{x}^TP^TR\mathbf{x} = \mathbf{x}^TPR\mathbf{x} = 0$, porque $P^T = P$ y $PR = 0$.
+
+$P\mathbf{x}$ y $R\mathbf{x}$ son ortogonales y suman $P\mathbf{x} + (I - P)\mathbf{x} = \mathbf{x}$: por Pitágoras,
+$\|\mathbf{x}\|^2 = \|P\mathbf{x}\|^2 + \|R\mathbf{x}\|^2$. $\blacksquare$
+
+La página de conceptos llega a $I - P$ por la descomposición $\mathbf{x} = \mathbf{w} + \mathbf{z}$ (sección 3). Aquí no se ha
+hablado de ningún subespacio: bastan las dos igualdades.
+:::
+
+#### Ejercicio 11 (Intermedio)
+
+Sea $W$ un subespacio de $\mathbb{R}^n$ y $T(\mathbf{x}) = \operatorname{proj}_W(\mathbf{x})$. Demuestra de (a) a (d) a
+partir de que la descomposición $\mathbf{x} = \mathbf{w} + \mathbf{z}$, con $\mathbf{w}$ en $W$ y $\mathbf{z}$ en
+$W^{\perp}$, es única, sin usar ninguna base. En (e) se demuestra eso mismo, que es única.
+
+**(a)** $T$ es lineal.
+
+**(b)** $T(\mathbf{x}) = \mathbf{x}$ si y solo si $\mathbf{x}$ está en $W$, y $T(\mathbf{x}) = \mathbf{0}$ si y solo si
+$\mathbf{x}$ está en $W^{\perp}$. Demuestra las dos direcciones.
+
+**(c)** $\mathbf{x} \cdot T(\mathbf{y}) = T(\mathbf{x}) \cdot \mathbf{y}$ para todos $\mathbf{x}$ e $\mathbf{y}$.
+
+**(d)** $\|T(\mathbf{x})\| \le \|\mathbf{x}\|$. ¿Cuándo son iguales?
+
+**(e)** Todo lo anterior descansa en que la descomposición es única. Demuéstralo, sin mirar la sección 1 de la página de
+conceptos.
+
+::: {.solucion}
+**Respuesta:** la idea de (a) y (b) es la misma: se muestra una descomposición con una parte en $W$ y otra en $W^{\perp}$
+y, como es única, la parte en $W$ es la proyección. En (c), los dos lados son
+$T(\mathbf{x}) \cdot T(\mathbf{y})$. En (d), por Pitágoras, son iguales cuando $\mathbf{x}$ está en $W$, y solo entonces.
+En (e) se comparan dos descomposiciones del mismo vector: lo que las separa está a la vez en $W$ y en $W^{\perp}$, y es $\mathbf{0}$.
+
+**(a)** Sean $\mathbf{x} = \mathbf{w} + \mathbf{z}$ y $\mathbf{x}' = \mathbf{w}' + \mathbf{z}'$ las descomposiciones de dos
+vectores, y $c$, $d$ dos números. Entonces
+
+$$
+\begin{aligned}
+c\mathbf{x} + d\mathbf{x}' &= (c\mathbf{w} + d\mathbf{w}') + (c\mathbf{z} + d\mathbf{z}')
+\end{aligned}
+$$
+
+El primer paréntesis está en $W$ y el segundo en $W^{\perp}$, porque los dos son subespacios y contienen las
+combinaciones lineales de sus vectores. Es una descomposición de $c\mathbf{x} + d\mathbf{x}'$ y, como solo hay una,
+$T(c\mathbf{x} + d\mathbf{x}') = c\mathbf{w} + d\mathbf{w}' = cT(\mathbf{x}) + dT(\mathbf{x}')$. $\blacksquare$
+
+**(b)** *Si $\mathbf{x}$ está en $W$:* $\mathbf{x} = \mathbf{x} + \mathbf{0}$ tiene una parte en $W$ y otra en
+$W^{\perp}$. Es la descomposición, y $T(\mathbf{x}) = \mathbf{x}$. *Si $T(\mathbf{x}) = \mathbf{x}$:* toda proyección está
+en $W$, así que $\mathbf{x}$ está en $W$.
+
+*Si $\mathbf{x}$ está en $W^{\perp}$:* la descomposición es $\mathbf{x} = \mathbf{0} + \mathbf{x}$, y
+$T(\mathbf{x}) = \mathbf{0}$. *Si $T(\mathbf{x}) = \mathbf{0}$:* queda $\mathbf{x} = \mathbf{0} + \mathbf{z} = \mathbf{z}$,
+que está en $W^{\perp}$. $\blacksquare$
+
+**(c)** Sean $\mathbf{x} = \mathbf{w} + \mathbf{z}$ e $\mathbf{y} = \mathbf{w}' + \mathbf{z}'$. Entonces:
+
+- $\mathbf{x} \cdot T(\mathbf{y}) = (\mathbf{w} + \mathbf{z}) \cdot \mathbf{w}' = \mathbf{w} \cdot \mathbf{w}'$, porque
+  $\mathbf{z}$ está en $W^{\perp}$ y $\mathbf{w}'$ en $W$;
+- $T(\mathbf{x}) \cdot \mathbf{y} = \mathbf{w} \cdot (\mathbf{w}' + \mathbf{z}') = \mathbf{w} \cdot \mathbf{w}'$, porque
+  $\mathbf{w}$ está en $W$ y $\mathbf{z}'$ en $W^{\perp}$.
+
+Los dos lados son $T(\mathbf{x}) \cdot T(\mathbf{y})$. $\blacksquare$ Para la matriz $P$ de $T$ esto dice
+$\mathbf{x} \cdot P\mathbf{y} = P\mathbf{x} \cdot \mathbf{y}$: es $P^T = P$ sin escribir la matriz. Por eso usar aquí
+$P^T = P$ sería dar por sabido lo que se pide.
+
+**(d)** Como $\mathbf{w} \cdot \mathbf{z} = 0$, Pitágoras da
+$\|\mathbf{x}\|^2 = \|\mathbf{w}\|^2 + \|\mathbf{z}\|^2 \ge \|\mathbf{w}\|^2$. $\blacksquare$ Son iguales cuando
+$\|\mathbf{z}\|^2 = 0$, es decir, $\mathbf{z} = \mathbf{0}$ y $T(\mathbf{x}) = \mathbf{x}$: por (b), cuando $\mathbf{x}$
+está en $W$, y solo entonces.
+
+**(e)** Supón que un vector tiene dos descomposiciones, $\mathbf{w} + \mathbf{z} = \mathbf{w}' + \mathbf{z}'$, con
+$\mathbf{w}$ y $\mathbf{w}'$ en $W$, y $\mathbf{z}$ y $\mathbf{z}'$ en $W^{\perp}$. Pasa las partes de $W$ a un lado:
+
+$$
+\mathbf{w} - \mathbf{w}' = \mathbf{z}' - \mathbf{z}.
+$$
+
+El lado izquierdo está en $W$ y el derecho en $W^{\perp}$, porque los dos son subespacios. Como son el mismo vector, ese
+vector es ortogonal a sí mismo: su longitud al cuadrado es $0$, y el único vector así es $\mathbf{0}$. Luego
+$\mathbf{w} = \mathbf{w}'$ y $\mathbf{z} = \mathbf{z}'$. $\blacksquare$
+:::
+
+#### Ejercicio 12 (Avanzado)
+
+Sean $U$ y $W$ subespacios de $\mathbb{R}^n$, con $U$ dentro de $W$.
+
+**(a)** Demuestra que $\operatorname{proj}_U(\operatorname{proj}_W(\mathbf{x})) = \operatorname{proj}_U(\mathbf{x})$ para
+todo $\mathbf{x}$. Si $W$ es un plano y $U$ una recta contenida en él, proyectar primero sobre el plano y después sobre la
+recta da lo mismo que proyectar directamente sobre la recta.
+
+**(b)** Demuestra con Pitágoras, sin citar el teorema del vector más cercano, que $\mathbf{x}$ está al menos tan cerca de $W$
+como de $U$.
+
+**(c)** Si ninguno de los dos subespacios está dentro del otro, (a) puede fallar. Compruébalo con las rectas de $(1, 0)$ y
+$(1, 1)$ y $\mathbf{x} = (2, 4)$, en los dos órdenes.
+
+::: {.solucion}
+**Respuesta:** (a) y (b) se demuestran abajo. (c) Primero la recta de $(1, 0)$ y después la de $(1, 1)$, sale $(1, 1)$; en
+el otro orden, $(3, 0)$. Directamente sobre la segunda recta sale $(3, 3)$, y sobre la primera, $(2, 0)$.
+
+**(a)** Sea $\mathbf{x} = \mathbf{w} + \mathbf{z}$ la descomposición respecto a $W$, y sea
+$\mathbf{w} = \mathbf{u} + \mathbf{y}$ la de $\mathbf{w}$ respecto a $U$, con $\mathbf{u} = \operatorname{proj}_U(\mathbf{w})$
+en $U$ e $\mathbf{y}$ en $U^{\perp}$. Entonces
+
+$$
+\begin{aligned}
+\mathbf{x} &= \mathbf{u} + (\mathbf{y} + \mathbf{z})
+\end{aligned}
+$$
+
+Falta ver que $\mathbf{y} + \mathbf{z}$ está en $U^{\perp}$. $\mathbf{y}$ lo está. Y $\mathbf{z}$ es ortogonal a todo
+vector de $W$, así que lo es a los de $U$, que están en $W$: **aquí se usa que $U$ está dentro de $W$**. Como $U^{\perp}$ es
+un subespacio, la suma está en él. La descomposición de $\mathbf{x}$ respecto a $U$ es única, así que
+$\operatorname{proj}_U(\mathbf{x}) = \mathbf{u} = \operatorname{proj}_U(\operatorname{proj}_W(\mathbf{x}))$. $\blacksquare$
+
+El paso delicado es que $W^{\perp}$ está dentro de $U^{\perp}$, y no al revés: al subespacio más pequeño le corresponde el
+complemento más grande. Un vector ortogonal a una recta del plano no tiene por qué serlo a todo el plano.
+
+**(b)** Sea $\mathbf{u} = \operatorname{proj}_U(\mathbf{x})$, como en (a). Está en $U$, y por tanto en $W$. Escribe
+$\mathbf{x} - \mathbf{u} = \mathbf{z} + (\mathbf{w} - \mathbf{u})$: el primer sumando está en $W^{\perp}$ y el segundo en $W$. Son
+ortogonales, y por Pitágoras
+
+$$
+\|\mathbf{x} - \mathbf{u}\|^2 = \|\mathbf{z}\|^2 + \|\mathbf{w} - \mathbf{u}\|^2 \ge \|\mathbf{z}\|^2.
+$$
+
+Como $\mathbf{z} = \mathbf{x} - \operatorname{proj}_W(\mathbf{x})$, la distancia de $\mathbf{x}$ a $W$ no es mayor que la distancia a
+$U$. $\blacksquare$
+
+La igualdad dice además cuánto crece el cuadrado de la distancia al pasar de $W$ a
+$U$: $\|\mathbf{w} - \mathbf{u}\|^2$.
+
+**(c)** Primero la recta de $(1, 0)$, después la de $(1, 1)$:
+
+$$
+\begin{aligned}
+\frac{2 \cdot 1 + 4 \cdot 0}{1}(1, 0) &= (2, 0) \\[6pt]
+\frac{2 \cdot 1 + 0 \cdot 1}{2}(1, 1) &= (1, 1)
+\end{aligned}
+$$
+
+En el otro orden:
+
+$$
+\begin{aligned}
+\frac{2 \cdot 1 + 4 \cdot 1}{2}(1, 1) &= (3, 3) \\[6pt]
+\frac{3 \cdot 1 + 3 \cdot 0}{1}(1, 0) &= (3, 0)
+\end{aligned}
+$$
+
+La primera línea de cada cuenta es la proyección directa de $\mathbf{x}$. Si (a) valiera, el primer orden daría $(3, 3)$ y
+el segundo, $(2, 0)$; dan $(1, 1)$ y $(3, 0)$.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Sean $P_1$ y $P_2$ las matrices de proyección sobre los subespacios $W_1$ y $W_2$ de $\mathbb{R}^n$.
+
+**(a)** Supón que todo vector de $W_1$ es ortogonal a todo vector de $W_2$. Demuestra que $P_1P_2 = P_2P_1 = 0$.
+
+**(b)** Demuestra que, en ese caso, $P_1 + P_2$ es una matriz de proyección.
+
+**(c)** Para las rectas de $(1, 0)$ y $(1, 1)$, calcula $P_1 + P_2$ y su cuadrado. ¿Es una matriz de proyección?
+
+**(d)** Demuestra el recíproco de (b): si $P_1 + P_2$ es una matriz de proyección, entonces $P_1P_2 = 0$.
+
+::: {.solucion title="Pista para (d)"}
+Desarrolla $(P_1 + P_2)^2 = P_1 + P_2$ sin cambiar el orden de ningún producto. Después multiplica lo que queda por $P_1$:
+una vez por la izquierda y otra por la derecha.
+:::
+
+::: {.solucion}
+**Respuesta:** (a), (b) y (d) se demuestran abajo. (c)
+$P_1 + P_2 = \frac{1}{2}\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}$ y
+$(P_1 + P_2)^2 = \frac{1}{2}\begin{pmatrix} 5 & 2 \\ 2 & 1 \end{pmatrix}$: no lo es.
+
+**(a)** Para todo $\mathbf{x}$, $P_2\mathbf{x}$ está en $W_2$, así que es ortogonal a todo vector de $W_1$: está en
+$W_1^{\perp}$, que es $\operatorname{Nul} P_1$ (sección 3 de la página de conceptos). Entonces $P_1P_2\mathbf{x} = \mathbf{0}$ para
+todo $\mathbf{x}$, y la matriz $P_1P_2$ es $0$. Con los papeles cambiados, $P_2P_1 = 0$. $\blacksquare$
+
+**(b)** Se comprueban las dos igualdades.
+
+- El cuadrado: $(P_1 + P_2)^2 = P_1^2 + P_1P_2 + P_2P_1 + P_2^2 = P_1 + 0 + 0 + P_2 = P_1 + P_2$, porque $P_1^2 = P_1$,
+  $P_2^2 = P_2$ y, por (a), los otros dos productos son $0$.
+- La transpuesta: $(P_1 + P_2)^T = P_1^T + P_2^T = P_1 + P_2$. $\blacksquare$
+
+**(c)** Las rectas no son perpendiculares:
+
+$$
+\begin{aligned}
+P_1 + P_2 &= \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} + \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \\[6pt]
+&= \frac{1}{2}\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(P_1 + P_2)^2 &= \frac{1}{4}\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix} \\[6pt]
+&= \frac{1}{4}\begin{pmatrix} 10 & 4 \\ 4 & 2 \end{pmatrix} \\[6pt]
+&= \frac{1}{2}\begin{pmatrix} 5 & 2 \\ 2 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+El cuadrado es otra matriz: $P_1 + P_2$ no es una matriz de proyección, aunque es simétrica.
+
+**(d)** Si $P_1 + P_2$ es una matriz de proyección, su cuadrado es ella misma. Con $P_1^2 = P_1$ y $P_2^2 = P_2$,
+
+$$
+\begin{aligned}
+P_1 + P_1P_2 + P_2P_1 + P_2 &= P_1 + P_2 \\
+P_1P_2 + P_2P_1 &= 0
+\end{aligned}
+$$
+
+Todavía no se puede concluir: dos matrices opuestas también suman $0$. Se multiplica por $P_1$ por la izquierda, y después
+por la derecha, con $P_1^2 = P_1$:
+
+$$
+\begin{aligned}
+P_1P_2 + P_1P_2P_1 &= 0 && \text{por la izquierda} \\
+P_1P_2P_1 + P_2P_1 &= 0 && \text{por la derecha}
+\end{aligned}
+$$
+
+Entonces $P_1P_2 = -P_1P_2P_1 = P_2P_1$: los productos son iguales. Como suman $0$, $2P_1P_2 = 0$ y $P_1P_2 = 0$.
+$\blacksquare$
+
+*El error típico* es escribir $(P_1 + P_2)^2 = P_1^2 + 2P_1P_2 + P_2^2$: con matrices, eso vale solo si
+$P_1P_2 = P_2P_1$, que es parte de lo que hay que demostrar.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 14 (Intermedio)
+
+De los 342 pingüinos, $\mathbf{p}$ es la profundidad del pico y $\mathbf{l}$ su largo, en mm. $W_{\text{esp}}$ es el
+subespacio de los vectores que dan un solo número por especie, generado por las tres columnas indicadoras (sección 4 de la página de
+conceptos). Di si cada afirmación es verdadera o falsa y por qué, sin calcular.
+
+**(1)** El vector que da a cada pingüino la **mediana** de su especie está más cerca de $\mathbf{p}$ que el que le da la media.
+
+**(2)** La suma de las proyecciones de $\mathbf{p}$ sobre $\mathbf{1}$ y sobre $\mathbf{l}$ es el vector de
+$\operatorname{Gen}\{\mathbf{1}, \mathbf{l}\}$ más cercano a $\mathbf{p}$.
+
+**(3)** Lo que $W_{\text{esp}}$ deja de $\mathbf{p}$ suma $0$ en cada especie.
+
+**(4)** Una columna de números al azar, añadida a $W_{\text{esp}}$, no puede dejar a $\mathbf{p}$ más lejos.
+
+**(5)** La matriz $M$ da a cada pingüino la profundidad del primero de su especie. Cumple $M^2 = M$ y
+$\operatorname{Col} M = W_{\text{esp}}$, así que $M\mathbf{p}$ es el vector de $W_{\text{esp}}$ más cercano a $\mathbf{p}$.
+
+::: {.solucion}
+**Respuesta:** (1), (2) y (5) son falsas; (3) y (4), verdaderas.
+
+Los números de abajo, calculados después, son distancias típicas, $\|\mathbf{p} - \mathbf{v}\| / \sqrt{342}$, como las del Paso 3
+del laboratorio: el tamaño, en mm, de lo que queda por pingüino.
+
+**(1) Falsa.** El vector de las medianas y el de las medias están los dos en $W_{\text{esp}}$, y el de las medias es la
+proyección de $\mathbf{p}$. Ningún vector de $W_{\text{esp}}$ está más cerca. Las medianas quedan muy cerca, pero no ganan:
+1.117 mm contra 1.116 mm. *Lo cierto:* de los vectores que dan un solo número por especie, el más cercano a $\mathbf{p}$ es el
+de las medias.
+
+**(2) Falsa.** $\mathbf{1} \cdot \mathbf{l}$ es la suma de los 342 largos, que son positivos: no es $0$, y la base no es
+ortogonal. Aquí eso basta para que la suma falle. Si $\bar{p}$ es la media de $\mathbf{p}$, su cociente sobre $\mathbf{1}$, lo que queda
+con esa suma tiene con $\mathbf{l}$ el producto
+$\mathbf{p} \cdot \mathbf{l} - \bar{p}\,(\mathbf{1} \cdot \mathbf{l}) - \mathbf{p} \cdot \mathbf{l} = -\bar{p}\,(\mathbf{1} \cdot \mathbf{l})$,
+que no es $0$, porque las profundidades también son positivas: lo que queda no es ortogonal al subespacio.
+La suma queda a 17.13 mm, cuando la media sola, que también está en
+$\operatorname{Gen}\{\mathbf{1}, \mathbf{l}\}$, queda a 1.97 mm. *Lo cierto:* la suma de proyecciones da el vector más
+cercano cuando la base es ortogonal.
+
+**(3) Verdadera.** Lo que queda es ortogonal a $W_{\text{esp}}$, y por tanto a cada columna indicadora. Su producto con la
+indicadora de una especie es justo la suma de lo que queda en esa especie.
+
+**(4) Verdadera.** El subespacio nuevo contiene a $W_{\text{esp}}$, y el vector más cercano de un subespacio mayor no está más
+lejos (Ejercicio 12). No dice que la columna sirva de algo: cualquier columna cumple lo mismo.
+
+**(5) Falsa.** $M\mathbf{p}$ está en $W_{\text{esp}}$, pero $M^2 = M$ no basta: $M$ no es simétrica, y la proyección es
+oblicua. $M\mathbf{p}$ solo sería el más cercano si el primer pingüino de cada especie tuviera justo la profundidad media de la suya, y no
+es así: deja 1.580 mm, contra los 1.116 mm de las medias. *Lo cierto:* la matriz que da el vector más cercano cumple, además,
+$M^T = M$, y es la que da a cada pingüino la media de su especie.
+:::
+
+#### Ejercicio 15 (Intermedio)
+
+El consumo mensual de agua de seis casas, en metros cúbicos (datos inventados), es $\mathbf{y} = (10, 10, 16, 11, 20, 23)$.
+Las tres primeras son del barrio A y las otras tres, del barrio B: $\mathbf{a} = (1, 1, 1, 0, 0, 0)$ y
+$\mathbf{b} = (0, 0, 0, 1, 1, 1)$. En ellas viven $\mathbf{t} = (1, 2, 3, 2, 4, 6)$ personas.
+
+**(a)** Proyecta $\mathbf{y}$ sobre $\operatorname{Gen}\{\mathbf{a}, \mathbf{b}\}$. ¿Qué dice cada entrada de la proyección?
+¿Y cada entrada de lo que queda?
+
+**(b)** Haz lo mismo con $\mathbf{t}$, y llama $\mathbf{r}$ a lo que queda.
+
+**(c)** Añade $\mathbf{r}$ a $\mathbf{a}$ y $\mathbf{b}$, y proyecta $\mathbf{y}$ sobre el subespacio de los tres. Di en palabras
+qué es el coeficiente de $\mathbf{r}$, y compara las dos distancias al cuadrado.
+
+**(d)** Lo que queda de la casa 4 pasa de $-7$ a $-1$. ¿Por qué?
+
+::: {.solucion}
+**Respuesta:** (a) $(12, 12, 12, 18, 18, 18)$, la media de cada barrio; queda $(-2, -2, 4, -7, 2, 5)$, lo que cada casa está por
+encima o por debajo de ella. (b) $\mathbf{r} = (-1, 0, 1, -2, 0, 2)$. (c) El coeficiente es $3$: tres metros cúbicos más por cada
+persona más; las distancias al cuadrado son $102$ y $12$. (d) Viven en ella dos personas menos que la media de su barrio, y a esas
+dos les corresponden $6$ de los $7$.
+
+**(a)** $\mathbf{a} \cdot \mathbf{b} = 0$, así que son dos cocientes, y cada uno es una media (L17):
+
+$$
+\begin{aligned}
+\frac{10 + 10 + 16}{3} &= 12 && \text{barrio A} \\[6pt]
+\frac{11 + 20 + 23}{3} &= 18 && \text{barrio B}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+12(1, 1, 1, 0, 0, 0) + 18(0, 0, 0, 1, 1, 1) &= (12, 12, 12, 18, 18, 18) \\
+(10, 10, 16, 11, 20, 23) - (12, 12, 12, 18, 18, 18) &= (-2, -2, 4, -7, 2, 5)
+\end{aligned}
+$$
+
+La proyección da a cada casa el consumo medio de su barrio. Lo que queda compara cada casa con las de su barrio: la 4 gasta 7
+metros cúbicos menos que la media del barrio B.
+
+**(b)** Las medias de personas son $2$ y $4$:
+
+$$
+\begin{aligned}
+(1, 2, 3, 2, 4, 6) - (2, 2, 2, 4, 4, 4) &= (-1, 0, 1, -2, 0, 2) && \mathbf{r}
+\end{aligned}
+$$
+
+Cada entrada dice cuántas personas más, o menos, que la media de su barrio viven en esa casa.
+
+**(c)** $\mathbf{r}$ es ortogonal a $\mathbf{a}$ y a $\mathbf{b}$, así que los dos primeros cocientes no cambian y solo falta uno:
+
+$$
+\begin{aligned}
+\frac{-10 + 0 + 16 - 22 + 0 + 46}{1 + 0 + 1 + 4 + 0 + 4} &= \frac{30}{10} = 3 && \frac{\mathbf{y} \cdot \mathbf{r}}{\|\mathbf{r}\|^2}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(12, 12, 12, 18, 18, 18) + 3(-1, 0, 1, -2, 0, 2) &= (9, 12, 15, 12, 18, 24) \\
+(10, 10, 16, 11, 20, 23) - (9, 12, 15, 12, 18, 24) &= (1, -2, 1, -1, 2, -1)
+\end{aligned}
+$$
+
+El $3$ compara casas del mismo barrio: en la proyección, una casa con una persona más que otra de su barrio tiene tres metros cúbicos
+más. Las distancias al cuadrado:
+
+$$
+\begin{aligned}
+4 + 4 + 16 + 49 + 4 + 25 &= 102 && \text{con los barrios} \\
+1 + 4 + 1 + 1 + 4 + 1 &= 12 && \text{con los barrios y } \mathbf{r}
+\end{aligned}
+$$
+
+La diferencia, $90$, es lo que quita $\mathbf{r}$: $3^2 \cdot 10$.
+
+*Un error típico* es sumar la proyección sobre $\mathbf{t}$ en lugar de la proyección sobre $\mathbf{r}$. El vector $\mathbf{t}$ no es
+ortogonal a $\mathbf{a}$ ni a $\mathbf{b}$, y con él la suma no da la proyección: si $c$ es su cociente, que es positivo, lo que queda
+tiene con $\mathbf{a}$ el producto $-c\,(\mathbf{t} \cdot \mathbf{a}) = -6c$, y no $0$. En cambio, $\mathbf{r}$ sí es ortogonal a los dos,
+y con $\mathbf{a}$ y $\mathbf{b}$ genera el mismo subespacio.
+
+**(d)** En la casa 4 viven $2$ personas, y la media del barrio B es $4$: la entrada de $\mathbf{r}$ es $-2$. La proyección nueva le
+asigna $3 \cdot (-2) = -6$ respecto a la media de su barrio. De los $7$ metros cúbicos que le faltaban, $6$ corresponden a que
+viven menos personas; queda
+
+$$
+\begin{aligned}
+-7 - 3 \cdot (-2) &= -1
+\end{aligned}
+$$
+:::
+
+## Transferencia
+
+#### Ejercicio 16 (Avanzado)
+
+Una panadería pronostica cada día cuatro números, cada uno con su propio método: el total de ventas, el pan, los dulces y el café.
+El lunes salen $\mathbf{x} = (48, 21, 17, 22)$ (datos inventados), y no cuadran: las tres partes suman $60$, no $48$. Un vector es
+**coherente** si el total es la suma de las partes.
+
+**(a)** Describe el conjunto $W$ de los vectores coherentes como subespacio de $\mathbb{R}^4$, y da $W^{\perp}$.
+
+**(b)** Halla el vector coherente más cercano a $\mathbf{x}$. Una colega propone cambiar solo el total por la suma de las partes.
+Compara las dos distancias a $\mathbf{x}$.
+
+**(c)** Halla la matriz $P$ que arregla los pronósticos de cualquier día, y aplícala a los del martes, $(60, 30, 10, 12)$.
+
+**(d)** El total del lunes resulta ser un pedido firmado: es $48$, exacto. ¿Envías el vector de (b)? Halla el vector coherente más
+cercano a $\mathbf{x}$ entre los que tienen ese total. ¿Cuándo sería el de la colega el que conviene?
+
+::: {.solucion title="Pista para (d)"}
+Los vectores coherentes con ese total no forman un subespacio: $\mathbf{0}$ no está entre ellos, y las fórmulas no sirven tal cual. Mira el
+cambio y no el vector: ¿cuánto suman los cambios de las tres partes? Separa ese vector de tres cambios en un múltiplo de $(1, 1, 1)$ y lo
+que queda.
+:::
+
+::: {.solucion}
+**Respuesta:** (a) $W$ son los vectores ortogonales a $\mathbf{n} = (1, -1, -1, -1)$, y
+$W^{\perp} = \operatorname{Gen}\{\mathbf{n}\}$. (b) $(51, 18, 14, 19)$, a distancia $6$; el de la colega, $(60, 21, 17, 22)$, a
+distancia $12$. (c) $P = \frac{1}{4}\begin{pmatrix} 3 & 1 & 1 & 1 \\ 1 & 3 & -1 & -1 \\ 1 & -1 & 3 & -1 \\ 1 & -1 & -1 & 3 \end{pmatrix}$;
+el martes, $(58, 32, 12, 14)$. (d) No, porque cambia el total: se envía $(48, 17, 13, 18)$, a distancia $4\sqrt{3}$. El de la colega
+conviene si solo el total es dudoso.
+
+**(a)** Coherente quiere decir $x_1 = x_2 + x_3 + x_4$, es decir, $x_1 - x_2 - x_3 - x_4 = 0$: una ecuación homogénea, así que $W$ es
+un subespacio, el de los vectores ortogonales a $\mathbf{n} = (1, -1, -1, -1)$. Tiene dimensión $3$, y su complemento es la recta de
+$\mathbf{n}$.
+
+**(b)** Por el complemento, con un solo cociente:
+
+$$
+\begin{aligned}
+\frac{48 - 21 - 17 - 22}{4} &= -3 && \frac{\mathbf{x} \cdot \mathbf{n}}{\|\mathbf{n}\|^2} \\
+-3(1, -1, -1, -1) &= (-3, 3, 3, 3) && \mathbf{z} \\
+(48, 21, 17, 22) - (-3, 3, 3, 3) &= (51, 18, 14, 19) && \mathbf{w}
+\end{aligned}
+$$
+
+Es coherente: $18 + 14 + 19 = 51$. El de la colega también lo es, y cambia solo el total:
+
+$$
+\begin{aligned}
+\sqrt{(-3)^2 + 3^2 + 3^2 + 3^2} &= 6 && \text{distancia al más cercano} \\
+(21 + 17 + 22, 21, 17, 22) &= (60, 21, 17, 22) && \text{el de la colega} \\
+(48, 21, 17, 22) - (60, 21, 17, 22) &= (-12, 0, 0, 0) && \text{a distancia } 12
+\end{aligned}
+$$
+
+La proyección reparte los $12$ que faltan entre los cuatro números, $3$ en cada uno.
+
+**(c)** $P = I - \frac{1}{4}\mathbf{n}\mathbf{n}^T$, porque el complemento es la recta de $\mathbf{n}$:
+
+$$
+\begin{aligned}
+P &= \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix} - \frac{1}{4}\begin{pmatrix} 1 & -1 & -1 & -1 \\ -1 & 1 & 1 & 1 \\ -1 & 1 & 1 & 1 \\ -1 & 1 & 1 & 1 \end{pmatrix} \\[6pt]
+&= \frac{1}{4}\begin{pmatrix} 3 & 1 & 1 & 1 \\ 1 & 3 & -1 & -1 \\ 1 & -1 & 3 & -1 \\ 1 & -1 & -1 & 3 \end{pmatrix}
+\end{aligned}
+$$
+
+El martes:
+
+$$
+\begin{aligned}
+\frac{1}{4}(3 \cdot 60 + 30 + 10 + 12) &= 58 && \text{total} \\[6pt]
+\frac{1}{4}(60 + 3 \cdot 30 - 10 - 12) &= 32 && \text{pan} \\[6pt]
+\frac{1}{4}(60 - 30 + 3 \cdot 10 - 12) &= 12 && \text{dulces} \\[6pt]
+\frac{1}{4}(60 - 30 - 10 + 3 \cdot 12) &= 14 && \text{café}
+\end{aligned}
+$$
+
+Y $32 + 12 + 14 = 58$.
+
+**(d)** El de (b) es el coherente más cercano, pero cambia un número que se sabe exacto: $51$ en lugar de $48$. "El más cercano" contesta
+otra pregunta, la de quien no se fía más de un número que de otro.
+
+Con el total fijo en $48$, las tres partes tienen que bajar $12$ entre las tres. El cambio de las partes es entonces
+$-4(1, 1, 1) + \mathbf{e}$, con las entradas de $\mathbf{e}$ sumando $0$. Esa $\mathbf{e}$ es ortogonal a $(1, 1, 1)$ y, por Pitágoras,
+la longitud al cuadrado del cambio es $48 + \|\mathbf{e}\|^2$. La menor sale con $\mathbf{e} = \mathbf{0}$: bajar lo mismo las tres.
+
+$$
+\begin{aligned}
+(48, 21, 17, 22) - (0, 4, 4, 4) &= (48, 17, 13, 18) \\
+\sqrt{0^2 + 4^2 + 4^2 + 4^2} &= 4\sqrt{3}
+\end{aligned}
+$$
+
+Suma bien: $17 + 13 + 18 = 48$. Queda más lejos de $\mathbf{x}$ que el de (b), $4\sqrt{3} \approx 6.93$ contra $6$: es lo que cuesta
+respetar el total.
+
+El de la colega conviene en el caso opuesto: cuando las partes son exactas y el
+dudoso es el total. La cuenta da el vector más cercano del conjunto que se le pide; qué números se pueden cambiar hay que decidirlo antes.
+:::
+
+## Casos especiales y errores comunes
+
+Los errores comunes de la página de conceptos no se repiten aquí.
+
+::: {.error-comun}
+**Dividir entre $\|\mathbf{0}\|^2$.** Para proyectar sobre $W = \{\mathbf{0}\}$, o sobre el complemento de $W = \mathbb{R}^n$, que
+también es $\{\mathbf{0}\}$, alguien escribe un cociente con $\mathbf{u} = \mathbf{0}$:
+
+$$
+\begin{aligned}
+\frac{0}{0} &= 1 && \text{Incorrecto: no hay cociente, porque } \|\mathbf{0}\|^2 = 0
+\end{aligned}
+$$
+
+No hace falta ninguno. El único vector de $\{\mathbf{0}\}$ es $\mathbf{0}$, y esa es la proyección de todo $\mathbf{x}$; lo que queda es
+$\mathbf{x}$. Sobre $\mathbb{R}^n$ es al revés: la proyección es $\mathbf{x}$ y no queda nada. Las matrices son $P = 0$ y $P = I$, y las
+dos cumplen $P^2 = P$ y $P^T = P$.
+:::
+
+::: {.error-comun}
+**Usar las fórmulas con un plano que no pasa por el origen.** El plano $x_1 + x_2 + x_3 = 6$ tiene normal $\mathbf{n} = (1, 1, 1)$.
+Alguien proyecta $\mathbf{x} = (0, 0, 0)$ restándole su proyección sobre $\mathbf{n}$, obtiene $(0, 0, 0)$ y lo da por un punto del plano:
+
+$$
+\begin{aligned}
+0 + 0 + 0 &= 6 && \text{Incorrecto: } (0, 0, 0) \text{ no está en el plano}
+\end{aligned}
+$$
+
+Ese plano no es un subespacio, y las fórmulas proyectan sobre el plano paralelo que pasa por el origen, $x_1 + x_2 + x_3 = 0$. Hay que
+restar un punto del plano, proyectar y volver a sumarlo. Con el punto $(6, 0, 0)$:
+
+$$
+\begin{aligned}
+(0, 0, 0) - (6, 0, 0) &= (-6, 0, 0) && \text{restar el punto} \\
+(-6, 0, 0) - \frac{-6}{3}(1, 1, 1) &= (-4, 2, 2) && \text{proyectar} \\
+(-4, 2, 2) + (6, 0, 0) &= (2, 2, 2) && \text{volver a sumarlo}
+\end{aligned}
+$$
+
+$(2, 2, 2)$ sí está en el plano, y es su punto más cercano a $(0, 0, 0)$. Con cualquier otro punto del plano sale lo mismo.
+:::
+
+::: {.error-comun}
+**$UU^T$ con columnas perpendiculares que no son unitarias.** Las columnas de $U$ son $(1, 0, 1, 0)$ y $(0, 1, 0, 1)$, las del
+ejercicio 7, y $\mathbf{x} = (7, 2, 1, 4)$. Alguien da $UU^T\mathbf{x}$, que es $8(1, 0, 1, 0) + 6(0, 1, 0, 1)$, como la proyección:
+
+$$
+\begin{aligned}
+8(1, 0, 1, 0) + 6(0, 1, 0, 1) &= (4, 3, 4, 3) && \text{Incorrecto: es } (8, 6, 8, 6), \text{ el doble}
+\end{aligned}
+$$
+
+La fórmula $QQ^T$ pide columnas ortonormales. Aquí cada columna tiene longitud al cuadrado $2$, y $UU^T$ no es una matriz de proyección:
+$(UU^T)^2 = 2UU^T \neq UU^T$. Con una base ortogonal, cada producto se divide entre su $\|\mathbf{u}_i\|^2$:
+
+$$
+\begin{aligned}
+\frac{8}{2}(1, 0, 1, 0) + \frac{6}{2}(0, 1, 0, 1) &= (4, 3, 4, 3)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Buscar $P^{-1}$ para recuperar $\mathbf{x}$ a partir de $\mathbf{w}$.** En el ejercicio 1, la proyección de $(7, 6, -1)$ es
+$(3, 4, 4)$. Alguien quiere deshacerla multiplicando por $P^{-1}$, como si la proyección no hubiera perdido nada. Como
+$P(7, 6, -1) = (3, 4, 4)$ y también $P(3, 4, 4) = (3, 4, 4)$, multiplicar las dos igualdades por $P^{-1}$ daría:
+
+$$
+\begin{aligned}
+(7, 6, -1) &= (3, 4, 4) && \text{Incorrecto: los dos tienen la misma proyección, y son distintos}
+\end{aligned}
+$$
+
+Si $W$ no es todo $\mathbb{R}^n$, $P$ no tiene inversa: todos los vectores $\mathbf{w} + \mathbf{z}$, con $\mathbf{z}$ en $W^{\perp}$,
+tienen la misma proyección $\mathbf{w}$, y $\mathbf{w}$ no dice de cuál salió. Para recuperar $\mathbf{x}$ hace falta guardar también
+lo que queda:
+
+$$
+\begin{aligned}
+(3, 4, 4) + (4, 2, -5) &= (7, 6, -1) && \mathbf{w} + \mathbf{z}
+\end{aligned}
+$$
+:::

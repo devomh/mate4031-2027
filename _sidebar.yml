@@ -102,7 +102,7 @@ website:
         href: u04_transformaciones/l15_exercises_determinante.qmd
       - text: <span class="nav-lnum">L15 · </span>Lab
         href: u04_transformaciones/l15_lab_determinante.md
-    - section: Unidad V — Ortogonalidad, proyecciones y mínimos cuadrados (L16–L17)
+    - section: Unidad V — Ortogonalidad, proyecciones y mínimos cuadrados (L16–L18)
       contents:
       - text: L16 · Producto interno y ortogonalidad
         href: u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd
@@ -116,5 +116,11 @@ website:
         href: u05_ortogonalidad/l17_exercises_bases_ortonormales.qmd
       - text: <span class="nav-lnum">L17 · </span>Lab
         href: u05_ortogonalidad/l17_lab_bases_ortonormales.md
+      - text: L18 · Proyección sobre un subespacio
+        href: u05_ortogonalidad/l18_concept_proyeccion_subespacio.qmd
+      - text: <span class="nav-lnum">L18 · </span>Ejercicios
+        href: u05_ortogonalidad/l18_exercises_proyeccion_subespacio.qmd
+      - text: <span class="nav-lnum">L18 · </span>Lab
+        href: u05_ortogonalidad/l18_lab_proyeccion_subespacio.md
     - text: Glosario
       href: glosario.qmd
