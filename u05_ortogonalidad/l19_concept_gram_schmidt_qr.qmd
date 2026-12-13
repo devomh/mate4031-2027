@@ -1,0 +1,580 @@
+---
+title: "El proceso de Gram-Schmidt y la factorización QR"
+unit: "V"
+lesson: 19
+type: concept
+tags: [proceso de Gram-Schmidt, base ortogonal, base ortonormal, factorización QR, matriz de proyección, columnas redundantes, pingüinos, numpy]
+difficulty: intermediate
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Construir** una base ortogonal u ortonormal de un subespacio con el proceso de Gram-Schmidt: (a) a partir de vectores independientes; (b) cuando los vectores que generan el subespacio son dependientes, o el subespacio se da con ecuaciones; (c) y usarla para proyectar sobre él. *(Aplicar)*
+- **Trabajar** con $A = QR$: (a) hallar $Q$ y $R$ de una matriz de columnas independientes; (b) usarlas para dar la matriz de proyección sobre $\operatorname{Col} A$ y para resolver $A\mathbf{x} = \mathbf{b}$ con $R\mathbf{x} = Q^T\mathbf{b}$. *(Aplicar)*
+- **Demostrar** (a) que cada paso de Gram-Schmidt deja vectores ortogonales que generan el mismo subespacio, y lo que se sigue de eso; (b) lo que implica $A = QR$: que $A^TA = R^TR$, y que solo hay una con la diagonal positiva. *(Analizar)*
+- **Leer** la matriz $R$: (a) como geometría: longitudes, ángulos y la distancia de cada columna a lo que generan las anteriores; (b) en una tabla de datos: medias, desviaciones y cuánto de una columna no dan las anteriores. *(Comprender)*
+- **Juzgar** (a) si una base que dice ser ortogonal, o una factorización que dice ser $QR$, lo es, y qué condición falla si no lo es; (b) qué decide la parte nueva de una columna sobre quedarse con ella, y qué no decide. *(Evaluar)*
+
+> **Dónde encaja:** La L18 proyectó sobre un subespacio con una base ortogonal que ya estaba dada, y dejó pendiente por qué siempre hay una.
+> Esta lección la construye, a partir de cualesquiera vectores que generen el subespacio, y escribe esas mismas cuentas como un producto de matrices.
+
+> **Práctica:** [Lab — El proceso de Gram-Schmidt y la factorización QR](l19_lab_gram_schmidt_qr.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ortogonalidad/l19_lab_gram_schmidt_qr.ipynb) ·
+> [Ejercicios resueltos](l19_exercises_gram_schmidt_qr.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 3. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿De dónde sale una base ortogonal?** La fórmula de la L18 para proyectar sobre un subespacio $W$ pide una base **ortogonal** de $W$. Pero los vectores que uno tiene
+casi nunca son perpendiculares: son las columnas de una tabla, o las que salen al resolver un sistema. La L18 vio lo que pasa si se usan como
+vienen. El plano $W$ lo generan $\mathbf{v}_1 = (1, 1, 1)$ y $\mathbf{v}_2 = (0, 1, 2)$. Para $\mathbf{x} = (6, 1, 2)$, la suma de las proyecciones sobre los dos es
+
+$$
+\frac{9}{3}(1, 1, 1) + \frac{5}{5}(0, 1, 2) = (3, 4, 5),
+$$
+
+y ese vector **no** es la proyección de $\mathbf{x}$ sobre $W$.
+
+¿Se puede construir una base ortogonal a partir de los vectores que hay? La L18 también enseñó la salida: a la aleta de los pingüinos le quitó lo que ya
+daba la especie, y con lo que quedó sí pudo sumar. Aquí ese paso se convierte en un método.
+
+## 1. El proceso de Gram-Schmidt
+
+[]{#c1-dos}**Quitar lo que ya estaba.** Empieza con dos vectores. El primero se queda como está: $\mathbf{u}_1 = \mathbf{v}_1$. Al segundo se le quita lo que tiene en la
+dirección del primero, en dos movimientos: **proyectar** $\mathbf{v}_2$ sobre $\mathbf{u}_1$ y **restar**. Lo que queda es ortogonal a $\mathbf{u}_1$, como viste en la L17:
+
+$$
+\operatorname{proj}_{\mathbf{u}_1}(\mathbf{v}_2) = \frac{\mathbf{v}_2 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2}\,\mathbf{u}_1, \qquad \mathbf{u}_2 = \mathbf{v}_2 - \operatorname{proj}_{\mathbf{u}_1}(\mathbf{v}_2).
+$$
+
+Con los vectores del plano $W$, $\mathbf{u}_1 = (1, 1, 1)$. Los dos números del cociente son $\mathbf{v}_2 \cdot \mathbf{u}_1 = 3$ y $\|\mathbf{u}_1\|^2 = 3$:
+
+$$
+\begin{aligned}
+\mathbf{u}_2 &= (0, 1, 2) - \frac{3}{3}(1, 1, 1) \\[6pt]
+&= (-1, 0, 1)
+\end{aligned}
+$$
+
+Comprueba: $\mathbf{u}_2 \cdot \mathbf{u}_1 = -1 + 0 + 1 = 0$. Y el plano no cambió: $\mathbf{u}_2 = \mathbf{v}_2 - \mathbf{u}_1$ está en $W$, y $\mathbf{v}_2 = \mathbf{u}_1 + \mathbf{u}_2$
+se recupera con los nuevos. Así que $\{\mathbf{u}_1, \mathbf{u}_2\}$ es una base ortogonal de $W$.
+
+Ahora la fórmula de la L18 sí sirve. Los cocientes de $\mathbf{x} = (6, 1, 2)$ son $\frac{9}{3} = 3$ sobre $\mathbf{u}_1$ y $\frac{-4}{2} = -2$ sobre $\mathbf{u}_2$:
+
+$$
+\begin{aligned}
+\operatorname{proj}_W(\mathbf{x}) &= 3(1, 1, 1) - 2(-1, 0, 1) \\
+&= (5, 3, 1)
+\end{aligned}
+$$
+
+Es la proyección que la L18 encontró con otra base ortogonal del mismo plano.
+
+[]{#c1-tres}**Un vector más, dos proyecciones.** Con un tercer vector se hace lo mismo, pero ahora hay que quitarle lo que tiene en la dirección de $\mathbf{u}_1$ **y** lo que tiene
+en la de $\mathbf{u}_2$. Como $\mathbf{u}_1$ y $\mathbf{u}_2$ son ortogonales, la suma de esas dos proyecciones es la proyección de $\mathbf{v}_3$ sobre el plano que generan. En general:
+
+::: {.callout-note title="Proceso de Gram-Schmidt"}
+De $\mathbf{v}_1, \ldots, \mathbf{v}_p$ se obtienen $\mathbf{u}_1 = \mathbf{v}_1$ y, para $k = 2, \ldots, p$,
+
+$$
+\mathbf{u}_k = \mathbf{v}_k - \frac{\mathbf{v}_k \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2}\,\mathbf{u}_1 - \cdots - \frac{\mathbf{v}_k \cdot \mathbf{u}_{k-1}}{\|\mathbf{u}_{k-1}\|^2}\,\mathbf{u}_{k-1}.
+$$
+
+Es lo que queda de $\mathbf{v}_k$ al quitarle su proyección sobre lo que generan los anteriores. Se proyecta sobre los $\mathbf{u}$ ya construidos. Si alguno es $\mathbf{0}$,
+se quita y se sigue sin él (más abajo, "Cuando no queda nada").
+:::
+
+Hazlo con tres vectores de $\mathbb{R}^4$, que se usan en el resto de la lección:
+
+$$
+\mathbf{v}_1 = (1, 1, 1, 1), \qquad \mathbf{v}_2 = (1, 5, 5, 1), \qquad \mathbf{v}_3 = (5, 2, -3, 0).
+$$
+
+El primero se queda: $\mathbf{u}_1 = (1, 1, 1, 1)$, con $\|\mathbf{u}_1\|^2 = 4$. Para el segundo, $\mathbf{v}_2 \cdot \mathbf{u}_1 = 12$ y el cociente es $\frac{12}{4} = 3$:
+
+$$
+\begin{aligned}
+\mathbf{u}_2 &= (1, 5, 5, 1) - 3(1, 1, 1, 1) \\
+&= (-2, 2, 2, -2)
+\end{aligned}
+$$
+
+Para el tercero hacen falta dos cocientes. Los productos son $\mathbf{v}_3 \cdot \mathbf{u}_1 = 4$ y $\mathbf{v}_3 \cdot \mathbf{u}_2 = -10 + 4 - 6 + 0 = -12$, y $\|\mathbf{u}_2\|^2 = 16$:
+
+$$
+\frac{\mathbf{v}_3 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} = \frac{4}{4} = 1, \qquad \frac{\mathbf{v}_3 \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} = -\frac{12}{16} = -\frac{3}{4}.
+$$
+
+Restar $-\frac{3}{4}\mathbf{u}_2$ es sumar $\frac{3}{4}\mathbf{u}_2$:
+
+$$
+\begin{aligned}
+\mathbf{u}_3 &= (5, 2, -3, 0) - 1(1, 1, 1, 1) + \frac{3}{4}(-2, 2, 2, -2) \\[6pt]
+&= (4, 1, -4, -1) + \left(-\frac{3}{2}, \frac{3}{2}, \frac{3}{2}, -\frac{3}{2}\right) \\[6pt]
+&= \left(\frac{5}{2}, \frac{5}{2}, -\frac{5}{2}, -\frac{5}{2}\right)
+\end{aligned}
+$$
+
+Los tres productos, $\mathbf{u}_1 \cdot \mathbf{u}_2$, $\mathbf{u}_1 \cdot \mathbf{u}_3$ y $\mathbf{u}_2 \cdot \mathbf{u}_3$, dan $0$. Compruébalos siempre: es la manera de descubrir un error.
+Si solo necesitas una base ortogonal, también sirve $(1, 1, -1, -1)$, que es $\frac{2}{5}\mathbf{u}_3$: un múltiplo no cambia la dirección, y quita las fracciones.
+
+![Los dos pasos del ejemplo. Las marcas de los ejes son longitudes, con signo, a lo largo de $\mathbf{u}_1$, $\mathbf{u}_2$ y $\mathbf{u}_3$. En cada panel, lo que queda (en rojo) va de la punta de la proyección (en verde) a la punta del vector dado (en azul).](assets/l19_gram_schmidt.svg){#fig-gram-schmidt width="100%" fig-alt="Dos paneles. A la izquierda, en el plano, el eje horizontal mide longitudes a lo largo de u1, de -1 a 7, y el vertical a lo largo de u2, de -1 a 5. El vector v1, anaranjado, va del origen al punto (2, 0), sobre la recta gris que genera. El vector v2, azul, va del origen a (6, 4). Su proyección sobre u1, verde, va del origen a (6, 0), y u2, rojo, sube de (6, 0) a (6, 4), con la marca de ángulo recto en (6, 0). A la derecha, en el espacio, con los ejes a lo largo de u1, u2 y u3, el plano de los dos primeros es gris y horizontal. El vector v3, azul, va del origen a (2, -3, 5). Su proyección sobre el plano, verde, va del origen a (2, -3, 0), y u3, rojo, sube de ahí a la punta de v3, con la marca de ángulo recto en la punta de la proyección."}
+
+Para leer la @fig-gram-schmidt, multiplica cada cociente por la longitud de su $\mathbf{u}$: $\|\mathbf{u}_1\| = 2$ y $\|\mathbf{u}_2\| = 4$. A la izquierda, la proyección de $\mathbf{v}_2$, $3\mathbf{u}_1$, mide $3 \cdot 2 = 6$, y lo que queda, $\mathbf{u}_2$, mide $4$.
+A la derecha el paso es el mismo, pero la proyección cae en un plano: $1\mathbf{u}_1$ da $2$ a lo largo de $\mathbf{u}_1$, y $-\frac{3}{4}\mathbf{u}_2$ da $-3$ a lo largo de $\mathbf{u}_2$. Lo que queda, $\mathbf{u}_3$, es perpendicular a todo ese plano y mide $5$.
+
+[]{#c1-originales}**Sobre los nuevos, no sobre los originales.** ¿Por qué proyectar sobre $\mathbf{u}_2$ y no sobre $\mathbf{v}_2$, si ya lo tenías? Porque la suma de las proyecciones sobre
+unos vectores es la proyección de **todo** $\mathbf{x}$ sobre lo que generan solo si esos vectores son ortogonales. Si no lo son, puede fallar, como en la L18. Los $\mathbf{u}$ son ortogonales; los $\mathbf{v}$, en general, no.
+
+Mira lo que pasa con los mismos tres vectores. Aquí $\mathbf{v}_3 \cdot \mathbf{v}_2 = 5 + 10 - 15 + 0 = 0$, y es tentador decir que de $\mathbf{v}_2$ "no hay nada que quitar". Entonces a $\mathbf{v}_3$ solo se le
+quita su proyección sobre $\mathbf{v}_1$:
+
+$$
+\begin{aligned}
+\mathbf{v}_3 - \operatorname{proj}_{\mathbf{v}_1}(\mathbf{v}_3) - \operatorname{proj}_{\mathbf{v}_2}(\mathbf{v}_3) &= (5, 2, -3, 0) - (1, 1, 1, 1) - (0, 0, 0, 0) \\
+&= (4, 1, -4, -1)
+\end{aligned}
+$$
+
+Sus productos con $\mathbf{u}_1$ y $\mathbf{u}_2$ son $0$ y $-12$. El segundo no es $0$: ese vector no es perpendicular al plano. Ser ortogonal a $\mathbf{v}_2$ no es ser ortogonal a $\mathbf{u}_2$.
+
+### Por qué funciona siempre {#c1-teorema}
+
+Cada paso deja vectores ortogonales y no cambia lo que se genera. Para decirlo con precisión, llama $W_k = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ a lo que generan los $k$
+primeros, y $W_0 = \{\mathbf{0}\}$.
+
+::: {.callout-note title="Teorema"}
+Si $\mathbf{v}_1, \ldots, \mathbf{v}_p$ son independientes, en cada paso $k$ los vectores $\mathbf{u}_1, \ldots, \mathbf{u}_k$ son ortogonales, ninguno es $\mathbf{0}$, y
+$\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\} = W_k$.
+:::
+
+*Demostración.* El paso 1 cumple: $\mathbf{u}_1 = \mathbf{v}_1$, que no es $\mathbf{0}$ porque los $\mathbf{v}$ son independientes. Supón que el paso $k - 1$ cumple, y mira el paso $k$.
+
+1. **Son ortogonales.** $\mathbf{u}_1, \ldots, \mathbf{u}_{k-1}$ son una base ortogonal de $W_{k-1}$. Por eso la suma de las proyecciones sobre ellos es la proyección sobre $W_{k-1}$, y
+   $\mathbf{u}_k = \mathbf{v}_k - \operatorname{proj}_{W_{k-1}}(\mathbf{v}_k)$. Por la descomposición ortogonal de la L18, $\mathbf{u}_k$ está en $W_{k-1}^{\perp}$: es ortogonal a todos los anteriores.
+2. **Generan lo mismo.** $\mathbf{u}_k$ es $\mathbf{v}_k$ más un vector de $W_{k-1}$, y $\mathbf{v}_k$ es $\mathbf{u}_k$ más un vector de $W_{k-1}$. Cada uno se obtiene del otro con los anteriores, así que
+   añadir $\mathbf{u}_k$ o añadir $\mathbf{v}_k$ da el mismo subespacio, $W_k$.
+3. **No es $\mathbf{0}$.** Si $\mathbf{u}_k$ fuera $\mathbf{0}$, $\mathbf{v}_k$ sería su proyección, un vector de $W_{k-1}$: una combinación lineal de los anteriores. Eso no pasa si los $\mathbf{v}$ son independientes. $\blacksquare$
+
+En el ejemplo, para $k = 3$: $\mathbf{u}_3 = \mathbf{v}_3 - \mathbf{u}_1 + \frac{3}{4}\mathbf{u}_2$ y, al despejar, $\mathbf{v}_3 = \mathbf{u}_1 - \frac{3}{4}\mathbf{u}_2 + \mathbf{u}_3$.
+
+Con esto queda pagado lo que la L18 dejó pendiente. Todo subespacio de $\mathbb{R}^n$, salvo $\{\mathbf{0}\}$, tiene una base. El proceso la convierte en una base ortogonal y, si divides cada $\mathbf{u}_k$ entre su longitud,
+en una **ortonormal**: $\mathbf{q}_k = \mathbf{u}_k / \|\mathbf{u}_k\|$. A mano, normaliza al final, para no cargar con raíces.
+
+Si el subespacio se da con una ecuación, primero hace falta una base. En $x_1 - 2x_2 + x_3 = 0$ las variables libres son $x_2$ y $x_3$, y $x_1 = 2x_2 - x_3$. La forma paramétrica da
+los vectores $(2, 1, 0)$ y $(-1, 0, 1)$. El cociente del segundo sobre el primero es $-\frac{2}{5}$, y lo que queda es
+
+$$
+\begin{aligned}
+\mathbf{u}_2 &= (-1, 0, 1) + \frac{2}{5}(2, 1, 0) \\[6pt]
+&= \left(-\frac{1}{5}, \frac{2}{5}, 1\right)
+\end{aligned}
+$$
+
+o, sin fracciones, $(-1, 2, 5)$. Es el plano $W$ de antes: $(1, 1, 1)$ y $(0, 1, 2)$ cumplen la ecuación. Y $\{(2, 1, 0), (-1, 2, 5)\}$ es otra de sus bases ortogonales.
+
+### Cuando no queda nada {#c1-dependientes}
+
+¿Y si los vectores son dependientes? El proceso lo descubre solo. Si $\mathbf{v}_k$ ya está en $W_{k-1}$, es igual a su proyección, y al restar no queda nada. Al revés, si no queda nada,
+$\mathbf{v}_k$ es su proyección, que está en $W_{k-1}$. Es decir:
+
+$$
+\mathbf{u}_k = \mathbf{0} \quad \text{exactamente cuando} \quad \mathbf{v}_k \text{ está en } W_{k-1}.
+$$
+
+Entonces **se quita y se sigue**, porque lo que se genera no cambia. No trates de normalizarlo: su longitud es $0$, y no se puede dividir entre $0$. Los $\mathbf{u}$ que quedan, si queda alguno, son una base
+ortogonal de $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_p\}$, y cuántos son es el rango de la matriz que tiene los $\mathbf{v}$ por columnas.
+
+Sigue con $\mathbf{v}_1 = (1, 1, 1)$ y $\mathbf{v}_2 = (0, 1, 2)$, que dieron $\mathbf{u}_1 = (1, 1, 1)$ y $\mathbf{u}_2 = (-1, 0, 1)$, y añade $\mathbf{v}_3 = (2, 5, 8)$. Los cocientes son $\frac{15}{3} = 5$ y $\frac{6}{2} = 3$:
+
+$$
+\begin{aligned}
+\mathbf{u}_3 &= (2, 5, 8) - 5(1, 1, 1) - 3(-1, 0, 1) \\
+&= (0, 0, 0)
+\end{aligned}
+$$
+
+No queda nada: $\mathbf{v}_3$ estaba en el plano. Se quita, y el siguiente conserva su número. Con $\mathbf{v}_4 = (0, 0, 3)$ los cocientes son $\frac{3}{3} = 1$ y $\frac{3}{2}$:
+
+$$
+\begin{aligned}
+\mathbf{u}_4 &= (0, 0, 3) - 1(1, 1, 1) - \frac{3}{2}(-1, 0, 1) \\[6pt]
+&= \left(\frac{1}{2}, -1, \frac{1}{2}\right)
+\end{aligned}
+$$
+
+De cuatro vectores quedaron tres: el rango es $3$, y $\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_4\}$ es una base ortogonal de $\mathbb{R}^3$.
+
+Un detalle: los cocientes $5$ y $3$ dicen que $\mathbf{v}_3 = 5\mathbf{u}_1 + 3\mathbf{u}_2$. Son las coordenadas de $\mathbf{v}_3$ en los $\mathbf{u}$, no en los $\mathbf{v}$.
+
+### Otro orden, otra base {#c1-orden}
+
+El primer vector se queda como está, así que empezar por otro puede dar otra base ortogonal. En el plano $W$, si $(0, 1, 2)$ va primero, el cociente de $(1, 1, 1)$ sobre él es $\frac{3}{5}$, y lo que
+queda de $(1, 1, 1)$ es
+
+$$
+\begin{aligned}
+(1, 1, 1) - \frac{3}{5}(0, 1, 2) &= \left(1, \frac{2}{5}, -\frac{1}{5}\right)
+\end{aligned}
+$$
+
+o, sin fracciones, $(5, 2, -1)$. La base $\{(0, 1, 2), (5, 2, -1)\}$ no se parece a $\{(1, 1, 1), (-1, 0, 1)\}$, pero las dos son bases ortogonales del mismo plano. La proyección no
+nota la diferencia. Para $\mathbf{x} = (6, 1, 2)$ los cocientes son ahora $\frac{5}{5} = 1$ y $\frac{30}{30} = 1$:
+
+$$
+\begin{aligned}
+\operatorname{proj}_W(\mathbf{x}) &= 1(0, 1, 2) + 1(5, 2, -1) \\
+&= (5, 3, 1)
+\end{aligned}
+$$
+
+Dos cosas que **no** cambian $\mathbf{u}_k$:
+
+- **El orden de los anteriores.** $\mathbf{u}_k$ depende de lo que generan, $W_{k-1}$, y no de cuál fue primero. Lo demuestras en el [Ejercicio 10](l19_exercises_gram_schmidt_qr.qmd).
+- **Las longitudes de los $\mathbf{u}$ anteriores.** Un múltiplo de $\mathbf{u}$, por un número distinto de $0$, da la misma $\operatorname{proj}_{\mathbf{u}}$ (L17). Por eso puedes quitar las fracciones de un $\mathbf{u}$ antes de seguir.
+
+## 2. La factorización QR
+
+[]{#c2-factorizar}**Las cuentas, en una matriz.** Pon los vectores independientes $\mathbf{v}_1, \ldots, \mathbf{v}_n$ como columnas de una matriz $A$ de $m \times n$, y los $\mathbf{q}_k$, que son los $\mathbf{u}_k$ divididos
+entre sus longitudes, como columnas de $Q$. Falta guardar las cuentas: cuánto de cada $\mathbf{q}_i$ hay en cada $\mathbf{v}_k$. Eso es una matriz $R$, y dice cómo volver a armar $A$ con las columnas de $Q$.
+
+::: {.callout-note title="Factorización QR"}
+Si las columnas de $A$ ($m \times n$) son independientes,
+
+$$
+\underset{m \times n}{A} = \underset{m \times n}{Q}\;\underset{n \times n}{R}, \qquad R = Q^TA.
+$$
+
+Las columnas de $Q$ son una base ortonormal de $\operatorname{Col} A$, y $R$ es triangular superior con la diagonal positiva.
+:::
+
+*Demostración.* Por el teorema de la sección 1, $\mathbf{v}_k$ está en $\operatorname{Gen}\{\mathbf{q}_1, \ldots, \mathbf{q}_k\}$. En una base ortonormal los coeficientes son productos punto (L17):
+
+$$
+\mathbf{v}_k = (\mathbf{q}_1 \cdot \mathbf{v}_k)\,\mathbf{q}_1 + \cdots + (\mathbf{q}_k \cdot \mathbf{v}_k)\,\mathbf{q}_k.
+$$
+
+- **$A = QR$.** Esa suma es $Q$ por una columna que tiene $r_{ik} = \mathbf{q}_i \cdot \mathbf{v}_k$ en los lugares $i \leq k$ y ceros debajo. Es la columna $k$ de $R$.
+- **$R = Q^TA$.** La entrada $(i, k)$ de $Q^TA$ es $\mathbf{q}_i \cdot \mathbf{v}_k$. Debajo de la diagonal, donde $i > k$, vale $0$, porque $\mathbf{q}_i$ es ortogonal a $W_k$, donde está $\mathbf{v}_k$.
+- **La diagonal es positiva.** $\mathbf{v}_k$ es $\mathbf{u}_k$ más un vector de $W_{k-1}$, que es ortogonal a $\mathbf{q}_k$. Por eso $r_{kk} = \mathbf{q}_k \cdot \mathbf{v}_k = \mathbf{q}_k \cdot \mathbf{u}_k = \|\mathbf{u}_k\| > 0$. $\blacksquare$
+
+Los tres vectores de $\mathbb{R}^4$ son las columnas de
+
+$$
+A = \begin{pmatrix} 1 & 1 & 5 \\ 1 & 5 & 2 \\ 1 & 5 & -3 \\ 1 & 1 & 0 \end{pmatrix}.
+$$
+
+Las longitudes de $\mathbf{u}_1 = (1, 1, 1, 1)$, $\mathbf{u}_2 = (-2, 2, 2, -2)$ y $\mathbf{u}_3 = \frac{5}{2}(1, 1, -1, -1)$ son $2$, $4$ y $5$. Al dividir cada uno entre la suya,
+
+$$
+Q = \frac{1}{2}\begin{pmatrix} 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & -1 \end{pmatrix}.
+$$
+
+La diagonal de $R$ ya la tienes: son esas longitudes. Usa las de los $\mathbf{u}_k$ **antes** de quitarles fracciones: la de $(1, 1, -1, -1)$ es $2$, y da la misma $\mathbf{q}_3$, pero $r_{33} = 5$.
+Y si vas a normalizar para $Q$, quita las fracciones multiplicando por un número **positivo**: uno negativo cambia el signo de $\mathbf{q}_k$. Las otras tres entradas de $R$ son productos:
+
+$$
+\begin{aligned}
+r_{12} &= \mathbf{q}_1 \cdot \mathbf{v}_2 = \frac{1}{2}(1 + 5 + 5 + 1) = 6 \\[6pt]
+r_{13} &= \mathbf{q}_1 \cdot \mathbf{v}_3 = \frac{1}{2}(5 + 2 - 3 + 0) = 2 \\[6pt]
+r_{23} &= \mathbf{q}_2 \cdot \mathbf{v}_3 = \frac{1}{2}(-5 + 2 - 3 + 0) = -3
+\end{aligned}
+$$
+
+$$
+R = \begin{pmatrix} 2 & 6 & 2 \\ 0 & 4 & -3 \\ 0 & 0 & 5 \end{pmatrix}
+$$
+
+Comprueba la columna 3 de $QR$, que es $2\mathbf{q}_1 - 3\mathbf{q}_2 + 5\mathbf{q}_3$:
+
+$$
+\begin{aligned}
+\mathbf{v}_3 &= \frac{2}{2}(1, 1, 1, 1) - \frac{3}{2}(-1, 1, 1, -1) + \frac{5}{2}(1, 1, -1, -1) \\[6pt]
+&= (5, 2, -3, 0)
+\end{aligned}
+$$
+
+Tres cosas más sobre estas matrices:
+
+- **$R$ es invertible:** es triangular y no tiene ningún $0$ en la diagonal.
+- **$Q$ no tiene que ser cuadrada.** Esta es de $4 \times 3$: $Q^TQ = I$, pero $QQ^T \neq I$, y esta $Q$ no tiene inversa.
+- **Solo hay una** factorización con la diagonal positiva. Lo demuestras en el [Ejercicio 11](l19_exercises_gram_schmidt_qr.qmd).
+
+Para juzgar si una factorización que te dan es la $QR$ de $A$, revisa cuatro condiciones, en este orden: $Q^TQ = I$; $R$ es triangular superior; $QR = A$; la diagonal de $R$ es positiva.
+
+Ojo con las letras: en esta lección $R$ es solo esta matriz, no la forma reducida de la L11 ni la rotación de la L17. Y si ves una $U$, tiene los $\mathbf{u}_k$ por columnas; no es la triangular de la L08.
+
+### Lo que dice cada columna de $R$ {#c2-leer}
+
+La columna $k$ de $R$ son las coordenadas de $\mathbf{v}_k$ en la base $\mathbf{q}_1, \ldots, \mathbf{q}_n$. Ya las viste dibujadas: en la @fig-gram-schmidt, $\mathbf{v}_2$ es el punto $(6, 4)$ y $\mathbf{v}_3$ es $(2, -3, 5)$.
+Como la base es ortonormal, longitudes y productos punto se pueden leer en las coordenadas (L17):
+
+- **La longitud.** La suma de los cuadrados de la columna $k$ de $R$ es $\|\mathbf{v}_k\|^2$.
+- **La distancia a lo anterior.** $r_{kk}$ es la parte de $\mathbf{v}_k$ que queda fuera de $W_{k-1}$, así que es la distancia de $\mathbf{v}_k$ a $W_{k-1}$.
+- **Los ángulos.** $\mathbf{v}_i \cdot \mathbf{v}_k$ es el producto punto de las columnas $i$ y $k$ de $R$.
+- **Los cocientes.** Si divides $r_{ik}$ entre $r_{ii}$ obtienes el cociente de $\mathbf{v}_k$ sobre $\mathbf{u}_i$, porque $r_{ik} = \mathbf{q}_i \cdot \mathbf{v}_k = \frac{\mathbf{u}_i \cdot \mathbf{v}_k}{\|\mathbf{u}_i\|}$ y $r_{ii} = \|\mathbf{u}_i\|$.
+
+Lee la tercera columna del ejemplo, $(2, -3, 5)$:
+
+$$
+\begin{aligned}
+\|\mathbf{v}_3\|^2 &= 2^2 + (-3)^2 + 5^2 \\
+&= 4 + 9 + 25 \\
+&= 38
+\end{aligned}
+$$
+
+y con las entradas de $\mathbf{v}_3 = (5, 2, -3, 0)$ da lo mismo, $25 + 4 + 9 + 0 = 38$. La distancia de $\mathbf{v}_3$ al plano de $\mathbf{v}_1$ y $\mathbf{v}_2$ es $5$. El producto de las columnas 2 y 3 es
+$6 \cdot 2 + 4 \cdot (-3) + 0 \cdot 5 = 0$, el mismo que $\mathbf{v}_2 \cdot \mathbf{v}_3$: son perpendiculares. Los cocientes son $\frac{2}{2} = 1$ y $-\frac{3}{4}$, los de la sección 1. Y el signo menos de $-3$ dice que
+$\mathbf{v}_3$ va en contra de $\mathbf{q}_2$: forma con él un ángulo de más de $90^\circ$.
+
+### Para qué sirve la factorización {#c2-resolver}
+
+**Proyectar.** Las columnas de $Q$ son una base ortonormal de $\operatorname{Col} A$, así que $QQ^T$ es la matriz de proyección sobre $\operatorname{Col} A$ (L18). Las columnas de $A$ pueden ser las que sean, con tal de que
+sean independientes. En el ejemplo,
+
+$$
+QQ^T = \frac{1}{4}\begin{pmatrix} 3 & 1 & -1 & 1 \\ 1 & 3 & 1 & -1 \\ -1 & 1 & 3 & 1 \\ 1 & -1 & 1 & 3 \end{pmatrix},
+$$
+
+y la proyección de $\mathbf{y} = (5, 1, 3, -1)$ sobre $\operatorname{Col} A$ es
+
+$$
+\begin{aligned}
+QQ^T\mathbf{y} &= \frac{1}{4}(15 + 1 - 3 - 1,\; 5 + 3 + 3 + 1,\; -5 + 1 + 9 - 1,\; 5 - 1 + 3 - 3) \\[6pt]
+&= (3, 3, 1, 1)
+\end{aligned}
+$$
+
+**Resolver.** Si $A\mathbf{x} = \mathbf{b}$ tiene solución, escribe $QR\mathbf{x} = \mathbf{b}$ y multiplica por $Q^T$. Como $Q^TQ = I$, queda
+
+$$
+R\mathbf{x} = Q^T\mathbf{b},
+$$
+
+un sistema triangular: se resuelve por sustitución hacia atrás, sin eliminación. Con $\mathbf{b} = (-2, 5, 10, 3)$, los productos con las columnas de $Q$ son
+
+$$
+\begin{aligned}
+Q^T\mathbf{b} &= \frac{1}{2}(-2 + 5 + 10 + 3,\; 2 + 5 + 10 - 3,\; -2 + 5 - 10 - 3) \\[6pt]
+&= (8, 7, -5)
+\end{aligned}
+$$
+
+y el sistema es
+
+$$
+\begin{pmatrix} 2 & 6 & 2 \\ 0 & 4 & -3 \\ 0 & 0 & 5 \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix} = \begin{pmatrix} 8 \\ 7 \\ -5 \end{pmatrix}.
+$$
+
+De abajo hacia arriba: $5x_3 = -5$ da $x_3 = -1$; $4x_2 + 3 = 7$ da $x_2 = 1$; $2x_1 + 6 - 2 = 8$ da $x_1 = 2$. La solución es $\mathbf{x} = (2, 1, -1)$, y se comprueba en el sistema original:
+
+$$
+\begin{aligned}
+A\mathbf{x} &= 2(1, 1, 1, 1) + 1(1, 5, 5, 1) - 1(5, 2, -3, 0) \\
+&= (-2, 5, 10, 3)
+\end{aligned}
+$$
+
+::: {.callout-warning title="Comprueba siempre que Ax = b"}
+$R$ es invertible, así que $R\mathbf{x} = Q^T\mathbf{b}$ tiene solución **siempre**, aunque $A\mathbf{x} = \mathbf{b}$ no la tenga. Ese $\mathbf{x}$ cumple $A\mathbf{x} = QR\mathbf{x} = QQ^T\mathbf{b}$: la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$.
+Es $\mathbf{b}$ solo cuando $\mathbf{b}$ está en $\operatorname{Col} A$.
+:::
+
+Con $\mathbf{y} = (5, 1, 3, -1)$, por ejemplo, el método daría un $\mathbf{x}$ con $A\mathbf{x} = (3, 3, 1, 1)$, que no es $\mathbf{y}$. Para qué sirve ese $\mathbf{x}$ es el tema de la L20.
+
+## 3. Las columnas de una tabla
+
+[]{#c3-columnas}**R de una tabla de datos.** Toma ahora los 342 pingüinos de la L18: el largo de la aleta $\mathbf{a}$, el largo del pico $\mathbf{l}$ y la profundidad del pico $\mathbf{p}$, en mm. La tabla es
+$X = [\,\mathbf{1}\ \mathbf{a}\ \mathbf{l}\ \mathbf{p}\,]$, con la columna de unos primero. El [Paso 3 del laboratorio](l19_lab_gram_schmidt_qr.md) halla su $R$ y la divide entre $\sqrt{n}$, con $n = 342$:
+
+~~~text
+[[  1.   200.92  43.92  17.15]
+ [  0.    14.04   3.58  -1.15]
+ [  0.     0.     4.11   0.39]
+ [  0.     0.     0.     1.55]]
+desviaciones, entre n: [14.04  5.45  1.97]
+~~~
+
+**La primera fila son las medias:** $200.92$, $43.92$ y $17.15$ mm. La razón es que $\mathbf{q}_1 = \frac{1}{\sqrt{n}}\mathbf{1}$, así que $r_{1k}$ es la suma de la columna $k$ entre $\sqrt{n}$; al dividir otra vez
+entre $\sqrt{n}$, sale la media.
+
+**La diagonal, de la segunda entrada en adelante, son distancias típicas,** como las de la L18. Cada $r_{kk}$ es la distancia de una columna a lo que generan las anteriores, y dividir entre $\sqrt{n}$ la pone en mm por pingüino:
+
+- $14.04$ mm es la distancia típica de la aleta a su media. Es su desviación estándar, dividiendo entre $n$ y no entre $n - 1$.
+- $4.11$ mm es la distancia típica del largo del pico a lo que generan $\mathbf{1}$ y la aleta. La desviación estándar del largo es mayor, $5.45$ mm: la aleta ya daba una parte.
+- $1.55$ mm es la de la profundidad a lo que generan las tres columnas anteriores. Su desviación estándar es $1.97$ mm.
+
+En las filas 2 y 3, los números que están sobre la diagonal dicen lo que cada columna comparte con las anteriores, una vez quitadas las medias. El $-1.15$, por ejemplo, es negativo porque la profundidad
+del pico y la aleta tienen correlación negativa.
+
+### La parte nueva de una columna {#c3-nueva}
+
+¿Cuánto de una columna es nuevo, y cuánto lo daban ya las anteriores? Compara dos longitudes al cuadrado. La columna $k$ de la tabla, centrada, es $\mathbf{x}_c$: la columna menos su proyección sobre $\mathbf{1}$. En $R$,
+centrar es quitar la fila 1, y por Pitágoras $\|\mathbf{x}_c\|^2$ es la suma de los cuadrados de la columna $k$ desde la fila 2. De esa suma, $r_{kk}^2$ es lo que las anteriores no dan. La **parte nueva** de la columna,
+después de las anteriores, es ese por ciento:
+
+$$
+\text{parte nueva} = 100 \cdot \frac{r_{kk}^2}{r_{2k}^2 + \cdots + r_{kk}^2}\,\%.
+$$
+
+Se define para una columna que no sea constante, en una tabla que empieza con $\mathbf{1}$. Para el largo del pico, la tercera columna de $X$, los números de arriba dan $\frac{4.11^2}{3.58^2 + 4.11^2} \approx 0.569$, un $56.9$%.
+
+El Paso 3 del laboratorio la calcula para las tres medidas en dos órdenes:
+
+~~~text
+aleta, largo, profundidad: [100.   56.9  62.1]
+largo, aleta, profundidad: [100.   56.9  62.1]
+r de aleta y largo: 0.6562
+~~~
+
+![La parte nueva de cada medida, en dos órdenes. En rojo, lo que no dan $\mathbf{1}$ y las medidas anteriores; en gris, lo que ya daban. Las barras están siempre en el mismo orden: aleta, largo del pico, profundidad del pico.](assets/l19_parte_nueva.svg){#fig-parte-nueva width="100%" fig-alt="Dos paneles de barras apiladas hasta el 100 por ciento. En cada uno hay tres barras, siempre en este orden: aleta, largo y profundidad. Abajo, en rojo, la parte nueva; arriba, en gris, lo que dan las columnas anteriores. Panel izquierdo, orden aleta, largo, profundidad: la aleta es 100 por ciento nueva, el largo 56.9 y la profundidad 62.1. Panel derecho, orden largo, aleta, profundidad: la aleta es 56.9 por ciento nueva, el largo 100 y la profundidad 62.1."}
+
+Las dos filas de números son iguales, pero no hablan de las mismas medidas: coinciden por **lugar**. En la @fig-parte-nueva se ve quién es quién.
+
+- **El primer lugar siempre da $100$%:** antes solo está $\mathbf{1}$. La aleta pasa de $100$% a $56.9$% al ir segunda, y el largo del pico, de $56.9$% a $100$% al ir primero.
+- **El segundo lugar da $1 - r^2$,** con $r$ la correlación entre las dos primeras medidas. Después de $\mathbf{1}$, lo que queda de cada una es su columna centrada, y $r$ es el coseno del ángulo entre las dos columnas centradas (L04).
+  Por eso la proyección de la segunda sobre la primera conserva $r^2$ de su longitud al cuadrado, y el resto, $1 - r^2$, es nuevo. La parte nueva es la misma en los dos órdenes, porque $r$ no depende del orden: $r = 0.6562$ y $1 - 0.6562^2 \approx 0.569$.
+- **La profundidad conserva su $62.1$%,** porque las dos medidas que van antes generan lo mismo en cualquier orden (sección 1).
+
+Por eso la parte nueva no es una propiedad de la medida sola. Di siempre **después de** cuáles: "el largo del pico, después de la aleta, es $56.9$% nuevo".
+
+### Casi repetida {#c3-casi}
+
+El rango contesta sí o no: ¿sobra alguna columna? La parte nueva dice cuánto. Recuerda la pregunta de la L12: si la masa en kg se redondea a un decimal, la tabla que ya tiene la masa en g queda con
+rango completo. ¿Es entonces una columna nueva? El [Paso 4 del laboratorio](l19_lab_gram_schmidt_qr.md) pone junto a $\mathbf{1}$ y la masa en g tres columnas, una cada vez: la masa en kg, la misma redondeada, y unos números al azar.
+
+~~~text
+kg             rango: 2   parte nueva: 0.00%
+kg redondeada  rango: 3   parte nueva: 0.16%
+azar           rango: 3   parte nueva: 99.83%
+~~~
+
+- **La masa en kg** es un múltiplo de la masa en g. El rango es $2$ y la parte nueva es $0.00$%: no queda nada.
+- **La masa en kg redondeada** sube el rango a $3$, pero su parte nueva es $0.16$%. Está a una distancia típica de $32.2$ g de lo que generan $\mathbf{1}$ y los gramos, y eso que queda viene solo del
+  redondeo. Es casi una combinación lineal de las otras dos, aunque el rango sea completo.
+- **Los números al azar** son casi todos nuevos, $99.83$%, y no dicen nada de los pingüinos: salieron de un sorteo. Nuevo no quiere decir útil.
+
+Una parte nueva casi $0$ avisa de que la columna casi repite lo que ya hay. Una grande solo dice que no lo repite. Con cuál medida quedarse depende de la pregunta que quieras contestar, y lo
+trabajas en el Tu turno 1 del laboratorio.
+
+## Para leer después {#leer-despues}
+
+### Con otro producto interno
+
+La demostración de la sección 1 solo usa propiedades que tiene todo producto interno. Así que el proceso sirve también con polinomios. Toma el producto interno de la L17, que evalúa en $-2, -1, 0, 1, 2$, multiplica los dos valores
+en cada punto y suma. Empieza con $1, t, t^2$, cuyos valores son
+
+$$
+\mathbf{v}_1 = (1, 1, 1, 1, 1), \qquad \mathbf{v}_2 = (-2, -1, 0, 1, 2), \qquad \mathbf{v}_3 = (4, 1, 0, 1, 4).
+$$
+
+Los dos primeros ya son ortogonales, porque los valores de $t$ suman $0$, y se quedan como están. Para $t^2$ los cocientes son $\frac{10}{5} = 2$ sobre $1$ y $\frac{0}{10} = 0$ sobre $t$:
+
+$$
+\begin{aligned}
+\mathbf{u}_3 &= (4, 1, 0, 1, 4) - 2(1, 1, 1, 1, 1) - 0(-2, -1, 0, 1, 2) \\
+&= (2, -1, -2, -1, 2)
+\end{aligned}
+$$
+
+Son los valores de $t^2 - 2$. La base ortogonal $1, t, t^2 - 2$ que la L17 daba hecha sale de $1, t, t^2$ con Gram-Schmidt. En el [Ejercicio 5](l19_exercises_gram_schmidt_qr.qmd) lo haces con otros cuatro puntos.
+
+### Seguir hasta llenar el espacio
+
+Las tres columnas de $A$ generan un subespacio de dimensión $3$ dentro de $\mathbb{R}^4$. ¿Y si sigues el proceso con un vector más, $\mathbf{e}_1 = (1, 0, 0, 0)$? Su proyección sobre $\operatorname{Col} A$ es $QQ^T\mathbf{e}_1$, la primera
+columna de $QQ^T$, y lo que queda es
+
+$$
+\begin{aligned}
+\mathbf{e}_1 - QQ^T\mathbf{e}_1 &= (1, 0, 0, 0) - \frac{1}{4}(3, 1, -1, 1) \\[6pt]
+&= \left(\frac{1}{4}, -\frac{1}{4}, \frac{1}{4}, -\frac{1}{4}\right)
+\end{aligned}
+$$
+
+No es $\mathbf{0}$ y es ortogonal a $\operatorname{Col} A$. Como $(\operatorname{Col} A)^{\perp}$ tiene dimensión $4 - 3 = 1$, ese vector lo genera. Aquí bastó con uno.
+
+En general, sigue con $\mathbf{e}_1, \ldots, \mathbf{e}_m$, quita lo que dé $\mathbf{0}$ y normaliza. Como los $\mathbf{e}_i$ generan $\mathbb{R}^m$, al final tienes una base ortonormal de $\mathbb{R}^m$. Y si empiezas con un conjunto
+ortonormal, el proceso no cambia sus vectores, porque al proyectar cada uno sobre los anteriores sale $\mathbf{0}$. Por eso **todo conjunto ortonormal se puede completar a una base ortonormal de $\mathbb{R}^m$**.
+
+### En NumPy: una tolerancia y unos signos
+
+La función `gram_schmidt` del Paso 1 del laboratorio no pregunta si $\mathbf{u}_k$ es $\mathbf{0}$. Pregunta esto:
+
+```python
+        if np.linalg.norm(u) > tol * np.linalg.norm(v):     # si no, u es 0 salvo redondeo
+```
+
+La computadora redondea, y una resta que debería dar $\mathbf{0}$ puede dar un vector muy pequeño. Por eso la longitud de `u` se compara con la de `v` multiplicada por una tolerancia, `tol`, de $10^{-9}$. Si no la pasa, la columna se quita.
+
+El Paso 2 compara la $Q$ y la $R$ del proceso con las de `np.linalg.qr`. Las dos últimas líneas de su salida son
+
+~~~text
+diagonal de R, en NumPy: [-2. -4.  5.]
+iguales, salvo signos: True True
+~~~
+
+La diagonal que obtuviste a mano es $2, 4, 5$. NumPy da las dos primeras columnas de $Q$ con el signo contrario, y también las dos primeras filas de $R$. El producto no cambia: la columna $k$ de $QR$ es
+$r_{1k}\mathbf{q}_1 + \cdots + r_{kk}\mathbf{q}_k$, y en cada término donde $\mathbf{q}_i$ cambia de signo, $r_{ik}$ también cambia: los dos signos menos se cancelan. No contradice que haya una sola factorización $QR$: solo hay una con la diagonal positiva, y la de NumPy puede no serlo. Para tenerla, cambia el signo de las columnas de $Q$ y de las filas de
+$R$ donde la diagonal sea negativa.
+
+¿Y qué hace `np.linalg.qr` si las columnas de $A$ son dependientes? Lo investigas en el Tu turno 3 del [laboratorio](l19_lab_gram_schmidt_qr.md).
+
+## Errores comunes {#errores-comunes}
+
+1. **Proyectar sobre los $\mathbf{v}$ en vez de sobre los $\mathbf{u}$.** En el ejemplo de la sección 1 da $(4, 1, -4, -1)$, que no es ortogonal a $\mathbf{u}_2$. Proyecta siempre sobre los vectores que ya construiste.
+2. **Restar solo la proyección sobre el último $\mathbf{u}$.** Lo que queda es ortogonal a ese, pero puede no serlo a los demás. Resta una proyección por cada $\mathbf{u}$ anterior, y comprueba todos los productos.
+3. **Normalizar un $\mathbf{u}_k$ que es $\mathbf{0}$.** No hay nada que normalizar. $\mathbf{u}_k = \mathbf{0}$ quiere decir que $\mathbf{v}_k$ era combinación lineal de los anteriores: quítalo y sigue.
+4. **Llenar $R$ con números que no son los suyos.** En la diagonal van las longitudes de los $\mathbf{u}_k$ **antes** de quitarles fracciones, y para $Q$ se quitan con un número positivo: uno negativo cambia el signo de $\mathbf{q}_k$. Y sobre la diagonal van los productos $r_{ik} = \mathbf{q}_i \cdot \mathbf{v}_k$, no los cocientes:
+   en el ejemplo, $r_{12} = 6$ y el cociente es $3$.
+5. **"$Q^TQ = I$, así que $Q^{-1} = Q^T$", con una $Q$ que no es cuadrada.** Una matriz que no es cuadrada no tiene inversa. En ese caso $QQ^T$ no es $I$: es la matriz de proyección sobre $\operatorname{Col} A$.
+6. **"Rango completo, así que ninguna columna sobra".** La masa en kg redondeada da rango completo y solo un $0.16$% de parte nueva. El rango dice que no es una combinación lineal exacta; mira también la parte nueva.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"Con eliminación ya tenía una base de $\operatorname{Col} A$. ¿Por qué no usarla?"** Las columnas pivote de $A$ son una base de $\operatorname{Col} A$ (L11), y para saber la dimensión bastan. Pero en general no son ortogonales, así que con ellas no
+puedes sumar proyecciones. Y la matriz escalonada no ayuda: las operaciones de fila pueden cambiar el espacio columna (el de una matriz invertible no, porque sigue siendo todo $\mathbb{R}^n$). Cada factorización guarda un trabajo distinto. $LU$ guarda operaciones de fila, y
+sirve para resolver sistemas. $QR$ trabaja con las columnas, conserva $\operatorname{Col} A$, y da longitudes, distancias y proyecciones.
+
+## Ejercicios
+
+- En el [laboratorio](l19_lab_gram_schmidt_qr.md) programas el proceso (Paso 1) y la factorización $A = QR$ (Paso 2), mides lo que añade cada medida de los pingüinos (Paso 3) y comparas una columna repetida, una casi repetida y una al azar
+  (Paso 4). En tu turno decides cuál medida sobra (Tu turno 1), usas una factorización para tres sistemas (Tu turno 2) y juzgas una $Q$ que parece impecable (Tu turno 3).
+- En los [ejercicios resueltos](l19_exercises_gram_schmidt_qr.qmd):
+    - *El proceso de Gram-Schmidt* (Ejercicios 1 a 5): con vectores independientes, con generadores que sobran, con un subespacio dado por ecuaciones y con polinomios.
+    - *La factorización QR* (Ejercicios 6 a 8): hallarla, resolver con ella y leer $R$ sin ver $A$.
+    - *Demostraciones* (Ejercicios 9 a 11): un producto que no necesita $Q$, lo que cada paso conserva, y por qué solo hay una.
+    - *Datos y juicio* (Ejercicios 12 a 14): factorizaciones que dicen ser la $QR$, cuatro terceros vectores para una base ortogonal, y cuatro días de una tienda.
+    - *Transferencia* (Ejercicio 15): un sensor que casi sobra.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\mathbf{u}_k = \mathbf{v}_k - \operatorname{proj}_{W_{k-1}}(\mathbf{v}_k)}$ | lo que queda de $\mathbf{v}_k$ al quitarle su proyección sobre $W_{k-1}$, lo que generan los anteriores: la suma de sus proyecciones sobre los $\mathbf{u}$ anteriores; si es $\mathbf{0}$, $\mathbf{v}_k$ se quita | `gram_schmidt(A)` |
+| ${\mathbf{q}_k = \mathbf{u}_k / \Vert\mathbf{u}_k\Vert}$ | los $\mathbf{u}_k$ normalizados: una base ortonormal del mismo subespacio | `U / np.linalg.norm(U, axis=0)` |
+| ${A = QR}$ | $A$ de columnas independientes; las de $Q$ son una base ortonormal de $\operatorname{Col} A$, y $R$ es triangular superior con la diagonal positiva | `np.linalg.qr(A)`, salvo signos |
+| ${R = Q^TA}$ | las cuentas: ${r_{ik} = \mathbf{q}_i \cdot \mathbf{v}_k}$; la columna $k$ son las coordenadas de $\mathbf{v}_k$ en los $\mathbf{q}$ | `Q.T @ A` |
+| ${r_{kk} = \Vert\mathbf{u}_k\Vert}$ | la distancia de $\mathbf{v}_k$ a lo que generan las columnas anteriores | `np.diag(R)` |
+| ${QQ^T}$ | la matriz de proyección sobre $\operatorname{Col} A$ | `Q @ Q.T` |
+| ${R\mathbf{x} = Q^T\mathbf{b}}$ | el sistema triangular que da la solución de ${A\mathbf{x} = \mathbf{b}}$, si la hay; si no, $A\mathbf{x}$ es la proyección de $\mathbf{b}$ | `np.linalg.solve(R, Q.T @ b)` |
+| ${100\,r_{kk}^2 / (r_{2k}^2 + \cdots + r_{kk}^2)}$ | la parte nueva, en %, de una columna de una tabla que empieza con $\mathbf{1}$, después de las anteriores | `parte_nueva(columnas)` |
+
+## Ideas clave
+
+- Gram-Schmidt le resta a cada vector su proyección sobre lo que generan los anteriores, calculada con los vectores ortogonales ya construidos. Lo que queda es ortogonal a ellos y el subespacio generado no cambia. Si queda $\mathbf{0}$, el vector era combinación lineal de los anteriores y se quita.
+- Si las columnas de $A$ son independientes, $A = QR$: las columnas de $Q$ son una base ortonormal de $\operatorname{Col} A$ y $R = Q^TA$ es triangular superior con diagonal positiva. Cada $r_{kk}$ es la distancia de la columna $k$ de $A$ al subespacio que generan las anteriores.
+- La parte nueva de una columna se mide contra $\mathbf{1}$ y las columnas anteriores, así que depende del orden. Si es casi 0, la columna es casi una combinación lineal de ellas, aunque el rango sea completo. Que sea grande no dice que la columna sirva para acercarse a otra variable.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 6.4 (el proceso de Gram-Schmidt y la factorización $QR$).
+- **Strang**, *Introduction to Linear Algebra*, sección 4.4 (bases ortonormales y Gram-Schmidt, con $A = QR$ al final).
+- **Datos:** los pingüinos de Palmer: Gorman, Williams y Fraser (2014), PLoS ONE 9(3), licencia CC0.
+- **Documentación:** NumPy, `numpy.linalg.qr`, `numpy.linalg.matrix_rank` y `numpy.linalg.solve`.

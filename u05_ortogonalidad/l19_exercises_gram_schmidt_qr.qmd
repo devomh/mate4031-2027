@@ -1,0 +1,1386 @@
+---
+title: "El proceso de Gram-Schmidt y la factorización QR: ejercicios"
+unit: "V"
+lesson: 19
+type: exercises
+tags: [proceso de Gram-Schmidt, base ortogonal, base ortonormal, factorización QR, matriz triangular, matriz de proyección, distancia, polinomios, parte nueva, demostraciones]
+difficulty: intermediate
+---
+
+# El proceso de Gram-Schmidt y la factorización QR: ejercicios
+
+> **Página de conceptos:** [El proceso de Gram-Schmidt y la factorización QR](l19_concept_gram_schmidt_qr.qmd). Léela primero.
+
+En toda la página, $\mathbf{v}_1, \mathbf{v}_2, \ldots$ son los vectores dados y $W_k = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$,
+con $W_0 = \{\mathbf{0}\}$. El vector $\mathbf{u}_k$ es lo que queda de $\mathbf{v}_k$ al restarle sus proyecciones sobre
+los $\mathbf{u}$ anteriores, cada una con su cociente $\frac{\mathbf{v}_k \cdot \mathbf{u}_i}{\|\mathbf{u}_i\|^2}$, y
+$\mathbf{q}_k$ es $\mathbf{u}_k$ dividido entre su longitud. En $A = QR$, las columnas de $A$ son los $\mathbf{v}_k$ y son
+linealmente independientes, las de $Q$ son los $\mathbf{q}_k$, y $R$ es triangular superior con la diagonal positiva. Intenta
+cada ejercicio antes de abrir la solución. El ejercicio 2 va **paso a paso**, y con **Otros valores** practicas el mismo
+ejercicio con otros números. El ejercicio 9 es una demostración guiada: escoge la razón de cada paso.
+
+## El proceso de Gram-Schmidt
+
+#### Ejercicio 1 (Básico)
+
+Aplica el proceso de Gram-Schmidt a los vectores, en el orden dado, para obtener una base ortogonal del subespacio que
+generan. Comprueba todos los productos entre los vectores que obtengas.
+
+**(a)** $\mathbf{v}_1 = (1, 2, 2)$ y $\mathbf{v}_2 = (6, 3, 3)$. Da después una base ortonormal del mismo subespacio.
+
+**(b)** $\mathbf{v}_1 = (1, 1, 1, 0)$, $\mathbf{v}_2 = (0, -2, -1, 2)$ y $\mathbf{v}_3 = (2, 4, 0, -2)$.
+
+::: {.solucion}
+**Respuesta:** (a) $\{(1, 2, 2), (4, -1, -1)\}$ es ortogonal, y
+$\left\{\frac{1}{3}(1, 2, 2), \frac{1}{3\sqrt{2}}(4, -1, -1)\right\}$ es ortonormal. (b)
+$\{(1, 1, 1, 0), (1, -1, 0, 2), (1, 1, -2, 0)\}$.
+
+**(a)** El primer vector se queda como está: $\mathbf{u}_1 = \mathbf{v}_1 = (1, 2, 2)$. Para el segundo, primero se proyecta y
+después se resta:
+
+$$
+\begin{aligned}
+\frac{6 \cdot 1 + 3 \cdot 2 + 3 \cdot 2}{1^2 + 2^2 + 2^2} &= \frac{18}{9} = 2 && \text{cociente de } \mathbf{v}_2 \text{ sobre } \mathbf{u}_1 \\[6pt]
+(6, 3, 3) - 2(1, 2, 2) &= (4, -1, -1) && \mathbf{u}_2 = \mathbf{v}_2 - 2\mathbf{u}_1 \\
+1 \cdot 4 + 2 \cdot (-1) + 2 \cdot (-1) &= 0 && \text{comprobación: } \mathbf{u}_1 \cdot \mathbf{u}_2
+\end{aligned}
+$$
+
+Para la base ortonormal, se divide cada vector entre su longitud:
+
+$$
+\begin{aligned}
+\sqrt{1^2 + 2^2 + 2^2} &= 3 && \|\mathbf{u}_1\| \\
+\sqrt{4^2 + (-1)^2 + (-1)^2} &= \sqrt{18} = 3\sqrt{2} && \|\mathbf{u}_2\|
+\end{aligned}
+$$
+
+Así, $\mathbf{q}_1 = \frac{1}{3}(1, 2, 2)$ y $\mathbf{q}_2 = \frac{1}{3\sqrt{2}}(4, -1, -1)$.
+
+**(b)** Otra vez $\mathbf{u}_1 = \mathbf{v}_1 = (1, 1, 1, 0)$. El segundo vector:
+
+$$
+\begin{aligned}
+\frac{0 \cdot 1 + (-2) \cdot 1 + (-1) \cdot 1 + 2 \cdot 0}{1^2 + 1^2 + 1^2 + 0^2} &= \frac{-3}{3} = -1 && \text{cociente de } \mathbf{v}_2 \text{ sobre } \mathbf{u}_1 \\[6pt]
+(0, -2, -1, 2) - (-1)(1, 1, 1, 0) &= (1, -1, 0, 2) && \mathbf{u}_2 = \mathbf{v}_2 - (-1)\mathbf{u}_1
+\end{aligned}
+$$
+
+El tercero se proyecta sobre $\mathbf{u}_1$ y sobre $\mathbf{u}_2$, y se restan las dos proyecciones:
+
+$$
+\begin{aligned}
+\frac{2 \cdot 1 + 4 \cdot 1 + 0 \cdot 1 + (-2) \cdot 0}{3} &= \frac{6}{3} = 2 && \text{cociente de } \mathbf{v}_3 \text{ sobre } \mathbf{u}_1 \\[6pt]
+\frac{2 \cdot 1 + 4 \cdot (-1) + 0 \cdot 0 + (-2) \cdot 2}{1^2 + (-1)^2 + 0^2 + 2^2} &= \frac{-6}{6} = -1 && \text{cociente de } \mathbf{v}_3 \text{ sobre } \mathbf{u}_2 \\[6pt]
+(2, 4, 0, -2) - 2(1, 1, 1, 0) - (-1)(1, -1, 0, 2) &= (1, 1, -2, 0) && \mathbf{u}_3
+\end{aligned}
+$$
+
+Con tres vectores hay tres productos que comprobar:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 1 \cdot (-1) + 1 \cdot 0 + 0 \cdot 2 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+1 \cdot 1 + 1 \cdot 1 + 1 \cdot (-2) + 0 \cdot 0 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_3 \\
+1 \cdot 1 + (-1) \cdot 1 + 0 \cdot (-2) + 2 \cdot 0 &= 0 && \mathbf{u}_2 \cdot \mathbf{u}_3
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Sumar la proyección cuando el cociente es negativo.** En la parte (b), el cociente de $\mathbf{v}_2$ es $-1$, y alguien
+escribe $\mathbf{v}_2 - \mathbf{u}_1$:
+
+$$
+\begin{aligned}
+(0, -2, -1, 2) - (-1)(1, 1, 1, 0) &= (-1, -3, -2, 2) && \text{Incorrecto}
+\end{aligned}
+$$
+
+Se perdió un signo, y así se suma la proyección. La proyección es $-\mathbf{u}_1$, y restarla es sumar $\mathbf{u}_1$:
+
+$$
+\begin{aligned}
+(0, -2, -1, 2) + (1, 1, 1, 0) &= (1, -1, 0, 2)
+\end{aligned}
+$$
+
+El producto con $\mathbf{u}_1$ descubre el error: el vector equivocado da $-6$, y el correcto da $0$.
+:::
+
+#### Ejercicio 2 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, 1, 0)$, $\mathbf{v}_2 = (3, 1, 2)$ y $\mathbf{v}_3 = (1, 1, -3)$. Halla una base ortogonal de
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ con el proceso de Gram-Schmidt, en ese orden.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+Se empieza con $\mathbf{u}_1 = \mathbf{v}_1 = (1, 1, 0)$. El cociente de $\mathbf{v}_2$ sobre $\mathbf{u}_1$:
+
+$\dfrac{\mathbf{v}_2 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{u}_2$, lo que queda de $\mathbf{v}_2$, en orden:
+[$1$]{.casilla}, [$-1$]{.casilla} y [$2$]{.casilla}
+:::
+
+::: {.paso}
+Para obtener $\mathbf{u}_3$, a $\mathbf{v}_3$ se le restan
+
+- sus proyecciones sobre $\mathbf{v}_1$ y $\mathbf{v}_2$
+
+  $\mathbf{v}_1$ y $\mathbf{v}_2$ no son perpendiculares. Lo que queda así no es ortogonal a $\mathbf{u}_1$.
+- [sus proyecciones sobre $\mathbf{u}_1$ y $\mathbf{u}_2$]{.correcta}
+- su proyección sobre $\mathbf{u}_2$, nada más
+
+  Lo que queda así es ortogonal a $\mathbf{u}_2$, pero conserva su producto con $\mathbf{u}_1$, que es
+  $\mathbf{v}_3 \cdot \mathbf{u}_1 = 2$.
+:::
+
+::: {.paso}
+Los dos cocientes de $\mathbf{v}_3$:
+
+- $\dfrac{\mathbf{v}_3 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$1$]{.casilla}
+
+- $\dfrac{\mathbf{v}_3 \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} =$ [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{u}_3$, en orden:
+[$1$]{.casilla}, [$-1$]{.casilla} y [$-1$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\{(1, 1, 0), (1, -1, 2), (1, -1, -1)\}$.
+
+Con $\mathbf{u}_1 = \mathbf{v}_1 = (1, 1, 0)$, el segundo vector:
+
+$$
+\begin{aligned}
+\frac{3 \cdot 1 + 1 \cdot 1 + 2 \cdot 0}{1^2 + 1^2 + 0^2} &= \frac{4}{2} = 2 && \text{cociente de } \mathbf{v}_2 \\[6pt]
+(3, 1, 2) - 2(1, 1, 0) &= (1, -1, 2) && \mathbf{u}_2
+\end{aligned}
+$$
+
+El tercero, con sus dos cocientes:
+
+$$
+\begin{aligned}
+\frac{1 \cdot 1 + 1 \cdot 1 + (-3) \cdot 0}{2} &= \frac{2}{2} = 1 && \text{sobre } \mathbf{u}_1 \\[6pt]
+\frac{1 \cdot 1 + 1 \cdot (-1) + (-3) \cdot 2}{1^2 + (-1)^2 + 2^2} &= \frac{-6}{6} = -1 && \text{sobre } \mathbf{u}_2 \\[6pt]
+(1, 1, -3) - 1(1, 1, 0) - (-1)(1, -1, 2) &= (1, -1, -1) && \mathbf{u}_3
+\end{aligned}
+$$
+
+Los tres productos:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 1 \cdot (-1) + 0 \cdot 2 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+1 \cdot 1 + 1 \cdot (-1) + 0 \cdot (-1) &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_3 \\
+1 \cdot 1 + (-1) \cdot (-1) + 2 \cdot (-1) &= 0 && \mathbf{u}_2 \cdot \mathbf{u}_3
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sean $\mathbf{v}_1 = (1, 0, 2)$, $\mathbf{v}_2 = (1, 3, -3)$ y $\mathbf{v}_3 = (-2, 8, 6)$. Halla una base ortogonal de
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ con el proceso de Gram-Schmidt, en ese orden.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+Se empieza con $\mathbf{u}_1 = \mathbf{v}_1 = (1, 0, 2)$. El cociente de $\mathbf{v}_2$ sobre $\mathbf{u}_1$:
+
+$\dfrac{\mathbf{v}_2 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{u}_2$, lo que queda de $\mathbf{v}_2$, en orden:
+[$2$]{.casilla}, [$3$]{.casilla} y [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Para obtener $\mathbf{u}_3$, a $\mathbf{v}_3$ se le restan
+
+- sus proyecciones sobre $\mathbf{v}_1$ y $\mathbf{v}_2$
+
+  $\mathbf{v}_1$ y $\mathbf{v}_2$ no son perpendiculares. Lo que queda así no es ortogonal a $\mathbf{u}_1$.
+- [sus proyecciones sobre $\mathbf{u}_1$ y $\mathbf{u}_2$]{.correcta}
+- su proyección sobre $\mathbf{u}_2$, nada más
+
+  Lo que queda así es ortogonal a $\mathbf{u}_2$, pero conserva su producto con $\mathbf{u}_1$, que es
+  $\mathbf{v}_3 \cdot \mathbf{u}_1 = 10$.
+:::
+
+::: {.paso}
+Los dos cocientes de $\mathbf{v}_3$:
+
+- $\dfrac{\mathbf{v}_3 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$2$]{.casilla}
+
+- $\dfrac{\mathbf{v}_3 \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} =$ [$1$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{u}_3$, en orden:
+[$-6$]{.casilla}, [$5$]{.casilla} y [$3$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\{(1, 0, 2), (2, 3, -1), (-6, 5, 3)\}$.
+
+Con $\mathbf{u}_1 = \mathbf{v}_1 = (1, 0, 2)$, el segundo vector:
+
+$$
+\begin{aligned}
+\frac{1 \cdot 1 + 3 \cdot 0 + (-3) \cdot 2}{1^2 + 0^2 + 2^2} &= \frac{-5}{5} = -1 && \text{cociente de } \mathbf{v}_2 \\[6pt]
+(1, 3, -3) - (-1)(1, 0, 2) &= (2, 3, -1) && \mathbf{u}_2
+\end{aligned}
+$$
+
+El tercero, con sus dos cocientes:
+
+$$
+\begin{aligned}
+\frac{(-2) \cdot 1 + 8 \cdot 0 + 6 \cdot 2}{5} &= \frac{10}{5} = 2 && \text{sobre } \mathbf{u}_1 \\[6pt]
+\frac{(-2) \cdot 2 + 8 \cdot 3 + 6 \cdot (-1)}{2^2 + 3^2 + (-1)^2} &= \frac{14}{14} = 1 && \text{sobre } \mathbf{u}_2 \\[6pt]
+(-2, 8, 6) - 2(1, 0, 2) - 1(2, 3, -1) &= (-6, 5, 3) && \mathbf{u}_3
+\end{aligned}
+$$
+
+Los tres productos:
+
+$$
+\begin{aligned}
+1 \cdot 2 + 0 \cdot 3 + 2 \cdot (-1) &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+1 \cdot (-6) + 0 \cdot 5 + 2 \cdot 3 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_3 \\
+2 \cdot (-6) + 3 \cdot 5 + (-1) \cdot 3 &= 0 && \mathbf{u}_2 \cdot \mathbf{u}_3
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Sean $\mathbf{v}_1 = (2, -1, 1)$, $\mathbf{v}_2 = (5, -1, 1)$ y $\mathbf{v}_3 = (0, 4, -2)$. Halla una base ortogonal de
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ con el proceso de Gram-Schmidt, en ese orden.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+Se empieza con $\mathbf{u}_1 = \mathbf{v}_1 = (2, -1, 1)$. El cociente de $\mathbf{v}_2$ sobre $\mathbf{u}_1$:
+
+$\dfrac{\mathbf{v}_2 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{u}_2$, lo que queda de $\mathbf{v}_2$, en orden:
+[$1$]{.casilla}, [$1$]{.casilla} y [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Para obtener $\mathbf{u}_3$, a $\mathbf{v}_3$ se le restan
+
+- sus proyecciones sobre $\mathbf{v}_1$ y $\mathbf{v}_2$
+
+  $\mathbf{v}_1$ y $\mathbf{v}_2$ no son perpendiculares. Lo que queda así no es ortogonal a $\mathbf{u}_1$.
+- [sus proyecciones sobre $\mathbf{u}_1$ y $\mathbf{u}_2$]{.correcta}
+- su proyección sobre $\mathbf{u}_2$, nada más
+
+  Lo que queda así es ortogonal a $\mathbf{u}_2$, pero conserva su producto con $\mathbf{u}_1$, que es
+  $\mathbf{v}_3 \cdot \mathbf{u}_1 = -6$.
+:::
+
+::: {.paso}
+Los dos cocientes de $\mathbf{v}_3$:
+
+- $\dfrac{\mathbf{v}_3 \cdot \mathbf{u}_1}{\|\mathbf{u}_1\|^2} =$ [$-1$]{.casilla}
+
+- $\dfrac{\mathbf{v}_3 \cdot \mathbf{u}_2}{\|\mathbf{u}_2\|^2} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Las tres componentes de $\mathbf{u}_3$, en orden:
+[$0$]{.casilla}, [$1$]{.casilla} y [$1$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\{(2, -1, 1), (1, 1, -1), (0, 1, 1)\}$.
+
+Con $\mathbf{u}_1 = \mathbf{v}_1 = (2, -1, 1)$, el segundo vector:
+
+$$
+\begin{aligned}
+\frac{5 \cdot 2 + (-1) \cdot (-1) + 1 \cdot 1}{2^2 + (-1)^2 + 1^2} &= \frac{12}{6} = 2 && \text{cociente de } \mathbf{v}_2 \\[6pt]
+(5, -1, 1) - 2(2, -1, 1) &= (1, 1, -1) && \mathbf{u}_2
+\end{aligned}
+$$
+
+El tercero, con sus dos cocientes:
+
+$$
+\begin{aligned}
+\frac{0 \cdot 2 + 4 \cdot (-1) + (-2) \cdot 1}{6} &= \frac{-6}{6} = -1 && \text{sobre } \mathbf{u}_1 \\[6pt]
+\frac{0 \cdot 1 + 4 \cdot 1 + (-2) \cdot (-1)}{1^2 + 1^2 + (-1)^2} &= \frac{6}{3} = 2 && \text{sobre } \mathbf{u}_2 \\[6pt]
+(0, 4, -2) - (-1)(2, -1, 1) - 2(1, 1, -1) &= (0, 1, 1) && \mathbf{u}_3
+\end{aligned}
+$$
+
+Los tres productos:
+
+$$
+\begin{aligned}
+2 \cdot 1 + (-1) \cdot 1 + 1 \cdot (-1) &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_2 \\
+2 \cdot 0 + (-1) \cdot 1 + 1 \cdot 1 &= 0 && \mathbf{u}_1 \cdot \mathbf{u}_3 \\
+1 \cdot 0 + 1 \cdot 1 + (-1) \cdot 1 &= 0 && \mathbf{u}_2 \cdot \mathbf{u}_3
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 3 (Intermedio)
+
+Sea $W$ el subespacio de $\mathbb{R}^4$ generado por $\mathbf{v}_1 = (1, 0, 1, 0)$, $\mathbf{v}_2 = (2, 1, 0, 1)$,
+$\mathbf{v}_3 = (5, 2, 1, 2)$ y $\mathbf{v}_4 = (4, -1, 0, 1)$.
+
+**(a)** Halla una base ortogonal de $W$ con el proceso de Gram-Schmidt, en el orden dado.
+
+**(b)** ¿Cuál es $\dim W$? ¿Qué relación entre los $\mathbf{v}$ encontró el proceso? Escríbela con los vectores
+$\mathbf{v}$, no con los $\mathbf{u}$.
+
+**(c)** Sin hacer cuentas: si se aplica el proceso en el orden contrario, $\mathbf{v}_4, \mathbf{v}_3, \mathbf{v}_2, \mathbf{v}_1$,
+¿cuántas veces aparece $\mathbf{0}$, y en cuál vector?
+
+::: {.solucion}
+**Respuesta:** (a) $\{(1, 0, 1, 0), (1, 1, -1, 1), (1, -2, -1, 0)\}$, que son $\mathbf{u}_1$, $\mathbf{u}_2$ y $\mathbf{u}_4$;
+$\mathbf{u}_3 = \mathbf{0}$ se quita. (b) $\dim W = 3$, y $\mathbf{v}_3 = \mathbf{v}_1 + 2\mathbf{v}_2$. (c) Una vez, en $\mathbf{v}_1$.
+
+**(a)** Con $\mathbf{u}_1 = \mathbf{v}_1 = (1, 0, 1, 0)$, el cociente de $\mathbf{v}_2$ es $\frac{2}{2} = 1$ y queda:
+
+$$
+\begin{aligned}
+(2, 1, 0, 1) - 1(1, 0, 1, 0) &= (1, 1, -1, 1) && \mathbf{u}_2
+\end{aligned}
+$$
+
+Los cocientes de $\mathbf{v}_3$ sobre $\mathbf{u}_1$ y $\mathbf{u}_2$ son $\frac{6}{2} = 3$ y $\frac{8}{4} = 2$:
+
+$$
+\begin{aligned}
+(5, 2, 1, 2) - 3(1, 0, 1, 0) - 2(1, 1, -1, 1) &= (0, 0, 0, 0) && \mathbf{u}_3
+\end{aligned}
+$$
+
+De $\mathbf{v}_3$ no queda nada, así que se quita. No se proyecta sobre $\mathbf{u}_3$: habría que dividir entre
+$\|\mathbf{0}\|^2 = 0$. Los cocientes de $\mathbf{v}_4$ sobre $\mathbf{u}_1$ y $\mathbf{u}_2$ son $\frac{4}{2} = 2$ y
+$\frac{4}{4} = 1$:
+
+$$
+\begin{aligned}
+(4, -1, 0, 1) - 2(1, 0, 1, 0) - 1(1, 1, -1, 1) &= (1, -2, -1, 0) && \mathbf{u}_4
+\end{aligned}
+$$
+
+Los productos entre $\mathbf{u}_1$, $\mathbf{u}_2$ y $\mathbf{u}_4$ son los tres $0$: compruébalo.
+
+**(b)** La base tiene tres vectores: $\dim W = 3$. El proceso encontró $\mathbf{u}_3 = \mathbf{0}$, es decir,
+$\mathbf{v}_3 = 3\mathbf{u}_1 + 2\mathbf{u}_2$. Para escribirlo con los $\mathbf{v}$ se deshace el paso anterior:
+$\mathbf{u}_1 = \mathbf{v}_1$ y $\mathbf{u}_2 = \mathbf{v}_2 - \mathbf{v}_1$. Queda
+$\mathbf{v}_3 = 3\mathbf{v}_1 + 2(\mathbf{v}_2 - \mathbf{v}_1) = \mathbf{v}_1 + 2\mathbf{v}_2$. La comprobación:
+
+$$
+\begin{aligned}
+(1, 0, 1, 0) + 2(2, 1, 0, 1) &= (5, 2, 1, 2) && \mathbf{v}_1 + 2\mathbf{v}_2 = \mathbf{v}_3
+\end{aligned}
+$$
+
+Los cocientes $3$ y $2$ son los coeficientes de los $\mathbf{u}$, no los de los $\mathbf{v}$:
+$3\mathbf{v}_1 + 2\mathbf{v}_2 = (7, 2, 3, 2)$ no es $\mathbf{v}_3$.
+
+**(c)** En cualquier orden, los $\mathbf{u}$ que no son $\mathbf{0}$ forman una base ortogonal de $W$, así que son $3$. De cuatro
+vectores, $4 - 3 = 1$ queda en $\mathbf{0}$. Para saber en cuál, se mira cuándo un vector es combinación lineal de los que van
+antes. La relación de (b) da $\mathbf{v}_1 = \mathbf{v}_3 - 2\mathbf{v}_2$: los otros tres, $\mathbf{v}_4$, $\mathbf{v}_3$ y
+$\mathbf{v}_2$, generan todo $W$, y tres vectores que generan un subespacio de dimensión $3$ son independientes. Entre ellos no
+aparece $\mathbf{0}$; aparece al llegar a $\mathbf{v}_1$.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Sea $W$ el subespacio de los vectores $(x_1, x_2, x_3, x_4)$ de $\mathbb{R}^4$ que cumplen $x_1 + x_2 + x_3 = 0$ y
+$x_4 = x_1$.
+
+**(a)** Halla una base de $W$ con la forma paramétrica, con $x_2$ y $x_3$ libres, y, a partir de ella, una base ortogonal.
+
+**(b)** Halla la proyección de $\mathbf{x} = (1, 5, -2, -2)$ sobre $W$, comprueba que cumple las dos ecuaciones, y halla la
+distancia de $\mathbf{x}$ a $W$.
+
+::: {.solucion}
+**Respuesta:** (a) La base de la forma paramétrica es $\{(-1, 1, 0, -1), (-1, 0, 1, -1)\}$, y una ortogonal es
+$\{(-1, 1, 0, -1), (1, 2, -3, 1)\}$. (b) La proyección es $(-1, 4, -3, -1)$, y la distancia es $\sqrt{7}$.
+
+**(a)** De las ecuaciones, $x_1 = -x_2 - x_3$ y $x_4 = x_1 = -x_2 - x_3$. Entonces
+
+$$
+(x_1, x_2, x_3, x_4) = x_2(-1, 1, 0, -1) + x_3(-1, 0, 1, -1),
+$$
+
+y la base es $\mathbf{v}_1 = (-1, 1, 0, -1)$, $\mathbf{v}_2 = (-1, 0, 1, -1)$. No es ortogonal:
+$\mathbf{v}_1 \cdot \mathbf{v}_2 = 2$. Con $\mathbf{u}_1 = \mathbf{v}_1$:
+
+$$
+\begin{aligned}
+\frac{(-1) \cdot (-1) + 0 \cdot 1 + 1 \cdot 0 + (-1) \cdot (-1)}{(-1)^2 + 1^2 + 0^2 + (-1)^2} &= \frac{2}{3} && \text{cociente de } \mathbf{v}_2 \\[6pt]
+(-1, 0, 1, -1) - \frac{2}{3}(-1, 1, 0, -1) &= \left(-\frac{1}{3}, -\frac{2}{3}, 1, -\frac{1}{3}\right) && \mathbf{u}_2
+\end{aligned}
+$$
+
+Para quitar las fracciones se puede multiplicar por $-3$: el vector sigue en $W$ y sigue siendo ortogonal a $\mathbf{u}_1$.
+
+$$
+\begin{aligned}
+-3\left(-\frac{1}{3}, -\frac{2}{3}, 1, -\frac{1}{3}\right) &= (1, 2, -3, 1)
+\end{aligned}
+$$
+
+**(b)** Los cocientes de $\mathbf{x}$ sobre $\mathbf{u}_1$ y sobre ese múltiplo de $\mathbf{u}_2$:
+
+$$
+\begin{aligned}
+\frac{1 \cdot (-1) + 5 \cdot 1 + (-2) \cdot 0 + (-2) \cdot (-1)}{3} &= \frac{6}{3} = 2 \\[6pt]
+\frac{1 \cdot 1 + 5 \cdot 2 + (-2) \cdot (-3) + (-2) \cdot 1}{1^2 + 2^2 + (-3)^2 + 1^2} &= \frac{15}{15} = 1
+\end{aligned}
+$$
+
+La proyección, lo que queda y la distancia:
+
+$$
+\begin{aligned}
+2(-1, 1, 0, -1) + 1(1, 2, -3, 1) &= (-1, 4, -3, -1) && \operatorname{proj}_W(\mathbf{x}) \\
+(1, 5, -2, -2) - (-1, 4, -3, -1) &= (2, 1, 1, -1) && \text{lo que queda}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\sqrt{2^2 + 1^2 + 1^2 + (-1)^2} &= \sqrt{7} && \text{la distancia}
+\end{aligned}
+$$
+
+La proyección cumple las ecuaciones: $-1 + 4 + (-3) = 0$, y su cuarta componente, $-1$, es igual a la primera.
+
+Proyectar sobre la base de la forma paramétrica como si fuera ortogonal da otro vector: los cocientes de $\mathbf{x}$ sobre
+$\mathbf{v}_1$ y $\mathbf{v}_2$ son $2$ y $-\frac{1}{3}$, y $2\mathbf{v}_1 - \frac{1}{3}\mathbf{v}_2$ está en $W$, pero no es el
+vector de $W$ más cercano a $\mathbf{x}$.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+En $\mathbb{P}_3$, sea $\langle p, q \rangle$ la suma de los productos $p(s)q(s)$ en $s = 0, 1, 2, 3$, que es un producto
+interno en $\mathbb{P}_3$.
+
+**(a)** Aplica el proceso de Gram-Schmidt a los polinomios $1$, $t$ y $t^2$, en ese orden.
+
+**(b)** El polinomio $p$ de $\mathbb{P}_3$ tiene los valores $(0, 4, 0, 8)$ en los cuatro puntos. Halla el polinomio de grado a
+lo sumo $2$ más cercano a $p$, y el cuadrado de la distancia.
+
+**(c)** ¿Y el de grado a lo sumo $3$ más cercano a $p$?
+
+::: {.solucion}
+**Respuesta:** (a) $1$, $t - \frac{3}{2}$ y $t^2 - 3t + 1$. (b) $t^2 - t + 1$, y la distancia al cuadrado es $20$. (c) El mismo
+$p$, a distancia $0$.
+
+**(a)** Cada polinomio se cambia por sus valores en $0, 1, 2, 3$, y el producto interno pasa a ser el producto punto de
+$\mathbb{R}^4$. Los valores de $1$, $t$ y $t^2$ son $(1, 1, 1, 1)$, $(0, 1, 2, 3)$ y $(0, 1, 4, 9)$. El cociente de $t$ sobre $1$
+es $\frac{6}{4} = \frac{3}{2}$, y queda $t - \frac{3}{2}$:
+
+$$
+\begin{aligned}
+(0, 1, 2, 3) - \frac{3}{2}(1, 1, 1, 1) &= \left(-\frac{3}{2}, -\frac{1}{2}, \frac{1}{2}, \frac{3}{2}\right)
+\end{aligned}
+$$
+
+Los cocientes de $t^2$ sobre $1$ y sobre $t - \frac{3}{2}$:
+
+$$
+\begin{aligned}
+\frac{0 + 1 + 4 + 9}{4} &= \frac{7}{2} \\[6pt]
+\frac{0 \cdot \left(-\frac{3}{2}\right) + 1 \cdot \left(-\frac{1}{2}\right) + 4 \cdot \frac{1}{2} + 9 \cdot \frac{3}{2}}{\frac{9}{4} + \frac{1}{4} + \frac{1}{4} + \frac{9}{4}} &= \frac{15}{5} = 3
+\end{aligned}
+$$
+
+Lo que queda, como polinomio y con sus valores:
+
+$$
+\begin{aligned}
+t^2 - \frac{7}{2} - 3\left(t - \frac{3}{2}\right) &= t^2 - 3t + 1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(0, 1, 4, 9) - 3(0, 1, 2, 3) + (1, 1, 1, 1) &= (1, -1, -1, 1)
+\end{aligned}
+$$
+
+**(b)** Los tres polinomios de (a) son una base ortogonal de $\mathbb{P}_2$, que es un subespacio de $\mathbb{P}_3$. El más
+cercano a $p$ es la proyección de $p$ sobre $\mathbb{P}_2$. Sus cocientes:
+
+$$
+\begin{aligned}
+\frac{0 + 4 + 0 + 8}{4} &= 3 && \text{sobre } 1 \\[6pt]
+\frac{0 \cdot \left(-\frac{3}{2}\right) + 4 \cdot \left(-\frac{1}{2}\right) + 0 \cdot \frac{1}{2} + 8 \cdot \frac{3}{2}}{5} &= \frac{10}{5} = 2 && \text{sobre } t - \tfrac{3}{2} \\[6pt]
+\frac{0 \cdot 1 + 4 \cdot (-1) + 0 \cdot (-1) + 8 \cdot 1}{1^2 + (-1)^2 + (-1)^2 + 1^2} &= \frac{4}{4} = 1 && \text{sobre } t^2 - 3t + 1
+\end{aligned}
+$$
+
+El polinomio:
+
+$$
+\begin{aligned}
+3 + 2\left(t - \frac{3}{2}\right) + (t^2 - 3t + 1) &= t^2 - t + 1
+\end{aligned}
+$$
+
+Sus valores en $0, 1, 2, 3$ son $(1, 1, 3, 7)$, y con ellos sale la distancia al cuadrado:
+
+$$
+\begin{aligned}
+(0, 4, 0, 8) - (1, 1, 3, 7) &= (-1, 3, -3, 1)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+(-1)^2 + 3^2 + (-3)^2 + 1^2 &= 20
+\end{aligned}
+$$
+
+**(c)** Ahora el subespacio es todo $\mathbb{P}_3$, y $p$ está en él: el más cercano es $p$, a distancia $0$. Por cuatro puntos
+con abscisas distintas pasa un solo polinomio de grado a lo sumo $3$ (L10), y es este.
+
+La base $1$, $t$, $t^2 - 2$ de la L17 no sirve aquí: es ortogonal para otros puntos, $-2, -1, 0, 1, 2$. Con los de este
+ejercicio, el producto de $t^2 - 2$ con $1$ es $(-2) + (-1) + 2 + 7 = 6$, no $0$. Con otros puntos, el producto interno es otro,
+y hay que repetir el proceso.
+:::
+
+## La factorización QR
+
+#### Ejercicio 6 (Básico)
+
+Halla la factorización $QR$ de cada matriz, y comprueba la segunda columna del producto $QR$.
+
+**(a)** $A = \begin{pmatrix} 3 & -11 \\ 4 & 2 \end{pmatrix}$
+
+**(b)** $B = \begin{pmatrix} 2 & 2 \\ -1 & 5 \\ 2 & -4 \end{pmatrix}$. Halla también la matriz de proyección sobre $\operatorname{Col} B$.
+
+**(c)** $C = \begin{pmatrix} 1 & 4 \\ 0 & 2 \\ 1 & 2 \end{pmatrix}$
+
+::: {.solucion}
+**Respuesta:** en (a), $Q = \frac{1}{5}\begin{pmatrix} 3 & -4 \\ 4 & 3 \end{pmatrix}$ y
+$R = \begin{pmatrix} 5 & -5 \\ 0 & 10 \end{pmatrix}$.
+
+En (b), $Q = \frac{1}{3}\begin{pmatrix} 2 & 2 \\ -1 & 2 \\ 2 & -1 \end{pmatrix}$, $R = \begin{pmatrix} 3 & -3 \\ 0 & 6 \end{pmatrix}$, y la
+matriz de proyección es $\frac{1}{9}\begin{pmatrix} 8 & 2 & 2 \\ 2 & 5 & -4 \\ 2 & -4 & 5 \end{pmatrix}$.
+
+En (c), $Q =\begin{pmatrix} 1/\sqrt{2} & 1/\sqrt{6} \\ 0 & 2/\sqrt{6} \\ 1/\sqrt{2} & -1/\sqrt{6} \end{pmatrix}$ y
+$R =\begin{pmatrix} \sqrt{2} & 3\sqrt{2} \\ 0 & \sqrt{6} \end{pmatrix}$.
+
+**(a)** Con $\mathbf{u}_1 = \mathbf{v}_1 = (3, 4)$, de longitud $5$:
+
+$$
+\begin{aligned}
+\frac{(-11) \cdot 3 + 2 \cdot 4}{3^2 + 4^2} &= \frac{-25}{25} = -1 && \text{cociente de } \mathbf{v}_2 \\[6pt]
+(-11, 2) - (-1)(3, 4) &= (-8, 6) && \mathbf{u}_2 \\
+\sqrt{(-8)^2 + 6^2} &= 10 && \|\mathbf{u}_2\|
+\end{aligned}
+$$
+
+Las columnas de $Q$ son $\mathbf{q}_1 = \frac{1}{5}(3, 4)$ y $\mathbf{q}_2 = \frac{1}{10}(-8, 6) = \frac{1}{5}(-4, 3)$. En la
+diagonal de $R$ van las longitudes, $5$ y $10$, y encima va $r_{12}$:
+
+$$
+\begin{aligned}
+\frac{1}{5}\left(3 \cdot (-11) + 4 \cdot 2\right) &= \frac{-25}{5} = -5 && r_{12} = \mathbf{q}_1 \cdot \mathbf{v}_2
+\end{aligned}
+$$
+
+La segunda columna de $QR$ es $-5\mathbf{q}_1 + 10\mathbf{q}_2$:
+
+$$
+\begin{aligned}
+-5 \cdot \frac{1}{5}(3, 4) + 10 \cdot \frac{1}{5}(-4, 3) &= (-11, 2) && \text{la segunda columna de } A
+\end{aligned}
+$$
+
+**(b)** Con $\mathbf{u}_1 = \mathbf{v}_1 = (2, -1, 2)$, de longitud $3$, el cociente de $\mathbf{v}_2$ es $\frac{-9}{9} = -1$:
+
+$$
+\begin{aligned}
+(2, 5, -4) - (-1)(2, -1, 2) &= (4, 4, -2) && \mathbf{u}_2 \\
+\sqrt{4^2 + 4^2 + (-2)^2} &= 6 && \|\mathbf{u}_2\| \\
+\frac{1}{3}\left(2 \cdot 2 + (-1) \cdot 5 + 2 \cdot (-4)\right) &= \frac{-9}{3} = -3 && r_{12} = \mathbf{q}_1 \cdot \mathbf{v}_2
+\end{aligned}
+$$
+
+Las columnas de $Q$ son $\frac{1}{3}(2, -1, 2)$ y $\frac{1}{6}(4, 4, -2) = \frac{1}{3}(2, 2, -1)$. La segunda columna del
+producto:
+
+$$
+\begin{aligned}
+-3 \cdot \frac{1}{3}(2, -1, 2) + 6 \cdot \frac{1}{3}(2, 2, -1) &= (2, 5, -4) && \text{la segunda columna de } B
+\end{aligned}
+$$
+
+Las columnas de $Q$ son una base ortonormal de $\operatorname{Col} B$, así que la matriz de proyección es $QQ^T$:
+
+$$
+QQ^T = \frac{1}{9}\begin{pmatrix} 2 & 2 \\ -1 & 2 \\ 2 & -1 \end{pmatrix}\begin{pmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \end{pmatrix}
+= \frac{1}{9}\begin{pmatrix} 8 & 2 & 2 \\ 2 & 5 & -4 \\ 2 & -4 & 5 \end{pmatrix}
+$$
+
+**(c)** Con $\mathbf{u}_1 = \mathbf{v}_1 = (1, 0, 1)$, el cociente de $\mathbf{v}_2$ es $\frac{6}{2} = 3$, y queda
+$\mathbf{u}_2$:
+
+$$
+\begin{aligned}
+(4, 2, 2) - 3(1, 0, 1) &= (1, 2, -1) && \mathbf{u}_2
+\end{aligned}
+$$
+
+Las longitudes al cuadrado son $2$ y $6$. Entonces $\mathbf{q}_1 = \frac{1}{\sqrt{2}}(1, 0, 1)$,
+$\mathbf{q}_2 = \frac{1}{\sqrt{6}}(1, 2, -1)$, y
+
+$$
+\begin{aligned}
+\frac{1 \cdot 4 + 0 \cdot 2 + 1 \cdot 2}{\sqrt{2}} &= \frac{6}{\sqrt{2}} = 3\sqrt{2} && r_{12} = \mathbf{q}_1 \cdot \mathbf{v}_2
+\end{aligned}
+$$
+
+La segunda columna del producto:
+
+$$
+\begin{aligned}
+3\sqrt{2} \cdot \frac{1}{\sqrt{2}}(1, 0, 1) + \sqrt{6} \cdot \frac{1}{\sqrt{6}}(1, 2, -1) &= (4, 2, 2) && \text{la segunda columna de } C
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Poner en $R$ los cocientes.** En la parte (a), el cociente de $\mathbf{v}_2$ sobre $\mathbf{u}_1$ es $-1$, y alguien lo pone en
+$R$ como $r_{12}$:
+
+$$
+\begin{aligned}
+\frac{1}{5}\left(3 \cdot (-11) + 4 \cdot 2\right) &= -1 && \text{Incorrecto: } {-1} \text{ es el coeficiente de } \mathbf{u}_1 \text{, no el de } \mathbf{q}_1
+\end{aligned}
+$$
+
+La columna de $A$ se escribe con los $\mathbf{q}$, y $\mathbf{u}_1 = 5\mathbf{q}_1$. Por eso $r_{12}$ es el cociente por la longitud
+de $\mathbf{u}_1$, que es $\mathbf{q}_1 \cdot \mathbf{v}_2$:
+
+$$
+\begin{aligned}
+\frac{1}{5}\left(3 \cdot (-11) + 4 \cdot 2\right) &= (-1) \cdot 5 = -5
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+De una matriz $A$ se conoce su factorización $A = QR$:
+
+$$
+Q = \frac{1}{2}\begin{pmatrix} 1 & 1 & 1 \\ 1 & -1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & -1 \end{pmatrix}, \qquad
+R = \begin{pmatrix} 4 & 2 & -2 \\ 0 & 2 & 6 \\ 0 & 0 & 8 \end{pmatrix}
+$$
+
+**(a)** Halla la segunda columna de $A$ sin calcular todo el producto.
+
+**(b)** Resuelve $A\mathbf{x} = \mathbf{b}$ con $\mathbf{b} = (4, 2, -4, -6)$, y comprueba la solución.
+
+**(c)** Haz lo mismo con $\mathbf{c} = (5, 1, -5, -5)$. ¿Qué pasó?
+
+::: {.solucion}
+**Respuesta:** (a) $(2, 0, 2, 0)$. (b) $x_1 = 1$, $x_2 = -2$ y $x_3 = 1$. (c) Sale el mismo $\mathbf{x}$, pero $A\mathbf{x} = \mathbf{b}$, que no es
+$\mathbf{c}$: el sistema $A\mathbf{x} = \mathbf{c}$ no tiene solución.
+
+**(a)** La segunda columna de $R$ tiene las coordenadas de la segunda columna de $A$ en la base
+$\mathbf{q}_1, \mathbf{q}_2, \mathbf{q}_3$: es $2\mathbf{q}_1 + 2\mathbf{q}_2 + 0\mathbf{q}_3$.
+
+$$
+\begin{aligned}
+2 \cdot \frac{1}{2}(1, 1, 1, 1) + 2 \cdot \frac{1}{2}(1, -1, 1, -1) &= (2, 0, 2, 0)
+\end{aligned}
+$$
+
+**(b)** Primero $Q^T\mathbf{b}$, un producto punto por columna de $Q$:
+
+$$
+\begin{aligned}
+\frac{1}{2}\left(4 + 2 + (-4) + (-6)\right) &= -2 && \mathbf{q}_1 \cdot \mathbf{b} \\[6pt]
+\frac{1}{2}\left(4 - 2 + (-4) - (-6)\right) &= 2 && \mathbf{q}_2 \cdot \mathbf{b} \\[6pt]
+\frac{1}{2}\left(4 + 2 - (-4) - (-6)\right) &= 8 && \mathbf{q}_3 \cdot \mathbf{b}
+\end{aligned}
+$$
+
+Queda $R\mathbf{x} = Q^T\mathbf{b} = (-2, 2, 8)$, que se resuelve de abajo hacia arriba:
+
+$$
+\begin{aligned}
+\frac{8}{8} &= 1 && x_3 \text{, de } 8x_3 = 8 \\[6pt]
+\frac{2 - 6 \cdot 1}{2} &= -2 && x_2 \text{, de } 2x_2 + 6x_3 = 2 \\[6pt]
+\frac{-2 - 2 \cdot (-2) + 2 \cdot 1}{4} &= 1 && x_1 \text{, de } 4x_1 + 2x_2 - 2x_3 = -2
+\end{aligned}
+$$
+
+La solución es $\mathbf{x} = (1, -2, 1)$. Para comprobarla, calcula $A\mathbf{x} = Q(R\mathbf{x})$, primero $R\mathbf{x}$, con las filas de $R$:
+
+$$
+\begin{aligned}
+4 \cdot 1 + 2 \cdot (-2) + (-2) \cdot 1 &= -2 && \text{fila 1} \\
+2 \cdot (-2) + 6 \cdot 1 &= 2 && \text{fila 2} \\
+8 \cdot 1 &= 8 && \text{fila 3}
+\end{aligned}
+$$
+
+Después, la combinación de las columnas de $Q$ con esos tres números:
+
+$$
+\begin{aligned}
+-2 \cdot \frac{1}{2}(1, 1, 1, 1) + 2 \cdot \frac{1}{2}(1, -1, 1, -1) + 8 \cdot \frac{1}{2}(1, 1, -1, -1) &= (4, 2, -4, -6) && A\mathbf{x} = \mathbf{b}
+\end{aligned}
+$$
+
+**(c)** Los tres productos son los mismos:
+
+$$
+\begin{aligned}
+\frac{1}{2}\left(5 + 1 + (-5) + (-5)\right) &= -2 && \mathbf{q}_1 \cdot \mathbf{c} \\[6pt]
+\frac{1}{2}\left(5 - 1 + (-5) - (-5)\right) &= 2 && \mathbf{q}_2 \cdot \mathbf{c} \\[6pt]
+\frac{1}{2}\left(5 + 1 - (-5) - (-5)\right) &= 8 && \mathbf{q}_3 \cdot \mathbf{c}
+\end{aligned}
+$$
+
+Entonces $R\mathbf{x} = Q^T\mathbf{c}$ tiene la misma solución, $\mathbf{x} = (1, -2, 1)$, y al comprobarla sale
+$A\mathbf{x} = \mathbf{b} \neq \mathbf{c}$. Lo que queda es
+
+$$
+\begin{aligned}
+(5, 1, -5, -5) - (4, 2, -4, -6) &= (1, -1, -1, 1) && \mathbf{c} - \mathbf{b}
+\end{aligned}
+$$
+
+y es ortogonal a $\mathbf{q}_1$, $\mathbf{q}_2$ y $\mathbf{q}_3$, porque $Q^T\mathbf{c} = Q^T\mathbf{b}$. Como $\mathbf{b}$ está en
+$\operatorname{Col} A$ y $\mathbf{c} - \mathbf{b}$ es ortogonal a $\operatorname{Col} A$, $\mathbf{b}$ es la proyección de $\mathbf{c}$ sobre
+$\operatorname{Col} A$. El vector $\mathbf{c}$ no está en $\operatorname{Col} A$, y por eso $A\mathbf{x} = \mathbf{c}$ no tiene solución.
+
+Sin la comprobación, este caso no se nota: $R$ es invertible, así que $R\mathbf{x} = Q^T\mathbf{c}$ tiene solución para cualquier
+$\mathbf{c}$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+De una matriz $A$ de $5 \times 3$ con $A = QR$ solo se conoce
+
+$$
+R = \begin{pmatrix} 3 & 4 & 0 \\ 0 & 3 & 6 \\ 0 & 0 & 8 \end{pmatrix}.
+$$
+
+Las columnas de $A$ son $\mathbf{v}_1$, $\mathbf{v}_2$ y $\mathbf{v}_3$.
+
+**(a)** Halla sus longitudes.
+
+**(b)** ¿Cuáles dos son ortogonales? Halla el coseno del ángulo entre $\mathbf{v}_1$ y $\mathbf{v}_2$.
+
+**(c)** Halla la distancia de $\mathbf{v}_2$ a $\operatorname{Gen}\{\mathbf{v}_1\}$ y la de $\mathbf{v}_3$ a
+$\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$.
+
+**(d)** ¿Se puede saber cuál es $A$? ¿Qué tienen en común todas las posibles?
+
+::: {.solucion}
+**Respuesta:** (a) $3$, $5$ y $10$. (b) $\mathbf{v}_1$ y $\mathbf{v}_3$; el coseno es $\frac{4}{5}$. (c) $3$ y $8$. (d) No. Todas
+comparten las longitudes, los ángulos y las distancias.
+
+La columna $k$ de $R$ tiene las coordenadas de $\mathbf{v}_k$ en la base ortonormal $\mathbf{q}_1, \mathbf{q}_2, \mathbf{q}_3$. En una base
+ortonormal, las longitudes y los productos punto se calculan con las coordenadas (L17), así que basta usar las columnas de $R$.
+
+**(a)** Las longitudes de $(3, 0, 0)$, $(4, 3, 0)$ y $(0, 6, 8)$:
+
+$$
+\begin{aligned}
+\sqrt{3^2} &= 3 && \|\mathbf{v}_1\| \\
+\sqrt{4^2 + 3^2} &= 5 && \|\mathbf{v}_2\| \\
+\sqrt{0^2 + 6^2 + 8^2} &= 10 && \|\mathbf{v}_3\|
+\end{aligned}
+$$
+
+La longitud de $\mathbf{v}_3$ no es $r_{33} = 8$: esa es la de $\mathbf{u}_3$, lo que queda de $\mathbf{v}_3$ después de restar sus
+proyecciones.
+
+**(b)** Los tres productos:
+
+$$
+\begin{aligned}
+3 \cdot 4 + 0 \cdot 3 + 0 \cdot 0 &= 12 && \mathbf{v}_1 \cdot \mathbf{v}_2 \\
+3 \cdot 0 + 0 \cdot 6 + 0 \cdot 8 &= 0 && \mathbf{v}_1 \cdot \mathbf{v}_3 \\
+4 \cdot 0 + 3 \cdot 6 + 0 \cdot 8 &= 18 && \mathbf{v}_2 \cdot \mathbf{v}_3
+\end{aligned}
+$$
+
+Son ortogonales $\mathbf{v}_1$ y $\mathbf{v}_3$. El coseno del ángulo entre $\mathbf{v}_1$ y $\mathbf{v}_2$ es el producto sobre las dos
+longitudes:
+
+$$
+\begin{aligned}
+\frac{12}{3 \cdot 5} &= \frac{4}{5}
+\end{aligned}
+$$
+
+**(c)** La distancia de $\mathbf{v}_k$ a lo que generan las columnas anteriores es la longitud de lo que queda, $r_{kk}$: $3$ para
+$\mathbf{v}_2$ y $8$ para $\mathbf{v}_3$.
+
+**(d)** No. Con cualquier $Q$ de $5 \times 3$ de columnas ortonormales, $QR$ es una matriz posible, y con otra $Q$ sale otra matriz. Por
+ejemplo, si las columnas de $Q$ son los tres primeros vectores de la base canónica de $\mathbb{R}^5$, $A$ es $R$ con dos filas de ceros
+debajo. Las posibles tienen en común todo lo que se leyó en (a), (b) y (c): multiplicar por $Q$ conserva los productos punto, y con
+ellos las longitudes, los ángulos y las distancias (L17).
+:::
+
+## Demostraciones
+
+#### Ejercicio 9 (Básico)
+
+Sea $A = QR$ la factorización $QR$ de una matriz con columnas linealmente independientes. Demuestra que $A^TA = R^TR$, escogiendo
+la razón de cada paso. Después, sin ayuda:
+
+**(a)** Calcula $A^TA$ con la $R$ del Ejercicio 8, $R = \begin{pmatrix} 3 & 4 & 0 \\ 0 & 3 & 6 \\ 0 & 0 & 8 \end{pmatrix}$. ¿Cuáles
+respuestas de ese ejercicio da, por otro camino?
+
+**(b)** Demuestra que $A^TA$ es invertible.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$A^TA = (QR)^T QR$, porque
+
+- $Q$ y $R$ conmutan
+
+  Aquí no se cambió el orden de ningún producto. Además, si $Q$ no es cuadrada, $RQ$ ni siquiera está definido.
+- [$A = QR$]{.correcta}
+:::
+
+::: {.paso}
+$(QR)^T QR = R^TQ^TQR$, porque
+
+- [la transpuesta de un producto es el producto de las transpuestas en el orden contrario]{.correcta}
+- $R$ es triangular
+
+  Es cierto, pero no es la razón: $(QR)^T = R^TQ^T$ vale para cualquier $R$ que se pueda multiplicar por $Q$.
+:::
+
+::: {.paso}
+$R^TQ^TQR = R^TR$, porque
+
+- $Q$ es cuadrada
+
+  No tiene que serlo: en el Ejercicio 8 es de $5 \times 3$. Y ser cuadrada no bastaría: no toda matriz cuadrada
+  cumple $Q^TQ = I$.
+- [$Q^TQ = I$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $A^TA = (QR)^TQR = R^TQ^TQR = R^TR$. (a)
+$A^TA = \begin{pmatrix} 9 & 12 & 0 \\ 12 & 25 & 18 \\ 0 & 18 & 100 \end{pmatrix}$, que da las respuestas de (a) y (b) del Ejercicio 8. (b)
+Es el producto de dos matrices invertibles, $R^T$ y $R$.
+
+Los tres pasos, con sus razones:
+
+1. $A^TA = (QR)^TQR$, porque $A = QR$.
+2. $(QR)^TQR = R^TQ^TQR$, porque la transpuesta de un producto invierte el orden (L05). Sin invertirlo, $Q^TR^T$ en general es
+   otra matriz, y si $Q$ no es cuadrada ni siquiera está definido.
+3. $R^TQ^TQR = R^TR$, porque las columnas de $Q$ son ortonormales, es decir, $Q^TQ = I$ (L17).
+
+**(a)** El producto:
+
+$$
+R^TR = \begin{pmatrix} 3 & 0 & 0 \\ 4 & 3 & 0 \\ 0 & 6 & 8 \end{pmatrix}\begin{pmatrix} 3 & 4 & 0 \\ 0 & 3 & 6 \\ 0 & 0 & 8 \end{pmatrix}
+= \begin{pmatrix} 9 & 12 & 0 \\ 12 & 25 & 18 \\ 0 & 18 & 100 \end{pmatrix}
+$$
+
+La entrada $(i, j)$ de $A^TA$ es $\mathbf{v}_i \cdot \mathbf{v}_j$. En la diagonal están las longitudes al cuadrado, $9$, $25$ y $100$: las
+longitudes son $3$, $5$ y $10$. Fuera de la diagonal están los productos, $12$, $0$ y $18$: $\mathbf{v}_1$ y $\mathbf{v}_3$ son ortogonales, y
+el coseno de (b) sale de $12$, $3$ y $5$.
+
+**(b)** $R$ es triangular y su diagonal es positiva, sin ceros: es invertible. Entonces $R^T$ también lo es, con inversa
+$(R^{-1})^T$, y el producto $R^TR$ de dos matrices invertibles es invertible (L08). Como $A^TA = R^TR$, $A^TA$ es invertible. La
+hipótesis hace falta: si las columnas de $A$ son dependientes, hay un $\mathbf{x} \neq \mathbf{0}$ con $A\mathbf{x} = \mathbf{0}$, y entonces
+$A^TA\mathbf{x} = \mathbf{0}$.
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+En cada parte, $\mathbf{u}_k = \mathbf{v}_k - \operatorname{proj}_{W_{k-1}}(\mathbf{v}_k)$ es lo que queda en el paso $k$ del proceso.
+
+**(a)** Sin usar el teorema de la [sección 1 de la página de conceptos](l19_concept_gram_schmidt_qr.qmd): sean $\mathbf{v}_1$ y
+$\mathbf{v}_2$ linealmente independientes, y sea $\mathbf{u}_2 = \mathbf{v}_2 - c\,\mathbf{v}_1$, con
+$c = \frac{\mathbf{v}_2 \cdot \mathbf{v}_1}{\|\mathbf{v}_1\|^2}$. Demuestra que $\mathbf{u}_2$ es ortogonal a $\mathbf{v}_1$, que
+$\mathbf{u}_2 \neq \mathbf{0}$, y que $\mathbf{v}_1$ y $\mathbf{u}_2$ generan $W_2 = \operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\}$.
+
+**(b)** Demuestra que, si se intercambian $\mathbf{v}_1$ y $\mathbf{v}_2$, $\mathbf{u}_3$ no cambia.
+
+**(c)** Demuestra que $\|\mathbf{u}_k\| \le \|\mathbf{v}_k\|$. ¿Cuándo son iguales?
+
+**(d)** ¿Qué hace el proceso si los $\mathbf{v}$ ya son ortogonales entre sí y ninguno es $\mathbf{0}$? Demuéstralo.
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{u}_2 \cdot \mathbf{v}_1 = 0$ por la elección de $c$; $\mathbf{u}_2 = \mathbf{0}$ haría dependientes a los dos
+vectores; y cada par se escribe con el otro. (b) $\mathbf{u}_3$ solo depende de $\mathbf{v}_3$ y de $W_2$. (c) Por Pitágoras; son iguales
+exactamente cuando $\mathbf{v}_k$ es ortogonal a $W_{k-1}$. (d) Los deja como están: $\mathbf{u}_k = \mathbf{v}_k$.
+
+**(a)** Como $\mathbf{v}_1$ y $\mathbf{v}_2$ son independientes, $\mathbf{v}_1 \neq \mathbf{0}$ y el cociente existe. El producto $\mathbf{u}_2 \cdot \mathbf{v}_1$ es
+
+$$
+\begin{aligned}
+(\mathbf{v}_2 - c\,\mathbf{v}_1) \cdot \mathbf{v}_1 &= \mathbf{v}_2 \cdot \mathbf{v}_1 - c\,\|\mathbf{v}_1\|^2 && \text{propiedades del producto punto}
+\end{aligned}
+$$
+
+Por la definición de $c$, $c\,\|\mathbf{v}_1\|^2 = \mathbf{v}_2 \cdot \mathbf{v}_1$, y la diferencia es $0$.
+
+Si $\mathbf{u}_2$ fuera $\mathbf{0}$, sería $\mathbf{v}_2 = c\,\mathbf{v}_1$, y los dos vectores serían dependientes. Luego
+$\mathbf{u}_2 \neq \mathbf{0}$.
+
+Para que los dos conjuntos generen lo mismo hacen falta las dos inclusiones:
+
+- $\mathbf{u}_2 = \mathbf{v}_2 - c\,\mathbf{v}_1$ está en $W_2$, y $\mathbf{v}_1$ también. Por eso
+  $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{u}_2\}$ está contenido en $W_2$.
+- $\mathbf{v}_2 = \mathbf{u}_2 + c\,\mathbf{v}_1$ está en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{u}_2\}$, y $\mathbf{v}_1$ también. Por eso $W_2$
+  está contenido en $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{u}_2\}$.
+
+Con la primera inclusión sola no basta: $\operatorname{Gen}\{\mathbf{v}_1\}$ también está contenido en $W_2$, y no es $W_2$.
+
+**(b)** $\mathbf{u}_3 = \mathbf{v}_3 - \operatorname{proj}_{W_2}(\mathbf{v}_3)$. La proyección sobre un subespacio depende del subespacio, no de
+la base con que se calcula (L18), y $\operatorname{Gen}\{\mathbf{v}_1, \mathbf{v}_2\} = \operatorname{Gen}\{\mathbf{v}_2, \mathbf{v}_1\}$. Con el mismo
+$W_2$ y el mismo $\mathbf{v}_3$ queda el mismo $\mathbf{u}_3$. El argumento sirve para cualquier $k$: reordenar los vectores que van antes
+de $\mathbf{v}_k$ no cambia $W_{k-1}$, y por eso no cambia $\mathbf{u}_k$. Los $\mathbf{u}$ anteriores sí pueden cambiar.
+
+**(c)** $\mathbf{v}_k = \operatorname{proj}_{W_{k-1}}(\mathbf{v}_k) + \mathbf{u}_k$. El primer sumando está en $W_{k-1}$ y $\mathbf{u}_k$ es ortogonal a
+$W_{k-1}$, así que vale Pitágoras:
+
+$$
+\|\mathbf{v}_k\|^2 = \|\operatorname{proj}_{W_{k-1}}(\mathbf{v}_k)\|^2 + \|\mathbf{u}_k\|^2 \ge \|\mathbf{u}_k\|^2.
+$$
+
+Las longitudes no son negativas, y de aquí $\|\mathbf{u}_k\| \le \|\mathbf{v}_k\|$. Son iguales exactamente cuando la proyección es
+$\mathbf{0}$, es decir, cuando $\mathbf{v}_k$ es ortogonal a $W_{k-1}$. Con $k = 1$ siempre lo son, porque $W_0 = \{\mathbf{0}\}$.
+
+**(d)** Los deja como están. El primero siempre se queda: $\mathbf{u}_1 = \mathbf{v}_1$. Si los anteriores a $\mathbf{v}_k$ quedaron iguales,
+$\mathbf{u}_i = \mathbf{v}_i$ para $i < k$, cada cociente de $\mathbf{v}_k$ tiene en el numerador
+$\mathbf{v}_k \cdot \mathbf{u}_i = \mathbf{v}_k \cdot \mathbf{v}_i = 0$. No se resta nada, y $\mathbf{u}_k = \mathbf{v}_k$. Así, paso a paso, se llega
+hasta el último.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+La [sección 2 de la página de conceptos](l19_concept_gram_schmidt_qr.qmd) dice que la factorización $QR$ es única. Aquí se demuestra.
+Sea $A$ una matriz con $n$ columnas linealmente independientes, y sea $A = QR = Q'R'$, donde $Q$ y $Q'$ tienen columnas ortonormales, y $R$
+y $R'$ son triangulares superiores con la diagonal positiva. Puedes usar que los productos y las inversas de matrices triangulares
+superiores con la diagonal positiva son matrices de la misma clase.
+
+**(a)** Sea $T = R'R^{-1}$. Demuestra que $Q = Q'T$ y que $T^TT = I$.
+
+**(b)** Demuestra que, si $T$ es triangular superior con la diagonal positiva y $T^TT = I$, entonces $T = I$. Empieza por la primera
+columna de $T$.
+
+**(c)** Concluye que $Q' = Q$ y $R' = R$.
+
+**(d)** Si la diagonal de $R$ puede tener cualquier signo, ¿cuántas factorizaciones tiene $A$?
+
+::: {.solucion}
+**Respuesta:** (a) Sale de multiplicar $QR = Q'R'$ por $R^{-1}$ a la derecha, y de $Q^TQ = Q'^TQ' = I$. (b) Las columnas de $T$ son ortonormales,
+y eso la obliga, columna por columna, a ser $I$. (c) $R' = TR = R$ y $Q = Q'T = Q'$. (d) $2^n$: un signo para cada columna.
+
+**(a)** $R$ es triangular con la diagonal sin ceros, así que tiene inversa. Se multiplica $QR = Q'R'$ por $R^{-1}$ a la derecha, y
+sale $Q = Q'R'R^{-1} = Q'T$.
+
+Ahora se usa que las columnas de $Q$ y las de $Q'$ son ortonormales, $Q^TQ = I$ y $Q'^TQ' = I$. Al sustituir $Q = Q'T$ en la primera
+igualdad, $I = (Q'T)^TQ'T = T^TQ'^TQ'T = T^TT$.
+
+No se puede llegar cancelando $Q$: si $A$ tiene más filas que columnas, $Q$ no es cuadrada y no tiene inversa.
+
+**(b)** $T^TT = I$ dice que las columnas de $T$ son ortonormales. La primera es $(t_{11}, 0, \ldots, 0)$, porque $T$ es triangular superior.
+Su longitud es $1$ y $t_{11} > 0$, así que $t_{11} = 1$. Cada una de las otras columnas es ortogonal a la primera, y ese producto
+punto es $t_{1j}$. Entonces $t_{1j} = 0$ para $j > 1$, y la primera fila de $T$ es $(1, 0, \ldots, 0)$.
+
+La segunda columna es ahora $(0, t_{22}, 0, \ldots, 0)$, y se repite el argumento: $t_{22} = 1$, y el resto de la segunda fila es
+$0$. Después de la última columna, $T = I$.
+
+**(c)** Por lo que se puede usar, $T = R'R^{-1}$ es triangular superior con la diagonal positiva, y por (a) cumple $T^TT = I$. Por
+(b), $T = I$. Entonces $R' = TR = R$ y $Q = Q'T = Q'$: la factorización con la diagonal positiva es una sola.
+
+**(d)** Sea $A = QR$ la de la diagonal positiva. Al cambiar el signo de la columna $k$ de $Q$ y el de la fila $k$ de $R$, el producto
+no cambia, las columnas de $Q$ siguen siendo ortonormales y $R$ sigue siendo triangular. Con un signo a escoger para cada una de las
+$n$ columnas salen $2^n$ factorizaciones, todas distintas.
+
+No hay más. En cualquier otra, la diagonal de $R$ no tiene ceros, porque las columnas de $A$ son independientes. Si se cambian los
+signos de las filas de $R$ con entrada negativa en la diagonal, y los de las mismas columnas de $Q$, sale una con la diagonal
+positiva, y por (c) esa es la de antes.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 12 (Intermedio)
+
+Para $A = \begin{pmatrix} 4 & -2 \\ 3 & 11 \end{pmatrix}$ se proponen cinco pares. ¿Cuál es la factorización $QR$? Para cada uno de los
+otros, di qué condición falla y cómo se arregla.
+
+1. $Q = \begin{pmatrix} 4 & -3 \\ 3 & 4 \end{pmatrix}$, $R = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$
+
+2. $Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$, $R = \begin{pmatrix} 4 & -2 \\ 3 & 11 \end{pmatrix}$
+
+3. $Q = \frac{1}{5}\begin{pmatrix} -4 & -3 \\ -3 & 4 \end{pmatrix}$, $R = \begin{pmatrix} -5 & -5 \\ 0 & 10 \end{pmatrix}$
+
+4. $Q = \frac{1}{5}\begin{pmatrix} 4 & -3 \\ 3 & 4 \end{pmatrix}$, $R = \begin{pmatrix} 5 & 10 \\ 0 & 5 \end{pmatrix}$
+
+5. $Q = \frac{1}{5}\begin{pmatrix} 4 & -3 \\ 3 & 4 \end{pmatrix}$, $R = \begin{pmatrix} 5 & 5 \\ 0 & 10 \end{pmatrix}$
+
+::: {.solucion}
+**Respuesta:** es el par 5. En el 1, las columnas de $Q$ no son unitarias; en el 2, $R$ no es triangular superior; en el 3, la diagonal de
+$R$ no es positiva; en el 4, el producto no es $A$.
+
+Cada par se comprueba en este orden: $Q^TQ = I$, $R$ triangular superior, $QR = A$, diagonal positiva.
+
+**Par 1: no.** El producto es $A$, y $R$ es triangular con la diagonal positiva. Pero
+$Q^TQ = \begin{pmatrix} 25 & 0 \\ 0 & 25 \end{pmatrix}$: las columnas son ortogonales, de longitud $5$. Arreglo: dividir las columnas de
+$Q$ entre $5$ y multiplicar las filas de $R$ por $5$. Sale el par 5.
+
+**Par 2: no.** $Q = I$ tiene columnas ortonormales y el producto es $A$, pero la entrada $3$ está debajo de la diagonal de $R$. Aquí no
+hay un arreglo rápido: hay que empezar de nuevo, con el proceso de Gram-Schmidt sobre las columnas de $A$. Sale el par 5.
+
+**Par 3: no.** Cumple las tres primeras condiciones, y solo falla el signo de $r_{11} = -5$. Arreglo: cambiar el signo de la primera columna
+de $Q$ y el de la primera fila de $R$. Sale el par 5. Este par es el que da NumPy para esta matriz: es una factorización correcta
+de $A$, pero no la de la diagonal positiva.
+
+**Par 4: no.** $Q$ y $R$ cumplen sus condiciones, pero el producto es $\begin{pmatrix} 4 & 5 \\ 3 & 10 \end{pmatrix}$, no $A$:
+
+$$
+\begin{aligned}
+10 \cdot \frac{1}{5}(4, 3) + 5 \cdot \frac{1}{5}(-3, 4) &= (5, 10) && \text{la segunda columna debe ser } (-2, 11)
+\end{aligned}
+$$
+
+Arreglo: $r_{12}$ y $r_{22}$ están intercambiados. Con $r_{12} = 5$ y $r_{22} = 10$ sale el par 5.
+
+**Par 5: sí.** Las columnas de $Q$ son ortonormales, $R$ es triangular superior, la diagonal es positiva, y el producto es $A$:
+
+$$
+\begin{aligned}
+5 \cdot \frac{1}{5}(4, 3) &= (4, 3) && \text{primera columna} \\[6pt]
+5 \cdot \frac{1}{5}(4, 3) + 10 \cdot \frac{1}{5}(-3, 4) &= (-2, 11) && \text{segunda columna}
+\end{aligned}
+$$
+
+Comprobar solo que $QR = A$ no basta: los pares 1, 2 y 3 también lo cumplen.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+Sea $W$ el subespacio generado por $\mathbf{v}_1 = (1, 0, 1, 1)$, $\mathbf{v}_2 = (3, 1, 1, 2)$ y $\mathbf{v}_3 = (1, -2, 2, 0)$. Cuatro
+estudiantes buscan una base ortogonal de $W$. Los cuatro tienen $\mathbf{u}_1 = \mathbf{v}_1$ y $\mathbf{u}_2 = (1, 1, -1, 0)$, que son
+correctos, y terminan con estos terceros vectores:
+
+- Ana: $(-3, -11, 4, -7)$, después de multiplicar el suyo por $5$ para quitar las fracciones
+- Beto: $(2, -1, 1, 0)$
+- Carla: $(-2, 2, 0, 2)$
+- Diego: $(0, 1, 1, -1)$
+
+¿Quién tiene una base ortogonal de $W$? Para cada uno de los demás, ¿qué condición falla, y qué hizo?
+
+::: {.solucion}
+**Respuesta:** solo Carla. El vector de Ana no es ortogonal a $\mathbf{u}_1$ ni a $\mathbf{u}_2$; el de Beto no es ortogonal a
+$\mathbf{u}_1$; el de Diego no está en $W$.
+
+El tercer vector tiene que cumplir tres condiciones: ser ortogonal a $\mathbf{u}_1$ y a $\mathbf{u}_2$, estar en $W$, y no ser
+$\mathbf{0}$. El proceso da uno que las cumple. Los cocientes de $\mathbf{v}_3$ son $\frac{3}{3} = 1$ y $\frac{-3}{3} = -1$:
+
+$$
+\begin{aligned}
+(1, -2, 2, 0) - 1(1, 0, 1, 1) - (-1)(1, 1, -1, 0) &= (1, -1, 0, -1) && \mathbf{u}_3
+\end{aligned}
+$$
+
+Los productos de cada tercer vector:
+
+| | con $\mathbf{u}_1$ | con $\mathbf{u}_2$ |
+|---|---|---|
+| Ana | $-6$ | $-18$ |
+| Beto | $3$ | $0$ |
+| Carla | $0$ | $0$ |
+| Diego | $0$ | $0$ |
+
+**Ana: no.** Ninguno de los dos productos es $0$. Proyectó $\mathbf{v}_3$ sobre $\mathbf{v}_1$ y $\mathbf{v}_2$, los vectores originales, que no
+son perpendiculares. Sus cocientes son $1$ y $\frac{1}{5}$:
+
+$$
+\begin{aligned}
+5\left((1, -2, 2, 0) - (1, 0, 1, 1) - \frac{1}{5}(3, 1, 1, 2)\right) &= (-3, -11, 4, -7)
+\end{aligned}
+$$
+
+**Beto: no.** Su vector es ortogonal a $\mathbf{u}_2$, pero no a $\mathbf{u}_1$. Restó solo la proyección sobre $\mathbf{u}_2$:
+
+$$
+\begin{aligned}
+(1, -2, 2, 0) - (-1)(1, 1, -1, 0) &= (2, -1, 1, 0)
+\end{aligned}
+$$
+
+**Carla: sí.** Su vector es $-2\mathbf{u}_3$. Un múltiplo de $\mathbf{u}_3$ que no es $\mathbf{0}$ sigue en $W$ y sigue siendo ortogonal a los
+otros dos: no hay que rechazarlo por no ser igual a $\mathbf{u}_3$.
+
+**Diego: no.** Sus dos productos son $0$, pero su vector no está en $W$. También es ortogonal a $\mathbf{v}_3$:
+
+$$
+\begin{aligned}
+0 \cdot 1 + 1 \cdot (-2) + 1 \cdot 2 + (-1) \cdot 0 &= 0
+\end{aligned}
+$$
+
+Es ortogonal, entonces, a todo $W$, y el único vector de $W$ que es ortogonal a todo $W$ es $\mathbf{0}$. Diego resolvió las ecuaciones
+$\mathbf{x} \cdot \mathbf{u}_1 = 0$ y $\mathbf{x} \cdot \mathbf{u}_2 = 0$, que no dicen nada de estar en $W$.
+:::
+
+#### Ejercicio 14 (Intermedio)
+
+Una tienda (datos inventados) abrió $\mathbf{h} = (4, 4, 8, 8)$ horas en cuatro días, y tuvo $\mathbf{c} = (6, 8, 12, 14)$ clientes.
+
+**(a)** Halla la $R$ de la matriz $[\,\mathbf{1}\ \mathbf{h}\ \mathbf{c}\,]$.
+
+**(b)** ¿Qué dicen de los datos $\frac{r_{12}}{2}$, $\frac{r_{13}}{2}$, $\frac{r_{22}}{2}$ y $\frac{r_{33}}{2}$? ¿Y cuál cociente del proceso
+es $\frac{r_{23}}{r_{22}}$?
+
+**(c)** Halla la parte nueva de $\mathbf{c}$, después de $\mathbf{1}$ y $\mathbf{h}$.
+
+**(d)** Si se añaden los minutos que abrió la tienda como cuarta columna, ¿qué quedaría de ella?
+
+::: {.solucion}
+**Respuesta:** (a) $R = \begin{pmatrix} 2 & 12 & 20 \\ 0 & 4 & 6 \\ 0 & 0 & 2 \end{pmatrix}$. (b) $6$ es la media de las horas; $10$, la
+media de los clientes; $2$, la desviación estándar de las horas; $1$, la distancia típica de los clientes a
+$\operatorname{Gen}\{\mathbf{1}, \mathbf{h}\}$. Y $\frac{r_{23}}{r_{22}} = \frac{3}{2}$ es el cociente de $\mathbf{c}$ sobre $\mathbf{u}_2$. (c) El
+$10\%$. (d) Nada: quedaría $\mathbf{0}$.
+
+**(a)** Los cocientes sobre $\mathbf{u}_1 = \mathbf{1}$ son las medias, $\frac{24}{4} = 6$ y $\frac{40}{4} = 10$. El cociente de $\mathbf{c}$ sobre
+$\mathbf{u}_2$ es $\frac{24}{16} = \frac{3}{2}$:
+
+$$
+\begin{aligned}
+(4, 4, 8, 8) - 6(1, 1, 1, 1) &= (-2, -2, 2, 2) && \mathbf{u}_2 \\
+(6, 8, 12, 14) - 10(1, 1, 1, 1) - \frac{3}{2}(-2, -2, 2, 2) &= (-1, 1, -1, 1) && \mathbf{u}_3
+\end{aligned}
+$$
+
+Las longitudes de $\mathbf{1}$, $\mathbf{u}_2$ y $\mathbf{u}_3$ son $2$, $4$ y $2$: la diagonal de $R$. Encima va cada cociente por la longitud de su
+$\mathbf{u}$:
+
+$$
+\begin{aligned}
+6 \cdot 2 &= 12 && r_{12} \\
+10 \cdot 2 &= 20 && r_{13} \\
+\frac{3}{2} \cdot 4 &= 6 && r_{23}
+\end{aligned}
+$$
+
+**(b)** El $2$ que divide es $\sqrt{4}$, la raíz del número de días.
+
+- $\frac{r_{12}}{2} = 6$ horas y $\frac{r_{13}}{2} = 10$ clientes son las medias.
+
+- $\frac{r_{22}}{2} = 2$ horas es la desviación estándar de las horas, dividiendo entre $n = 4$: $\mathbf{u}_2$ son las horas
+  centradas.
+
+- $\frac{r_{33}}{2} = 1$ cliente es la distancia típica de $\mathbf{c}$ a $\operatorname{Gen}\{\mathbf{1}, \mathbf{h}\}$.
+
+- $\frac{r_{23}}{r_{22}} = \frac{6}{4} = \frac{3}{2}$ es el cociente de $\mathbf{c}$ sobre $\mathbf{u}_2$, en clientes por hora.
+
+**(c)** La parte nueva compara $r_{33}^2$ con la longitud al cuadrado de $\mathbf{c}$ **centrada**
+([sección 3 de la página de conceptos](l19_concept_gram_schmidt_qr.qmd)). La centrada es $(-4, -2, 2, 4)$:
+
+$$
+\begin{aligned}
+\frac{2^2}{(-4)^2 + (-2)^2 + 2^2 + 4^2} &= \frac{4}{40} = \frac{1}{10}
+\end{aligned}
+$$
+
+El $10\%$ de lo que varían los clientes es nuevo después de las horas; el otro $90\%$ ya lo daban $\mathbf{1}$ y $\mathbf{h}$.
+
+**(d)** Los minutos son $60\mathbf{h}$, una combinación lineal de las columnas anteriores. Queda $\mathbf{0}$, y la parte nueva es $0\%$. Con esa
+columna, las cuatro serían dependientes, y la tabla no tendría factorización $QR$ con la diagonal positiva.
+:::
+
+::: {.error-comun}
+**Dividir entre la longitud de $\mathbf{c}$ sin centrar.** En el denominador, alguien pone los clientes como vienen,
+$(6, 8, 12, 14)$, en lugar de los centrados:
+
+$$
+\begin{aligned}
+\frac{2^2}{(-4)^2 + (-2)^2 + 2^2 + 4^2} &= \frac{2^2}{6^2 + 8^2 + 12^2 + 14^2} && \text{Incorrecto}
+\end{aligned}
+$$
+
+La izquierda es la parte nueva, $\frac{4}{40} = \frac{1}{10}$; la derecha da $\frac{4}{440} = \frac{1}{110}$. Con la columna sin centrar, la parte nueva parece más pequeña de lo que es: la media de $10$ clientes aporta $400$ de los $440$ del
+denominador. La columna $\mathbf{1}$ ya da la media, y lo que se reparte es lo que varía, que es $40$.
+:::
+
+## Transferencia
+
+#### Ejercicio 15 (Avanzado)
+
+En un invernadero (datos inventados) se midió en cuatro momentos la temperatura del aire, $(20, 20, 30, 30)$, y la de una hoja,
+$(19, 21, 29, 31)$, en grados Celsius; la humedad, $(60, 40, 40, 60)$, en %; y el agua que necesitaron las plantas,
+$\mathbf{y} = (8, 12, 8, 12)$, en litros. El sensor del aire ya está instalado, y solo se puede comprar uno más: el de la hoja o el de
+la humedad.
+
+**(a)** Halla la parte nueva de la hoja y la de la humedad, cada una después de $\mathbf{1}$ y el aire. Si solo tuvieras esos dos números,
+¿cuál sensor comprarías?
+
+**(b)** Halla el cuadrado de la distancia de $\mathbf{y}$ al subespacio que generan $\mathbf{1}$ y el aire, y el de la distancia cuando se añade
+cada una de las otras dos columnas. Ahora, ¿cuál comprarías, y por qué?
+
+**(c)** Los sensores de temperatura se pueden equivocar en $1\,^\circ\text{C}$. ¿Mantienes tu respuesta?
+
+::: {.solucion}
+**Respuesta:** (a) La de la hoja es $\frac{50}{13}\%$, cerca del $4\%$, y la de la humedad es $100\%$: con esos números, la humedad. (b)
+$16$ con $\mathbf{1}$ y el aire, $16$ al añadir la humedad, y $0$ al añadir la hoja: la hoja. (c) No con estos sensores: lo nuevo de la hoja
+es del tamaño del error.
+
+**(a)** La media del aire es $25$, así que queda $\mathbf{u}_2 = (-5, -5, 5, 5)$, con $\|\mathbf{u}_2\|^2 = 100$. La hoja también tiene media
+$25$; centrada es $(-6, -4, 4, 6)$, con longitud al cuadrado $104$, y su cociente sobre $\mathbf{u}_2$ es $\frac{100}{100} = 1$:
+
+$$
+\begin{aligned}
+(-6, -4, 4, 6) - 1(-5, -5, 5, 5) &= (-1, 1, -1, 1) && \text{lo que queda de la hoja}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{(-1)^2 + 1^2 + (-1)^2 + 1^2}{104} &= \frac{4}{104} = \frac{1}{26} && \text{la parte nueva de la hoja}
+\end{aligned}
+$$
+
+Es $\frac{100}{26} = \frac{50}{13}\%$. La humedad tiene media $50$ y centrada es $(10, -10, -10, 10)$. Su producto con $\mathbf{u}_2$ es
+$-50 + 50 - 50 + 50 = 0$: no se le resta nada, y su parte nueva es $100\%$. Solo con esto, se compraría el sensor de la humedad.
+
+**(b)** El agua tiene media $10$, y centrada es $(-2, 2, -2, 2)$. Su producto con $\mathbf{u}_2$ es $10 - 10 - 10 + 10 = 0$, así que el aire no
+le quita nada, y la distancia al cuadrado es la longitud al cuadrado de lo que queda:
+
+$$
+\begin{aligned}
+(-2)^2 + 2^2 + (-2)^2 + 2^2 &= 16 && \text{con } \mathbf{1} \text{ y el aire}
+\end{aligned}
+$$
+
+Con la humedad, el producto de $(-2, 2, -2, 2)$ con $(10, -10, -10, 10)$ es $-20 - 20 + 20 + 20 = 0$, y la distancia al cuadrado sigue en $16$.
+Con la hoja, el cociente sobre $(-1, 1, -1, 1)$ es $\frac{8}{4} = 2$, y no queda nada:
+
+$$
+\begin{aligned}
+(-2, 2, -2, 2) - 2(-1, 1, -1, 1) &= (0, 0, 0, 0) && \text{con la hoja, la distancia es } 0
+\end{aligned}
+$$
+
+La hoja, entonces. El agua depende de la diferencia entre la hoja y el aire:
+
+$$
+\begin{aligned}
+(19, 21, 29, 31) - (20, 20, 30, 30) &= (-1, 1, -1, 1) && \text{hoja menos aire} \\
+10(1, 1, 1, 1) + 2(-1, 1, -1, 1) &= (8, 12, 8, 12) && \mathbf{y}
+\end{aligned}
+$$
+
+La parte nueva dice cuánto de una columna no daban las anteriores, no si eso sirve para dar $\mathbf{y}$. La humedad es toda nueva y
+aquí no acerca nada; la hoja es casi toda repetida, y lo poco que añade es justo lo que faltaba. "Casi nada nuevo" no es lo mismo que
+"inútil".
+
+**(c)** Con estos sensores, no. Toda la información que añade la hoja está en una diferencia de $1\,^\circ\text{C}$, y cada sensor se puede equivocar
+en $1\,^\circ\text{C}$: la diferencia medida puede ser solo error. Haría falta un sensor más fino, o uno que mida directamente la diferencia
+entre la hoja y el aire.
+:::
+
+## Casos especiales y errores comunes
+
+Los errores propios de un ejercicio están junto a él, y otros seis están en la página de conceptos. Aquí, cuatro más:
+
+::: {.error-comun}
+**Buscar la factorización $QR$ de una matriz con más columnas que filas.** En una matriz de $2 \times 3$ cuyas dos primeras columnas son
+independientes, esas dos ya generan $\mathbb{R}^2$. De la tercera queda $\mathbf{u}_3 = (0, 0)$, y alguien le pone una longitud para la
+diagonal de $R$:
+
+$$
+\begin{aligned}
+\sqrt{0^2 + 0^2} &= 1 && \text{Incorrecto: de la tercera columna no queda nada, y } r_{33} \text{ no puede ser positiva}
+\end{aligned}
+$$
+
+Con más columnas que filas, las columnas son dependientes, y algún $\mathbf{u}_k$ es $\mathbf{0}$: no hay $QR$ con la diagonal positiva. El
+proceso sigue dando una base ortogonal de $\operatorname{Col} A$, con los $\mathbf{u}$ que no son $\mathbf{0}$.
+:::
+
+::: {.error-comun}
+**Empezar con $\mathbf{v}_1 = \mathbf{0}$.** Al proyectar el siguiente vector sobre $\mathbf{u}_1 = \mathbf{0}$, el cociente es $\frac{0}{0}$, y alguien lo toma como $1$:
+
+$$
+\begin{aligned}
+\frac{0}{0} &= 1 && \text{Incorrecto: dividir entre } \|\mathbf{0}\|^2 = 0 \text{ no da ningún número}
+\end{aligned}
+$$
+
+$\mathbf{0}$ no genera una recta sobre la que proyectar. Se quita, y se empieza con el primer vector que no sea $\mathbf{0}$: lo que generan
+los vectores es lo mismo sin él.
+:::
+
+::: {.error-comun}
+**Redondear las raíces a mitad del cálculo.** En la parte (c) del Ejercicio 6, $\frac{1}{\sqrt{2}} \approx 0.71$, y alguien sigue con
+$(0.71, 0, 0.71)$ en lugar de $\mathbf{q}_1$:
+
+$$
+\begin{aligned}
+0.71^2 + 0^2 + 0.71^2 &= 1 && \text{Incorrecto: da } 1.0082 \text{, y ese vector ya no es unitario}
+\end{aligned}
+$$
+
+A mano, se trabaja con las fracciones y con los $\mathbf{u}$ sin normalizar, y se normaliza al final. Si hace falta un decimal, se redondea
+el resultado, no los pasos. Con la raíz exacta:
+
+$$
+\begin{aligned}
+\frac{1^2 + 0^2 + 1^2}{2} &= 1
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Creer que un cambio de unidades cambia $Q$.** En la parte (b) del Ejercicio 6, se multiplica por $10$ la segunda columna de $B$, como al
+pasar de cm a mm. De ella queda $10(4, 4, -2) = (40, 40, -20)$, y alguien la sigue dividiendo entre $6$ para
+hallar $\mathbf{q}_2$, que era $\frac{1}{3}(2, 2, -1)$:
+
+$$
+\begin{aligned}
+\frac{1}{3}(2, 2, -1) &= \frac{1}{6}(40, 40, -20) && \text{Incorrecto: la longitud también se multiplicó por } 10
+\end{aligned}
+$$
+
+La longitud es ahora $60$, y $\mathbf{q}_2$ es el mismo de antes:
+
+$$
+\begin{aligned}
+\frac{1}{60}(40, 40, -20) &= \frac{1}{3}(2, 2, -1)
+\end{aligned}
+$$
+
+Multiplicar una columna de $A$ por $k > 0$ no cambia $Q$: solo multiplica por $k$ la misma columna de $R$. Aquí, la segunda columna de
+$R$ pasa de $(-3, 6)$ a $(-30, 60)$.
+:::
