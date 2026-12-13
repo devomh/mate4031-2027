@@ -26,6 +26,7 @@ details.solucion > summary { cursor: pointer; padding: .4rem .8rem; font-weight:
   background: #ecf8e8; color: inherit; }
 details.solucion[open] > summary { border-bottom: 1px solid #dee2e6; margin-bottom: .6rem; }
 details.solucion > :not(summary) { margin-left: .8rem; margin-right: .8rem; }
+details.solucion > table { width: calc(100% - 1.6rem); }
 details.solucion > summary:focus-visible { outline: 2px solid #2780e3; outline-offset: 2px; }
 </style>
 ]]
