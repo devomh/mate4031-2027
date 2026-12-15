@@ -32,9 +32,12 @@ format:
     include-after-body: assets/diagram-zoom.html
     filters:
       - assets/drop-title-heading.lua
+      - assets/sql-exercise.lua
       - assets/exercise-blocks.lua
       - assets/lab-figures.lua
+      - assets/sql-cells.lua
       - assets/guided-exercise.lua
       - assets/math-nowrap.lua
+      - assets/dot-size.lua
 execute:
   freeze: auto

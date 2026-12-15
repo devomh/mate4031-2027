@@ -1,0 +1,17 @@
+ames.csv - Ames housing, a subset (the course's one copy; continuity map, MATE 4031)
+
+Source:   https://jse.amstat.org/v19n3/decock/AmesHousing.txt
+          (documentation: https://jse.amstat.org/v19n3/decock/DataDocumentation.txt); 2930 sales, 82 variables; SHA-256 6cfe6cb525ba437de428653a1040e2aed7d696640bf75203786a6d7a0e67cfcc
+Data:     De Cock, D. (2011). Ames, Iowa: Alternative to the Boston Housing Data as an End of
+          Semester Regression Project. Journal of Statistics Education 19(3).
+          https://doi.org/10.1080/10691898.2011.11889627. From the Ames City Assessor's Office,
+          residential sales in Ames, Iowa, 2006-2010.
+License:  none stated by the source file or its documentation.
+Subset:   normal sales (Sale Condition = Normal) of single-family houses (Bldg Type = 1Fam), with
+          at most 4000 square feet of living area (De Cock's advice): 2001 rows. Columns, renamed
+          to lower case with underscores: SalePrice, Gr Liv Area, 1st Flr SF, 2nd Flr SF, Low Qual Fin SF, Total Bsmt SF, Overall Qual, Year Built, Bedroom AbvGr, TotRms AbvGrd, Full Bath, Garage Area, Lot Area, Neighborhood, Yr Sold.
+          Areas in square feet, prices in US dollars, as in the source. gr_liv_area is exactly
+          1st_flr_sf + 2nd_flr_sf + low_qual_fin_sf in every row.
+Built:    2026-12-15 by MATE4031/_data/build_ames.py (private); 2001 rows, 15 columns,
+          121486 bytes, SHA-256 b52503e9b6b26e252f56d65eef693ae0886667515ede6a253e072437bc92f85d
+Used by:  L20 (first use). Later labs load this same file from the course's public repository.

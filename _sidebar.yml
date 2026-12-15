@@ -102,7 +102,7 @@ website:
         href: u04_transformaciones/l15_exercises_determinante.qmd
       - text: <span class="nav-lnum">L15 · </span>Lab
         href: u04_transformaciones/l15_lab_determinante.md
-    - section: Unidad V — Ortogonalidad, proyecciones y mínimos cuadrados (L16–L19)
+    - section: Unidad V — Ortogonalidad, proyecciones y mínimos cuadrados (L16–L20)
       contents:
       - text: L16 · Producto interno y ortogonalidad
         href: u05_ortogonalidad/l16_concept_producto_interno_ortogonalidad.qmd
@@ -128,5 +128,11 @@ website:
         href: u05_ortogonalidad/l19_exercises_gram_schmidt_qr.qmd
       - text: <span class="nav-lnum">L19 · </span>Lab
         href: u05_ortogonalidad/l19_lab_gram_schmidt_qr.md
+      - text: L20 · Mínimos cuadrados
+        href: u05_ortogonalidad/l20_concept_minimos_cuadrados.qmd
+      - text: <span class="nav-lnum">L20 · </span>Ejercicios
+        href: u05_ortogonalidad/l20_exercises_minimos_cuadrados.qmd
+      - text: <span class="nav-lnum">L20 · </span>Lab
+        href: u05_ortogonalidad/l20_lab_minimos_cuadrados.md
     - text: Glosario
       href: glosario.qmd

@@ -1,0 +1,1237 @@
+---
+title: "Mínimos cuadrados y la regresión lineal como proyección: ejercicios"
+unit: "V"
+lesson: 20
+type: exercises
+tags: [mínimos cuadrados, ecuaciones normales, residuo, factorización QR, regresión lineal, matriz de diseño, coeficiente de determinación, correlación, demostraciones, datos]
+difficulty: intermediate
+---
+
+# Mínimos cuadrados y la regresión lineal como proyección: ejercicios
+
+> **Página de conceptos:** [Mínimos cuadrados y la regresión lineal como proyección](l20_concept_minimos_cuadrados.qmd). Léela primero.
+
+En toda la página, $A$ es una matriz de $m \times n$ con columnas $\mathbf{a}_1, \ldots, \mathbf{a}_n$. Las soluciones por mínimos
+cuadrados $\hat{\mathbf{x}}$ de $A\mathbf{x} = \mathbf{b}$ son las soluciones de las ecuaciones normales
+$A^TA\mathbf{x} = A^T\mathbf{b}$; con ellas, $A\hat{\mathbf{x}} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b})$, el residuo
+es $\mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}$ y el error de mínimos cuadrados es $\|\mathbf{b} - A\hat{\mathbf{x}}\|$. Con datos,
+$X$ es la matriz de diseño, con $\mathbf{1}$ en la primera columna; $\hat{\mathbf{w}}$ son los pesos,
+$\hat{\mathbf{y}} = X\hat{\mathbf{w}}$ las predicciones y $\mathbf{r} = \mathbf{y} - \hat{\mathbf{y}}$ los residuos. El subíndice $c$
+indica el vector centrado: $\mathbf{y}_c = \mathbf{y} - \bar{y}\mathbf{1}$. Con la columna $\mathbf{1}$ en $X$,
+$\|\mathbf{y}_c\|^2 = \|\hat{\mathbf{y}}_c\|^2 + \|\mathbf{r}\|^2$ y
+
+$$
+R^2 = \frac{\|\hat{\mathbf{y}}_c\|^2}{\|\mathbf{y}_c\|^2} = 1 - \frac{\|\mathbf{r}\|^2}{\|\mathbf{y}_c\|^2};
+$$
+
+el residuo típico es $\|\mathbf{r}\|/\sqrt{n}$, con $n$ observaciones, y la correlación es
+$r = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\| \, \|\mathbf{y}_c\|}$. Intenta cada ejercicio antes de abrir la solución.
+El ejercicio 2 va **paso a paso**, y con **Otros valores** practicas el mismo ejercicio con otros números. El ejercicio 8 es
+una demostración guiada: escoge la razón de cada paso.
+
+## Mínimos cuadrados
+
+#### Ejercicio 1 (Básico)
+
+Para cada sistema, muestra que $A\mathbf{x} = \mathbf{b}$ no tiene solución. Después escribe las ecuaciones normales, halla
+$\hat{\mathbf{x}}$, comprueba que el residuo es ortogonal a las columnas de $A$ y calcula el error de mínimos cuadrados.
+
+**(a)** $A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \\ 0 & 1 \end{pmatrix}$ y $\mathbf{b} = (5, 0, 2)$.
+
+**(b)** $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}$ y $\mathbf{b} = (1, -2, 0, 4)$.
+
+::: {.solucion}
+**Respuesta:** (a) $\hat{\mathbf{x}} = (1, 3)$, con residuo $(1, -1, -1)$ y error $\sqrt{3}$. (b) $\hat{\mathbf{x}} = (2, -1)$, con
+residuo $(0, -1, -2, 1)$ y error $\sqrt{6}$.
+
+**(a)** Las ecuaciones son $x_1 + x_2 = 5$, $x_1 = 0$ y $x_2 = 2$. Las dos últimas dan $x_1 + x_2 = 2$, no $5$: el sistema
+no tiene solución.
+
+Las entradas de $A^TA$ y de $A^T\mathbf{b}$ son productos de columnas, con $\mathbf{a}_1 = (1, 1, 0)$ y $\mathbf{a}_2 = (1, 0, 1)$:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 1 \cdot 1 + 0 \cdot 0 &= 2 && \mathbf{a}_1 \cdot \mathbf{a}_1 \\
+1 \cdot 1 + 1 \cdot 0 + 0 \cdot 1 &= 1 && \mathbf{a}_1 \cdot \mathbf{a}_2 \\
+1 \cdot 1 + 0 \cdot 0 + 1 \cdot 1 &= 2 && \mathbf{a}_2 \cdot \mathbf{a}_2 \\
+1 \cdot 5 + 1 \cdot 0 + 0 \cdot 2 &= 5 && \mathbf{a}_1 \cdot \mathbf{b} \\
+1 \cdot 5 + 0 \cdot 0 + 1 \cdot 2 &= 7 && \mathbf{a}_2 \cdot \mathbf{b}
+\end{aligned}
+$$
+
+Así $A^TA = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ y $A^T\mathbf{b} = (5, 7)$, y las ecuaciones normales son
+$2x_1 + x_2 = 5$ y $x_1 + 2x_2 = 7$. De la primera, $x_2 = 5 - 2x_1$; en la segunda:
+
+$$
+\begin{aligned}
+x_1 + 2(5 - 2x_1) &= 7 \\
+-3x_1 &= -3 \\
+x_1 &= 1
+\end{aligned}
+$$
+
+Con $x_2 = 5 - 2x_1$ sale $\hat{\mathbf{x}}$; después, el residuo y su producto con cada columna:
+
+$$
+\begin{aligned}
+(1, 5 - 2 \cdot 1) &= (1, 3) && \hat{\mathbf{x}} \\
+1(1, 1, 0) + 3(1, 0, 1) &= (4, 1, 3) && A\hat{\mathbf{x}} \\
+(5, 0, 2) - (4, 1, 3) &= (1, -1, -1) && \mathbf{r} \\
+1 \cdot 1 + 1 \cdot (-1) + 0 \cdot (-1) &= 0 && \mathbf{a}_1 \cdot \mathbf{r} \\
+1 \cdot 1 + 0 \cdot (-1) + 1 \cdot (-1) &= 0 && \mathbf{a}_2 \cdot \mathbf{r} \\
+1^2 + (-1)^2 + (-1)^2 &= 3 && \|\mathbf{r}\|^2
+\end{aligned}
+$$
+
+El error de mínimos cuadrados es $\sqrt{3}$.
+
+**(b)** La segunda y la tercera ecuación dan $x_2 = -2$ y $x_1 = 0$, y entonces la primera, $x_1 + x_2 = 1$, diría $-2 = 1$:
+no hay solución. Con $\mathbf{a}_1 = (1, 0, 1, 2)$ y $\mathbf{a}_2 = (1, 1, 0, 1)$:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 0 \cdot 0 + 1 \cdot 1 + 2 \cdot 2 &= 6 && \mathbf{a}_1 \cdot \mathbf{a}_1 \\
+1 \cdot 1 + 0 \cdot 1 + 1 \cdot 0 + 2 \cdot 1 &= 3 && \mathbf{a}_1 \cdot \mathbf{a}_2 \\
+1 \cdot 1 + 1 \cdot 1 + 0 \cdot 0 + 1 \cdot 1 &= 3 && \mathbf{a}_2 \cdot \mathbf{a}_2 \\
+1 \cdot 1 + 0 \cdot (-2) + 1 \cdot 0 + 2 \cdot 4 &= 9 && \mathbf{a}_1 \cdot \mathbf{b} \\
+1 \cdot 1 + 1 \cdot (-2) + 0 \cdot 0 + 1 \cdot 4 &= 3 && \mathbf{a}_2 \cdot \mathbf{b}
+\end{aligned}
+$$
+
+Así $A^TA = \begin{pmatrix} 6 & 3 \\ 3 & 3 \end{pmatrix}$ y $A^T\mathbf{b} = (9, 3)$. Restando la segunda ecuación normal de la
+primera:
+
+$$
+\begin{aligned}
+(6x_1 + 3x_2) - (3x_1 + 3x_2) &= 9 - 3 \\
+3x_1 &= 6 \\
+x_1 &= 2
+\end{aligned}
+$$
+
+De $3x_1 + 3x_2 = 3$, $x_2 = 1 - x_1$; después, el residuo:
+
+$$
+\begin{aligned}
+(2, 1 - 2) &= (2, -1) && \hat{\mathbf{x}} \\
+2(1, 0, 1, 2) - 1(1, 1, 0, 1) &= (1, -1, 2, 3) && A\hat{\mathbf{x}} \\
+(1, -2, 0, 4) - (1, -1, 2, 3) &= (0, -1, -2, 1) && \mathbf{r} \\
+1 \cdot 0 + 0 \cdot (-1) + 1 \cdot (-2) + 2 \cdot 1 &= 0 && \mathbf{a}_1 \cdot \mathbf{r} \\
+1 \cdot 0 + 1 \cdot (-1) + 0 \cdot (-2) + 1 \cdot 1 &= 0 && \mathbf{a}_2 \cdot \mathbf{r} \\
+0^2 + (-1)^2 + (-2)^2 + 1^2 &= 6 && \|\mathbf{r}\|^2
+\end{aligned}
+$$
+
+El error de mínimos cuadrados es $\sqrt{6}$.
+:::
+
+::: {.error-comun}
+**Cancelar $A^T$.** En la parte (a), alguien parte de $A^TA\mathbf{x} = A^T\mathbf{b}$ y cancela $A^T$ a los dos lados:
+
+$$
+\begin{aligned}
+A\mathbf{x} &= \mathbf{b} && \text{Incorrecto: } A^T \text{ es de } 2 \times 3 \text{ y no tiene inversa}
+\end{aligned}
+$$
+
+Así se vuelve al sistema que no tiene solución. Las ecuaciones normales sí tienen solución, $\hat{\mathbf{x}} = (1, 3)$, aunque
+$A\mathbf{x} = \mathbf{b}$ no la tenga.
+
+Tampoco sirve resolver dos de las tres ecuaciones. Cada par tiene una solución exacta, $(0, 5)$, $(3, 2)$ o $(0, 2)$, pero
+cualquiera de las tres deja $\|\mathbf{b} - A\mathbf{x}\|^2 = 9$, más que el $3$ de $\hat{\mathbf{x}}$.
+:::
+
+#### Ejercicio 2 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Halla la solución por mínimos cuadrados $\hat{\mathbf{x}}$ de $A\mathbf{x} = \mathbf{b}$, con
+$A = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ 1 & 1 \end{pmatrix}$ y $\mathbf{b} = (4, -1, 1)$.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+Las entradas de $A^TA$ en la diagonal y encima de ella: $(A^TA)_{11} =$ [$6$]{.casilla}, $(A^TA)_{12} =$ [$3$]{.casilla} y
+$(A^TA)_{22} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Las dos entradas de $A^T\mathbf{b}$, en orden: [$3$]{.casilla} y [$0$]{.casilla}
+:::
+
+::: {.paso}
+Para hallar $\hat{\mathbf{x}}$ se resuelve
+
+- [$A^TA\mathbf{x} = A^T\mathbf{b}$]{.correcta}
+- las dos primeras ecuaciones de $A\mathbf{x} = \mathbf{b}$
+
+  Así se deja fuera la tercera ecuación: el $\mathbf{x}$ que sale cumple exactamente esas dos, pero su error en las tres es
+  mayor que el de $\hat{\mathbf{x}}$.
+- $AA^T\mathbf{x} = \mathbf{b}$
+
+  $AA^T$ es de $3 \times 3$, así que ese $\mathbf{x}$ tendría tres componentes; $\hat{\mathbf{x}}$ tiene dos, una por columna
+  de $A$.
+:::
+
+::: {.paso}
+Las dos componentes de $\hat{\mathbf{x}}$, en orden: [$2$]{.casilla} y [$-3$]{.casilla}
+:::
+
+::: {.paso}
+Para comprobar: $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 =$ [$12$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\hat{\mathbf{x}} = (2, -3)$, con $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 = 12$.
+
+Con $\mathbf{a}_1 = (1, 2, 1)$ y $\mathbf{a}_2 = (0, 1, 1)$:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 2 \cdot 2 + 1 \cdot 1 &= 6 && (A^TA)_{11} \\
+1 \cdot 0 + 2 \cdot 1 + 1 \cdot 1 &= 3 && (A^TA)_{12} \\
+0 \cdot 0 + 1 \cdot 1 + 1 \cdot 1 &= 2 && (A^TA)_{22} \\
+1 \cdot 4 + 2 \cdot (-1) + 1 \cdot 1 &= 3 && (A^T\mathbf{b})_1 \\
+0 \cdot 4 + 1 \cdot (-1) + 1 \cdot 1 &= 0 && (A^T\mathbf{b})_2
+\end{aligned}
+$$
+
+Así $A^TA = \begin{pmatrix} 6 & 3 \\ 3 & 2 \end{pmatrix}$ y $A^T\mathbf{b} = (3, 0)$: las ecuaciones normales son
+$6x_1 + 3x_2 = 3$ y $3x_1 + 2x_2 = 0$. El doble de la segunda menos la primera:
+
+$$
+\begin{aligned}
+(6x_1 + 4x_2) - (6x_1 + 3x_2) &= 0 - 3 \\
+x_2 &= -3
+\end{aligned}
+$$
+
+Con $x_2$ en la primera sale $x_1$; después, el residuo y su longitud al cuadrado:
+
+$$
+\begin{aligned}
+\left(\frac{3 - 3(-3)}{6}, -3\right) &= (2, -3) && \hat{\mathbf{x}} \\[6pt]
+2(1, 2, 1) - 3(0, 1, 1) &= (2, 1, -1) && A\hat{\mathbf{x}} \\
+(4, -1, 1) - (2, 1, -1) &= (2, -2, 2) && \mathbf{r} \\
+2^2 + (-2)^2 + 2^2 &= 12 && \|\mathbf{r}\|^2
+\end{aligned}
+$$
+
+El residuo es ortogonal a las dos columnas: $2 - 4 + 2 = 0$ y $0 - 2 + 2 = 0$.
+:::
+::::
+
+:::: {.variante}
+Halla la solución por mínimos cuadrados $\hat{\mathbf{x}}$ de $A\mathbf{x} = \mathbf{b}$, con
+$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 2 & 0 \end{pmatrix}$ y $\mathbf{b} = (-1, 4, -1)$.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+Las entradas de $A^TA$ en la diagonal y encima de ella: $(A^TA)_{11} =$ [$5$]{.casilla}, $(A^TA)_{12} =$ [$1$]{.casilla} y
+$(A^TA)_{22} =$ [$2$]{.casilla}
+:::
+
+::: {.paso}
+Las dos entradas de $A^T\mathbf{b}$, en orden: [$-3$]{.casilla} y [$3$]{.casilla}
+:::
+
+::: {.paso}
+Para hallar $\hat{\mathbf{x}}$ se resuelve
+
+- las dos primeras ecuaciones de $A\mathbf{x} = \mathbf{b}$
+
+  Así se deja fuera la tercera ecuación: el $\mathbf{x}$ que sale cumple exactamente esas dos, pero su error en las tres es
+  mayor que el de $\hat{\mathbf{x}}$.
+- $AA^T\mathbf{x} = \mathbf{b}$
+
+  $AA^T$ es de $3 \times 3$, así que ese $\mathbf{x}$ tendría tres componentes; $\hat{\mathbf{x}}$ tiene dos, una por columna
+  de $A$.
+- [$A^TA\mathbf{x} = A^T\mathbf{b}$]{.correcta}
+:::
+
+::: {.paso}
+Las dos componentes de $\hat{\mathbf{x}}$, en orden: [$-1$]{.casilla} y [$2$]{.casilla}
+:::
+
+::: {.paso}
+Para comprobar: $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 =$ [$9$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\hat{\mathbf{x}} = (-1, 2)$, con $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 = 9$.
+
+Con $\mathbf{a}_1 = (1, 0, 2)$ y $\mathbf{a}_2 = (1, 1, 0)$:
+
+$$
+\begin{aligned}
+1 \cdot 1 + 0 \cdot 0 + 2 \cdot 2 &= 5 && (A^TA)_{11} \\
+1 \cdot 1 + 0 \cdot 1 + 2 \cdot 0 &= 1 && (A^TA)_{12} \\
+1 \cdot 1 + 1 \cdot 1 + 0 \cdot 0 &= 2 && (A^TA)_{22} \\
+1 \cdot (-1) + 0 \cdot 4 + 2 \cdot (-1) &= -3 && (A^T\mathbf{b})_1 \\
+1 \cdot (-1) + 1 \cdot 4 + 0 \cdot (-1) &= 3 && (A^T\mathbf{b})_2
+\end{aligned}
+$$
+
+Así $A^TA = \begin{pmatrix} 5 & 1 \\ 1 & 2 \end{pmatrix}$ y $A^T\mathbf{b} = (-3, 3)$: las ecuaciones normales son
+$5x_1 + x_2 = -3$ y $x_1 + 2x_2 = 3$. El doble de la primera menos la segunda:
+
+$$
+\begin{aligned}
+(10x_1 + 2x_2) - (x_1 + 2x_2) &= -6 - 3 \\
+x_1 &= -1
+\end{aligned}
+$$
+
+Con $x_1$ en la segunda sale $x_2$; después, el residuo:
+
+$$
+\begin{aligned}
+\left(-1, \frac{3 + 1}{2}\right) &= (-1, 2) && \hat{\mathbf{x}} \\[6pt]
+-1(1, 0, 2) + 2(1, 1, 0) &= (1, 2, -2) && A\hat{\mathbf{x}} \\
+(-1, 4, -1) - (1, 2, -2) &= (-2, 2, 1) && \mathbf{r} \\
+(-2)^2 + 2^2 + 1^2 &= 9 && \|\mathbf{r}\|^2
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Halla la solución por mínimos cuadrados $\hat{\mathbf{x}}$ de $A\mathbf{x} = \mathbf{b}$, con
+$A = \begin{pmatrix} 2 & 0 \\ 1 & 1 \\ 1 & 2 \end{pmatrix}$ y $\mathbf{b} = (7, -3, 1)$.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+Las entradas de $A^TA$ en la diagonal y encima de ella: $(A^TA)_{11} =$ [$6$]{.casilla}, $(A^TA)_{12} =$ [$3$]{.casilla} y
+$(A^TA)_{22} =$ [$5$]{.casilla}
+:::
+
+::: {.paso}
+Las dos entradas de $A^T\mathbf{b}$, en orden: [$12$]{.casilla} y [$-1$]{.casilla}
+:::
+
+::: {.paso}
+Para hallar $\hat{\mathbf{x}}$ se resuelve
+
+- las dos primeras ecuaciones de $A\mathbf{x} = \mathbf{b}$
+
+  Así se deja fuera la tercera ecuación: el $\mathbf{x}$ que sale cumple exactamente esas dos, pero su error en las tres es
+  mayor que el de $\hat{\mathbf{x}}$.
+- [$A^TA\mathbf{x} = A^T\mathbf{b}$]{.correcta}
+- $AA^T\mathbf{x} = \mathbf{b}$
+
+  $AA^T$ es de $3 \times 3$, así que ese $\mathbf{x}$ tendría tres componentes; $\hat{\mathbf{x}}$ tiene dos, una por columna
+  de $A$.
+:::
+
+::: {.paso}
+Las dos componentes de $\hat{\mathbf{x}}$, en orden: [$3$]{.casilla} y [$-2$]{.casilla}
+:::
+
+::: {.paso}
+Para comprobar: $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 =$ [$21$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\hat{\mathbf{x}} = (3, -2)$, con $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 = 21$.
+
+Con $\mathbf{a}_1 = (2, 1, 1)$ y $\mathbf{a}_2 = (0, 1, 2)$:
+
+$$
+\begin{aligned}
+2 \cdot 2 + 1 \cdot 1 + 1 \cdot 1 &= 6 && (A^TA)_{11} \\
+2 \cdot 0 + 1 \cdot 1 + 1 \cdot 2 &= 3 && (A^TA)_{12} \\
+0 \cdot 0 + 1 \cdot 1 + 2 \cdot 2 &= 5 && (A^TA)_{22} \\
+2 \cdot 7 + 1 \cdot (-3) + 1 \cdot 1 &= 12 && (A^T\mathbf{b})_1 \\
+0 \cdot 7 + 1 \cdot (-3) + 2 \cdot 1 &= -1 && (A^T\mathbf{b})_2
+\end{aligned}
+$$
+
+Así $A^TA = \begin{pmatrix} 6 & 3 \\ 3 & 5 \end{pmatrix}$ y $A^T\mathbf{b} = (12, -1)$: las ecuaciones normales son
+$6x_1 + 3x_2 = 12$ y $3x_1 + 5x_2 = -1$. El doble de la segunda menos la primera:
+
+$$
+\begin{aligned}
+(6x_1 + 10x_2) - (6x_1 + 3x_2) &= -2 - 12 \\
+x_2 &= -2
+\end{aligned}
+$$
+
+Con $x_2$ en la primera sale $x_1$; después, el residuo:
+
+$$
+\begin{aligned}
+\left(\frac{12 - 3(-2)}{6}, -2\right) &= (3, -2) && \hat{\mathbf{x}} \\[6pt]
+3(2, 1, 1) - 2(0, 1, 2) &= (6, 1, -1) && A\hat{\mathbf{x}} \\
+(7, -3, 1) - (6, 1, -1) &= (1, -4, 2) && \mathbf{r} \\
+1^2 + (-4)^2 + 2^2 &= 21 && \|\mathbf{r}\|^2
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 3 (Intermedio)
+
+Sean $A = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 2 \\ 1 & 1 & 3 \\ 1 & -1 & -1 \end{pmatrix}$ y $\mathbf{b} = (1, -4, 3, 2)$.
+
+**(a)** Escribe las ecuaciones normales y halla todas sus soluciones, en forma paramétrica vectorial.
+
+**(b)** Calcula $A\hat{\mathbf{x}}$ y el error al cuadrado, $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2$.
+
+**(c)** Da la solución con $x_3 = 0$ y la solución con $x_1 = 0$.
+
+**(d)** Aparte de una solución particular, ¿por qué el conjunto de soluciones no depende de $\mathbf{b}$?
+
+::: {.solucion}
+**Respuesta:** (a) $\hat{\mathbf{x}} = (2, -1, 0) + s(-1, -2, 1)$, con $s$ real. (b) $A\hat{\mathbf{x}} = (2, -1, 1, 3)$ y el error
+al cuadrado es $15$. (c) $(2, -1, 0)$ y $(0, -5, 2)$. (d) Dos soluciones difieren en un vector de
+$\operatorname{Nul} A^TA = \operatorname{Nul} A$, que depende solo de $A$.
+
+**(a)** Los productos de columnas dan $A^TA = \begin{pmatrix} 3 & 0 & 3 \\ 0 & 3 & 6 \\ 3 & 6 & 15 \end{pmatrix}$ y
+$A^T\mathbf{b} = (6, -3, 0)$. La matriz aumentada de las ecuaciones normales se reduce así:
+
+$$
+\begin{aligned}
+\left(\begin{array}{ccc|c} 3 & 0 & 3 & 6 \\ 0 & 3 & 6 & -3 \\ 3 & 6 & 15 & 0 \end{array}\right)
+&\xrightarrow{F_3 \to F_3 - F_1} \left(\begin{array}{ccc|c} 3 & 0 & 3 & 6 \\ 0 & 3 & 6 & -3 \\ 0 & 6 & 12 & -6 \end{array}\right) \\
+&\xrightarrow{F_3 \to F_3 - 2F_2,\ F_1 \to \frac{1}{3}F_1,\ F_2 \to \frac{1}{3}F_2} \left(\begin{array}{ccc|c} 1 & 0 & 1 & 2 \\ 0 & 1 & 2 & -1 \\ 0 & 0 & 0 & 0 \end{array}\right)
+\end{aligned}
+$$
+
+El rango es 2 y $x_3 = s$ queda libre: $x_1 = 2 - s$ y $x_2 = -1 - 2s$, es decir,
+$\hat{\mathbf{x}} = (2, -1, 0) + s(-1, -2, 1)$. Aquí $A^TA$ no es invertible, porque la tercera columna de $A$ es la primera
+más el doble de la segunda, y aun así hay soluciones: lo que se pierde es que haya una sola.
+
+**(b)** Como $A(-1, -2, 1) = -\mathbf{a}_1 - 2\mathbf{a}_2 + \mathbf{a}_3 = \mathbf{0}$, todas las soluciones dan el mismo
+$A\hat{\mathbf{x}}$:
+
+$$
+\begin{aligned}
+2(1, 0, 1, 1) - 1(0, 1, 1, -1) &= (2, -1, 1, 3) && A\hat{\mathbf{x}} \\
+(1, -4, 3, 2) - (2, -1, 1, 3) &= (-1, -3, 2, -1) && \mathbf{r} \\
+(-1)^2 + (-3)^2 + 2^2 + (-1)^2 &= 15 && \|\mathbf{r}\|^2
+\end{aligned}
+$$
+
+**(c)** Con $s = 0$ sale $(2, -1, 0)$. Con $x_1 = 2 - s = 0$, $s = 2$:
+
+$$
+\begin{aligned}
+(2, -1, 0) + 2(-1, -2, 1) &= (0, -5, 2)
+\end{aligned}
+$$
+
+**(d)** Si $\hat{\mathbf{x}}$ y $\hat{\mathbf{x}}'$ resuelven las ecuaciones normales, $A^TA(\hat{\mathbf{x}} - \hat{\mathbf{x}}') = \mathbf{0}$,
+así que la diferencia está en $\operatorname{Nul} A^TA$, que es $\operatorname{Nul} A$
+([sección 1 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)). Las soluciones son una solución particular más
+$\operatorname{Nul} A$, y $\operatorname{Nul} A$ no depende de $\mathbf{b}$: con otro $\mathbf{b}$ cambia solo la solución
+particular.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+**(a)** Sean $A = \begin{pmatrix} 1 & 1 & 1 \\ 1 & -1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & -1 \end{pmatrix}$ y $\mathbf{b} = (2, 6, 3, 1)$.
+Comprueba que las columnas de $A$ son ortogonales. Halla $\hat{\mathbf{x}}$ con cocientes y el error al cuadrado.
+
+**(b)** De una factorización $A = QR$ solo se conocen $Q = \frac{1}{3}\begin{pmatrix} 1 & 2 \\ 2 & 1 \\ 2 & -2 \end{pmatrix}$ y
+$R = \begin{pmatrix} 3 & 3 \\ 0 & 3 \end{pmatrix}$. Con $\mathbf{b} = (6, 3, 3)$, halla $\hat{\mathbf{x}}$, y el error al cuadrado
+sin calcular $A\hat{\mathbf{x}}$.
+
+::: {.solucion}
+**Respuesta:** (a) $\hat{\mathbf{x}} = (3, -\frac{1}{2}, 1)$, con error al cuadrado $9$. (b) $\hat{\mathbf{x}} = (1, 1)$, con error al
+cuadrado $54 - 45 = 9$.
+
+**(a)** Cada producto de dos columnas distintas suma dos $1$ y dos $-1$: $1 - 1 + 1 - 1 = 0$, $1 + 1 - 1 - 1 = 0$ y
+$1 - 1 - 1 + 1 = 0$. Cada columna tiene longitud al cuadrado $4$, así que $A^TA = 4I$ y cada ecuación normal tiene una sola
+incógnita, $4x_i = \mathbf{a}_i \cdot \mathbf{b}$:
+
+$$
+\begin{aligned}
+\left(\frac{2 + 6 + 3 + 1}{4}, \frac{2 - 6 + 3 - 1}{4}, \frac{2 + 6 - 3 - 1}{4}\right) &= \left(3, -\frac{1}{2}, 1\right) && \hat{\mathbf{x}}
+\end{aligned}
+$$
+
+El error, por Pitágoras, sin calcular el residuo:
+
+$$
+\begin{aligned}
+2^2 + 6^2 + 3^2 + 1^2 &= 50 && \|\mathbf{b}\|^2 \\
+4 \cdot 3^2 + 4 \cdot \left(-\frac{1}{2}\right)^2 + 4 \cdot 1^2 &= 41 && \|A\hat{\mathbf{x}}\|^2 \\
+50 - 41 &= 9 && \|\mathbf{b} - A\hat{\mathbf{x}}\|^2
+\end{aligned}
+$$
+
+Los cocientes valen aquí porque $A^TA$ es diagonal. Con columnas que no son ortogonales dan, en general, otro vector: es la
+recta (3) del Ejercicio 12.
+
+**(b)** Como $A\hat{\mathbf{x}} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b}) = QQ^T\mathbf{b}$, $\hat{\mathbf{x}}$ resuelve
+$R\mathbf{x} = Q^T\mathbf{b}$ ([sección 1 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)):
+
+$$
+\begin{aligned}
+\frac{1}{3}(1 \cdot 6 + 2 \cdot 3 + 2 \cdot 3) &= 6 && (Q^T\mathbf{b})_1 \\[6pt]
+\frac{1}{3}(2 \cdot 6 + 1 \cdot 3 + (-2) \cdot 3) &= 3 && (Q^T\mathbf{b})_2
+\end{aligned}
+$$
+
+Por sustitución hacia atrás, $3x_2 = 3$ y después $3x_1 + 3x_2 = 6$:
+
+$$
+\begin{aligned}
+\left(\frac{6 - 3 \cdot 1}{3}, \frac{3}{3}\right) &= (1, 1) && \hat{\mathbf{x}}
+\end{aligned}
+$$
+
+Para el error: las columnas de $Q$
+son ortonormales, así que $\|QQ^T\mathbf{b}\| = \|Q^T\mathbf{b}\|$, y por Pitágoras
+$\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 = \|\mathbf{b}\|^2 - \|Q^T\mathbf{b}\|^2$:
+
+$$
+\begin{aligned}
+6^2 + 3^2 + 3^2 &= 54 && \|\mathbf{b}\|^2 \\
+6^2 + 3^2 &= 45 && \|Q^T\mathbf{b}\|^2 \\
+54 - 45 &= 9 && \|\mathbf{b} - A\hat{\mathbf{x}}\|^2
+\end{aligned}
+$$
+:::
+
+## Rectas y modelos
+
+#### Ejercicio 5 (Básico)
+
+Se tienen cinco puntos $(x_i, y_i)$, con $\mathbf{x} = (1, 2, 3, 4, 5)$ e $\mathbf{y} = (6, 8, 9, 14, 18)$.
+
+**(a)** Escribe la matriz de diseño $X$ y las ecuaciones normales, y halla la recta de mínimos cuadrados.
+
+**(b)** Calcula los residuos. ¿Suman 0? ¿Está el punto $(\bar{x}, \bar{y})$ sobre la recta?
+
+**(c)** Calcula $R^2$ y la correlación $r$.
+
+::: {.solucion}
+**Respuesta:** (a) $\hat{\mathbf{w}} = (2, 3)$: la recta es $y = 2 + 3x$. (b) $\mathbf{r} = (1, 0, -2, 0, 1)$; sí suman 0, y
+$(\bar{x}, \bar{y}) = (3, 11)$ está sobre la recta. (c) $R^2 = \frac{15}{16}$ y $r \approx 0.9682$.
+
+**(a)** Cada fila de $X$ es $(1, x_i)$:
+
+$$
+X = \begin{pmatrix} 1 & 1 \\ 1 & 2 \\ 1 & 3 \\ 1 & 4 \\ 1 & 5 \end{pmatrix}.
+$$
+
+Las entradas de $X^TX$ y de $X^T\mathbf{y}$ son productos de columnas:
+
+$$
+\begin{aligned}
+1 + 1 + 1 + 1 + 1 &= 5 && \mathbf{1} \cdot \mathbf{1} \\
+1 + 2 + 3 + 4 + 5 &= 15 && \mathbf{1} \cdot \mathbf{x} \\
+1 + 4 + 9 + 16 + 25 &= 55 && \mathbf{x} \cdot \mathbf{x} \\
+6 + 8 + 9 + 14 + 18 &= 55 && \mathbf{1} \cdot \mathbf{y} \\
+6 + 16 + 27 + 56 + 90 &= 195 && \mathbf{x} \cdot \mathbf{y}
+\end{aligned}
+$$
+
+Así $X^TX = \begin{pmatrix} 5 & 15 \\ 15 & 55 \end{pmatrix}$ y $X^T\mathbf{y} = (55, 195)$: las ecuaciones normales son
+$5w_0 + 15w_1 = 55$ y $15w_0 + 55w_1 = 195$. La segunda menos el triple de la primera:
+
+$$
+\begin{aligned}
+(15w_0 + 55w_1) - (15w_0 + 45w_1) &= 195 - 165 \\
+10w_1 &= 30 \\
+w_1 &= 3
+\end{aligned}
+$$
+
+Con $w_1$ en la primera sale $w_0$:
+
+$$
+\begin{aligned}
+\left(\frac{55 - 15 \cdot 3}{5}, 3\right) &= (2, 3) && \hat{\mathbf{w}}
+\end{aligned}
+$$
+
+**(b)** Las predicciones son $2 + 3x_i$, es decir, $(5, 8, 11, 14, 17)$:
+
+$$
+\begin{aligned}
+(6, 8, 9, 14, 18) - (5, 8, 11, 14, 17) &= (1, 0, -2, 0, 1) && \mathbf{r} \\
+1 + 0 - 2 + 0 + 1 &= 0 && \text{suma de los residuos} \\
+2 + 3 \cdot 3 &= 11 && \text{la recta en } \bar{x} = 3 \\[6pt]
+\left(\frac{1 + 2 + 3 + 4 + 5}{5}, \frac{55}{5}\right) &= (3, 11) && (\bar{x}, \bar{y})
+\end{aligned}
+$$
+
+Las dos cosas las asegura la columna $\mathbf{1}$ ([sección 2 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)).
+
+**(c)** Los vectores centrados son $\mathbf{x}_c = (-2, -1, 0, 1, 2)$ e $\mathbf{y}_c = (-5, -3, -2, 3, 7)$:
+
+$$
+\begin{aligned}
+(-5)^2 + (-3)^2 + (-2)^2 + 3^2 + 7^2 &= 96 && \|\mathbf{y}_c\|^2 \\
+1^2 + 0^2 + (-2)^2 + 0^2 + 1^2 &= 6 && \|\mathbf{r}\|^2 \\
+1 - \frac{6}{96} &= \frac{15}{16} && R^2 \\[12pt]
+\frac{(-2)(-5) + (-1)(-3) + 0 \cdot (-2) + 1 \cdot 3 + 2 \cdot 7}{\sqrt{10} \, \sqrt{96}} &\approx 0.9682 && r
+\end{aligned}
+$$
+
+El numerador de $r$ es $30$, y $r^2 = \frac{900}{960} = \frac{15}{16}$: es el mismo $R^2$, como demuestra el Ejercicio 10.
+:::
+
+::: {.error-comun}
+**Dividir entre $\|\mathbf{y}\|^2$ sin centrar.** Alguien usa $\|\mathbf{y}\|^2 = 36 + 64 + 81 + 196 + 324 = 701$ en el
+denominador y da $R^2 = 1 - \frac{6}{701} \approx 0.9914$.
+
+**Incorrecto:** $\mathbf{y}$ no está centrado. $R^2$ compara el ajuste con el modelo que predice siempre $\bar{y}$, cuya distancia a $\mathbf{y}$ es $\|\mathbf{y}_c\|$. Con
+$\|\mathbf{y}\|^2$ en el denominador, el número crece al sumar una constante a todos los $y_i$, aunque el ajuste y sus residuos
+sigan iguales. Lo correcto es $1 - \frac{6}{96} = \frac{15}{16}$.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+**(a)** Ajusta $y \approx w_0 + w_1t + w_2t^2$ a los puntos con $\mathbf{t} = (-3, -1, 1, 3)$ e $\mathbf{y} = (7, 5, 1, 15)$: escribe
+$X$ y $X^TX$, y halla los pesos y los residuos.
+
+**(b)** ¿Cuáles de estos modelos se pueden ajustar por mínimos cuadrados tal como están? Los modelos son (1)
+$y = w_0 + w_1\cos t + w_2\operatorname{sen} t$; (2) $y = w_0 + w_1/x$; (3) $y = \frac{w_0}{1 + w_1x}$; (4)
+$y = w_0 + w_1^2x$; y (5) $y = w_1x$, sin intercepto.
+
+::: {.solucion}
+**Respuesta:** (a) $\hat{\mathbf{w}} = (2, 1, 1)$, es decir, $y = 2 + t + t^2$, con residuos $(-1, 3, -3, 1)$. (b) Los modelos
+(1), (2) y (5); el (3) y el (4) no.
+
+**(a)** Las filas de $X$ son $(1, t_i, t_i^2)$:
+
+$$
+X = \begin{pmatrix} 1 & -3 & 9 \\ 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 3 & 9 \end{pmatrix}, \qquad
+X^TX = \begin{pmatrix} 4 & 0 & 20 \\ 0 & 20 & 0 \\ 20 & 0 & 164 \end{pmatrix}.
+$$
+
+Los valores de $t$ son simétricos, así que las sumas de $t$ y de $t^3$ son $0$. Las demás:
+
+$$
+\begin{aligned}
+9 + 1 + 1 + 9 &= 20 && \text{suma de } t^2 \\
+81 + 1 + 1 + 81 &= 164 && \text{suma de } t^4 \\
+7 + 5 + 1 + 15 &= 28 && \mathbf{1} \cdot \mathbf{y} \\
+(-3) \cdot 7 + (-1) \cdot 5 + 1 \cdot 1 + 3 \cdot 15 &= 20 && \mathbf{t} \cdot \mathbf{y} \\
+9 \cdot 7 + 1 \cdot 5 + 1 \cdot 1 + 9 \cdot 15 &= 204 && \text{columna } t^2 \text{ por } \mathbf{y}
+\end{aligned}
+$$
+
+Así $X^T\mathbf{y} = (28, 20, 204)$. La segunda ecuación normal tiene solo a $w_1$: $20w_1 = 20$, $w_1 = 1$. Quedan dos
+incógnitas, $4w_0 + 20w_2 = 28$ y $20w_0 + 164w_2 = 204$:
+
+$$
+\begin{aligned}
+(20w_0 + 164w_2) - (20w_0 + 100w_2) &= 204 - 140 \\
+64w_2 &= 64 \\
+w_2 &= 1 \\
+4w_0 + 20 \cdot 1 &= 28 \\
+w_0 &= 2
+\end{aligned}
+$$
+
+Las predicciones $2 + t + t^2$ son $(8, 2, 4, 14)$:
+
+$$
+\begin{aligned}
+(7, 5, 1, 15) - (8, 2, 4, 14) &= (-1, 3, -3, 1) && \mathbf{r}
+\end{aligned}
+$$
+
+**(b)** Un modelo se ajusta por mínimos cuadrados cuando es lineal en los pesos: una combinación de columnas conocidas
+([sección 2 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)). La parábola de (a) no es lineal en $t$, pero sí en
+$w_0, w_1, w_2$, y eso es lo que cuenta.
+
+- \(1) Sí: las columnas son $\mathbf{1}$, $\cos t$ y $\operatorname{sen} t$.
+- \(2) Sí: las columnas son $\mathbf{1}$ y $1/x$.
+- \(3) No: $w_1$ está en un denominador, y la predicción no es una combinación de columnas fijas.
+- \(4) No es lineal en $w_1$: al duplicar $w_1$, el término $w_1^2x$ se multiplica por 4. Con $v = w_1^2$ la columna es $x$,
+  pero entonces es un ajuste con una condición, $v \ge 0$, que los mínimos cuadrados no imponen.
+- \(5) Sí: una sola columna, $x$, sin $\mathbf{1}$. Lo que la sección 2 deduce de la columna $\mathbf{1}$ ya no vale
+  (Ejercicio 10).
+:::
+
+#### Ejercicio 7 (Intermedio)
+
+Un café (inventado) ajusta sus ventas diarias, en dólares, durante 8 días, con la matriz de diseño
+$X = [\,\mathbf{1}\ \ \text{temperatura}\ \ \text{fin de semana}\,]$: la temperatura en grados Celsius, y el fin de semana
+vale 1 el sábado y el domingo, y 0 los demás días. Obtiene $\hat{\mathbf{w}} = (-120, 9, 35)$,
+$\|\mathbf{y}_c\|^2 = 4000$ y $\|\mathbf{r}\|^2 = 360$, en dólares al cuadrado.
+
+**(a)** Calcula $R^2$ y $\|\hat{\mathbf{y}}_c\|^2$.
+
+**(b)** Halla el ángulo entre $\mathbf{y}_c$ y $\hat{\mathbf{y}}_c$.
+
+**(c)** Calcula el residuo típico.
+
+**(d)** ¿Qué venta predice el ajuste para un sábado a 30 grados?
+
+**(e)** Sin la columna del fin de semana, ¿podría ser mayor el $R^2$?
+
+::: {.solucion}
+**Respuesta:** (a) $R^2 = \frac{91}{100}$ y $\|\hat{\mathbf{y}}_c\|^2 = 3640$. (b) $\theta = \arccos\left(\sqrt{0.91}\right) \approx 17.5^\circ$. (c) Unos $6.71$ dólares. (d)
+$185$ dólares. (e) No.
+
+**(a)** Por Pitágoras, $\|\hat{\mathbf{y}}_c\|^2 = \|\mathbf{y}_c\|^2 - \|\mathbf{r}\|^2$:
+
+$$
+\begin{aligned}
+1 - \frac{360}{4000} &= \frac{91}{100} && R^2 \\[6pt]
+4000 - 360 &= 3640 && \|\hat{\mathbf{y}}_c\|^2
+\end{aligned}
+$$
+
+$R^2 = 0.91$ no dice que el 91 % de los días se predijo bien: dice que $\|\hat{\mathbf{y}}_c\|^2$ es el 91 % de
+$\|\mathbf{y}_c\|^2$.
+
+**(b)** $\mathbf{y}_c = \hat{\mathbf{y}}_c + \mathbf{r}$, con $\mathbf{r}$ ortogonal a $\hat{\mathbf{y}}_c$, así que
+$\mathbf{y}_c \cdot \hat{\mathbf{y}}_c = \|\hat{\mathbf{y}}_c\|^2$ y el coseno es un cociente de longitudes:
+
+$$
+\begin{aligned}
+\cos\theta &= \sqrt{\frac{3640}{4000}} \\[12pt]
+&\approx 0.9539 \\
+\theta &= \arccos\left(\sqrt{0.91}\right) \\
+&\approx 17.5^\circ
+\end{aligned}
+$$
+
+$R^2$ es el coseno al cuadrado de ese ángulo.
+
+**(c)** Con $n = 8$ días:
+
+$$
+\begin{aligned}
+\sqrt{\frac{360}{8}} &\approx 6.71
+\end{aligned}
+$$
+
+**(d)** Un sábado vale 1 en la tercera columna:
+
+$$
+\begin{aligned}
+-120 + 9 \cdot 30 + 35 \cdot 1 &= 185
+\end{aligned}
+$$
+
+**(e)** No. Sin esa columna, el nuevo $\operatorname{Col} X$ es un subespacio del anterior, y la proyección sobre un subespacio
+más pequeño no puede quedar más cerca de $\mathbf{y}$: $\|\mathbf{r}\|^2$ no baja, $\|\mathbf{y}_c\|^2$ es el mismo y $R^2$ no
+sube. Es la otra cara de la [sección 3 de la página de conceptos](l20_concept_minimos_cuadrados.qmd): al añadir una columna,
+$R^2$ no baja. Lo mide el [Paso 4 del laboratorio](l20_lab_minimos_cuadrados.md).
+:::
+
+## Demostraciones
+
+#### Ejercicio 8 (Básico)
+
+Sea $\hat{\mathbf{x}}$ una solución de las ecuaciones normales $A^TA\mathbf{x} = A^T\mathbf{b}$. Demuestra que, para todo
+$\mathbf{x}$ de $\mathbb{R}^n$,
+
+$$
+\|\mathbf{b} - A\mathbf{x}\|^2 = \|\mathbf{b} - A\hat{\mathbf{x}}\|^2 + \|A(\hat{\mathbf{x}} - \mathbf{x})\|^2,
+$$
+
+escogiendo la razón de cada paso. Después, sin ayuda:
+
+**(a)** ¿Cuándo es $\|\mathbf{b} - A\mathbf{x}\| = \|\mathbf{b} - A\hat{\mathbf{x}}\|$?
+
+**(b)** Comprueba la igualdad en el Ejercicio 1 (a) con $\mathbf{x} = (3, 3)$.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$\mathbf{b} - A\mathbf{x} = (\mathbf{b} - A\hat{\mathbf{x}}) + A(\hat{\mathbf{x}} - \mathbf{x})$, porque
+
+- $A$ es invertible
+
+  $A$ no tiene por qué ser cuadrada, y aquí no se invierte nada.
+- [se suma y se resta $A\hat{\mathbf{x}}$, y $A\hat{\mathbf{x}} - A\mathbf{x} = A(\hat{\mathbf{x}} - \mathbf{x})$]{.correcta}
+:::
+
+::: {.paso}
+Los dos sumandos son ortogonales, porque
+
+- [$A^T(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0}$ por las ecuaciones normales, y $A(\hat{\mathbf{x}} - \mathbf{x})$ está en $\operatorname{Col} A$]{.correcta}
+- los dos están en $\operatorname{Col} A$
+
+  $\mathbf{b} - A\hat{\mathbf{x}}$ es ortogonal a $\operatorname{Col} A$, y solo está en ella cuando es $\mathbf{0}$. Además, dos
+  vectores de un mismo subespacio no tienen por qué ser ortogonales.
+:::
+
+::: {.paso}
+Entonces $\|\mathbf{b} - A\mathbf{x}\|^2 = \|\mathbf{b} - A\hat{\mathbf{x}}\|^2 + \|A(\hat{\mathbf{x}} - \mathbf{x})\|^2$, por
+
+- la desigualdad triangular
+
+  Esa da $\|\mathbf{u} + \mathbf{v}\| \le \|\mathbf{u}\| + \|\mathbf{v}\|$, una desigualdad entre longitudes; aquí hace falta una
+  igualdad entre cuadrados.
+- [el teorema de Pitágoras]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** (a) Exactamente cuando $A\mathbf{x} = A\hat{\mathbf{x}}$, es decir, cuando $\mathbf{x} - \hat{\mathbf{x}}$ está en
+$\operatorname{Nul} A$. (b) $11 = 3 + 8$.
+
+La demostración, con la razón de cada paso:
+
+1. $\mathbf{b} - A\mathbf{x} = (\mathbf{b} - A\hat{\mathbf{x}}) + (A\hat{\mathbf{x}} - A\mathbf{x})$, sumando y restando
+   $A\hat{\mathbf{x}}$, y $A\hat{\mathbf{x}} - A\mathbf{x} = A(\hat{\mathbf{x}} - \mathbf{x})$ por la linealidad del producto.
+2. Para todo $\mathbf{v}$, $(A\mathbf{v}) \cdot (\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{v}^TA^T(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{v}^T(A^T\mathbf{b} - A^TA\hat{\mathbf{x}}) = 0$,
+   porque $\hat{\mathbf{x}}$ resuelve las ecuaciones normales. Con $\mathbf{v} = \hat{\mathbf{x}} - \mathbf{x}$, los dos sumandos
+   son ortogonales.
+3. Por el teorema de Pitágoras, la longitud al cuadrado de la suma es la suma de las longitudes al cuadrado.
+
+Nada en estos pasos depende de qué $\mathbf{x}$ se tomó, así que la igualdad vale para todos a la vez. Comprobarla con un
+$\mathbf{x}$, como en (b), no la demuestra. Como el último término es $\ge 0$, ningún $\mathbf{x}$ tiene menor error que
+$\hat{\mathbf{x}}$: toda solución de las ecuaciones normales es una solución por mínimos cuadrados. La
+[sección 1 de la página de conceptos](l20_concept_minimos_cuadrados.qmd) llega a lo mismo por el punto más cercano de la
+lección 18; aquí basta Pitágoras.
+
+**(a)** Las longitudes coinciden exactamente cuando $\|A(\hat{\mathbf{x}} - \mathbf{x})\|^2 = 0$, es decir,
+$A(\hat{\mathbf{x}} - \mathbf{x}) = \mathbf{0}$: cuando $\mathbf{x} - \hat{\mathbf{x}}$ está en $\operatorname{Nul} A$. Ese
+$\mathbf{x}$ es otra solución por mínimos cuadrados; si las columnas de $A$ son independientes, solo $\hat{\mathbf{x}}$.
+
+**(b)** En el Ejercicio 1 (a), $\hat{\mathbf{x}} = (1, 3)$ y $\|\mathbf{b} - A\hat{\mathbf{x}}\|^2 = 3$. Con
+$\mathbf{x} = (3, 3)$, $\hat{\mathbf{x}} - \mathbf{x} = (-2, 0)$:
+
+$$
+\begin{aligned}
+3(1, 1, 0) + 3(1, 0, 1) &= (6, 3, 3) && A\mathbf{x} \\
+(5, 0, 2) - (6, 3, 3) &= (-1, -3, -1) && \mathbf{b} - A\mathbf{x} \\
+(-1)^2 + (-3)^2 + (-1)^2 &= 11 && \|\mathbf{b} - A\mathbf{x}\|^2 \\
+-2(1, 1, 0) + 0(1, 0, 1) &= (-2, -2, 0) && A(\hat{\mathbf{x}} - \mathbf{x}) \\
+(-2)^2 + (-2)^2 + 0^2 &= 8 && \|A(\hat{\mathbf{x}} - \mathbf{x})\|^2 \\
+3 + 8 &= 11
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+Sea $A$ una matriz de $m \times n$.
+
+**(a)** Demuestra que $\operatorname{Nul} A^TA = \operatorname{Nul} A$, con las dos inclusiones.
+
+**(b)** Deduce que $\operatorname{rango} A^TA = \operatorname{rango} A$, y que $A^TA$, de $n \times n$, es invertible exactamente
+cuando las columnas de $A$ son linealmente independientes.
+
+**(c)** Demuestra que si $A$ tiene más columnas que filas, para cada $\mathbf{b}$ hay infinitas soluciones por mínimos
+cuadrados de $A\mathbf{x} = \mathbf{b}$.
+
+**(d)** Las ecuaciones normales siempre tienen solución. ¿Por qué, sin usar la proyección de la
+[sección 1 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)? Sugerencia: compara $\operatorname{Col} A^TA$ con
+$\operatorname{Col} A^T$.
+
+::: {.solucion}
+**Respuesta:** (a) Si $A^TA\mathbf{x} = \mathbf{0}$, entonces $\|A\mathbf{x}\|^2 = \mathbf{x}^TA^TA\mathbf{x} = 0$. (b) Por el
+teorema de rango y nulidad. (c) Las columnas son dependientes, y $\operatorname{Nul} A \neq \{\mathbf{0}\}$. (d)
+$\operatorname{Col} A^TA = \operatorname{Col} A^T$, que contiene a $A^T\mathbf{b}$.
+
+**(a)** Si $A\mathbf{x} = \mathbf{0}$, entonces $A^TA\mathbf{x} = A^T\mathbf{0} = \mathbf{0}$: $\operatorname{Nul} A \subseteq \operatorname{Nul} A^TA$.
+Al revés, si $A^TA\mathbf{x} = \mathbf{0}$, multiplicando por $\mathbf{x}^T$ a la izquierda,
+$0 = \mathbf{x}^TA^TA\mathbf{x} = (A\mathbf{x})^T(A\mathbf{x}) = \|A\mathbf{x}\|^2$, y el único vector de longitud 0 es
+$\mathbf{0}$: $\operatorname{Nul} A^TA \subseteq \operatorname{Nul} A$. Las dos inclusiones hacen falta: la primera sola no
+descarta que $\operatorname{Nul} A^TA$ sea más grande. Es la demostración de la sección 1 de la página de conceptos.
+
+**(b)** $A$ y $A^TA$ tienen las dos $n$ columnas. Por el teorema de rango y nulidad,
+$\operatorname{rango} A = n - \dim \operatorname{Nul} A$ y $\operatorname{rango} A^TA = n - \dim \operatorname{Nul} A^TA$, y
+por (a) los dos núcleos son iguales. $A^TA$ es cuadrada: por el teorema de la matriz invertible, es invertible exactamente cuando
+$\operatorname{Nul} A^TA = \{\mathbf{0}\}$, es decir, por (a), cuando $\operatorname{Nul} A = \{\mathbf{0}\}$, que es decir que
+las columnas de $A$ son linealmente independientes.
+
+**(c)** Las $n$ columnas de $A$ están en $\mathbb{R}^m$ con $n > m$: son más vectores que la dimensión, así que son
+dependientes y $\operatorname{Nul} A$ contiene un $\mathbf{v} \neq \mathbf{0}$. Si $\hat{\mathbf{x}}$ es una solución de las
+ecuaciones normales, también lo es $\hat{\mathbf{x}} + t\mathbf{v}$ para todo $t$ real, porque
+$A^TA(t\mathbf{v}) = \mathbf{0}$, y son distintas para $t$ distintos. Aquí hace falta saber que hay al menos una solución:
+lo dice la sección 1, o la parte (d).
+
+**(d)** Todo vector de $\operatorname{Col} A^TA$ es $A^TA\mathbf{v} = A^T(A\mathbf{v})$, que está en $\operatorname{Col} A^T$: así
+$\operatorname{Col} A^TA \subseteq \operatorname{Col} A^T$. Sus dimensiones son $\operatorname{rango} A^TA$ y
+$\operatorname{rango} A^T = \operatorname{rango} A$, iguales por (b). Un subespacio dentro de otro de la misma dimensión es el
+mismo, así que $\operatorname{Col} A^TA = \operatorname{Col} A^T$. Como $A^T\mathbf{b}$ está en $\operatorname{Col} A^T$, está en
+$\operatorname{Col} A^TA$: hay un $\mathbf{x}$ con $A^TA\mathbf{x} = A^T\mathbf{b}$.
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+Se ajusta una recta con intercepto, $y = w_0 + w_1x$, a $n$ puntos, con $\mathbf{x}$ e $\mathbf{y}$ no constantes.
+
+**(a)** Las columnas $\mathbf{1}$ y $\mathbf{x}_c$ son ortogonales y generan el mismo espacio que $\mathbf{1}$ y $\mathbf{x}$
+(un cambio de base, como en la lección 14), así que dan las mismas predicciones. Úsalas para demostrar que
+$\hat{w}_1 = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|^2}$.
+
+**(b)** Demuestra que $R^2 = r^2$.
+
+**(c)** Sin intercepto: ajusta $y = wx$ a los puntos con $\mathbf{x} = (1, 2, 3)$ e $\mathbf{y} = (1, 1, 4)$. Halla $\hat{w}$ y
+los residuos. ¿Cuáles de los hechos de la
+[sección 2 de la página de conceptos](l20_concept_minimos_cuadrados.qmd) fallan?
+
+::: {.solucion}
+**Respuesta:** (a) El peso de $\mathbf{x}_c$ es un cociente, y es $\hat{w}_1$. (b)
+$\|\hat{\mathbf{y}}_c\|^2 = \frac{(\mathbf{x}_c \cdot \mathbf{y}_c)^2}{\|\mathbf{x}_c\|^2}$, y se divide entre
+$\|\mathbf{y}_c\|^2$. (c) $\hat{w} = \frac{15}{14}$ y $\mathbf{r} = \left(-\frac{1}{14}, -\frac{8}{7}, \frac{11}{14}\right)$:
+los residuos no suman 0, la recta no pasa por $(\bar{x}, \bar{y})$ y el Pitágoras centrado falla.
+
+**(a)** Como $\mathbf{x}_c = \mathbf{x} - \bar{x}\mathbf{1}$, toda combinación $a\mathbf{1} + b\mathbf{x}_c$ es
+$(a - b\bar{x})\mathbf{1} + b\mathbf{x}$: las dos parejas generan el mismo $\operatorname{Col} X$ y la proyección de
+$\mathbf{y}$ es la misma. Las columnas $\mathbf{1}$ y $\mathbf{x}_c$ son ortogonales, porque $\mathbf{1} \cdot \mathbf{x}_c$ es
+la suma de las desviaciones, $0$. Con columnas ortogonales cada peso es un cociente
+([sección 1 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)):
+$b = \frac{\mathbf{x}_c \cdot \mathbf{y}}{\|\mathbf{x}_c\|^2}$, con $\|\mathbf{x}_c\| \neq 0$ porque $\mathbf{x}$ no es
+constante. Además $\mathbf{x}_c \cdot \mathbf{y} = \mathbf{x}_c \cdot (\mathbf{y}_c + \bar{y}\mathbf{1}) = \mathbf{x}_c \cdot \mathbf{y}_c$.
+Por último, $\mathbf{1}$ y $\mathbf{x}$ son independientes, así que los pesos de $\hat{\mathbf{y}} = (a - b\bar{x})\mathbf{1} + b\mathbf{x}$
+son únicos y $\hat{w}_1 = b$.
+
+**(b)** La recta pasa por $(\bar{x}, \bar{y})$ (sección 2), así que $\bar{y} = \hat{w}_0 + \hat{w}_1\bar{x}$ y, restando de
+$\hat{\mathbf{y}} = \hat{w}_0\mathbf{1} + \hat{w}_1\mathbf{x}$, $\hat{\mathbf{y}} - \bar{y}\mathbf{1} = \hat{w}_1\mathbf{x}_c$.
+Los residuos suman 0 (sección 2), así que la media de $\hat{\mathbf{y}}$ es $\bar{y}$ y ese vector es $\hat{\mathbf{y}}_c$. Con
+(a), $\|\hat{\mathbf{y}}_c\|^2 = \hat{w}_1^2\|\mathbf{x}_c\|^2 = \frac{(\mathbf{x}_c \cdot \mathbf{y}_c)^2}{\|\mathbf{x}_c\|^2}$, y
+como $\mathbf{y}$ no es constante se puede dividir entre $\|\mathbf{y}_c\|^2$:
+$R^2 = \frac{(\mathbf{x}_c \cdot \mathbf{y}_c)^2}{\|\mathbf{x}_c\|^2\|\mathbf{y}_c\|^2} = r^2$.
+
+**(c)** Con una sola columna, $\hat{w}$ es un cociente:
+
+$$
+\begin{aligned}
+\frac{1 \cdot 1 + 2 \cdot 1 + 3 \cdot 4}{1^2 + 2^2 + 3^2} &= \frac{15}{14} && \hat{w} \\[6pt]
+(1, 1, 4) - \frac{15}{14}(1, 2, 3) &= \left(-\frac{1}{14}, -\frac{8}{7}, \frac{11}{14}\right) && \mathbf{r}
+\end{aligned}
+$$
+
+Los hechos de la sección 2, uno por uno, con $\bar{x} = 2$ e $\bar{y} = 2$:
+
+$$
+\begin{aligned}
+-\frac{1}{14} - \frac{16}{14} + \frac{11}{14} &= -\frac{3}{7} && \text{suma de los residuos} \\[6pt]
+\frac{15}{14} \cdot 2 &= \frac{15}{7} && \text{la recta en } \bar{x} \\[6pt]
+(-1)^2 + (-1)^2 + 2^2 &= 6 && \|\mathbf{y}_c\|^2 \\
+\left(\frac{15}{14}\right)^2 \cdot 2 &= \frac{225}{98} && \|\hat{\mathbf{y}}_c\|^2 \\[6pt]
+\frac{1 + 256 + 121}{196} &= \frac{27}{14} && \|\mathbf{r}\|^2 \\[6pt]
+\frac{225}{98} + \frac{27}{14} &= \frac{207}{49} && \text{no es } 6
+\end{aligned}
+$$
+
+Aquí $\hat{\mathbf{y}}_c = \frac{15}{14}(-1, 0, 1)$. Los residuos no suman 0, la recta pasa por $(2, \frac{15}{7})$ y no por
+$(2, 2)$, y el Pitágoras centrado falla. Lo que sí vale es lo que da la proyección: $\mathbf{r}$ es ortogonal a $\mathbf{x}$, y
+$\|\mathbf{y}\|^2 = \|\hat{\mathbf{y}}\|^2 + \|\mathbf{r}\|^2$, $18 = \frac{225}{14} + \frac{27}{14}$. Por eso $R^2$ no se usa
+para un modelo sin $\mathbf{1}$ (ver Casos especiales y errores comunes).
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+Para los mismos puntos $(x_i, y_i)$, con $\mathbf{x}$ e $\mathbf{y}$ no constantes, se ajustan dos rectas: la de $y$ sobre
+$x$, $y = \hat{w}_0 + \hat{w}_1x$, y la de $x$ sobre $y$, $x = \hat{v}_0 + \hat{v}_1y$.
+
+**(a)** Demuestra que las dos pasan por $(\bar{x}, \bar{y})$.
+
+**(b)** Demuestra que el producto de sus pendientes, como $\frac{dy}{dx}$ en la primera y $\frac{dx}{dy}$ en la segunda, es
+$r^2$.
+
+**(c)** ¿Cuándo son la misma recta?
+
+**(d)** Calcula las dos pendientes para los puntos del Ejercicio 5.
+
+::: {.solucion}
+**Respuesta:** (a) Por la sección 2 de la página de conceptos, con $x$ e $y$ intercambiadas. (b)
+$\hat{w}_1\hat{v}_1 = r^2$. (c) Cuando $r^2 = 1$: cuando todos los puntos están sobre una recta. (d) $\hat{w}_1 = 3$ y
+$\hat{v}_1 = \frac{5}{16}$; su producto es $\frac{15}{16}$, el $R^2$ del Ejercicio 5.
+
+En todo el ejercicio hace falta que $\mathbf{x}$ e $\mathbf{y}$ no sean constantes: cada pendiente divide entre
+$\|\mathbf{x}_c\|^2$ o entre $\|\mathbf{y}_c\|^2$.
+
+**(a)** La recta de $y$ sobre $x$ pasa por $(\bar{x}, \bar{y})$ porque $X$ tiene la columna $\mathbf{1}$
+([sección 2 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)). La de $x$ sobre $y$ es el mismo ajuste con los
+papeles cambiados, matriz de diseño $[\,\mathbf{1}\ \ \mathbf{y}\,]$ y valores observados $\mathbf{x}$, así que
+$\bar{x} = \hat{v}_0 + \hat{v}_1\bar{y}$: el punto $(\bar{x}, \bar{y})$ está en ella.
+
+**(b)** Por el Ejercicio 10 (a), $\hat{w}_1 = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|^2}$, y con los papeles
+cambiados, $\hat{v}_1 = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{y}_c\|^2}$. Su producto es
+$\frac{(\mathbf{x}_c \cdot \mathbf{y}_c)^2}{\|\mathbf{x}_c\|^2\|\mathbf{y}_c\|^2} = r^2$.
+
+**(c)** Las dos pasan por $(\bar{x}, \bar{y})$, así que son la misma recta exactamente cuando tienen la misma pendiente en el
+plano $xy$. Si $\hat{v}_1 \neq 0$, la segunda, despejada, tiene pendiente $\frac{dy}{dx} = \frac{1}{\hat{v}_1}$, y coincide con
+$\hat{w}_1$ exactamente cuando $\hat{w}_1\hat{v}_1 = 1$, es decir, $r^2 = 1$. Eso es la igualdad en la desigualdad de
+Cauchy-Schwarz, $|\mathbf{x}_c \cdot \mathbf{y}_c| = \|\mathbf{x}_c\| \, \|\mathbf{y}_c\|$: $\mathbf{y}_c$ es un múltiplo de
+$\mathbf{x}_c$, y todos los puntos están sobre una recta. Si $\hat{v}_1 = 0$, es decir $r = 0$, la primera es $y = \bar{y}$ y la
+segunda $x = \bar{x}$: son perpendiculares.
+
+**(d)** Con el Ejercicio 5, $\mathbf{x}_c \cdot \mathbf{y}_c = 30$, $\|\mathbf{x}_c\|^2 = 10$ y $\|\mathbf{y}_c\|^2 = 96$:
+
+$$
+\begin{aligned}
+\frac{30}{10} &= 3 && \hat{w}_1 \\[6pt]
+\frac{30}{96} &= \frac{5}{16} && \hat{v}_1 \\[6pt]
+3 \cdot \frac{5}{16} &= \frac{15}{16} && \hat{w}_1\hat{v}_1
+\end{aligned}
+$$
+
+Como $\frac{dy}{dx}$, la segunda recta tiene pendiente $\frac{16}{5}$, más inclinada que $3$. Despejar $x$ de la primera,
+$x = \frac{y - 2}{3}$, da $\frac{dx}{dy} = \frac{1}{3}$, no $\frac{5}{16}$: la recta de $x$ sobre $y$ hace pequeñas las
+distancias horizontales, no las verticales, y no se obtiene invirtiendo la otra.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 12 (Intermedio)
+
+Para los puntos con $\mathbf{x} = (1, 2, 4, 5)$ e $\mathbf{y} = (3, 4, 10, 15)$, cinco estudiantes proponen una recta
+$y = w_0 + w_1x$: (1) $(w_0, w_1) = (-1, 3)$; (2) $(w_0, w_1) = (0, 3)$; (3) $(w_0, w_1) = (8, \frac{63}{23})$; la (4)
+$(w_0, w_1) = (-\frac{7}{5}, \frac{47}{15})$; y la (5) $y = 8 + 3(x - 3)$. ¿Cuáles son la recta de mínimos cuadrados? Para las
+demás, ¿qué condición falla, y qué hizo el estudiante? Usa solo $X^T\mathbf{r}$.
+
+::: {.solucion}
+**Respuesta:** Las rectas (1) y (5), que son la misma. La (2), la (3) y la (4) no.
+
+Una recta es la de mínimos cuadrados exactamente cuando sus pesos resuelven las ecuaciones normales,
+$X^T(\mathbf{y} - X\mathbf{w}) = \mathbf{0}$: los residuos suman 0 ($\mathbf{1} \cdot \mathbf{r} = 0$) y son ortogonales a
+$\mathbf{x}$ ($\mathbf{x} \cdot \mathbf{r} = 0$). Para cada recta, $X^T\mathbf{r} = (\mathbf{1} \cdot \mathbf{r}, \mathbf{x} \cdot \mathbf{r})$:
+
+| Recta | $X^T\mathbf{r}$ | ¿Mínimos cuadrados? |
+|---|---|---|
+| (1) | $(0, 0)$ | sí |
+| (2) | $(-4, -12)$ | no: fallan las dos |
+| (3) | $(-\frac{756}{23}, -96)$ | no: fallan las dos |
+| (4) | $(0, -\frac{4}{3})$ | no: falla $\mathbf{x} \cdot \mathbf{r} = 0$ |
+
+- \(1) Las predicciones son $(2, 5, 11, 14)$ y $\mathbf{r} = (1, -1, -1, 1)$: $1 - 1 - 1 + 1 = 0$ y
+  $1 - 2 - 4 + 5 = 0$.
+- \(2) $\mathbf{r} = (0, -2, -2, 0)$. Es la recta por el primer punto y el último, $(1, 3)$ y $(5, 15)$.
+- \(3) Tomó un cociente por columna: $w_0 = \frac{\mathbf{1} \cdot \mathbf{y}}{\mathbf{1} \cdot \mathbf{1}} = \frac{32}{4} = 8$ y
+  $w_1 = \frac{\mathbf{x} \cdot \mathbf{y}}{\mathbf{x} \cdot \mathbf{x}} = \frac{126}{46} = \frac{63}{23}$. Eso vale solo con
+  columnas ortogonales, y aquí $\mathbf{1} \cdot \mathbf{x} = 12$.
+- \(4) Los residuos suman 0, así que pasa por $(\bar{x}, \bar{y}) = (3, 8)$; pero $\mathbf{r}$ no es ortogonal a $\mathbf{x}$.
+  Es la recta de $x$ sobre $y$, de pendiente $\frac{dx}{dy} = \frac{15}{47}$, despejada para $y$ (Ejercicio 11). Pasar por las
+  medias es solo la primera de las dos condiciones.
+- \(5) $8 + 3(x - 3) = -1 + 3x$: es la recta (1), escrita alrededor de $\bar{x} = 3$. Su forma no importa, solo sus
+  predicciones.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+Las casas de Ames ([sección 3 de la página de conceptos](l20_concept_minimos_cuadrados.qmd) y
+[Paso 3 del laboratorio](l20_lab_minimos_cuadrados.md)), ahora con las *habitaciones*: los cuartos sobre el nivel del suelo,
+dormitorios incluidos y baños no (la columna `totrms_abvgrd` del archivo). El área habitable está en pies cuadrados y el
+precio en dólares.
+
+- Con $\mathbf{1}$ y el área, los pesos son $(9926.32, 113.18)$.
+- Con $\mathbf{1}$ y las habitaciones, los pesos son $(-17176.64, 30470.88)$.
+- Con $\mathbf{1}$, el área y las habitaciones, los pesos son $(27644.69, 128.07, -6207.99)$.
+- $R^2$: con el área, $0.5944$; con las habitaciones, $0.3608$; con las dos, $0.5991$.
+- La correlación entre el área y las habitaciones es $r = 0.8288$.
+
+¿Verdadera o falsa, y por qué?
+
+1. "Cada habitación suma unos 30000 dólares."
+2. "Con el área fija, una habitación más predice un precio menor."
+3. "El modelo con el área y las habitaciones es mejor que el del área sola: su $R^2$ es mayor."
+4. "El peso del área es el mismo en cualquier modelo."
+5. "Con el área y las habitaciones, para 1500 pies cuadrados y 7 habitaciones, predice 176293.76 dólares."
+
+::: {.solucion}
+**Respuesta:** (1) Falsa. (2) Verdadera, para estas casas. (3) Falsa. (4) Falsa. (5) Verdadera.
+
+1. Falsa. El $30470.88$ es el peso de las habitaciones solas: las casas con más habitaciones suelen ser más grandes
+   ($r = 0.8288$ con el área), y ese peso carga también con el área. Con el área fija, el peso es $-6207.99$. Además, ningún
+   peso dice qué pasa al añadirle un cuarto a una casa: compara las predicciones de casas distintas.
+2. Verdadera, para estas casas: en el modelo con las dos columnas, el peso de las habitaciones es $-6207.99$, negativo. Entre
+   dos casas de la misma área, la que tiene una habitación más recibe una predicción $6207.99$ dólares menor. Es lo que dice el
+   peso sobre la predicción, no una causa.
+3. Falsa. Al añadir una columna, $R^2$ no puede bajar
+   ([sección 3 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)): subir no basta para llamar mejor al modelo. Aquí
+   sube poco, $0.5991 - 0.5944 = 0.0047$.
+4. Falsa. Solo, el área tiene peso $113.18$; con las habitaciones, $128.07$. El peso de una columna depende de las demás.
+5. Verdadera, con los pesos tal como se dan:
+
+$$
+\begin{aligned}
+27644.69 + 128.07 \cdot 1500 - 6207.99 \cdot 7 &= 176293.76
+\end{aligned}
+$$
+:::
+
+#### Ejercicio 14 (Intermedio)
+
+Una agencia (inventada) ajusta las rentas de apartamentos, en dólares al mes, con
+$X = [\,\mathbf{1}\ \ \text{área}\ \ \text{distancia}\,]$: el área en metros cuadrados ($\text{m}^2$) y la distancia a la
+universidad en km, para apartamentos de 40 a 120 $\text{m}^2$ a entre 1 y 15 km. Obtiene $\hat{\mathbf{w}} = (250, 6, -40)$.
+
+**(a)** Explica cada peso con palabras, con sus unidades.
+
+**(b)** Si la distancia se mide en millas (una milla son $1.609344$ km) y la renta en cientos de dólares, ¿cuáles son los
+pesos? ¿Cambian las predicciones y el $R^2$?
+
+**(c)** ¿Qué renta predice el ajuste para 70 $\text{m}^2$ a 3 km?
+
+**(d)** ¿Qué dice $\hat{w}_0$?
+
+**(e)** Sin la columna de la distancia, ¿sigue igual el peso del área?
+
+::: {.solucion}
+**Respuesta:** (a) $6$ dólares al mes por $\text{m}^2$, con la distancia fija; $-40$ dólares al mes por km, con el área fija. (b)
+$2.5000$, $0.0600$ y $-0.6437$; las predicciones son las mismas, en cientos de dólares, y $R^2$ no cambia. (c) $550$
+dólares. (d) Nada sobre ningún apartamento. (e) En general, no.
+
+**(a)** Entre dos apartamentos a la misma distancia, uno con 1 $\text{m}^2$ más recibe una predicción 6 dólares al mes mayor. Entre dos
+de la misma área, uno a 1 km más lejos recibe una predicción 40 dólares al mes menor.
+
+**(b)** Si $d$ es la distancia en km y $d'$ en millas, $d = 1.609344\,d'$, así que $-40d = -40 \cdot 1.609344\,d'$. Después,
+todo se divide entre 100:
+
+$$
+\begin{aligned}
+-40 \cdot 1.609344 &= -64.37376 && \text{dólares por milla} \\[6pt]
+\frac{250}{100} &= 2.5 && \hat{w}_0 \\[6pt]
+\frac{6}{100} &= 0.06 && \hat{w}_1 \\[6pt]
+\frac{-64.37376}{100} &\approx -0.6437 && \hat{w}_2
+\end{aligned}
+$$
+
+Multiplicar una columna por un número distinto de 0 no cambia $\operatorname{Col} X$, así que la proyección es la misma; con
+$\mathbf{y}$ dividido entre 100, las predicciones y los residuos se dividen entre 100. $R^2$ no cambia: su numerador y su
+denominador se dividen los dos entre $100^2$. Dividir entre $1.609344$ en lugar de multiplicar da un cambio por milla menor
+que el de un km, al revés de lo que debe ser: una milla es más larga que un km.
+
+**(c)**
+
+$$
+\begin{aligned}
+250 + 6 \cdot 70 - 40 \cdot 3 &= 550
+\end{aligned}
+$$
+
+**(d)** $\hat{w}_0 = 250$ es la predicción para 0 $\text{m}^2$ a 0 km. No hay tal apartamento, y está lejos de los datos
+(de 40 a 120 $\text{m}^2$, de 1 a 15 km): solo sitúa el plano del ajuste.
+
+**(e)** En general, no: el peso de una columna depende de las demás
+([sección 3 de la página de conceptos](l20_concept_minimos_cuadrados.qmd)). Sí se queda igual si el área centrada y la
+distancia centrada son ortogonales: entonces $\mathbf{1}$, el área centrada y la distancia centrada son columnas ortogonales,
+y el peso del área es un cociente que no depende de la otra columna, como en el Ejercicio 10 (a).
+:::
+
+## Transferencia
+
+#### Ejercicio 15 (Avanzado)
+
+Un laboratorio (inventado) tiene un termómetro de referencia y un sensor barato. En seis momentos marcan, en grados Celsius:
+
+| Referencia | 20 | 22 | 24 | 26 | 28 | 30 |
+|---|---|---|---|---|---|---|
+| Sensor | 23 | 21 | 26 | 25 | 31 | 30 |
+
+Ana ajusta la referencia sobre el sensor. Beto ajusta el sensor sobre la referencia, y despeja la referencia de su recta.
+
+**(a)** Halla las dos rectas, y la de Beto despejada.
+
+**(b)** ¿Qué referencia predice cada uno para lecturas del sensor de 22, 26 y 32 grados?
+
+**(c)** Para corregir de ahora en adelante las lecturas del sensor, ¿qué recta conviene? ¿Y para predecir qué marcará el
+sensor cuando la referencia marque 30 grados?
+
+::: {.solucion}
+**Respuesta:** (a) Ana: $\text{referencia} \approx 3.1053 + 0.8421 \cdot \text{sensor}$. Beto:
+$\text{sensor} \approx 3.1429 + 0.9143 \cdot \text{referencia}$; despejada,
+$\text{referencia} \approx -3.4375 + 1.0938 \cdot \text{sensor}$. Las dos tienen $R^2 \approx 0.7699$. (b) Ver la
+tabla. (c) La de Ana. Para lo segundo, la de Beto sin despejar.
+
+Sea $x$ la lectura del sensor e $y$ la de referencia: Ana ajusta $y$ sobre $x$, y Beto $x$ sobre $y$, como en el
+Ejercicio 11. Las medias son $\bar{x} = 26$ e $\bar{y} = 25$; los vectores centrados,
+$\mathbf{x}_c = (-3, -5, 0, -1, 5, 4)$ e $\mathbf{y}_c = (-5, -3, -1, 1, 3, 5)$, con $\mathbf{x}_c \cdot \mathbf{y}_c = 64$,
+$\|\mathbf{x}_c\|^2 = 76$ y $\|\mathbf{y}_c\|^2 = 70$.
+
+**(a)** Con el Ejercicio 10 (a) y la recta por las medias:
+
+$$
+\begin{aligned}
+\frac{64}{76} &\approx 0.8421 && \text{pendiente de Ana} \\[6pt]
+25 - \frac{16}{19} \cdot 26 &\approx 3.1053 && \text{intercepto de Ana} \\[6pt]
+\frac{64}{70} &\approx 0.9143 && \text{pendiente de Beto} \\[6pt]
+26 - \frac{32}{35} \cdot 25 &\approx 3.1429 && \text{intercepto de Beto} \\[6pt]
+\frac{35}{32} &\approx 1.0938 && \text{Beto despejada: pendiente} \\[6pt]
+-\frac{22}{7} \cdot \frac{35}{32} &= -3.4375 && \text{Beto despejada: intercepto} \\[6pt]
+\frac{64^2}{76 \cdot 70} &\approx 0.7699 && R^2
+\end{aligned}
+$$
+
+La recta de Ana es $y = \frac{59}{19} + \frac{16}{19}x$. Beto ajusta $x = \frac{22}{7} + \frac{32}{35}y$; despejada, $y = \frac{35}{32}x - \frac{55}{16}$. Además,
+$R^2 = r^2$ es el mismo en los dos sentidos (Ejercicio 10 (b)).
+
+**(b)** Cada recta exacta evaluada en la lectura del sensor (los valores de Ana, redondeados a 4 decimales; los de Beto son
+exactos):
+
+| Lectura del sensor (grados) | Ana | Beto despejada |
+|---|---|---|
+| 22 | 21.6316 | 20.625 |
+| 26 | 25 | 25 |
+| 32 | 30.0526 | 31.5625 |
+
+En la lectura media, 26, las dos dan la referencia media, 25, porque las dos rectas pasan por $(\bar{x}, \bar{y})$. Lejos de
+ella se separan: la de Beto despejada es más inclinada.
+
+**(c)** Para corregir lecturas se conoce el sensor y se quiere la referencia: eso predice $y$ a partir de $x$, y la recta de
+Ana es la que hace más pequeños los errores en $y$. La de Beto, despejada, hace pequeños los errores en $x$, el sensor, que no
+es lo que se quiere predecir. Para predecir qué marcará el sensor cuando la referencia marque 30, la pregunta se invierte: se
+evalúa en $y = 30$ la recta de Beto tal como la ajustó, sin despejar. No hay una recta que sirva leída en los dos sentidos:
+la pregunta decide cuál variable es $\mathbf{y}$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Un polinomio con tantos pesos como puntos.** Con los cuatro puntos del Ejercicio 6, alguien ajusta
+$y \approx w_0 + w_1t + w_2t^2 + w_3t^3$, obtiene residuos nulos y $R^2 = 1$, y concluye que el polinomio de grado 3 describe
+los datos a la perfección.
+
+**Incorrecto:** con cuatro valores distintos de $t$, la matriz de diseño es de $4 \times 4$ e invertible, y el polinomio pasa
+exactamente por los cuatro puntos: es la interpolación de la lección 10. Por eso sale $R^2 = 1$ con cualesquiera cuatro
+valores de $\mathbf{y}$ que no sean todos iguales, y ese 1 no dice nada de los datos. (Si son todos iguales,
+$\|\mathbf{y}_c\| = 0$ y $R^2$ ni siquiera está definido.) Un ajuste dice algo cuando tiene menos pesos que puntos, como la
+parábola del Ejercicio 6, que deja residuos $(-1, 3, -3, 1)$.
+:::
+
+::: {.error-comun}
+**$R^2$ para un modelo sin $\mathbf{1}$.** En el Ejercicio 10 (c), $y = wx$ deja $\|\mathbf{r}\|^2 = \frac{27}{14}$,
+$\|\hat{\mathbf{y}}_c\|^2 = \frac{225}{98}$ y $\|\mathbf{y}_c\|^2 = 6$. Las dos fórmulas de $R^2$ dan números distintos:
+
+$$
+\begin{aligned}
+1 - \frac{27}{14 \cdot 6} &= \frac{19}{28} && \text{Incorrecto: sin } \mathbf{1} \text{ no hay Pitágoras centrado} \\[6pt]
+\frac{225}{98 \cdot 6} &= \frac{75}{196} && \text{la otra fórmula}
+\end{aligned}
+$$
+
+Las dos coinciden gracias a $\|\mathbf{y}_c\|^2 = \|\hat{\mathbf{y}}_c\|^2 + \|\mathbf{r}\|^2$, que necesita la columna $\mathbf{1}$
+en $X$. Para un modelo sin $\mathbf{1}$, compara su residuo, $\|\mathbf{r}\|$ o el residuo típico, en lugar de un $R^2$.
+:::
+
+::: {.error-comun}
+**Una columna constante junto a $\mathbf{1}$.** En una tabla de ventas de un solo año, la columna "año" vale 2010 en todas
+las filas, y alguien la pone en $X$ junto a $\mathbf{1}$ y lee su peso.
+
+**Incorrecto:** esa columna es $2010 \cdot \mathbf{1}$, así que las columnas de $X$ son dependientes. Por el Ejercicio 9,
+$X^TX$ no es invertible y hay infinitas soluciones por mínimos cuadrados: el peso del año, y el de $\mathbf{1}$, no están
+determinados, como en el Ejercicio 3. Lo correcto es quitar la columna: $\operatorname{Col} X$ no cambia, ni las predicciones.
+:::
+
+::: {.error-comun}
+**Redondear $\hat{\mathbf{x}}$ antes de calcular el residuo.** En el Ejercicio 10 (c), $\hat{w} = \frac{15}{14}$; alguien usa
+$1.07$ y comprueba la ortogonalidad del residuo:
+
+$$
+\begin{aligned}
+(1, 1, 4) - 1.07(1, 2, 3) &= (-0.07, -1.14, 0.79) \\
+1 \cdot (-0.07) + 2 \cdot (-1.14) + 3 \cdot 0.79 &= 0.02 && \text{Incorrecto: no es 0 por el redondeo}
+\end{aligned}
+$$
+
+El $0.02$ no dice que $\frac{15}{14}$ esté mal: viene de redondear. Con el valor exacto, el producto es 0:
+
+$$
+\begin{aligned}
+1 \cdot \left(-\frac{1}{14}\right) + 2 \cdot \left(-\frac{8}{7}\right) + 3 \cdot \frac{11}{14} &= 0
+\end{aligned}
+$$
+
+Calcula el residuo con $\hat{\mathbf{x}}$ exacto, o con todos sus decimales; con decimales, espera un número pequeño, no un 0
+exacto.
+:::

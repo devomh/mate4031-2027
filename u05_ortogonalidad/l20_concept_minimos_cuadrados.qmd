@@ -1,0 +1,553 @@
+---
+title: "Mínimos cuadrados y la regresión lineal como proyección"
+unit: "V"
+lesson: 20
+type: concept
+tags: [mínimos cuadrados, ecuaciones normales, factorización QR, regresión lineal, matriz de diseño, coeficiente de determinación, casas de Ames, numpy]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Hallar** las soluciones por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$ y su error: (a) con las ecuaciones normales; (b) con columnas ortogonales o con $A = QR$; (c) todas, cuando las columnas son dependientes. *(Aplicar)*
+- **Ajustar** por mínimos cuadrados un modelo lineal en sus pesos: (a) una recta; (b) un modelo con más columnas (una parábola, varias variables): su matriz de diseño, sus pesos, predicciones y residuos, y su $R^2$. *(Aplicar)*
+- **Demostrar** (a) que las soluciones por mínimos cuadrados son exactamente las de las ecuaciones normales; (b) que hay una sola exactamente cuando las columnas son independientes; (c) lo que implica la columna $\mathbf{1}$: residuos que suman 0, la recta que pasa por las medias, su pendiente, y $R^2$ por Pitágoras. *(Analizar)*
+- **Leer** un ajuste como una proyección: (a) las predicciones, los residuos y $R^2$ como longitudes y un ángulo; (b) cada peso, en sus unidades, con las demás columnas fijas. *(Comprender)*
+- **Juzgar** (a) si lo que se presenta como una solución por mínimos cuadrados, o como un ajuste, lo es, y qué condición falla si no lo es; (b) qué dice un ajuste y qué no dice: pesos que cambian con las otras columnas o que no están determinados, un $R^2$ que nunca baja al añadir columnas, y la pregunta que responde el ajuste. *(Evaluar)*
+
+> **Dónde encaja:** La L19 resolvió $R\mathbf{x} = Q^T\mathbf{b}$ con un $\mathbf{b}$ que no estaba en $\operatorname{Col} A$, y dejó pendiente para qué sirve ese $\mathbf{x}$.
+> Esta lección lo dice: es el $\mathbf{x}$ que menos falla, y con datos es la recta, o el modelo, que mejor se ajusta.
+
+> **Práctica:** [Lab — Mínimos cuadrados y la regresión lineal como proyección](l20_lab_minimos_cuadrados.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ortogonalidad/l20_lab_minimos_cuadrados.ipynb) ·
+> [Ejercicios resueltos](l20_exercises_minimos_cuadrados.qmd)
+
+> **En clase y después.** La clase recorre las secciones de la 1 a la 3. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Y si no hay solución?** Un sistema $A\mathbf{x} = \mathbf{b}$ sin solución sigue pidiendo una respuesta: el $\mathbf{x}$ que menos falla. La L19 ya tuvo uno en las manos. Con
+
+$$
+A = \begin{pmatrix} 1 & 1 & 5 \\ 1 & 5 & 2 \\ 1 & 5 & -3 \\ 1 & 1 & 0 \end{pmatrix}
+$$
+
+y $\mathbf{y} = (5, 1, 3, -1)$, que no está en $\operatorname{Col} A$, resolvió $R\mathbf{x} = Q^T\mathbf{y}$ y obtuvo un $\mathbf{x}$, aunque $A\mathbf{x} = \mathbf{y}$ no tiene solución. ¿Qué es ese $\mathbf{x}$? La sección 1 lo responde.
+
+Los datos preguntan lo mismo. En las 2001 casas de Ames, Iowa, el precio y el área habitable van juntos, pero ninguna recta pasa por todos los puntos. ¿Cuál recta tomar, y qué dicen sus números? Eso es la sección 3.
+
+## 1. Mínimos cuadrados
+
+[]{#c1-problema}**El $\mathbf{x}$ que menos falla.** Si $A\mathbf{x} = \mathbf{b}$ no tiene solución, ningún $\mathbf{x}$ hace $A\mathbf{x}$ igual a $\mathbf{b}$. Lo que sí se puede pedir es que $A\mathbf{x}$ quede lo más cerca posible de $\mathbf{b}$. Sea $A$ de $m \times n$. Un vector $\hat{\mathbf{x}}$ de $\mathbb{R}^n$ es una **solución por mínimos cuadrados** de $A\mathbf{x} = \mathbf{b}$ si
+
+$$
+\|\mathbf{b} - A\hat{\mathbf{x}}\| \le \|\mathbf{b} - A\mathbf{x}\| \quad \text{para todo } \mathbf{x} \text{ de } \mathbb{R}^n.
+$$
+
+El número $\|\mathbf{b} - A\hat{\mathbf{x}}\|$ es el **error de mínimos cuadrados**. El nombre viene de que $\|\mathbf{b} - A\mathbf{x}\|^2$ es una suma de cuadrados, la de las diferencias entre los dos lados de cada ecuación.
+
+¿Existe siempre un $\hat{\mathbf{x}}$ así? Los vectores $A\mathbf{x}$, para todos los $\mathbf{x}$, son exactamente $\operatorname{Col} A$ (L09). Así que la pregunta es cuál vector de $\operatorname{Col} A$ está más cerca de $\mathbf{b}$, y la L18 ya la respondió: la proyección. Un $\hat{\mathbf{x}}$ es solución por mínimos cuadrados exactamente cuando
+
+$$
+A\hat{\mathbf{x}} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b}),
+$$
+
+y como esa proyección está en $\operatorname{Col} A$, algún $\hat{\mathbf{x}}$ la da: siempre hay al menos una solución por mínimos cuadrados. Llama $\hat{\mathbf{b}} = A\hat{\mathbf{x}}$ a la proyección y $\mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}$ al **residuo**, el de la L06 para ese $\hat{\mathbf{x}}$. Entonces $\mathbf{b} = \hat{\mathbf{b}} + \mathbf{r}$ es la descomposición ortogonal $\mathbf{x} = \mathbf{w} + \mathbf{z}$ de la L18, con otros nombres. Si $A\mathbf{x} = \mathbf{b}$ sí tiene solución, $\mathbf{b}$ está en $\operatorname{Col} A$, es su propia proyección, y las soluciones por mínimos cuadrados son las soluciones de siempre, con error 0.
+
+**Un ejemplo.** Toma
+
+$$
+A = \begin{pmatrix} 1 & 1 \\ 1 & -1 \\ 2 & 1 \end{pmatrix}, \qquad \mathbf{b} = (6, 2, 3).
+$$
+
+Son tres ecuaciones con dos incógnitas, y no hay solución. Una idea natural es quedarse con dos de las tres ecuaciones, resolverlas y aceptar lo que falle la tercera. Hay tres maneras de hacerlo:
+
+| Ecuaciones exactas | $\mathbf{x}$ | $A\mathbf{x}$ | $\mathbf{b} - A\mathbf{x}$ | $\Vert\mathbf{b} - A\mathbf{x}\Vert^2$ |
+|---|---|---|---|---|
+| 1 y 2 | $(4, 2)$ | $(6, 2, 10)$ | $(0, 0, -7)$ | $49$ |
+| 1 y 3 | $(-3, 9)$ | $(6, -12, 3)$ | $(0, 14, 0)$ | $196$ |
+| 2 y 3 | ${(\frac{5}{3}, -\frac{1}{3})}$ | ${(\frac{4}{3}, 2, 3)}$ | ${(\frac{14}{3}, 0, 0)}$ | ${\frac{196}{9}}$ |
+
+Cada una acierta dos ecuaciones y falla mucho en la tercera. La solución por mínimos cuadrados, que se halla abajo, es $\hat{\mathbf{x}} = (2, 1)$: no acierta ninguna de las tres ecuaciones, y aun así su error al cuadrado es $14$, menor que los tres de la tabla.
+
+![El vector de $\operatorname{Col} A$ más cercano a $\mathbf{b}$. El plano gris es $\operatorname{Col} A$; la flecha roja, el residuo, es perpendicular a él. En gris discontinuo, $A\mathbf{x}$ para $\mathbf{x} = (4, 2)$, el primer intento de la tabla, y su distancia a $\mathbf{b}$.](assets/l20_mas_cercano.svg){#fig-mas-cercano width="100%" fig-alt="En el espacio, con ejes x1, x2 y x3, un plano gris que pasa por el origen: Col A. Una flecha azul, b, va del origen al punto (6, 2, 3), fuera del plano. Una flecha verde, A por x gorro, va del origen al punto (3, 1, 5), sobre el plano, y una flecha roja, r, va de ese punto a la punta de b, con una marca de ángulo recto donde sale. Una línea gris discontinua sigue la dirección de la flecha verde hasta el punto (6, 2, 10) del plano, rotulado A por x, y otra línea gris discontinua une ese punto con la punta de b."}
+
+En la figura, $A\hat{\mathbf{x}} = (3, 1, 5)$ es el pie de la perpendicular desde $\mathbf{b}$ al plano, y $\mathbf{r} = (3, 1, -2)$ tiene longitud $\sqrt{14}$. El intento $\mathbf{x} = (4, 2)$ da $A\mathbf{x} = (6, 2, 10)$, que también está en el plano (en este ejemplo es $2A\hat{\mathbf{x}}$, por eso la línea discontinua sigue a la flecha verde), pero a distancia $7$ de $\mathbf{b}$.
+
+[]{#c1-normales}**Las ecuaciones normales.** La proyección se conoce por una propiedad: lo que sobra es ortogonal al subespacio. Así que $\hat{\mathbf{x}}$ es una solución por mínimos cuadrados exactamente cuando el residuo $\mathbf{b} - A\hat{\mathbf{x}}$ es ortogonal a cada columna de $A$. Los productos con las columnas son las entradas de $A^T(\mathbf{b} - A\hat{\mathbf{x}})$, así que la condición es $A^T(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0}$, es decir,
+
+$$
+A^TA\hat{\mathbf{x}} = A^T\mathbf{b}.
+$$
+
+Este sistema, $A^TA\mathbf{x} = A^T\mathbf{b}$, son las **ecuaciones normales**. El nombre dice lo que piden: que el residuo sea normal (ortogonal) a $\operatorname{Col} A$.
+
+::: {.callout-note title="Teorema"}
+$\hat{\mathbf{x}}$ es una solución por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$ si y solo si $\mathbf{b} - A\hat{\mathbf{x}}$ está en $\operatorname{Nul} A^T$, si y solo si $\hat{\mathbf{x}}$ resuelve las ecuaciones normales $A^TA\mathbf{x} = A^T\mathbf{b}$.
+:::
+
+*Demostración.* La segunda equivalencia es la cuenta de arriba: $A^T(\mathbf{b} - A\hat{\mathbf{x}}) = \mathbf{0}$ dice que $\mathbf{b} - A\hat{\mathbf{x}}$ está en $\operatorname{Nul} A^T$, y se reordena como $A^TA\hat{\mathbf{x}} = A^T\mathbf{b}$. Falta la primera.
+
+1. **Si $\hat{\mathbf{x}}$ es solución por mínimos cuadrados**, $A\hat{\mathbf{x}}$ es el vector de $\operatorname{Col} A$ más cercano a $\mathbf{b}$, que es la proyección (L18). Entonces el residuo $\mathbf{b} - A\hat{\mathbf{x}}$ está en $(\operatorname{Col} A)^{\perp}$, que es $\operatorname{Nul} A^T$ (L16).
+2. **Si $\mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}$ está en $\operatorname{Nul} A^T$**, entonces $\mathbf{b} = A\hat{\mathbf{x}} + \mathbf{r}$ escribe a $\mathbf{b}$ como un vector de $\operatorname{Col} A$ más uno de $(\operatorname{Col} A)^{\perp}$. Esa descomposición es única (L18), así que $A\hat{\mathbf{x}}$ es la proyección de $\mathbf{b}$, el vector de $\operatorname{Col} A$ más cercano, y $\hat{\mathbf{x}}$ es solución por mínimos cuadrados. $\blacksquare$
+
+En el ejemplo,
+
+$$
+A^TA = \begin{pmatrix} 6 & 2 \\ 2 & 3 \end{pmatrix}, \qquad A^T\mathbf{b} = \begin{pmatrix} 14 \\ 7 \end{pmatrix},
+$$
+
+y las ecuaciones normales se resuelven por eliminación:
+
+$$
+\left(\begin{array}{cc|c} 6 & 2 & 14 \\ 2 & 3 & 7 \end{array}\right)
+\xrightarrow{F_1 \leftrightarrow F_2}
+\left(\begin{array}{cc|c} 2 & 3 & 7 \\ 6 & 2 & 14 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 3F_1}
+\left(\begin{array}{cc|c} 2 & 3 & 7 \\ 0 & -7 & -7 \end{array}\right)
+$$
+
+y de ahí
+
+$$
+\left(\begin{array}{cc|c} 2 & 3 & 7 \\ 0 & -7 & -7 \end{array}\right)
+\xrightarrow[F_1 \to F_1 - 3F_2]{F_2 \to -\frac{1}{7}F_2}
+\left(\begin{array}{cc|c} 2 & 0 & 4 \\ 0 & 1 & 1 \end{array}\right)
+\xrightarrow{F_1 \to \frac{1}{2}F_1}
+\left(\begin{array}{cc|c} 1 & 0 & 2 \\ 0 & 1 & 1 \end{array}\right)
+$$
+
+Así $\hat{\mathbf{x}} = (2, 1)$, y
+
+$$
+\hat{\mathbf{b}} = 2(1, 1, 2) + 1(1, -1, 1) = (3, 1, 5),
+$$
+
+$$
+\mathbf{r} = \mathbf{b} - \hat{\mathbf{b}} = (6, 2, 3) - (3, 1, 5) = (3, 1, -2).
+$$
+
+Comprueba que el residuo es ortogonal a las dos columnas: $(1, 1, 2) \cdot (3, 1, -2) = 3 + 1 - 4 = 0$ y $(1, -1, 1) \cdot (3, 1, -2) = 3 - 1 - 2 = 0$. El error al cuadrado es
+
+$$
+\|\mathbf{r}\|^2 = 9 + 1 + 4 = 14.
+$$
+
+El [Paso 1 del laboratorio](l20_lab_minimos_cuadrados.md) hace estas cuentas en NumPy, de tres maneras.
+
+### Una solución o muchas {#c1-unica}
+
+La proyección de $\mathbf{b}$ es una sola, pero el $\hat{\mathbf{x}}$ que la da puede no serlo: si dos $\mathbf{x}$ distintos dan el mismo $A\mathbf{x}$, los dos son soluciones por mínimos cuadrados. ¿Cuándo pasa? Lo decide $\operatorname{Nul} A^TA$, porque las soluciones de las ecuaciones normales son una de ellas más los vectores de $\operatorname{Nul} A^TA$ (L07).
+
+::: {.callout-note title="Teorema"}
+$\operatorname{Nul} A^TA = \operatorname{Nul} A$. Por eso hay una sola solución por mínimos cuadrados si y solo si las columnas de $A$ son independientes, y entonces $A^TA$ es invertible. Si las columnas son dependientes, las soluciones son $\hat{\mathbf{x}} + \mathbf{h}$, con $\mathbf{h}$ en $\operatorname{Nul} A$, y todas dan el mismo $A\hat{\mathbf{x}}$ y el mismo error.
+:::
+
+*Demostración.* Si $A\mathbf{x} = \mathbf{0}$, entonces $A^TA\mathbf{x} = A^T\mathbf{0} = \mathbf{0}$. Al revés, si $A^TA\mathbf{x} = \mathbf{0}$, multiplica a la izquierda por $\mathbf{x}^T$:
+
+$$
+\|A\mathbf{x}\|^2 = (A\mathbf{x})^T(A\mathbf{x}) = \mathbf{x}^TA^TA\mathbf{x} = \mathbf{x}^T\mathbf{0} = 0,
+$$
+
+y un vector de longitud 0 es $\mathbf{0}$: $A\mathbf{x} = \mathbf{0}$. Los dos espacios nulos son iguales.
+
+Ahora, las ecuaciones normales siempre tienen solución (la sección anterior). Tienen una sola exactamente cuando $\operatorname{Nul} A^TA = \{\mathbf{0}\}$, es decir, cuando $\operatorname{Nul} A = \{\mathbf{0}\}$, que es decir que las columnas de $A$ son independientes. En ese caso $A^TA$, que es cuadrada de $n \times n$, tiene espacio nulo $\{\mathbf{0}\}$ y es invertible (L08). Si no, las soluciones son $\hat{\mathbf{x}} + \mathbf{h}$ con $\mathbf{h}$ en $\operatorname{Nul} A^TA = \operatorname{Nul} A$, y $A(\hat{\mathbf{x}} + \mathbf{h}) = A\hat{\mathbf{x}} + \mathbf{0}$: la misma proyección, el mismo residuo, el mismo error. $\blacksquare$
+
+**Un ejemplo con columnas dependientes.** En
+
+$$
+A = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 2 \\ 1 & 2 & 3 \\ 1 & 3 & 4 \end{pmatrix}, \qquad \mathbf{b} = (2, 1, 2, 5),
+$$
+
+la tercera columna es la suma de las dos primeras. Las ecuaciones normales tienen
+
+$$
+A^TA = \begin{pmatrix} 4 & 6 & 10 \\ 6 & 14 & 20 \\ 10 & 20 & 30 \end{pmatrix}, \qquad A^T\mathbf{b} = \begin{pmatrix} 10 \\ 20 \\ 30 \end{pmatrix},
+$$
+
+y $A^TA$ es singular: su tercera columna también es la suma de las dos primeras. La eliminación deja una variable libre:
+
+$$
+\left(\begin{array}{ccc|c} 4 & 6 & 10 & 10 \\ 6 & 14 & 20 & 20 \\ 10 & 20 & 30 & 30 \end{array}\right)
+\xrightarrow{F_1 \to \frac{1}{2}F_1}
+\left(\begin{array}{ccc|c} 2 & 3 & 5 & 5 \\ 6 & 14 & 20 & 20 \\ 10 & 20 & 30 & 30 \end{array}\right)
+\xrightarrow[F_3 \to F_3 - 5F_1]{F_2 \to F_2 - 3F_1}
+\left(\begin{array}{ccc|c} 2 & 3 & 5 & 5 \\ 0 & 5 & 5 & 5 \\ 0 & 5 & 5 & 5 \end{array}\right)
+$$
+
+$$
+\xrightarrow{F_3 \to F_3 - F_2}
+\left(\begin{array}{ccc|c} 2 & 3 & 5 & 5 \\ 0 & 5 & 5 & 5 \\ 0 & 0 & 0 & 0 \end{array}\right)
+\xrightarrow[F_1 \to F_1 - 3F_2]{F_2 \to \frac{1}{5}F_2}
+\left(\begin{array}{ccc|c} 2 & 0 & 2 & 2 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{array}\right)
+\xrightarrow{F_1 \to \frac{1}{2}F_1}
+\left(\begin{array}{ccc|c} 1 & 0 & 1 & 1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{array}\right)
+$$
+
+Con $x_3$ libre, $x_1 = 1 - x_3$ y $x_2 = 1 - x_3$. Llamando $t = -x_3$, las soluciones por mínimos cuadrados son
+
+$$
+\hat{\mathbf{x}} = (1, 1, 0) + t(1, 1, -1), \quad t \text{ real},
+$$
+
+y $(1, 1, -1)$ genera $\operatorname{Nul} A$: primera columna más segunda menos tercera da $\mathbf{0}$. Para todas,
+
+$$
+A\hat{\mathbf{x}} = 1(1, 1, 1, 1) + 1(0, 1, 2, 3) = (1, 2, 3, 4),
+$$
+
+y el residuo es $\mathbf{b} - A\hat{\mathbf{x}} = (1, -1, -1, 1)$, con error $2$. Hay infinitas soluciones y un solo vector más cercano.
+
+### Con QR, o con columnas ortogonales {#c1-qr}
+
+Si las columnas de $A$ son independientes, la L19 la factorizó como $A = QR$: las columnas de $Q$ son una base ortonormal de $\operatorname{Col} A$ ($Q^TQ = I$) y $R$ es triangular superior con la diagonal positiva, así que $R$ y $R^T$ son invertibles. Entonces las ecuaciones normales se simplifican.
+
+::: {.callout-note title="Teorema"}
+Si $A = QR$ con columnas independientes, la solución por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$ es la solución de
+
+$$
+R\mathbf{x} = Q^T\mathbf{b},
+$$
+
+y el error al cuadrado es $\|\mathbf{b}\|^2 - \|Q^T\mathbf{b}\|^2$.
+:::
+
+*Demostración.* Como $Q^TQ = I$, $A^TA = R^TQ^TQR = R^TR$ y $A^T\mathbf{b} = R^TQ^T\mathbf{b}$. Las ecuaciones normales son $R^TR\mathbf{x} = R^TQ^T\mathbf{b}$, y como $R^T$ es invertible se puede multiplicar a la izquierda por su inversa: $R\mathbf{x} = Q^T\mathbf{b}$, con el mismo conjunto de soluciones. Para el error, $A\hat{\mathbf{x}} = QR\hat{\mathbf{x}} = QQ^T\mathbf{b}$, y $\|QQ^T\mathbf{b}\| = \|Q^T\mathbf{b}\|$ porque multiplicar por una $Q$ de columnas ortonormales conserva las longitudes (L17). El residuo es ortogonal a $A\hat{\mathbf{x}}$, así que por Pitágoras $\|\mathbf{b}\|^2 = \|A\hat{\mathbf{x}}\|^2 + \|\mathbf{r}\|^2$, y $\|\mathbf{r}\|^2 = \|\mathbf{b}\|^2 - \|Q^T\mathbf{b}\|^2$. $\blacksquare$
+
+Así que el $\mathbf{x}$ de la L19 era la solución por mínimos cuadrados. Su matriz era la de la sección Por qué importa,
+
+$$
+A = \begin{pmatrix} 1 & 1 & 5 \\ 1 & 5 & 2 \\ 1 & 5 & -3 \\ 1 & 1 & 0 \end{pmatrix},
+$$
+
+con $\mathbf{y} = (5, 1, 3, -1)$ en el papel de $\mathbf{b}$, y la L19 la factorizó con
+
+$$
+Q =\frac{1}{2}\begin{pmatrix} 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & -1 \end{pmatrix}, \qquad R = \begin{pmatrix} 2 & 6 & 2 \\ 0 & 4 & -3 \\ 0 & 0 & 5 \end{pmatrix}.
+$$
+
+Entonces
+
+$$
+Q^T\mathbf{y} = \frac{1}{2}(5 + 1 + 3 - 1, -5 + 1 + 3 + 1, 5 + 1 - 3 + 1) = (4, 0, 2),
+$$
+
+y el sistema triangular $R\mathbf{x} = Q^T\mathbf{y}$ son tres ecuaciones: $2x_1 + 6x_2 + 2x_3 = 4$, $4x_2 - 3x_3 = 0$ y
+$5x_3 = 2$. Se resuelven de la última hacia arriba, y cada una tiene una sola incógnita nueva:
+
+$$
+\begin{aligned}
+x_3 &= \frac{2}{5} \\[6pt]
+x_2 &= \frac{0 + 3 \cdot \frac{2}{5}}{4} = \frac{3}{10} \\[6pt]
+x_1 &= \frac{4 - 6 \cdot \frac{3}{10} - 2 \cdot \frac{2}{5}}{2} = \frac{7}{10}
+\end{aligned}
+$$
+
+Así $\hat{\mathbf{x}} = (\frac{7}{10}, \frac{3}{10}, \frac{2}{5})$, y
+
+$$
+\hat{\mathbf{y}} = \frac{7}{10}(1, 1, 1, 1) + \frac{3}{10}(1, 5, 5, 1) + \frac{2}{5}(5, 2, -3, 0) = (3, 3, 1, 1),
+$$
+
+la proyección de $\mathbf{y}$ sobre $\operatorname{Col} A$ que halló la L19. El residuo es $\mathbf{y} - A\hat{\mathbf{x}} = (2, -2, 2, -2)$, de longitud al cuadrado $16$, y la fórmula del teorema da lo mismo sin calcularlo: $\|\mathbf{y}\|^2 = 36$ y $\|Q^T\mathbf{y}\|^2 = 20$, así que
+
+$$
+\|\mathbf{y}\|^2 - \|Q^T\mathbf{y}\|^2 = 36 - 20 = 16.
+$$
+
+**Con columnas ortogonales no hay sistema.** Si las columnas $\mathbf{a}_1, \ldots, \mathbf{a}_n$ de $A$ son ortogonales y ninguna es $\mathbf{0}$, $A^TA$ es diagonal, con los $\|\mathbf{a}_j\|^2$ en la diagonal. Cada ecuación normal tiene entonces una sola incógnita, $\|\mathbf{a}_j\|^2\,\hat{x}_j = \mathbf{a}_j \cdot \mathbf{b}$, y cada componente es un cociente, el de la L17:
+
+$$
+\hat{x}_j = \frac{\mathbf{b} \cdot \mathbf{a}_j}{\mathbf{a}_j \cdot \mathbf{a}_j}.
+$$
+
+La sección 2 lo usa para ajustar una parábola.
+
+## 2. Rectas y modelos lineales
+
+[]{#c2-recta}**La recta de mínimos cuadrados.** Hay $n$ puntos $(x_i, y_i)$ y se busca una recta $y = w_0 + w_1x$. Que la recta pase por el punto $i$ es una ecuación lineal en los pesos, $w_0 + w_1x_i = y_i$, una por punto. Juntas forman el sistema $X\mathbf{w} = \mathbf{y}$, con
+
+$$
+X = \begin{pmatrix} 1 & x_1 \\ 1 & x_2 \\ \vdots & \vdots \\ 1 & x_n \end{pmatrix} = [\,\mathbf{1}\ \mathbf{x}\,], \qquad \mathbf{w} = \begin{pmatrix} w_0 \\ w_1 \end{pmatrix}.
+$$
+
+$X$ es la **matriz de diseño**: una fila por observación, y una columna por cada cosa que el modelo multiplica por un peso. Si los puntos no están en una recta, el sistema no tiene solución, y la recta que se toma es la de mínimos cuadrados. La entrada $i$ de $\mathbf{y} - X\mathbf{w}$ es $y_i - (w_0 + w_1x_i)$, la distancia vertical, con signo, del punto $i$ a la recta. Así que
+
+$$
+\|\mathbf{y} - X\mathbf{w}\|^2 = \sum_{i=1}^{n} \bigl(y_i - (w_0 + w_1x_i)\bigr)^2
+$$
+
+es la suma de los cuadrados de las distancias verticales, y la **recta de mínimos cuadrados** es la que la hace más pequeña. Con sus pesos $\hat{\mathbf{w}}$, las **predicciones** son $\hat{\mathbf{y}} = X\hat{\mathbf{w}}$, la proyección de $\mathbf{y}$ sobre $\operatorname{Col} X$, y los **residuos** son $\mathbf{r} = \mathbf{y} - \hat{\mathbf{y}}$, con entradas $r_i$.
+
+**Cuatro puntos.** Con $x = (0, 1, 3, 4)$ e $y = (2, 1, 9, 8)$:
+
+$$
+X^TX = \begin{pmatrix} 4 & 8 \\ 8 & 26 \end{pmatrix}, \qquad X^T\mathbf{y} = \begin{pmatrix} 20 \\ 60 \end{pmatrix}.
+$$
+
+La entrada $(1, 1)$ de $X^TX$ es $n = 4$, la $(1, 2)$ es la suma de los $x_i$, y la $(2, 2)$ es $0 + 1 + 9 + 16 = 26$. En $X^T\mathbf{y}$ van la suma de los $y_i$ y $0 \cdot 2 + 1 \cdot 1 + 3 \cdot 9 + 4 \cdot 8 = 60$. Las ecuaciones normales:
+
+$$
+\left(\begin{array}{cc|c} 4 & 8 & 20 \\ 8 & 26 & 60 \end{array}\right)
+\xrightarrow{F_2 \to F_2 - 2F_1}
+\left(\begin{array}{cc|c} 4 & 8 & 20 \\ 0 & 10 & 20 \end{array}\right)
+$$
+
+y de ahí
+
+$$
+\left(\begin{array}{cc|c} 4 & 8 & 20 \\ 0 & 10 & 20 \end{array}\right)
+\xrightarrow[F_1 \to F_1 - 8F_2]{F_2 \to \frac{1}{10}F_2}
+\left(\begin{array}{cc|c} 4 & 0 & 4 \\ 0 & 1 & 2 \end{array}\right)
+\xrightarrow{F_1 \to \frac{1}{4}F_1}
+\left(\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \end{array}\right)
+$$
+
+Así $\hat{\mathbf{w}} = (1, 2)$: la recta es $y = 1 + 2x$. Las predicciones y los residuos son
+
+$$
+\hat{\mathbf{y}} = (1 + 2 \cdot 0, 1 + 2 \cdot 1, 1 + 2 \cdot 3, 1 + 2 \cdot 4) = (1, 3, 7, 9),
+$$
+
+$$
+\mathbf{r} = (2, 1, 9, 8) - (1, 3, 7, 9) = (1, -2, 2, -1).
+$$
+
+![La recta de mínimos cuadrados de los cuatro puntos. Cada segmento rojo es un residuo, la distancia vertical del punto a la recta, con su valor; el círculo blanco es el punto de las medias.](assets/l20_recta.svg){#fig-recta width="100%" fig-alt="Un plano con x de -1 a 5 e y de -1 a 11. Cuatro puntos azules: (0, 2), (1, 1), (3, 9) y (4, 8). La recta verde y = 1 + 2x cruza todo el gráfico. De cada punto baja o sube un segmento rojo vertical hasta la recta, rotulado con el residuo: 1 en x = 0, -2 en x = 1, 2 en x = 3 y -1 en x = 4. Un círculo blanco sobre la recta marca el punto (2, 5), rotulado como el punto de las medias."}
+
+En la figura, dos puntos quedan sobre la recta y dos debajo, y los residuos se miden en vertical, en la dirección de $y$: son lo que le falta a cada predicción para llegar al valor observado. La recta no pasa por ninguno de los cuatro puntos, pero pasa por el punto de las medias, $(2, 5)$; la sección siguiente explica por qué.
+
+¿Y si se ajusta $x$ en función de $y$? Sale otra recta: escrita como $y$ en función de $x$, su pendiente es $\frac{5}{2}$, no $2$. Mide otras distancias, las horizontales, y responde otra pregunta, la de predecir $x$ a partir de $y$ ([Ejercicio 11 de la página de ejercicios](l20_exercises_minimos_cuadrados.qmd)).
+
+### Lo que asegura la columna 1 {#c2-intercepto}
+
+El peso de la columna $\mathbf{1}$, $w_0$, es el **intercepto**. Tener esa columna en $X$ tiene consecuencias que no dependen de las demás columnas.
+
+::: {.callout-note title="Teorema"}
+Si $\mathbf{1}$ es una columna de $X$, los residuos de mínimos cuadrados suman 0 y la media de las predicciones es $\bar{y}$. Para una recta $y = \hat{w}_0 + \hat{w}_1x$, eso dice que la recta pasa por $(\bar{x}, \bar{y})$.
+:::
+
+*Demostración.* Los residuos son ortogonales a cada columna de $X$ (las ecuaciones normales), en particular a $\mathbf{1}$: $\mathbf{1} \cdot \mathbf{r} = r_1 + \cdots + r_n = 0$. Como $\hat{\mathbf{y}} = \mathbf{y} - \mathbf{r}$, la suma de las predicciones es la suma de los $y_i$, y sus medias son iguales. Para la recta, promedia las $n$ igualdades $\hat{y}_i = \hat{w}_0 + \hat{w}_1x_i$: el promedio de la izquierda es $\bar{y}$ y el de la derecha es $\hat{w}_0 + \hat{w}_1\bar{x}$. $\blacksquare$
+
+La pendiente también tiene una fórmula. Si $\mathbf{x}$ no es constante, con los vectores centrados $\mathbf{x}_c = \mathbf{x} - \bar{x}\mathbf{1}$ e $\mathbf{y}_c = \mathbf{y} - \bar{y}\mathbf{1}$ de la L04,
+
+$$
+\hat{w}_1 = \frac{\mathbf{x}_c \cdot \mathbf{y}_c}{\|\mathbf{x}_c\|^2} = \frac{\operatorname{cov}(\mathbf{x}, \mathbf{y})}{s_x^2},
+$$
+
+la covarianza de $\mathbf{x}$ e $\mathbf{y}$ entre la varianza de $\mathbf{x}$: las dos llevan el mismo divisor, que se cancela. Si $\mathbf{x}$ es constante, $\mathbf{x}_c = \mathbf{0}$ y no hay pendiente que calcular: las columnas $\mathbf{1}$ y $\mathbf{x}$ son dependientes. La demostración de la fórmula es el [Ejercicio 10 de la página de ejercicios](l20_exercises_minimos_cuadrados.qmd).
+
+En los cuatro puntos, los residuos $(1, -2, 2, -1)$ suman $1 - 2 + 2 - 1 = 0$. Las medias son $\bar{x} = \frac{8}{4} = 2$ y $\bar{y} = \frac{20}{4} = 5$, y la recta pasa por $(2, 5)$: $1 + 2 \cdot 2 = 5$. Con $\mathbf{x}_c = (-2, -1, 1, 2)$ e $\mathbf{y}_c = (-3, -4, 4, 3)$, $\mathbf{x}_c \cdot \mathbf{y}_c = 6 + 4 + 4 + 6 = 20$ y $\|\mathbf{x}_c\|^2 = 4 + 1 + 1 + 4 = 10$, así que
+
+$$
+\hat{w}_1 = \frac{20}{10} = 2,
+$$
+
+la pendiente que dieron las ecuaciones normales.
+
+### Lineal en los pesos {#c2-modelos}
+
+Nada en lo anterior pide que las columnas de $X$ sean las variables tal como vienen. Cualquier columna calculada a partir de los datos sirve: $t^2$, $\ln x$, un indicador que vale 1 o 0. El modelo $y = w_0 + w_1t + w_2t^2$ es una parábola en $t$, pero es lineal en los pesos $\mathbf{w}$: las predicciones son $X\mathbf{w}$, con $X = [\,\mathbf{1}\ \mathbf{t}\ \mathbf{t}^2\,]$. Eso es lo único que los mínimos cuadrados necesitan. Ajustar un modelo así por mínimos cuadrados es una **regresión lineal**.
+
+En general, con la matriz de diseño $X$ y los valores observados $\mathbf{y}$, el modelo pide que $X\mathbf{w}$ se acerque a $\mathbf{y}$. Los pesos de mínimos cuadrados, $\hat{\mathbf{w}}$, dan las predicciones, que son la proyección de $\mathbf{y}$ sobre $\operatorname{Col} X$, y los residuos son lo que sobra:
+
+$$
+\begin{aligned}
+\mathbf{y} &\approx X\mathbf{w}, \\
+\hat{\mathbf{y}} &= X\hat{\mathbf{w}} = \operatorname{proj}_{\operatorname{Col} X}(\mathbf{y}), \\
+\mathbf{r} &= \mathbf{y} - \hat{\mathbf{y}}.
+\end{aligned}
+$$
+
+Un modelo como $y = w_0e^{w_1x}$ no es lineal en los pesos: $w_1$ está en el exponente. Su logaritmo, $\ln y = \ln w_0 + w_1x$, sí es lineal en $\ln w_0$ y $w_1$, pero solo tiene sentido si $y > 0$ y $w_0 > 0$, y ajustar $\ln y$ hace mínima otra suma, la de los cuadrados de las diferencias entre los $\ln y_i$ y sus predicciones, no la de las diferencias entre los $y_i$ y las suyas.
+
+**Una parábola.** Con $t = (-2, -1, 0, 1, 2)$ e $y = (4, -1, 1, 5, 6)$, las columnas $\mathbf{1}$, $\mathbf{t}$ y $\mathbf{t}^2 - 2\cdot\mathbf{1}$ son ortogonales (la L17 y la L19 las usaron así). La tercera vale $(2, -1, -2, -1, 2)$, y los tres productos son 0:
+
+- $\mathbf{1} \cdot \mathbf{t} = -2 - 1 + 0 + 1 + 2 = 0$;
+
+- $\mathbf{1} \cdot (\mathbf{t}^2 - 2\cdot\mathbf{1}) = 2 - 1 - 2 - 1 + 2 = 0$;
+
+- $\mathbf{t} \cdot (\mathbf{t}^2 - 2\cdot\mathbf{1}) = -4 + 1 + 0 - 1 + 4 = 0$.
+
+Generan lo mismo que $\mathbf{1}$, $\mathbf{t}$, $\mathbf{t}^2$, así que la proyección es la misma, y con columnas ortogonales los pesos son cocientes:
+
+$$
+c_1 = \frac{\mathbf{y} \cdot \mathbf{1}}{\mathbf{1} \cdot \mathbf{1}} = \frac{15}{5} = 3, \qquad c_2 = \frac{\mathbf{y} \cdot \mathbf{t}}{\mathbf{t} \cdot \mathbf{t}} = \frac{10}{10} = 1, \qquad c_3 = \frac{14}{14} = 1,
+$$
+
+donde $14$ es $\mathbf{y} \cdot (2, -1, -2, -1, 2) = 8 + 1 - 2 - 5 + 12$ y también $\|(2, -1, -2, -1, 2)\|^2$. La parábola es
+
+$$
+\hat{y} = 3 + t + (t^2 - 2) = 1 + t + t^2,
+$$
+
+así que $\hat{\mathbf{w}} = (1, 1, 1)$ para las columnas $\mathbf{1}$, $\mathbf{t}$, $\mathbf{t}^2$. Sus predicciones en los cinco $t$ son $(3, 1, 1, 3, 7)$, y los residuos, $(1, -2, 0, 2, -1)$.
+
+### Cuánto explica el ajuste {#c2-r2}
+
+Con la columna $\mathbf{1}$ en $X$ y un $\mathbf{y}$ que no es constante, se puede medir qué parte de la variación de $\mathbf{y}$ alrededor de su media dan las predicciones. Como $\hat{\mathbf{y}}$ tiene media $\bar{y}$, al restarle $\bar{y}\mathbf{1}$ a $\mathbf{y} = \hat{\mathbf{y}} + \mathbf{r}$ queda $\mathbf{y}_c = \hat{\mathbf{y}}_c + \mathbf{r}$, con $\hat{\mathbf{y}}_c = \hat{\mathbf{y}} - \bar{y}\mathbf{1}$. Ese $\hat{\mathbf{y}}_c$ está en $\operatorname{Col} X$, porque $\hat{\mathbf{y}}$ y $\mathbf{1}$ lo están, y $\mathbf{r}$ es ortogonal a $\operatorname{Col} X$. Por Pitágoras,
+
+$$
+\|\mathbf{y}_c\|^2 = \|\hat{\mathbf{y}}_c\|^2 + \|\mathbf{r}\|^2.
+$$
+
+El **coeficiente de determinación** es
+
+$$
+R^2 = 1 - \frac{\|\mathbf{r}\|^2}{\|\mathbf{y}_c\|^2},
+$$
+
+que por Pitágoras es también $\|\hat{\mathbf{y}}_c\|^2 / \|\mathbf{y}_c\|^2$: la parte de $\|\mathbf{y}_c\|^2$ que dan las predicciones. Por eso está entre 0 y 1. Y si $\hat{\mathbf{y}}_c \neq \mathbf{0}$, es el coseno al cuadrado del ángulo $\theta$ entre $\mathbf{y}_c$ y $\hat{\mathbf{y}}_c$: como $\mathbf{y}_c \cdot \hat{\mathbf{y}}_c = (\hat{\mathbf{y}}_c + \mathbf{r}) \cdot \hat{\mathbf{y}}_c = \|\hat{\mathbf{y}}_c\|^2$, el coseno es $\|\hat{\mathbf{y}}_c\| / \|\mathbf{y}_c\|$. Para una recta con $\mathbf{x}$ no constante, $R^2 = r^2$, el cuadrado de la correlación de la L04 ([Ejercicio 10 de la página de ejercicios](l20_exercises_minimos_cuadrados.qmd)). La $R$ de $R^2$ no tiene que ver con la $R$ de $A = QR$.
+
+Añadir una columna a $X$ (con $\mathbf{1}$ todavía en ella) nunca baja $R^2$. El nuevo $\operatorname{Col} X$ contiene al anterior, y un subespacio más grande nunca está más lejos de $\mathbf{y}$ (L18): las predicciones de antes siguen en él, así que el nuevo $\|\mathbf{r}\|$ es a lo sumo el de antes, y $\|\mathbf{y}_c\|$ no cambia.
+
+En los cuatro puntos, $\mathbf{y}_c = (-3, -4, 4, 3)$, $\hat{\mathbf{y}}_c = (1, 3, 7, 9) - 5\cdot\mathbf{1} = (-4, -2, 2, 4)$ y $\mathbf{r} = (1, -2, 2, -1)$, con
+
+$$
+\begin{aligned}
+\|\mathbf{y}_c\|^2 &= 9 + 16 + 16 + 9 = 50, \\
+\|\hat{\mathbf{y}}_c\|^2 &= 16 + 4 + 4 + 16 = 40, \\
+\|\mathbf{r}\|^2 &= 1 + 4 + 4 + 1 = 10.
+\end{aligned}
+$$
+
+Pitágoras: $50 = 40 + 10$. Y
+
+$$
+R^2 = 1 - \frac{10}{50} = \frac{4}{5}.
+$$
+
+Las predicciones dan cuatro quintos de $\|\mathbf{y}_c\|^2$; el ángulo entre $\mathbf{y}_c$ y $\hat{\mathbf{y}}_c$ tiene coseno al cuadrado $\frac{4}{5}$.
+
+## 3. El precio de las casas de Ames
+
+[]{#c3-recta}**El precio y el área.** Los datos son los del laboratorio: 2001 ventas normales de casas unifamiliares en Ames, Iowa, entre 2006 y 2010, con a lo sumo 4000 pies cuadrados de área habitable (De Cock, 2011). El precio está en dólares y el área en pies cuadrados. Para la recta del precio en función del área, $X = [\,\mathbf{1}\ \text{área}\,]$ tiene 2 columnas y 2001 filas, y $\mathbf{y}$ es el precio. El [Paso 2 del laboratorio](l20_lab_minimos_cuadrados.md) la ajusta, y escribe:
+
+~~~text
+pesos: [9926.32  113.18]   area minima: 334.0 pies cuadrados
+R^2: 0.5944   suma de residuos, casi 0: True
+residuo tipico: 45982.0 dolares
+~~~
+
+La recta es $\text{precio} \approx 9926.32 + 113.18\,\text{área}$. Cada pie cuadrado más de área sube la predicción en $113.18$ dólares: el peso está en dólares por pie cuadrado. El intercepto, $9926.32$ dólares, sería la predicción para una casa de 0 pies cuadrados; la más pequeña de los datos tiene 334, así que sobre esa casa la recta no dice nada. Los residuos suman 0 salvo el redondeo de la máquina, como asegura la columna $\mathbf{1}$, y $R^2 = 0.5944$: las predicciones dan esa parte de $\|\mathbf{y}_c\|^2$. El **residuo típico**, $\|\mathbf{r}\| / \sqrt{n}$, es la distancia típica de la L18 en las unidades de $y$: una predicción suele quedar a unos $45982$ dólares del precio.
+
+### Un peso depende de las demás columnas {#c3-pesos}
+
+Un peso responde a una pregunta con una condición: cuánto cambia la predicción por unidad de su columna, **con las demás columnas fijas**. Si cambian las otras columnas, cambia la pregunta, y el peso puede cambiar. El [Paso 3 del laboratorio](l20_lab_minimos_cuadrados.md) ajusta el precio con cuatro conjuntos de columnas, siempre con $\mathbf{1}$:
+
+~~~text
+area               pesos: 9926.3, 113.2   R^2: 0.5944
+dormitorios        pesos: 97105.5, 28068.0   R^2: 0.0746
+area, dormitorios  pesos: 50619.6, 132.1, -23631.8   R^2: 0.6308
+area, calidad      pesos: -90122.6, 64.6, 28795.5   R^2: 0.7680
+r de area y dormitorios: 0.5591
+~~~
+
+Con los dormitorios (sobre el nivel del suelo) como única columna, cada dormitorio más sube la predicción en $28068.0$ dólares: las casas con más dormitorios se vendieron más caras. Pero también son más grandes: la correlación entre el área y los dormitorios es $r = 0.5591$. Junto al área, el peso de los dormitorios es $-23631.8$ dólares por dormitorio: compara casas de la misma área, y entre ellas, más dormitorios se reparten la misma área. Los dos pesos son ciertos, y responden preguntas distintas. Ninguno dice qué pasa si a una casa se le añade un dormitorio: los datos comparan casas distintas, no una casa antes y después.
+
+El peso del área también cambia. Con los dormitorios al lado sube, de $113.2$ a $132.1$ dólares por pie cuadrado. Con la calidad general (de 1 a 10) al lado baja a $64.6$: las casas más grandes suelen ser también de más calidad, y parte de lo que la recta sola le atribuía al área ahora va al peso de la calidad, $28795.5$ dólares por punto. Este modo de leer un peso pide columnas independientes, ninguna función de otra: si están $t$ y $t^2$, no se puede mover $t$ con $t^2$ fijo.
+
+### $R^2$ siempre sube (o se queda igual) {#c3-r2}
+
+$R^2$ mide qué tan cerca está $\mathbf{y}$ de $\operatorname{Col} X$, y un subespacio más grande nunca está más lejos. Así que añadir una columna no baja $R^2$, aunque la columna no tenga nada que ver con el precio. El [Paso 4 del laboratorio](l20_lab_minimos_cuadrados.md) lo prueba con una columna de números al azar:
+
+~~~text
+||y_c||^2 = ||pred_c||^2 + ||r||^2: True
+R^2: 0.5944   r de area y precio: 0.771
+R^2 sin y con una columna al azar: 0.594425 0.594439
+~~~
+
+La primera línea es Pitágoras, que se cumple en punto flotante. La segunda compara $R^2$ con la correlación entre el área y el precio: $0.771^2 \approx 0.5944$, como debe ser para una recta. La tercera es la columna al azar: $R^2$ sube de $0.594425$ a $0.594439$, poco, pero sube. Un $R^2$ más alto no prueba que una columna sirva.
+
+## Para leer después {#leer-despues}
+
+### La fórmula y la matriz de proyección
+
+Si las columnas de $A$ son independientes, $A^TA$ es invertible y la única solución por mínimos cuadrados es
+
+$$
+\hat{\mathbf{x}} = (A^TA)^{-1}A^T\mathbf{b}.
+$$
+
+Entonces $A\hat{\mathbf{x}} = P\mathbf{b}$, con
+
+$$
+P = A(A^TA)^{-1}A^T,
+$$
+
+la matriz de proyección sobre $\operatorname{Col} A$ de la L18, ahora sin necesitar una base ortonormal. Cumple las dos condiciones de la L18. $P^2 = A(A^TA)^{-1}(A^TA)(A^TA)^{-1}A^T = A(A^TA)^{-1}A^T = P$. Y como $A^TA$ es simétrica, también lo es su inversa, así que $P^T = A\bigl((A^TA)^{-1}\bigr)^TA^T = P$. Con $A = QR$, $A^TA = R^TR$ y $P = QR(R^TR)^{-1}R^TQ^T = QRR^{-1}(R^T)^{-1}R^TQ^T = QQ^T$, la de la L19.
+
+En el ejemplo de la sección 1,
+
+$$
+A = \begin{pmatrix} 1 & 1 \\ 1 & -1 \\ 2 & 1 \end{pmatrix}, \qquad A^TA = \begin{pmatrix} 6 & 2 \\ 2 & 3 \end{pmatrix},
+$$
+
+$A^TA$ tiene determinante $6 \cdot 3 - 2 \cdot 2 = 14$, y
+
+$$
+14P = A\begin{pmatrix} 3 & -2 \\ -2 & 6 \end{pmatrix}A^T = \begin{pmatrix} 5 & -3 & 6 \\ -3 & 13 & 2 \\ 6 & 2 & 10 \end{pmatrix}.
+$$
+
+Por ejemplo, $14P\mathbf{b} = (42, 14, 70)$, y $P\mathbf{b} = (3, 1, 5)$, la proyección de antes. Pero es una fórmula, no un método: para calcular, resuelve las ecuaciones normales en lugar de invertir $A^TA$ (L08).
+
+### En NumPy: `np.linalg.lstsq`
+
+`np.linalg.lstsq(A, b, rcond=None)[0]` da una solución por mínimos cuadrados. Recibe $A$ y $\mathbf{b}$, no $A^TA$ y $A^T\mathbf{b}$. Con columnas dependientes también responde: da una de las infinitas soluciones, sin ningún aviso (cuál de ellas, lo dice la Unidad VII). La función `minimos_cuadrados(A, b)` del laboratorio, en cambio, resuelve las ecuaciones normales con `np.linalg.solve`, y su comentario lo advierte: solo sirve si las columnas son independientes. Si $A^TA$ es singular, `np.linalg.solve` puede detenerse con un error (con la $A^TA$ de las columnas dependientes de la sección 1 dice `Singular matrix`), o puede devolver unos pesos sin avisar, cuando el redondeo hace que la matriz no parezca singular. Por qué NumPy prefiere `lstsq` a las ecuaciones normales, aun con columnas independientes, es tema de la L21.
+
+## Errores comunes {#errores-comunes}
+
+1. **Cancelar $A^T$ en $A^TA\mathbf{x} = A^T\mathbf{b}$.** Queda $A\mathbf{x} = \mathbf{b}$, que no tiene solución: por eso se estaba resolviendo la otra. Cancelar $A^T$ pide multiplicar por su inversa, y una matriz que no es cuadrada no tiene: en el ejemplo de la sección 1, $A^T$ es de $2 \times 3$.
+2. **Resolver con tantas ecuaciones como incógnitas y olvidar las demás.** En el ejemplo de la sección 1, quedarse con dos de las tres ecuaciones da errores al cuadrado de $49$, $196$ y $\frac{196}{9}$, y la solución por mínimos cuadrados da $14$. Usa todas las ecuaciones: las ecuaciones normales lo hacen.
+3. **Medir distancias perpendiculares a la recta.** Los residuos son distancias verticales, las de $y$: $r_i = y_i - \hat{y}_i$. Minimizar las perpendiculares es otro problema, y en los cuatro puntos de la sección 2 da otra pendiente.
+4. **Leer un peso como lo que pasa si se cambia una casa.** El peso compara casas distintas de los datos con las demás columnas fijas. $-23631.8$ dólares por dormitorio con el área fija no dice que añadir un dormitorio baje el precio de una casa.
+5. **"Un $R^2$ más alto, un modelo mejor".** $R^2$ nunca baja al añadir una columna, y una columna al azar lo subió de $0.594425$ a $0.594439$. Que suba no dice que la columna sirva.
+6. **Usar el intercepto lejos de los datos.** $9926.32$ dólares sería el precio predicho de una casa de 0 pies cuadrados; la más pequeña tiene 334. Fuera del rango de los datos, la recta no dice nada.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"¿Por qué cuadrados, y no valores absolutos?"** Porque con cuadrados la suma es una longitud al cuadrado, $\|\mathbf{y} - X\mathbf{w}\|^2$. Entonces el mejor ajuste es una proyección, y sale de un sistema de ecuaciones lineales, las ecuaciones normales. Con la suma de los valores absolutos de los residuos (la norma $\ell_1$ de la L02), o con el mayor de ellos, el mejor ajuste es en general otra recta, y no hay ecuaciones lineales que la den. Además, un punto lejos de los demás pesa más con cuadrados: un residuo de 10 aporta 100 a la suma de cuadrados y 10 a la de valores absolutos. En los cuatro puntos de la sección 2, la recta con la menor suma de valores absolutos de los residuos es $y = 2 + \frac{3}{2}x$, y es la única. Su suma es $5$, y la de la recta de mínimos cuadrados es $|1| + |-2| + |2| + |-1| = 6$. Cada recta gana con su propia medida.
+
+## Ejercicios
+
+- En el [laboratorio](l20_lab_minimos_cuadrados.md) resuelves por mínimos cuadrados de tres maneras (Paso 1), ajustas la recta del precio de las casas (Paso 2), añades columnas y miras cómo cambian los pesos (Paso 3) y compruebas lo que mide $R^2$ (Paso 4). En tu turno decides si los dormitorios bajan el precio (Tu turno 1), ajustas la masa de los pingüinos (Tu turno 2) y juzgas un peso que no significa nada (Tu turno 3).
+- En los [ejercicios resueltos](l20_exercises_minimos_cuadrados.qmd):
+    - *Mínimos cuadrados* (Ejercicios 1 a 4): dos sistemas sin solución, las ecuaciones normales paso a paso, columnas dependientes, y una solución sin resolver un sistema completo.
+    - *Rectas y modelos* (Ejercicios 5 a 7): una recta por cinco puntos, una parábola y qué es lineal, y el resumen de un ajuste.
+    - *Demostraciones* (Ejercicios 8 a 11): por qué gana el residuo ortogonal, cuándo hay una sola solución, la pendiente y $R^2$, y dos rectas para los mismos puntos.
+    - *Datos y juicio* (Ejercicios 12 a 14): cuál es la recta de mínimos cuadrados, las habitaciones y el área, y las unidades de un peso.
+    - *Transferencia* (Ejercicio 15): el termómetro barato.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\hat{\mathbf{x}}}$ | una solución por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$: ningún $A\mathbf{x}$ está más cerca de $\mathbf{b}$ que $A\hat{\mathbf{x}}$ | `minimos_cuadrados(A, b)` |
+| ${A\hat{\mathbf{x}} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b})}$ | el vector de $\operatorname{Col} A$ más cercano a $\mathbf{b}$; el mismo para todas las soluciones | `A @ x_mc` |
+| ${\mathbf{b} - A\hat{\mathbf{x}}}$ | el residuo, ortogonal a las columnas de $A$; su longitud es el error de mínimos cuadrados | `b - A @ x_mc` |
+| ${A^TA\mathbf{x} = A^T\mathbf{b}}$ | las ecuaciones normales: sus soluciones son las de mínimos cuadrados; una sola si las columnas de $A$ son independientes | `np.linalg.solve(A.T @ A, A.T @ b)` |
+| ${R\mathbf{x} = Q^T\mathbf{b}}$ | con $A = QR$, el sistema triangular que da $\hat{\mathbf{x}}$; el error al cuadrado es ${\Vert\mathbf{b}\Vert^2 - \Vert Q^T\mathbf{b}\Vert^2}$ | `np.linalg.solve(R, Q.T @ b)` |
+| ${X}$ | la matriz de diseño: una fila por observación, la columna $\mathbf{1}$ y una por cada variable o función de ellas | `np.column_stack([uno, area])` |
+| ${\hat{\mathbf{w}}}$ | los pesos; cada uno, el cambio de la predicción por unidad de su columna con las demás fijas (columnas independientes, ninguna función de otra) | `minimos_cuadrados(X, precio)` |
+| ${\hat{\mathbf{y}} = X\hat{\mathbf{w}}}$ | las predicciones: la proyección de $\mathbf{y}$ sobre $\operatorname{Col} X$ | `X @ w` |
+| ${\mathbf{r} = \mathbf{y} - \hat{\mathbf{y}}}$ | los residuos, distancias verticales; con $\mathbf{1}$ en $X$ suman 0 | `precio - pred` |
+| ${R^2 = 1 - \Vert\mathbf{r}\Vert^2 / \Vert\mathbf{y}_c\Vert^2}$ | con $\mathbf{1}$ en $X$, la parte de $\Vert\mathbf{y}_c\Vert^2$ que dan las predicciones; nunca baja al añadir una columna | `1 - (r @ r) / np.sum((precio - precio.mean())**2)` |
+| ${\hat{\mathbf{x}}}$, columnas dependientes | una de las infinitas soluciones, sin aviso | `np.linalg.lstsq(A, b, rcond=None)[0]` |
+
+## Ideas clave
+
+- Una solución por mínimos cuadrados $\hat{\mathbf{x}}$ hace de $A\hat{\mathbf{x}}$ el vector de $\operatorname{Col} A$ más cercano a $\mathbf{b}$: su proyección. El residuo $\mathbf{b} - A\hat{\mathbf{x}}$ es ortogonal a las columnas de $A$, y por eso $\hat{\mathbf{x}}$ resuelve las ecuaciones normales $A^TA\mathbf{x} = A^T\mathbf{b}$. Hay una sola si las columnas de $A$ son independientes.
+- Ajustar un modelo lineal es resolver $X\mathbf{w} \approx \mathbf{y}$ por mínimos cuadrados: las predicciones $X\hat{\mathbf{w}}$ son la proyección de $\mathbf{y}$ sobre $\operatorname{Col} X$. Con la columna $\mathbf{1}$, los residuos suman 0, y si $\mathbf{y}$ no es constante, $R^2$ es la parte de $\|\mathbf{y}_c\|^2$ que dan las predicciones.
+- Con columnas independientes, de las que ninguna es función de otra, un peso dice cuánto cambia la predicción por unidad de su columna, con las demás fijas: puede cambiar, hasta de signo, si cambian las otras columnas, y no dice qué causa qué. $R^2$ no baja al añadir una columna, aunque sea de números al azar.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 6.5 (problemas de mínimos cuadrados) y 6.6 (aplicaciones a modelos lineales).
+- **Strang**, *Introduction to Linear Algebra*, sección 4.3 (aproximaciones por mínimos cuadrados, con la recta y la parábola).
+- **Datos:** las casas de Ames: De Cock, D. (2011), "Ames, Iowa: Alternative to the Boston Housing Data as an End of Semester Regression Project", *Journal of Statistics Education* 19(3). 
+- **Documentación:** NumPy, `numpy.linalg.lstsq`, `numpy.linalg.solve` y `numpy.linalg.qr`.
