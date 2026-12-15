@@ -1,0 +1,482 @@
+---
+title: "El número de condición: por qué QR y no las ecuaciones normales"
+unit: "V"
+lesson: 21
+type: concept
+tags: [punto flotante, épsilon de la máquina, cancelación, número de condición, ecuaciones normales, factorización QR, casas de Ames, numpy]
+difficulty: intermediate
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Explicar** lo que el punto flotante le hace a un cálculo: (a) el error relativo de un número guardado y de cada operación, y $\varepsilon$; (b) por qué restar números casi iguales pierde cifras, y por qué $1 + \delta^2$ puede dar 1. *(Comprender)*
+- **Hallar y usar** el número de condición: (a) $\kappa(A)$ por su definición (una matriz diagonal, columnas ortogonales, dos columnas de igual longitud) y con `np.linalg.cond`; (b) acotar el cambio relativo de la solución de $A\mathbf{x} = \mathbf{b}$ a partir del de $\mathbf{b}$ o de un residuo. *(Aplicar)*
+- **Demostrar** (a) la cota $\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(A)\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}$; (b) propiedades de $\kappa$: $\kappa \ge 1$, $\kappa(cA)$, $\kappa(QB) = \kappa(B)$, la fórmula para dos columnas de igual longitud, y $\kappa(A^TA) = \kappa(A)^2$ en ese caso. *(Analizar)*
+- **Resolver** un problema de mínimos cuadrados en punto flotante: (a) con las ecuaciones normales, con $QR$ y con `lstsq`, midiendo el error de cada uno frente a la solución exacta; (b) desplazando una variable cerca de su media para bajar $\kappa$ con las mismas predicciones. *(Aplicar)*
+- **Juzgar** (a) en qué camino confiar para un $\kappa$ dado, y cuándo `lstsq` trató las columnas como dependientes; (b) afirmaciones sobre resultados calculados: un residuo pequeño, un determinante pequeño, una correlación alta, dieciséis cifras impresas. *(Evaluar)*
+
+> **Dónde encaja:** La L20 resolvió mínimos cuadrados por tres caminos (las ecuaciones normales, $QR$ y `lstsq`) y dejó una pregunta: por qué NumPy prefiere `lstsq`.
+> Esta lección la responde, y con ella tres preguntas más antiguas, midiendo cuántas cifras de un resultado calculado son ciertas.
+
+> **Práctica:** [Lab — El número de condición: por qué QR y no las ecuaciones normales](l21_lab_condicion_qr.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ortogonalidad/l21_lab_condicion_qr.ipynb) ·
+> [Ejercicios resueltos](l21_exercises_condicion_qr.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 3. Lo
+> marcado **Para leer después** amplía la lección; léelo antes del laboratorio. Los errores
+> comunes y los ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Cuántas cifras son ciertas?** Una respuesta calculada se imprime con unas 16 cifras. Cuántas de ellas son ciertas depende de dos cosas: de la aritmética de la computadora y de la matriz. Cuatro lecciones dejaron una pregunta cada una:
+
+- **La L06:** un pivote muy pequeño arruinó una eliminación. ¿Fue culpa de la matriz o del método?
+- **La L08:** con la matriz de Hilbert de $12 \times 12$, `np.linalg.solve` dejó un residuo de $6.4 \times 10^{-16}$ (el laboratorio de la L08). ¿Es correcta la solución? El [Tu turno 3 del laboratorio](l21_lab_condicion_qr.md) lo mide.
+- **La L15:** un determinante calculado no mide qué tan cerca está una matriz de ser singular. ¿Qué lo mide?
+- **La L20:** ¿por qué `lstsq` y no las ecuaciones normales?
+
+La sección 2 responde las tres primeras; la sección 3, la cuarta. Antes, la sección 1 dice qué hace la computadora con cada número.
+
+## 1. Punto flotante
+
+[]{#c1-flotante}**Unas 16 cifras.** Una computadora no guarda los números reales tal cual. Guarda números de **punto flotante de doble precisión**, con 53 cifras binarias, que son unas 16 cifras decimales. Entre dos números guardados hay un hueco, y el hueco de 1 al siguiente número que se puede guardar se llama **épsilon de la máquina**:
+
+$$
+\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16}.
+$$
+
+Cerca de un número $x$ del rango normal (ni muy grande ni muy pequeño), los números guardados están a una distancia de entre $\varepsilon|x|/2$ y $\varepsilon|x|$ uno de otro. Guardar $x$, o el resultado de una operación aritmética ($+$, $-$, $\times$, $\div$, $\sqrt{\ }$), lo redondea al número guardado más cercano, $\operatorname{fl}(x)$, y el error relativo de ese redondeo es a lo más $\varepsilon/2$:
+
+$$
+\operatorname{fl}(x) = x(1 + \eta), \qquad |\eta| \le \frac{\varepsilon}{2} \approx 1.1 \times 10^{-16}.
+$$
+
+El [Paso 1 del laboratorio](l21_lab_condicion_qr.md) lo comprueba:
+
+~~~text
+epsilon de la maquina: 2.220446049250313e-16   2**-52: 2.220446049250313e-16
+0.1 + 0.2 - 0.3 = 5.551115123125783e-17
+1 + 1e-16 == 1: True   1 + 1e-15 == 1: False
+~~~
+
+La primera línea es $\varepsilon = 2^{-52}$. La segunda no da 0: ninguno de los tres números $0.1$, $0.2$ y $0.3$ se guarda exactamente (la L09), y la suma de los dos primeros se redondea otra vez, así que $0.1 + 0.2 - 0.3$ da $5.551115123125783 \times 10^{-17}$. La tercera: los dos números guardados más cercanos a $1 + 10^{-16}$ son $1$ y $1 + \varepsilon$, y como $10^{-16}$ es menor que $\varepsilon/2 \approx 1.1 \times 10^{-16}$, el más cercano es $1$: $1 + 10^{-16}$ da 1. En cambio, $10^{-15}$ es unas $4.5$ veces $\varepsilon$, y $1 + 10^{-15}$ ya no da 1.
+
+### Restar lo casi igual {#c1-cancelacion}
+
+Restar dos números guardados casi iguales no añade error: la resta es exacta, o casi. Pero el resultado es pequeño, y conserva el error absoluto que ya traían los dos números. Comparado con un resultado pequeño, ese error es grande. Esto se llama **cancelación**: las cifras se perdieron antes, en un redondeo, y la resta lo deja ver. Reescribir la cuenta sin la resta lo evita.
+
+Un ejemplo con $h = 10^{-8}$: $(1 + h)^2 - 1$ y $h(2 + h)$ son iguales en álgebra. En punto flotante, la primera pasa por dos redondeos.
+
+1. **Guardar $1 + h$.** Cerca de 1, los números guardados están a $\varepsilon$ uno de otro, y $h$ mide
+
+    $$
+    \frac{h}{\varepsilon} = \frac{10^{-8}}{2^{-52}} \approx 45035996.27
+    $$
+
+    huecos. Guardar $1 + h$ deja el número entero de huecos más cercano: $\operatorname{fl}(1 + h) = 1 + 45035996\,\varepsilon$. La parte que importa, $h$, quedó guardada como $h' = 45035996\,\varepsilon$, con un error relativo de
+
+    $$
+    \frac{h' - h}{h} \approx -6.1 \times 10^{-9}.
+    $$
+
+2. **Elevar al cuadrado.** $(1 + h')^2 = 1 + 2h' + h'^2$, y $h'^2 \approx 10^{-16}$ es menor que $\varepsilon/2$: el producto se guarda como $1 + 2h'$, sin $h'^2$. Perder $h'^2$ frente a $2h' + h'^2$ es un error relativo de cerca de $-h'^2/(2h') = -h'/2 \approx -5.0 \times 10^{-9}$.
+
+3. **Restar 1.** $(1 + 2h') - 1 = 2h' = 90071992\,\varepsilon$, exactamente: la resta no añade nada.
+
+Los dos errores se suman, $-6.1 \times 10^{-9} - 5.0 \times 10^{-9} \approx -1.1 \times 10^{-8}$, y el Paso 1 lo mide:
+
+~~~text
+(1 + h)^2 - 1 = 1.999999987845058e-08   h(2 + h) = 2.00000001e-08
+error relativo de la resta: 1.1e-08
+~~~
+
+Un error relativo de $1.1 \times 10^{-8}$ deja unas 8 cifras ciertas: unas 8 de las 16 se perdieron. La segunda forma, $h(2 + h)$, no resta números casi iguales, y su resultado, $2.00000001 \times 10^{-8}$, conserva casi todas sus cifras. Las ecuaciones normales elevan al cuadrado términos así; la sección 3 lo muestra.
+
+## 2. El número de condición
+
+[]{#c2-sensible}**Un $\mathbf{b}$ casi igual, otro $\mathbf{x}$.** Hay sistemas que convierten un cambio pequeño de $\mathbf{b}$ en un cambio grande de $\mathbf{x}$, aun con aritmética exacta. Ahí el problema es la matriz, no la computadora. Sean
+
+$$
+A = \begin{pmatrix} 1.01 & 1 \\ 1 & 1.01 \end{pmatrix}, \qquad
+\mathbf{b} = \begin{pmatrix} 2.01 \\ 2.01 \end{pmatrix}, \qquad
+\mathbf{b}_2 = \begin{pmatrix} 2.02 \\ 2.00 \end{pmatrix}.
+$$
+
+A mano, restando y sumando las dos ecuaciones:
+
+- Con $\mathbf{b}$: la resta da $0.01x_1 - 0.01x_2 = 0$, así que $x_1 = x_2$; la suma da $2.01(x_1 + x_2) = 4.02$, así que $x_1 + x_2 = 2$. La solución es $\mathbf{x} = (1, 1)$.
+- Con $\mathbf{b}_2$: la resta da $0.01(x_1 - x_2) = 0.02$, así que $x_1 - x_2 = 2$; la suma da otra vez $x_1 + x_2 = 2$. La solución es $\mathbf{x}_2 = (2, 0)$.
+
+El cambio relativo de $\mathbf{b}$ es pequeño, y el de $\mathbf{x}$ es total:
+
+$$
+\begin{aligned}
+\frac{\|\mathbf{b}_2 - \mathbf{b}\|}{\|\mathbf{b}\|} &= \frac{\|(0.01, -0.01)\|}{\|(2.01, 2.01)\|} = \frac{0.01\sqrt{2}}{2.01\sqrt{2}} = \frac{1}{201} \approx 0.004975, \\[12pt]
+\frac{\|\mathbf{x}_2 - \mathbf{x}\|}{\|\mathbf{x}\|} &= \frac{\|(1, -1)\|}{\|(1, 1)\|} = \frac{\sqrt{2}}{\sqrt{2}} = 1.
+\end{aligned}
+$$
+
+El segundo es 201 veces el primero. El [Paso 2 del laboratorio](l21_lab_condicion_qr.md) lo calcula:
+
+~~~text
+x: [1. 1.]   x2: [2. 0.]
+cambio relativo de b: 0.004975   de x: 1.0
+cociente: 201.0   kappa(A): 201.0
+~~~
+
+Ningún redondeo interviene aquí: las soluciones son exactas. La causa está en las columnas de $A$, $(1.01, 1)$ y $(1, 1.01)$, que son casi paralelas. El número $201$ de la última línea, $\kappa(A)$, es lo que mide esta sección.
+
+### Lo que más estira entre lo que menos {#c2-definicion}
+
+Una matriz puede estirar unos vectores unitarios más que otros. El número de condición compara lo más que estira con lo menos. Para una matriz $A$ de columnas independientes, el **número de condición** es
+
+$$
+\kappa(A) = \frac{\max_{\|\mathbf{x}\| = 1} \|A\mathbf{x}\|}{\min_{\|\mathbf{x}\| = 1} \|A\mathbf{x}\|},
+$$
+
+lo más que estira $A$ un vector unitario entre lo menos que lo estira. Con columnas independientes, $A\mathbf{x} \neq \mathbf{0}$ para todo $\mathbf{x} \neq \mathbf{0}$, así que el mínimo no es 0. En las demostraciones, $e_{\max}$ y $e_{\min}$ son el numerador y el denominador. En NumPy, `np.linalg.cond(A)`.
+
+Con dos columnas independientes, la transformación $\mathbf{x} \mapsto A\mathbf{x}$, que es lineal (la L13), lleva la circunferencia unitaria a una elipse, y $\kappa(A)$ es el cociente de sus semiejes. Algunas propiedades salen de la definición en una línea:
+
+- **$\kappa(A) \ge 1$**, porque el máximo de los valores $\|A\mathbf{x}\|$ no es menor que su mínimo.
+- **$\kappa(cA) = \kappa(A)$ si $c \neq 0$**, porque $\|cA\mathbf{x}\| = |c|\,\|A\mathbf{x}\|$: el máximo y el mínimo se multiplican por $|c|$, y su cociente no cambia.
+- **Columnas ortonormales: $\kappa = 1$**, porque $Q$ conserva las longitudes (la L17): $\|Q\mathbf{x}\| = \|\mathbf{x}\| = 1$ para todo $\mathbf{x}$ unitario. Con columnas ortogonales, $\kappa$ es la longitud de la columna más larga entre la de la más corta; el [Ejercicio 10 de la página de ejercicios](l21_exercises_condicion_qr.qmd) lo demuestra.
+- **Columnas dependientes:** hay un $\mathbf{x}$ unitario con $A\mathbf{x} = \mathbf{0}$, el mínimo es 0, y se escribe $\kappa(A) = \infty$.
+
+En el ejemplo, $A$ estira las direcciones $(1, 1)$ y $(1, -1)$ sin girarlas:
+
+$$
+A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 2.01 \\ 2.01 \end{pmatrix} = 2.01\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad
+A\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 0.01 \\ -0.01 \end{pmatrix} = 0.01\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+$$
+
+Así que el vector unitario $(1, 1)/\sqrt{2}$ queda de longitud $2.01$, y $(1, -1)/\sqrt{2}$ de longitud $0.01$. La sección siguiente demuestra que son lo más y lo menos que estira $A$, de modo que
+
+$$
+\kappa(A) = \frac{2.01}{0.01} = 201.
+$$
+
+![La circunferencia unitaria (gris) y su imagen (azul) por dos matrices. El semieje mayor (verde) es lo más que estira la matriz; el menor (rojo), lo menos. A la izquierda, $\kappa = 4/2 = 2$; a la derecha, el ejemplo de esta sección, $\kappa = 2.01/0.01 = 201$.](assets/l21_elipses.svg){#fig-elipses width="100%" fig-alt="Dos paneles con ejes de -5 a 5. En cada uno, la circunferencia unitaria en gris y su imagen en azul. A la izquierda, la imagen por la matriz (3 1; 1 3) es una elipse inclinada a lo largo de la recta y = x: una flecha verde de largo 4 marca su semieje mayor, en la dirección (1, 1), y una flecha roja de largo 2 su semieje menor, en la dirección (1, -1). A la derecha, la imagen por (1.01 1; 1 1.01) es casi un segmento sobre la recta y = x: la flecha verde, de largo 2.01, llega a su extremo, y el semieje menor, de largo 0.01, es solo un trazo rojo en el origen, unido por una línea gris fina al rótulo 0.01."}
+
+En la figura, la matriz $\begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$ lleva la circunferencia a una elipse de semiejes 4 y 2: estira el doble en una dirección que en la otra, y $\kappa = 2$. El ejemplo aplasta la circunferencia casi hasta un segmento: estira 201 veces más en la dirección $(1, 1)$ que en la $(1, -1)$. Una elipse casi plana es una matriz casi singular.
+
+### Columnas casi paralelas {#c2-angulo}
+
+Cuando las dos columnas tienen la misma longitud, $\kappa$ depende solo del ángulo entre ellas. Si las columnas de $A$ tienen la misma longitud, forman un ángulo $\theta$ y no son paralelas, entonces
+
+$$
+\kappa(A) = \sqrt{\frac{1 + |\cos\theta|}{1 - |\cos\theta|}}.
+$$
+
+**Demostración.** Sean $\mathbf{a}_1$ y $\mathbf{a}_2$ las columnas, con $\|\mathbf{a}_1\| = \|\mathbf{a}_2\|$, y sea $\mathbf{x} = (x_1, x_2)$ unitario. Entonces $A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2$, y como $x_1^2 + x_2^2 = 1$ y $\|\mathbf{a}_2\| = \|\mathbf{a}_1\|$,
+
+$$
+\begin{aligned}
+\|A\mathbf{x}\|^2 &= x_1^2\|\mathbf{a}_1\|^2 + 2x_1x_2\,\mathbf{a}_1 \cdot \mathbf{a}_2 + x_2^2\|\mathbf{a}_2\|^2 \\
+&= \|\mathbf{a}_1\|^2 + 2x_1x_2\,\mathbf{a}_1 \cdot \mathbf{a}_2.
+\end{aligned}
+$$
+
+Solo $2x_1x_2$ cambia con $\mathbf{x}$, y va de $-1$ a $1$. En efecto, de $x_1^2 + x_2^2 = 1$,
+
+$$
+2x_1x_2 = 1 - (x_1 - x_2)^2 \le 1, \qquad 2x_1x_2 = (x_1 + x_2)^2 - 1 \ge -1,
+$$
+
+con $2x_1x_2 = 1$ cuando $x_1 = x_2$ (la dirección $(1, 1)$) y $2x_1x_2 = -1$ cuando $x_1 = -x_2$ (la dirección $(1, -1)$). Así, $\|A\mathbf{x}\|^2$ va de $\|\mathbf{a}_1\|^2 - |\mathbf{a}_1 \cdot \mathbf{a}_2|$ a $\|\mathbf{a}_1\|^2 + |\mathbf{a}_1 \cdot \mathbf{a}_2|$, y alcanza los dos extremos: $A$ estira más en una de las direcciones $(1, 1)$ y $(1, -1)$, y menos en la otra. Con $\mathbf{a}_1 \cdot \mathbf{a}_2 = \|\mathbf{a}_1\|\,\|\mathbf{a}_2\|\cos\theta = \|\mathbf{a}_1\|^2\cos\theta$ (la L03),
+
+$$
+\kappa(A)^2 = \frac{\|\mathbf{a}_1\|^2 + |\mathbf{a}_1 \cdot \mathbf{a}_2|}{\|\mathbf{a}_1\|^2 - |\mathbf{a}_1 \cdot \mathbf{a}_2|} = \frac{1 + |\cos\theta|}{1 - |\cos\theta|}.
+$$
+
+Como las columnas no son paralelas, $|\cos\theta| < 1$ y el denominador no es 0. Se saca la raíz. $\blacksquare$
+
+Si $\theta$ está cerca de 0 o de $\pi$, $|\cos\theta|$ está cerca de 1, el denominador cerca de 0, y $\kappa$ es grande: columnas casi paralelas dan un $\kappa$ grande. Y la fórmula se aplica a los datos: dos variables estandarizadas, $\mathbf{z} = \mathbf{x}_c / s$ (la L04), tienen la misma longitud, y el coseno de su ángulo es su correlación $r$, así que $\kappa = \sqrt{(1 + |r|)/(1 - |r|)}$.
+
+En el ejemplo, $\|\mathbf{a}_1\|^2 = 1.01^2 + 1^2 = 2.0201$ y $\mathbf{a}_1 \cdot \mathbf{a}_2 = 1.01 + 1.01 = 2.0200$, así que $\cos\theta = \frac{2.0200}{2.0201} = \frac{20200}{20201}$ y
+
+$$
+\kappa(A)^2 = \frac{1 + \frac{20200}{20201}}{1 - \frac{20200}{20201}} = \frac{20201 + 20200}{20201 - 20200} = 40401, \qquad \kappa(A) = \sqrt{40401} = 201.
+$$
+
+Es el $201$ de antes, y la demostración dice que $(1, 1)$ y $(1, -1)$ son de verdad lo más y lo menos que estira $A$.
+
+Con las casas de Ames de la L20, el [Paso 4 del laboratorio](l21_lab_condicion_qr.md) mide dos pares de columnas:
+
+~~~text
+coseno de 1 y el anio: 0.9998854   kappa de [1 anio], columnas de largo 1: 132.1
+r de area y area total: 0.87   kappa del par estandarizado: 3.79
+~~~
+
+- **El área habitable y el área total** (el área más el sótano) tienen correlación $r = 0.87$, alta. Estandarizadas, $\kappa = \sqrt{1.87/0.13} \approx 3.79$: pequeño.
+- **La columna $\mathbf{1}$ y el año de construcción**, cada una dividida por su longitud, forman un ángulo de coseno $0.9998854$: son casi paralelas, porque los años están lejos de 0 comparados con lo que varían. Entonces $\kappa = \sqrt{1.9998854/0.0001146} \approx 132.1$.
+
+Con el coseno redondeado a 5 decimales, $0.99989$, la fórmula daría $\sqrt{1.99989/0.00011} \approx 134.8$. El denominador $1 - \cos\theta$ es una resta de números casi iguales, una cancelación: de $0.0001146$, con 5 decimales quedan solo 2 cifras, $0.00011$.
+
+### Cuánto puede cambiar la solución {#c2-cota}
+
+El número de condición acota cuánto puede crecer un cambio relativo al pasar de $\mathbf{b}$ a $\mathbf{x}$.
+
+::: {.callout-note title="La cota"}
+Si $A$ es invertible, $A\mathbf{x} = \mathbf{b}$ con $\mathbf{b} \neq \mathbf{0}$ y $A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}$, entonces
+
+$$
+\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(A)\,\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|},
+$$
+
+y para algún $\mathbf{b}$ y algún $\Delta\mathbf{b}$ hay igualdad.
+:::
+
+**Demostración.** Primero, para todo $\mathbf{v}$, $e_{\min}\|\mathbf{v}\| \le \|A\mathbf{v}\| \le e_{\max}\|\mathbf{v}\|$: si $\mathbf{v} \neq \mathbf{0}$, el vector $\mathbf{v}/\|\mathbf{v}\|$ es unitario, así que $\|A\mathbf{v}\|/\|\mathbf{v}\|$ está entre $e_{\min}$ y $e_{\max}$; si $\mathbf{v} = \mathbf{0}$, los tres son 0.
+
+1. Restando $A\mathbf{x} = \mathbf{b}$ de $A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}$ queda $A\Delta\mathbf{x} = \Delta\mathbf{b}$.
+2. Por la desigualdad de la izquierda, $e_{\min}\|\Delta\mathbf{x}\| \le \|A\Delta\mathbf{x}\| = \|\Delta\mathbf{b}\|$. Como $A$ es invertible, sus columnas son independientes y $e_{\min} > 0$: $\|\Delta\mathbf{x}\| \le \|\Delta\mathbf{b}\|/e_{\min}$.
+3. Por la de la derecha, $\|\mathbf{b}\| = \|A\mathbf{x}\| \le e_{\max}\|\mathbf{x}\|$. Como $\mathbf{b} \neq \mathbf{0}$, también $\mathbf{x} \neq \mathbf{0}$, y $1/\|\mathbf{x}\| \le e_{\max}/\|\mathbf{b}\|$.
+4. Se multiplican las desigualdades de 2 y 3, de números no negativos:
+
+$$
+\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \frac{e_{\max}}{e_{\min}}\,\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|} = \kappa(A)\,\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}. \qquad \blacksquare
+$$
+
+Hay igualdad cuando las dos desigualdades lo son: $\mathbf{x}$ en la dirección que más estira y $\Delta\mathbf{x}$ en la que menos. Es lo que pasó en el ejemplo: $\mathbf{x} = (1, 1)$ y $\Delta\mathbf{x} = (1, -1)$, con $\|\mathbf{b}\| = 2.01\|\mathbf{x}\|$ y $\|\Delta\mathbf{b}\| = 0.01\|\Delta\mathbf{x}\|$, de modo que $\Delta\mathbf{b} = (0.01, -0.01)$ quedó en la dirección que menos estira, y
+
+$$
+\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} = 1 = 201 \cdot \frac{1}{201}.
+$$
+
+**Con un residuo.** Si $\tilde{\mathbf{x}}$ es una solución calculada y $\mathbf{r} = \mathbf{b} - A\tilde{\mathbf{x}}$ su residuo, entonces $A\tilde{\mathbf{x}} = \mathbf{b} - \mathbf{r}$: $\tilde{\mathbf{x}}$ resuelve exactamente el sistema con $\Delta\mathbf{b} = -\mathbf{r}$. La cota da
+
+$$
+\frac{\|\tilde{\mathbf{x}} - \mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(A)\,\frac{\|\mathbf{r}\|}{\|\mathbf{b}\|}.
+$$
+
+Un residuo pequeño no asegura una solución precisa si $\kappa(A)$ es grande; se dice entonces que $A$ está **mal condicionada**. En el ejemplo, $\tilde{\mathbf{x}} = (2, 0)$ como solución de $A\mathbf{x} = \mathbf{b}$ deja el residuo
+
+$$
+\mathbf{r} = \begin{pmatrix} 2.01 \\ 2.01 \end{pmatrix} - \begin{pmatrix} 2.02 \\ 2.00 \end{pmatrix} = \begin{pmatrix} -0.01 \\ 0.01 \end{pmatrix},
+$$
+
+de tamaño relativo $\|\mathbf{r}\|/\|\mathbf{b}\| \approx 0.004975$, y aun así $\tilde{\mathbf{x}}$ falla por el 100 %: $\|\tilde{\mathbf{x}} - \mathbf{x}\|/\|\mathbf{x}\| = 1$.
+
+**Por qué importa en punto flotante.** Si $\mathbf{b}$ llega en punto flotante, cada entrada ya se redondeó, con error relativo de a lo más $\varepsilon/2$; entonces $\|\Delta\mathbf{b}\|/\|\mathbf{b}\| \le \varepsilon/2$, y la cota deja que $\mathbf{x}$ cambie hasta $\kappa(A)\,\varepsilon/2$, unas $\kappa(A)$ veces $10^{-16}$. Ningún método evita ese cambio: ocurrió antes de empezar. Un error relativo de $10^{-k}$ deja unas $k$ cifras ciertas, de donde sale la regla.
+
+::: {.callout-important title="Regla práctica"}
+Al resolver un sistema cuadrado, un buen método (`np.linalg.solve`, $QR$) puede perder hasta unas $\log_{10}\kappa(A)$ de las 16 cifras.
+:::
+
+### La L06, la L08 y la L15, otra vez {#c2-deudas}
+
+$\kappa$ es de la matriz, no del método; un método malo puede perder más cifras de las que $\kappa$ explica. El Paso 2 del laboratorio calcula $\kappa$ para las matrices de las lecciones anteriores:
+
+~~~text
+L06: pivote 1e-20      kappa: 2.62
+L15: (1 1000; 0 1)     kappa: 1e+06
+0.1 I de 400 x 400     kappa: 1
+Hilbert de  8 x  8     kappa: 1.5e+10
+Hilbert de 10 x 10     kappa: 1.6e+13
+Hilbert de 12 x 12     kappa: 1.8e+16
+~~~
+
+- **La L06.** La matriz $\begin{pmatrix} 10^{-20} & 1 \\ 1 & 1 \end{pmatrix}$ tiene $\kappa = 2.62$: está bien condicionada. La eliminación que tomó $10^{-20}$ como pivote arruinó la solución por culpa del método, y cambiar el orden de las filas (el pivoteo de la L06) lo arregló.
+- **La L15.** $\begin{pmatrix} 1 & 1000 \\ 0 & 1 \end{pmatrix}$ tiene determinante 1 y $\kappa = 10^6$. $\frac{1}{10}I$ de $400 \times 400$ tiene determinante $10^{-400}$ (que en la L15 dio 0, porque es menor que el menor número que se puede guardar) y $\kappa = 1$: encoge todos los vectores por igual. El determinante cambia con la escala, $\det(cA) = c^n\det A$; $\kappa$ no cambia, $\kappa(cA) = \kappa(A)$.
+- **La L08.** Las matrices de Hilbert están mal condicionadas. Por la regla, la de orden 8 puede perder hasta unas 10 de las 16 cifras, y la de orden 10 hasta unas 13. La de orden 12 tiene $\kappa$ cerca de $10^{16}$ ($1.8 \times 10^{16}$ en esta corrida), más que $1/\varepsilon \approx 4.5 \times 10^{15}$: la regla no asegura ninguna cifra. El propio $1.8 \times 10^{16}$ ya falla en su segunda cifra: calculado con 60 cifras, $\kappa$ es $1.7 \times 10^{16}$.
+
+Con una matriz mal condicionada, en punto flotante ningún método recupera las cifras que $\kappa$ puede quitar, porque redondear $A$ y $\mathbf{b}$ al guardarlos ya puede mover $\mathbf{x}$ así de lejos. El residuo de $6.4 \times 10^{-16}$ de la L08 no dice, entonces, que la solución sea correcta: el [Tu turno 3 del laboratorio](l21_lab_condicion_qr.md) mide cuánto falla.
+
+## 3. Mínimos cuadrados en punto flotante
+
+[]{#c3-cuadrado}**Las ecuaciones normales elevan $\kappa$ al cuadrado.** Una matriz $Q$ de columnas ortonormales no cambia el número de condición: $\kappa(QB) = \kappa(B)$. En efecto, $Q$ conserva las longitudes (la L17), así que $\|QB\mathbf{x}\| = \|B\mathbf{x}\|$ para todo $\mathbf{x}$, y el máximo y el mínimo sobre los $\mathbf{x}$ unitarios son los mismos. Con $A = QR$ (la L19), esto da
+
+$$
+\kappa(A) = \kappa(QR) = \kappa(R).
+$$
+
+En cambio, $\kappa(A^TA) = \kappa(A)^2$. Aquí se enuncia: el [Ejercicio 11 de la página de ejercicios](l21_exercises_condicion_qr.qmd) lo demuestra para dos columnas de igual longitud, y la Unidad VII en general. Las ecuaciones normales resuelven un sistema de matriz $A^TA$, con número de condición $\kappa(A)^2$; $QR$ resuelve $R\mathbf{x} = Q^T\mathbf{b}$, con $\kappa(A)$. Por la regla práctica, las normales pueden perder hasta unas $\log_{10}\kappa(A)^2 = 2\log_{10}\kappa(A)$ cifras, el doble que $QR$, si el residuo es pequeño frente a $\|\mathbf{b}\|$ (lo que pasa con un residuo grande está en Para leer después); con columnas casi colineales pueden incluso volverse singulares en punto flotante.
+
+El ejemplo es la matriz $A_\delta$, con dos valores de $\delta$: $0.1$ aquí y $10^{-8}$ en lo que sigue.
+
+$$
+A_\delta = \begin{pmatrix} 1 & 1 \\ \delta & 0 \\ 0 & \delta \end{pmatrix}, \qquad \mathbf{b} = \begin{pmatrix} 2 \\ \delta \\ \delta \end{pmatrix},
+$$
+
+con la solución exacta $\hat{\mathbf{x}} = (1, 1)$: $A_\delta(1, 1) = (2, \delta, \delta) = \mathbf{b}$. Con $\delta = 0.1$, $A_\delta = \begin{pmatrix} 1 & 1 \\ 0.1 & 0 \\ 0 & 0.1 \end{pmatrix}$ y $\mathbf{b} = (2.0, 0.1, 0.1)$, y las ecuaciones normales son
+
+$$
+A_\delta^TA_\delta = \begin{pmatrix} 1 + 0.1^2 & 1 \\ 1 & 1 + 0.1^2 \end{pmatrix} = \begin{pmatrix} 1.01 & 1 \\ 1 & 1.01 \end{pmatrix}, \qquad
+A_\delta^T\mathbf{b} = \begin{pmatrix} 2 + 0.1^2 \\ 2 + 0.1^2 \end{pmatrix} = \begin{pmatrix} 2.01 \\ 2.01 \end{pmatrix}:
+$$
+
+el ejemplo de la sección 2, con $\kappa = 201$. Las columnas de $A_\delta$, $(1, \delta, 0)$ y $(1, 0, \delta)$, tienen la misma longitud $\sqrt{1 + \delta^2}$ y producto punto 1, así que $\cos\theta = \frac{1}{1 + \delta^2}$ y la fórmula de la sección 2 da
+
+$$
+\kappa(A_\delta)^2 = \frac{1 + \frac{1}{1 + \delta^2}}{1 - \frac{1}{1 + \delta^2}} = \frac{2 + \delta^2}{\delta^2}, \qquad \kappa(A_\delta) = \frac{\sqrt{2 + \delta^2}}{\delta}.
+$$
+
+Con $\delta = 0.1$, $\kappa(A_\delta) = \sqrt{2.01}/0.1 = \sqrt{201} \approx 14.18$, y $\kappa(A_\delta^TA_\delta) = 201 = \kappa(A_\delta)^2$. El [Paso 3 del laboratorio](l21_lab_condicion_qr.md) resuelve por los tres caminos:
+
+~~~text
+delta = 0.1   kappa(A): 14.18   kappa(A)^2: 201
+  A^T A en punto flotante: [[1.01, 1.0], [1.0, 1.01]]
+  normales: [1. 1.]
+  QR: [1. 1.]   lstsq: [1. 1.]
+~~~
+
+Con $\kappa(A)^2 = 201$, los tres caminos dan $(1, 1)$ con 6 decimales.
+
+### Cuando $1 + \delta^2$ es 1 {#c3-singular}
+
+Con $\delta = 10^{-8}$, la diagonal de $A_\delta^TA_\delta$ es $1 + \delta^2 = 1 + 10^{-16}$, y $10^{-16}$ es menor que $\varepsilon/2$: como en la sección 1, $1 + 10^{-16}$ se guarda como 1. La matriz $A_\delta^TA_\delta$ guardada tiene todas sus entradas iguales a 1, es singular, y las ecuaciones normales fallan: `np.linalg.solve` resuelve solo sistemas cuadrados con una sola solución (la L07). $QR$ y `lstsq` trabajan con $A_\delta$ y nunca forman $A_\delta^TA_\delta$, y hallan $\hat{\mathbf{x}}$:
+
+~~~text
+delta = 1e-08   kappa(A): 1.414e+08   kappa(A)^2: 2e+16
+  A^T A en punto flotante: [[1.0, 1.0], [1.0, 1.0]]
+  normales: LinAlgError: Singular matrix
+  QR: [1. 1.]   lstsq: [1. 1.]
+~~~
+
+Por la fórmula, $\kappa(A_\delta) = \sqrt{2 + 10^{-16}}/10^{-8} \approx 1.414 \times 10^{8}$, y $\kappa(A_\delta)^2 \approx 2 \times 10^{16}$, más que $1/\varepsilon$. Con $QR$, la regla permite perder hasta unas 8 cifras; aquí el residuo es 0, y $QR$ y `lstsq` dan $(1, 1)$ con 6 decimales. Las normales no llegan a dar nada.
+
+### Los años de las casas {#c3-ames}
+
+En las 2001 casas de Ames, el [Paso 4 del laboratorio](l21_lab_condicion_qr.md) ajusta el precio con cuatro modelos y mide el error relativo de cada camino, $\|\tilde{\mathbf{x}} - \hat{\mathbf{x}}\|/\|\hat{\mathbf{x}}\|$, frente a la solución exacta $\hat{\mathbf{x}}$. La solución exacta resuelve las ecuaciones normales con fracciones, en SymPy: los datos son números enteros (la Preparación del laboratorio lo comprueba, y que no hay NaN), así que se resuelven sin ningún redondeo. Los modelos son el área habitable y el área total; una parábola y una cúbica en el año de construcción; y una parábola en el año menos 1970:
+
+~~~text
+modelo                    kappa   normales  QR     lstsq   rango de lstsq
+area y area total       1.1e+04   2e-15  5e-15  2e-15    3 de 3
+anio, parabola          1.5e+10   5e-09  7e-13  3e-13    3 de 3
+anio, cubica            1.8e+15   5e-05  3e-09  1e+00    3 de 4
+anio - 1970, parabola   1.9e+03   2e-16  5e-16  5e-17    3 de 3
+limite de lstsq, 1/(eps n): 2.3e+12
+residuo relativo de la parabola: 0.29
+~~~
+
+- **El área habitable y el área total** no hacen daño: $\kappa \approx 1.1 \times 10^{4}$, y los tres errores son del orden de $10^{-15}$.
+- **Las potencias del año** son casi colineales, y $\kappa$ crece con el grado: $1.5 \times 10^{10}$ en la parábola y $1.8 \times 10^{15}$ en la cúbica. En la parábola, en esta corrida, las ecuaciones normales fallan por $5 \times 10^{-9}$ y $QR$ por $7 \times 10^{-13}$: quedan unas 8 y unas 12 de las 16 cifras. En la cúbica, $5 \times 10^{-5}$ y $3 \times 10^{-9}$. En las dos, las normales pierden unas cuatro cifras más que $QR$.
+
+Las pérdidas medidas quedan muy por debajo de lo que permite la regla práctica: en la parábola, $\log_{10}\kappa \approx 10$ cifras para $QR$, y para las normales el doble, más de las 16. La regla da peores casos, y además supone un residuo pequeño, y este no lo es: su tamaño relativo es $0.29$ (la última línea). Los errores son los de esta corrida (en Colab, la última cifra puede cambiar); lo que se sostiene es la comparación.
+
+### Lo que decide lstsq {#c3-lstsq}
+
+`np.linalg.lstsq(A, b, rcond=None)` trabaja con $A$, sin formar $A^TA$. Para $A$ de $m \times n$, trata las columnas como dependientes cuando $\kappa(A)$ pasa de $1/(\varepsilon\max(m, n))$, el mismo límite que usa `np.linalg.matrix_rank` (la L12). Entonces devuelve, sin aviso, unos pesos que en general no son la solución por mínimos cuadrados. Su tercer resultado, el rango que usó, lo delata.
+
+En las casas, $m = 2001$ filas (en el código se llama `n`) y 3 o 4 columnas, así que el límite es $1/(\varepsilon \cdot 2001) \approx 2.3 \times 10^{12}$, la penúltima línea de la tabla. El $\kappa$ de la cúbica, $1.8 \times 10^{15}$, lo pasa: `lstsq` usó rango 3 de 4, y su error es $1$, el 100 %. Sus pesos no son los de mínimos cuadrados; el [Tu turno 1 del laboratorio](l21_lab_condicion_qr.md) mide qué pasa con las predicciones. El de la parábola, $1.5 \times 10^{10}$, queda por debajo: rango 3 de 3.
+
+::: {.callout-warning title="lstsq no es siempre el camino seguro"}
+Mientras $\kappa(A)$ está por debajo del límite, `lstsq` no descarta ninguna dirección, pero puede perder cifras, como $QR$. Por encima, descarta direcciones sin avisar. Mira siempre el rango que devuelve.
+:::
+
+### Centrar antes de elevar {#c3-centrar}
+
+Los años van de 1872 a 2010, con media 1967.5: están lejos de 0 comparados con lo que varían. Por eso $\mathbf{1}$ y el año son casi paralelos (el coseno $0.9998854$ de la sección 2), y sus potencias también. La solución es desplazar el año: con $\mathbf{t} = \text{año} - 1970\,\mathbf{1}$, donde 1970 está cerca de la media, y los cuadrados entrada por entrada,
+
+$$
+\begin{aligned}
+\mathbf{t} &= \text{año} - 1970\,\mathbf{1}, & \mathbf{t}^2 &= \text{año}^2 - 3940\,\text{año} + 1970^2\,\mathbf{1}, \\
+\text{año} &= \mathbf{t} + 1970\,\mathbf{1}, & \text{año}^2 &= \mathbf{t}^2 + 3940\,\mathbf{t} + 1970^2\,\mathbf{1}.
+\end{aligned}
+$$
+
+Las columnas $\mathbf{1}, \mathbf{t}, \mathbf{t}^2$ son combinaciones de $\mathbf{1}$, año, año$^2$, y al revés: es el cambio de pesos de la L14. Así que $\operatorname{Col} X$ no cambia, y tampoco las predicciones exactas, que son la proyección del precio sobre $\operatorname{Col} X$ (la L20). Cambian los pesos, y cambia $\kappa$: en la última fila de la tabla, de $1.5 \times 10^{10}$ en la parábola del año a $1.9 \times 10^{3}$ en la parábola desplazada, con los tres errores cerca de $10^{-16}$. El Paso 4 del laboratorio hace lo mismo con la cúbica.
+
+## Para leer después {#leer-despues}
+
+### Dos columnas cualesquiera
+
+La fórmula de la sección 2 pide columnas de igual longitud. Con dos columnas independientes cualesquiera, sean $p = \|\mathbf{a}_1\|^2$, $q = \|\mathbf{a}_2\|^2$ y $s = \mathbf{a}_1 \cdot \mathbf{a}_2$, y sea $\mathbf{x} = (\cos t, \operatorname{sen} t)$ unitario. Entonces
+
+$$
+\|A\mathbf{x}\|^2 = p\cos^2 t + 2s\cos t\operatorname{sen} t + q\operatorname{sen}^2 t.
+$$
+
+Con $\cos^2 t = \frac{1 + \cos 2t}{2}$, $\operatorname{sen}^2 t = \frac{1 - \cos 2t}{2}$ y $2\operatorname{sen} t\cos t = \operatorname{sen} 2t$,
+
+$$
+\|A\mathbf{x}\|^2 = h + \frac{p - q}{2}\cos 2t + s\operatorname{sen} 2t, \qquad h = \frac{p + q}{2}.
+$$
+
+Los dos últimos términos son el producto punto de $\left(\frac{p - q}{2}, s\right)$ con el vector unitario $(\cos 2t, \operatorname{sen} 2t)$. Por la fórmula del coseno (la L03), ese producto va de $-d$ a $d$, con
+
+$$
+d = \sqrt{\left(\frac{p - q}{2}\right)^2 + s^2},
+$$
+
+y alcanza los dos extremos cuando $2t$ da la vuelta. Así que $\|A\mathbf{x}\|^2$ va de $h - d$ a $h + d$; con columnas independientes, $h - d > 0$, y
+
+$$
+\kappa(A)^2 = \frac{h + d}{h - d}.
+$$
+
+Si $p = q$, entonces $h = p$ y $d = |s|$, y se recupera la fórmula de la sección 2. Con la matriz $\begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$ de la figura, $p = q = 10$ y $s = 6$: $h = 10$, $d = 6$, y $\kappa^2 = 16/4 = 4$, $\kappa = 2$.
+
+### El Gram-Schmidt de la L19, en punto flotante
+
+La función `gram_schmidt` de la L19 sigue el proceso clásico: proyecta cada $\mathbf{v}_k$ sobre los vectores ya construidos. Con columnas casi paralelas pierde la ortogonalidad. Sean $\mathbf{v}_1 = (1, \delta, 0, 0)$, $\mathbf{v}_2 = (1, 0, \delta, 0)$ y $\mathbf{v}_3 = (1, 0, 0, \delta)$, con $\delta = 10^{-8}$, independientes. En punto flotante:
+
+- $\|\mathbf{v}_1\|^2 = 1 + \delta^2$ se guarda como 1, así que $\mathbf{q}_1 = \mathbf{v}_1$.
+- $\mathbf{v}_2 \cdot \mathbf{q}_1 = 1$, y $\mathbf{v}_2 - \mathbf{q}_1 = (0, -\delta, \delta, 0)$ da $\mathbf{q}_2 = (0, -1, 1, 0)/\sqrt{2}$.
+- $\mathbf{v}_3 \cdot \mathbf{q}_1 = 1$ y $\mathbf{v}_3 \cdot \mathbf{q}_2 = 0$, así que $\mathbf{v}_3 - \mathbf{q}_1 = (0, -\delta, 0, \delta)$ da $\mathbf{q}_3 = (0, -1, 0, 1)/\sqrt{2}$.
+
+Y $\mathbf{q}_2 \cdot \mathbf{q}_3 = 0.5$, no 0: las columnas de $Q$ no son ortogonales. `np.linalg.qr` usa otro método, el de Householder, y con estas mismas columnas la mayor entrada de $|Q^TQ - I|$ fue $2 \times 10^{-16}$ en una corrida. Por eso la sección 3 usa `np.linalg.qr`.
+
+### Con un residuo grande
+
+La sección 3 comparó $\kappa(A)$ y $\kappa(A)^2$ suponiendo un residuo pequeño frente a $\|\mathbf{b}\|$. Si el residuo no es pequeño, el error de $QR$ también crece con $\kappa(A)^2$ (se enuncia aquí, sin demostración). En las casas, con un residuo relativo de $0.29$, la regla práctica no se aplica tal cual; la comparación medida es lo que cuenta.
+
+## Errores comunes {#errores-comunes}
+
+1. **Comparar números calculados con `==`.** `0.1 + 0.2 - 0.3` no da 0, y `0.1 + 0.2 == 0.3` es `False`. Compara con una tolerancia, como en la L09.
+2. **"Un determinante pequeño, una matriz mal condicionada".** $\frac{1}{10}I$ de $400 \times 400$ tiene determinante $10^{-400}$ y $\kappa = 1$; $\begin{pmatrix} 1 & 1000 \\ 0 & 1 \end{pmatrix}$ tiene determinante 1 y $\kappa = 10^6$. Lo que mide qué tan cerca está una matriz de ser singular es $\kappa$.
+3. **"Un residuo pequeño, una solución precisa".** El error relativo de la solución puede ser hasta $\kappa(A)$ veces el tamaño relativo del residuo. En la sección 2, un residuo de tamaño relativo $0.004975$ venía con un error del 100 %.
+4. **"Una correlación alta, un ajuste inútil".** Lo que decide es $\kappa$. El área habitable y el área total tienen correlación $0.87$, pero el par estandarizado tiene $\kappa \approx 3.79$, y los tres caminos fallaron por unos $10^{-15}$.
+5. **Confiar en los pesos de `lstsq` sin mirar su rango.** En la cúbica del año, `lstsq` usó rango 3 de 4, sin aviso, y sus pesos fallaron por el 100 %. Mira su tercer resultado.
+6. **"16 cifras impresas, 16 cifras ciertas".** $(1 + h)^2 - 1$ se imprimió como $1.999999987845058 \times 10^{-8}$, con 16 cifras, y solo unas 8 son ciertas. El $\kappa$ de la matriz de Hilbert de orden 12 se imprimió como $1.8 \times 10^{16}$ y es $1.7 \times 10^{16}$.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"¿Por qué no calcular con más cifras?"** Se puede: las fracciones de SymPy dieron las soluciones exactas de la sección 3, pero despacio; con datos grandes, la doble precisión es la norma. Además, más cifras cambian la aritmética, no $\kappa$. Si los datos de un sistema cuadrado traen 4 cifras ciertas (un error relativo de $10^{-4}$) y $\kappa(A) = 10^4$, la cota solo asegura
+
+$$
+\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le 10^4 \cdot 10^{-4} = 1:
+$$
+
+ninguna cifra de $\mathbf{x}$, con la aritmética que sea.
+
+## Ejercicios
+
+- En el [laboratorio](l21_lab_condicion_qr.md) ves las 16 cifras y una cancelación (Paso 1), calculas el número de condición y lo pones a prueba (Paso 2), resuelves $A_\delta$ por tres caminos con dos valores de $\delta$ (Paso 3) y ajustas el precio de las casas por el año (Paso 4). En tu turno decides si `lstsq` sirve siempre (Tu turno 1), ajustas la masa de los pingüinos con una cúbica de la aleta (Tu turno 2) y juzgas un residuo diminuto (Tu turno 3).
+- En los [ejercicios resueltos](l21_exercises_condicion_qr.qmd):
+    - *Punto flotante* (Ejercicios 1 y 2): qué da la computadora, y una raíz menos un número.
+    - *El número de condición* (Ejercicios 3 a 6): $\kappa$ por la definición y por el ángulo entre las columnas, la cota alcanzada, y cuánto se puede confiar.
+    - *Mínimos cuadrados* (Ejercicios 7 y 8): la matriz $A_\delta$ a mano, y $QR$ frente a $A^TA$.
+    - *Demostraciones* (Ejercicios 9 a 11): la cota, las propiedades del número de condición, y el cuadrado con dos columnas.
+    - *Datos y juicio* (Ejercicios 12 a 14): siete afirmaciones, qué camino tomar, y cinco años.
+    - *Transferencia* (Ejercicio 15): dos colorantes.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16}}$ | el épsilon de la máquina: el hueco de 1 al siguiente número guardado | `np.finfo(float).eps` |
+| ${\operatorname{fl}(x) = x(1 + \eta)}$, ${\lvert\eta\rvert \le \varepsilon/2}$ | el número guardado: guardar o hacer una operación redondea al más cercano (en el rango normal) | |
+| ${\kappa(A)}$ | lo más que estira $A$ un vector unitario entre lo menos; con dos columnas, el cociente de los semiejes de la elipse; $\infty$ con columnas dependientes | `np.linalg.cond(A)` |
+| ${\frac{\Vert\Delta\mathbf{x}\Vert}{\Vert\mathbf{x}\Vert} \le \kappa(A)\frac{\Vert\Delta\mathbf{b}\Vert}{\Vert\mathbf{b}\Vert}}$ | si $A$ es invertible y $\mathbf{b} \neq \mathbf{0}$, un cambio relativo de $\mathbf{b}$ crece a lo más $\kappa(A)$ veces en $\mathbf{x}$; con $\Delta\mathbf{b} = -\mathbf{r}$, acota el error de una solución calculada | |
+| ${\kappa(A) = \sqrt{\frac{1 + \lvert\cos\theta\rvert}{1 - \lvert\cos\theta\rvert}}}$ | dos columnas de igual longitud, no paralelas, con ángulo $\theta$; con variables estandarizadas, $\cos\theta = r$ | |
+| ${\kappa(A^TA) = \kappa(A)^2}$ | las ecuaciones normales trabajan con $\kappa(A)^2$: pueden perder el doble de cifras | `np.linalg.solve(A.T @ A, A.T @ b)`{style="white-space: nowrap"} |
+| ${\kappa(R) = \kappa(A)}$ | con $A = QR$, $R\mathbf{x} = Q^T\mathbf{b}$ trabaja con $\kappa(A)$ | `np.linalg.qr(A)` |
+| el rango de `lstsq` | menor que el número de columnas si $\kappa(A)$ pasa de $1/(\varepsilon\max(m, n))$; entonces los pesos no son los de mínimos cuadrados | `np.linalg.lstsq(A, b, rcond=None)[2]`{style="white-space: nowrap"} |
+
+## Ideas clave
+
+- En punto flotante, cada número guardado y cada operación aritmética llevan un error relativo de a lo más $\varepsilon/2 \approx 1.1 \times 10^{-16}$ (en el rango normal). Restar dos números casi iguales no añade error, pero deja ver el que traían: las cifras que el redondeo perdió no vuelven.
+- El número de condición $\kappa(A)$ es lo más que estira $A$ un vector unitario entre lo menos que lo estira. Si $A$ es invertible y $\mathbf{b} \neq \mathbf{0}$, un cambio relativo de $\mathbf{b}$ puede crecer hasta $\kappa(A)$ veces en la solución de $A\mathbf{x} = \mathbf{b}$. Columnas casi paralelas dan un $\kappa$ grande; un determinante pequeño, no necesariamente.
+- Las ecuaciones normales trabajan con $A^TA$, de número de condición $\kappa(A)^2$; $QR$ resuelve $R\mathbf{x} = Q^T\mathbf{b}$, con $\kappa(R) = \kappa(A)$. Con columnas casi colineales y un residuo pequeño, las normales pueden perder el doble de cifras que $QR$, y `lstsq` puede tratarlas como dependientes: el rango que devuelve lo delata.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 2.3 (las notas numéricas sobre el número de condición).
+- **Trefethen y Bau**, *Numerical Linear Algebra*, lecciones 12 y 13 (el condicionamiento y la aritmética de punto flotante) y 18 y 19 (mínimos cuadrados: su condicionamiento y la estabilidad de sus algoritmos).
+- **Goldberg, D.** (1991), "What Every Computer Scientist Should Know About Floating-Point Arithmetic", *ACM Computing Surveys* 23(1).
+- **Documentación:** NumPy, `numpy.finfo`, `numpy.linalg.cond` y `numpy.linalg.lstsq`.

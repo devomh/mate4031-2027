@@ -1,0 +1,1027 @@
+---
+title: "El número de condición: por qué QR y no las ecuaciones normales: ejercicios"
+unit: "V"
+lesson: 21
+type: exercises
+tags: [punto flotante, cancelación, número de condición, cota del error, ecuaciones normales, factorización QR, lstsq, demostraciones, datos]
+difficulty: intermediate
+---
+
+# El número de condición: por qué QR y no las ecuaciones normales: ejercicios
+
+> **Página de conceptos:** [El número de condición: por qué QR y no las ecuaciones normales](l21_concept_condicion_qr.qmd). Léela primero.
+
+En toda la página, $\varepsilon = 2.2 \times 10^{-16}$ es el épsilon de la máquina: al guardar un número $x$ en punto flotante
+de doble precisión, el número guardado $\operatorname{fl}(x)$ tiene un error relativo de a lo sumo $\varepsilon/2 = 1.1 \times 10^{-16}$,
+y lo mismo pasa con el resultado de cada operación. Para una matriz $A$ de columnas independientes,
+
+$$
+e_{\max} = \max_{\mathbf{x} \neq \mathbf{0}} \frac{\|A\mathbf{x}\|}{\|\mathbf{x}\|}, \qquad
+e_{\min} = \min_{\mathbf{x} \neq \mathbf{0}} \frac{\|A\mathbf{x}\|}{\|\mathbf{x}\|}, \qquad
+\kappa(A) = \frac{e_{\max}}{e_{\min}},
+$$
+
+lo más que estira $A$ entre lo menos que estira. Como $\frac{\|A\mathbf{x}\|}{\|\mathbf{x}\|} = \|A\mathbf{u}\|$ con
+$\mathbf{u} = \mathbf{x}/\|\mathbf{x}\|$ unitario, es lo mismo que tomar el máximo y el mínimo de $\|A\mathbf{x}\|$ sobre los
+$\mathbf{x}$ con $\|\mathbf{x}\| = 1$, como en la página de conceptos. Si $A$ es invertible, $A\mathbf{x} = \mathbf{b}$ con $\mathbf{b} \neq \mathbf{0}$ y
+$A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}$, entonces
+$\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(A)\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}$. Si las dos columnas de $A$ tienen la
+misma longitud y forman un ángulo $\theta$, $\kappa(A) = \sqrt{\frac{1 + |\cos\theta|}{1 - |\cos\theta|}}$. Además,
+$\kappa(A^TA) = \kappa(A)^2$ y, si $A = QR$, $\kappa(R) = \kappa(A)$. La **regla práctica**: en un sistema cuadrado, o en mínimos
+cuadrados con un residuo pequeño, la solución calculada puede perder hasta unas $\log_{10}\kappa$ de sus unas 16 cifras.
+Intenta cada ejercicio antes de abrir la solución. El ejercicio 4 va **paso a paso**, y con **Otros valores** practicas el
+mismo ejercicio con otros números. El ejercicio 9 es una demostración guiada: escoge la razón de cada paso.
+
+## Punto flotante
+
+#### Ejercicio 1 (Básico)
+
+**(a)** En doble precisión, ¿cada comparación da verdadero o falso? Explica por qué.
+
+1. `1 + 2e-16 == 1`
+2. `1 + 1e-17 == 1`
+3. `1e8 + 1e-9 == 1e8`
+4. `1e-20 + 1e-20 == 2e-20`
+5. `(1 + 1e-17) - 1 == 1e-17`
+
+**(b)** Da una cota del error relativo de guardar una décima, $0.1$. La décima se guarda como $0.10000000000000000555$
+(con 20 decimales): ¿cuál es su error relativo?
+
+::: {.solucion}
+**Respuesta:** (a) falso, verdadero, verdadero, verdadero, falso. (b) A lo sumo $\varepsilon/2 = 1.1 \times 10^{-16}$; el
+error relativo es $5.6 \times 10^{-17}$.
+
+**(a)** Al sumar, lo que cuenta es el sumando **comparado con el hueco** entre los números guardados cerca del número al que
+se suma, no su tamaño por sí solo. Cerca de $1$, los
+números que se pueden guardar están separados por $\varepsilon$: después de $1$ viene $1 + \varepsilon$. Un resultado
+$1 + h$ con $0 < h < \varepsilon/2$ queda más cerca de $1$ y se guarda como $1$; con $h > \varepsilon/2$, se guarda como otro
+número.
+
+1. **Falso.** $2 \times 10^{-16} > \varepsilon/2 = 1.1 \times 10^{-16}$: $1 + 2 \times 10^{-16}$ está más cerca de
+   $1 + \varepsilon$ que de $1$, y se guarda como $1 + \varepsilon \neq 1$.
+2. **Verdadero.** $10^{-17} < \varepsilon/2$: la suma se redondea a $1$.
+3. **Verdadero.** Como $2^{26} \le 10^8 < 2^{27}$, cerca de $10^8$ los números guardados están a
+   $2^{26}\varepsilon = 2^{-26} \approx 1.5 \times 10^{-8}$ uno de otro, y la mitad de ese hueco es unos $7.5 \times 10^{-9}$.
+   $10^{-9}$ es menos que esa mitad, y la suma se redondea a $10^8$, como $1000 + 10^{-14}$ en el
+   [Paso 1 del laboratorio](l21_lab_condicion_qr.md).
+4. **Verdadero.** El error es relativo, no absoluto: $10^{-20}$ se guarda con unas 16 cifras, como cualquier otro número, y
+   duplicarlo en base 2 solo cambia el exponente. Sumar $10^{-20}$ consigo mismo no pierde nada.
+5. **Falso.** La suma $1 + 10^{-17}$ ya se guardó como $1$ (inciso 2), así que la resta da $0$, no $10^{-17}$.
+
+**(b)** Cada número guardado tiene un error relativo de a lo sumo $\varepsilon/2 = 1.1 \times 10^{-16}$. Para la décima:
+
+$$
+\begin{aligned}
+0.10000000000000000555 - 0.1 &= 5.55 \times 10^{-18} && \text{el error} \\[6pt]
+\frac{5.55 \times 10^{-18}}{0.1} &\approx 5.6 \times 10^{-17} && \text{el error relativo}
+\end{aligned}
+$$
+
+Está por debajo de la cota, como debe ser. La décima no se puede guardar exactamente: en base 2, $0.1$ tiene infinitas cifras.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "En 2, $10^{-17}$ se pierde porque es pequeño", y por la misma razón 4 sería falso.
+
+Un número pequeño no se pierde: $10^{-20}$ se guarda con un error relativo de a lo sumo $\varepsilon/2$, como cualquier otro
+número. Lo que se pierde en 2 es
+$10^{-17}$ **sumado a** $1$, porque es menos de $\varepsilon/2$ veces $1$. En 4, los dos sumandos tienen el mismo tamaño y la
+suma es exacta.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Sea $f(x) = \sqrt{x^2 + 1} - x$.
+
+**(a)** Para $x = 10^8$, la computadora da $0$ como valor de $f$. ¿Por qué?
+
+**(b)** Reescribe $f(x)$ sin la resta.
+
+**(c)** (con Python) Con $x$ igual a $10^8$ y a $10^4$, ¿qué da cada forma de $f$ en punto flotante? ¿Cuál es el error relativo de la primera?
+
+::: {.solucion}
+**Respuesta:** (a) $x^2 + 1$ se redondea a $x^2$. (b) $f(x) = \frac{1}{\sqrt{x^2 + 1} + x}$. (c) Con $10^8$, la resta da
+$0.0$ y la forma reescrita $5 \times 10^{-9}$: error relativo $1.0$, todas las cifras perdidas. Con $10^4$, la resta da
+$5.000000055588316 \times 10^{-5}$ y la forma reescrita $4.9999999874999996 \times 10^{-5}$: error relativo
+$1.4 \times 10^{-8}$, unas 8 cifras ciertas.
+
+**(a)** $x^2 = 10^{16}$, y como $2^{53} \le 10^{16} < 2^{54}$, cerca de $10^{16}$ los números guardados están a
+$2^{53}\varepsilon = 2$ uno de otro. $10^{16} + 1$ queda justo a la mitad entre $10^{16}$ y $10^{16} + 2$, un empate, y la
+computadora lo resuelve hacia el vecino cuya última cifra binaria guardada es $0$, aquí $10^{16}$: así que
+$x^2 + 1$ se guarda como $10^{16}$. Entonces $\sqrt{10^{16}} = 10^8$ y la resta da $0$.
+
+**(b)** Multiplicando y dividiendo por el conjugado:
+
+$$
+\begin{aligned}
+\sqrt{x^2 + 1} - x &= \frac{(\sqrt{x^2 + 1} - x)(\sqrt{x^2 + 1} + x)}{\sqrt{x^2 + 1} + x} \\[12pt]
+&= \frac{x^2 + 1 - x^2}{\sqrt{x^2 + 1} + x} \\[12pt]
+&= \frac{1}{\sqrt{x^2 + 1} + x}
+\end{aligned}
+$$
+
+La nueva forma suma dos números positivos: no resta nada casi igual.
+
+**(c)** Para $x = 10^8$, la forma reescrita da $\frac{1}{10^8 + 10^8} = 5 \times 10^{-9}$, que es el valor de $f(10^8)$ con todas
+sus cifras; la resta da $0.0$, con error relativo $\frac{|0 - 5 \times 10^{-9}|}{5 \times 10^{-9}} = 1.0$.
+
+Para $x = 10^4$, $x^2 + 1 = 100000001$ se guarda exacto, y $\sqrt{100000001} \approx 10000.00005$ se guarda con un error
+relativo de a lo sumo $\varepsilon/2$, es decir, un error de hasta $10^4 \cdot 1.1 \times 10^{-16} \approx 10^{-12}$. La resta
+no añade error, pero deja un número unas $2 \times 10^{8}$ veces menor que $x$, con el mismo error de $10^{-12}$: el error
+relativo crece hasta unos $2 \times 10^{-8}$. Esta corrida da $1.4 \times 10^{-8}$: de unas 16 cifras quedan unas 8.
+
+No es culpa de la raíz: la raíz se calcula con un error relativo de a lo sumo $\varepsilon/2$, como cualquier operación. La
+resta de dos números casi iguales es la que hace visible ese error, porque quita las cifras en que coinciden.
+:::
+
+## El número de condición
+
+#### Ejercicio 3 (Básico)
+
+Sin NumPy, halla $\kappa$ de:
+
+**(a)** $D = \begin{pmatrix} 3 & 0 \\ 0 & -0.5 \end{pmatrix}$;
+
+**(b)** la rotación por un ángulo $\theta$;
+
+**(c)** $7D$;
+
+**(d)** $\begin{pmatrix} 2 & -1 \\ -4 & 2 \end{pmatrix}$;
+
+**(e)** $A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \\ 1 & -1 \end{pmatrix}$, cuyas columnas son ortogonales.
+
+::: {.solucion}
+**Respuesta:** (a) $6$; (b) $1$; (c) $6$; (d) $\infty$; (e) $\sqrt{3/2} \approx 1.2247$.
+
+**(a)** Para $\mathbf{x} = (x_1, x_2)$, $D\mathbf{x} = (3x_1, -0.5x_2)$ y $\|D\mathbf{x}\|^2 = 9x_1^2 + 0.25x_2^2$. Ese número está
+entre $0.25\|\mathbf{x}\|^2$ y $9\|\mathbf{x}\|^2$, y llega a cada extremo con $\mathbf{x} = (0, 1)$ y con $\mathbf{x} = (1, 0)$.
+Así que $e_{\max} = 3$ y $e_{\min} = 0.5$:
+
+$$
+\begin{aligned}
+\frac{3}{0.5} &= 6 && \kappa(D)
+\end{aligned}
+$$
+
+En una matriz diagonal, $\kappa$ es el mayor $|d_i|$ entre el menor $|d_i|$. El signo no cuenta: $-0.5$ estira por $0.5$.
+Dividir con el signo daría $3/(-0.5) = -6$, y $\kappa$ nunca es negativo.
+
+**(b)** Una rotación conserva las longitudes: $\|A\mathbf{x}\| = \|\mathbf{x}\|$ para todo $\mathbf{x}$, así que
+$e_{\max} = e_{\min} = 1$ y $\kappa = 1$, para cualquier $\theta$.
+
+**(c)** $7D$ estira cada vector siete veces lo que lo estira $D$: $e_{\max} = 21$ y $e_{\min} = 3.5$, así que
+$\kappa(7D) = 21/3.5 = 6$, el mismo de (a).
+
+**(d)** La primera columna es $-2$ veces la segunda: las columnas son dependientes. Con $\mathbf{x} = (1, 2)$, la matriz da
+$1 \cdot (2, -4) + 2 \cdot (-1, 2) = (0, 0)$, así que lo menos que estira la matriz es $0$, y se escribe $\kappa = \infty$. No es un número grande: no hay número.
+
+**(e)** Con $\mathbf{a}_1 = (1, 1, 1)$ y $\mathbf{a}_2 = (1, 0, -1)$, $\mathbf{a}_1 \cdot \mathbf{a}_2 = 0$, y por Pitágoras
+
+$$
+\|A\mathbf{x}\|^2 = \|x_1\mathbf{a}_1\|^2 + \|x_2\mathbf{a}_2\|^2 = 3x_1^2 + 2x_2^2,
+$$
+
+que está entre $2\|\mathbf{x}\|^2$ y $3\|\mathbf{x}\|^2$. Así que $e_{\max} = \sqrt{3}$, $e_{\min} = \sqrt{2}$ y
+
+$$
+\begin{aligned}
+\frac{\sqrt{3}}{\sqrt{2}} &\approx 1.2247 && \kappa(A)
+\end{aligned}
+$$
+
+Con columnas ortogonales, $\kappa$ es la columna más larga entre la más corta (Ejercicio 10 (e)).
+:::
+
+#### Ejercicio 4 (Básico)
+
+::::: {.variantes}
+:::: {.variante}
+Las dos columnas de $A = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix}$ tienen la misma longitud. Halla $\kappa(A)$ a partir del
+ángulo $\theta$ entre ellas.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+$\|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2 =$ [$41$]{.casilla}
+:::
+
+::: {.paso}
+$\mathbf{a}_1 \cdot \mathbf{a}_2 =$ [$40$]{.casilla}
+:::
+
+::: {.paso}
+$\cos\theta =$ [$\frac{40}{41} \approx 0.976$]{.casilla}
+:::
+
+::: {.paso}
+Con columnas de la misma longitud, $\kappa(A)$ es
+
+- [$\sqrt{\frac{1 + |\cos\theta|}{1 - |\cos\theta|}}$]{.correcta}
+- $\frac{1 + |\cos\theta|}{1 - |\cos\theta|}$
+
+  Ese cociente es $e_{\max}^2/e_{\min}^2$, el cuadrado de $\kappa(A)$: falta la raíz.
+- $\frac{1}{1 - |\cos\theta|}$
+
+  Lo más que estira $A$, al cuadrado, es proporcional a $1 + |\cos\theta|$, y lo menos, a $1 - |\cos\theta|$: falta el
+  numerador, y también la raíz.
+:::
+
+::: {.paso}
+$\kappa(A) =$ [$9$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\kappa(A) = 9$
+
+$$
+\begin{aligned}
+5^2 + 4^2 &= 41 && \|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2 \\
+5 \cdot 4 + 4 \cdot 5 &= 40 && \mathbf{a}_1 \cdot \mathbf{a}_2 \\[6pt]
+\frac{40}{41} &\approx 0.976 && \cos\theta \\[6pt]
+\sqrt{\frac{1 + \frac{40}{41}}{1 - \frac{40}{41}}} &= \sqrt{\frac{81}{1}} \\
+&= 9 && \kappa(A)
+\end{aligned}
+$$
+
+Un coseno de $0.976$ son columnas casi paralelas (unos $13^\circ$), y $A$ estira unas direcciones nueve veces más que otras.
+:::
+::::
+
+:::: {.variante}
+Las dos columnas de $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ tienen la misma longitud. Halla $\kappa(A)$ a partir del
+ángulo $\theta$ entre ellas.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+$\|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2 =$ [$5$]{.casilla}
+:::
+
+::: {.paso}
+$\mathbf{a}_1 \cdot \mathbf{a}_2 =$ [$4$]{.casilla}
+:::
+
+::: {.paso}
+$\cos\theta =$ [$0.8$]{.casilla}
+:::
+
+::: {.paso}
+Con columnas de la misma longitud, $\kappa(A)$ es
+
+- [$\sqrt{\frac{1 + |\cos\theta|}{1 - |\cos\theta|}}$]{.correcta}
+- $\frac{1 + |\cos\theta|}{1 - |\cos\theta|}$
+
+  Ese cociente es $e_{\max}^2/e_{\min}^2$, el cuadrado de $\kappa(A)$: falta la raíz.
+- $\frac{1}{1 - |\cos\theta|}$
+
+  Lo más que estira $A$, al cuadrado, es proporcional a $1 + |\cos\theta|$, y lo menos, a $1 - |\cos\theta|$: falta el
+  numerador, y también la raíz.
+:::
+
+::: {.paso}
+$\kappa(A) =$ [$3$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\kappa(A) = 3$
+
+$$
+\begin{aligned}
+2^2 + 1^2 &= 5 && \|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2 \\
+2 \cdot 1 + 1 \cdot 2 &= 4 && \mathbf{a}_1 \cdot \mathbf{a}_2 \\[6pt]
+\frac{4}{5} &= 0.8 && \cos\theta \\[6pt]
+\sqrt{\frac{1 + 0.8}{1 - 0.8}} &= \sqrt{9} \\
+&= 3 && \kappa(A)
+\end{aligned}
+$$
+:::
+::::
+
+:::: {.variante}
+Las dos columnas de $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \\ 2 & 2 \end{pmatrix}$ tienen la misma longitud. Halla $\kappa(A)$ a partir
+del ángulo $\theta$ entre ellas.
+
+::: {.guiado title="Paso a paso"}
+::: {.paso}
+$\|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2 =$ [$9$]{.casilla}
+:::
+
+::: {.paso}
+$\mathbf{a}_1 \cdot \mathbf{a}_2 =$ [$8$]{.casilla}
+:::
+
+::: {.paso}
+$\cos\theta =$ [$\frac{8}{9} \approx 0.889$]{.casilla}
+:::
+
+::: {.paso}
+Con columnas de la misma longitud, $\kappa(A)$ es
+
+- [$\sqrt{\frac{1 + |\cos\theta|}{1 - |\cos\theta|}}$]{.correcta}
+- $\frac{1 + |\cos\theta|}{1 - |\cos\theta|}$
+
+  Ese cociente es $e_{\max}^2/e_{\min}^2$, el cuadrado de $\kappa(A)$: falta la raíz.
+- $\frac{1}{1 - |\cos\theta|}$
+
+  Lo más que estira $A$, al cuadrado, es proporcional a $1 + |\cos\theta|$, y lo menos, a $1 - |\cos\theta|$: falta el
+  numerador, y también la raíz.
+:::
+
+::: {.paso}
+$\kappa(A) =$ [$\sqrt{17} \approx 4.123$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** $\kappa(A) = \sqrt{17} \approx 4.123$
+
+$$
+\begin{aligned}
+1^2 + 2^2 + 2^2 &= 9 && \|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2 \\
+1 \cdot 2 + 2 \cdot 1 + 2 \cdot 2 &= 8 && \mathbf{a}_1 \cdot \mathbf{a}_2 \\[6pt]
+\frac{8}{9} &\approx 0.889 && \cos\theta \\[6pt]
+\sqrt{\frac{1 + \frac{8}{9}}{1 - \frac{8}{9}}} &= \sqrt{17} \\
+&\approx 4.123 && \kappa(A)
+\end{aligned}
+$$
+:::
+::::
+:::::
+
+#### Ejercicio 5 (Intermedio)
+
+Sean $A = \begin{pmatrix} 4 & 3 \\ 3 & 4 \end{pmatrix}$, $\mathbf{b} = (7, 7)$ y $\mathbf{x} = (1, 1)$, la solución de
+$A\mathbf{x} = \mathbf{b}$.
+
+**(a)** Halla $\kappa(A)$. Para $\Delta\mathbf{b} = (0.1, 0.0)$, halla $\Delta\mathbf{x}$, el cambio relativo
+$\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|}$ y la cota $\kappa(A)\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}$.
+
+**(b)** Halla un $\Delta\mathbf{b}$ de la misma longitud que alcance la cota.
+
+**(c)** Un estudiante reporta $\tilde{\mathbf{x}} = (1.1, 0.9)$ como solución. Halla su residuo
+$\mathbf{r} = \mathbf{b} - A\tilde{\mathbf{x}}$, el residuo relativo $\frac{\|\mathbf{r}\|}{\|\mathbf{b}\|}$ y el error relativo
+$\frac{\|\tilde{\mathbf{x}} - \mathbf{x}\|}{\|\mathbf{x}\|}$.
+
+::: {.solucion}
+**Respuesta:** (a) $\kappa(A) = 7$; $\Delta\mathbf{x} = (\frac{2}{35}, -\frac{3}{70})$; cambio relativo $0.0505$, cota $0.0707$. (b)
+$\Delta\mathbf{b} = \frac{0.1}{\sqrt{2}}(1, -1)$. (c) $\mathbf{r} = (-0.1, 0.1)$; residuo relativo $0.0143$, error relativo
+$0.1000$.
+
+**(a)** Las columnas tienen la misma longitud, $\|\mathbf{a}_i\|^2 = 25$, y $\mathbf{a}_1 \cdot \mathbf{a}_2 = 24$, así que
+$\cos\theta = \frac{24}{25}$ y
+
+$$
+\begin{aligned}
+\sqrt{\frac{1 + \frac{24}{25}}{1 - \frac{24}{25}}} &= \sqrt{49} \\
+&= 7 && \kappa(A)
+\end{aligned}
+$$
+
+Como $\det A = 16 - 9 = 7$, $A^{-1} = \frac{1}{7}\begin{pmatrix} 4 & -3 \\ -3 & 4 \end{pmatrix}$ y $\Delta\mathbf{x} = A^{-1}\Delta\mathbf{b}$:
+
+$$
+\begin{aligned}
+\tfrac{1}{7}(4 \cdot 0.1 - 3 \cdot 0, -3 \cdot 0.1 + 4 \cdot 0) &= (\tfrac{2}{35}, -\tfrac{3}{70}) && \Delta\mathbf{x} \\[6pt]
+\sqrt{(\tfrac{2}{35})^2 + (\tfrac{3}{70})^2} &= \tfrac{1}{14} && \|\Delta\mathbf{x}\| \\[12pt]
+\frac{1/14}{\sqrt{2}} &\approx 0.0505 && \text{el cambio relativo} \\[12pt]
+7 \cdot \frac{0.1}{7\sqrt{2}} &\approx 0.0707 && \text{la cota}
+\end{aligned}
+$$
+
+con $\|\mathbf{b}\| = 7\sqrt{2}$. El cambio relativo de $\mathbf{x}$ queda por debajo de la cota.
+
+**(b)** $\mathbf{b} = (7, 7)$ va en la dirección de $(1, 1)$, que $A$ estira $7$ veces: $A(1, 1) = (7, 7)$. La dirección
+$(1, -1)$ la estira solo $1$ vez: $A(1, -1) = (1, -1)$. Con $\Delta\mathbf{b} = \frac{0.1}{\sqrt{2}}(1, -1)$, de longitud $0.1$,
+$\Delta\mathbf{x} = \Delta\mathbf{b}$ y
+
+$$
+\begin{aligned}
+\frac{0.1}{\sqrt{2}} &\approx 0.0707 && \frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|}
+\end{aligned}
+$$
+
+la cota exacta. Se alcanza porque $\mathbf{x} = (1, 1)$ va en la dirección que $A$ más estira y $\Delta\mathbf{x}$ en la que
+menos.
+
+**(c)** $A\tilde{\mathbf{x}} = (4.4 + 2.7, 3.3 + 3.6) = (7.1, 6.9)$, y
+
+$$
+\begin{aligned}
+(7, 7) - (7.1, 6.9) &= (-0.1, 0.1) && \mathbf{r} \\[6pt]
+\frac{0.1\sqrt{2}}{7\sqrt{2}} &\approx 0.0143 && \frac{\|\mathbf{r}\|}{\|\mathbf{b}\|} \\[6pt]
+\frac{0.1\sqrt{2}}{\sqrt{2}} &= 0.1000 && \frac{\|\tilde{\mathbf{x}} - \mathbf{x}\|}{\|\mathbf{x}\|}
+\end{aligned}
+$$
+
+Como $A\tilde{\mathbf{x}} = \mathbf{b} - \mathbf{r}$, $\tilde{\mathbf{x}}$ es la solución exacta para $\Delta\mathbf{b} = -\mathbf{r}$, y la cota
+dice que el error relativo es a lo sumo $\kappa(A)$ veces el residuo relativo: $7 \cdot \frac{1}{70} = 0.1$. Aquí se alcanza: el
+error es $\kappa$ veces el residuo relativo. Un residuo del $1.4\,\%$ no asegura un error del $1.4\,\%$.
+
+El cambio relativo es otra cosa que el cambio absoluto: $\|\Delta\mathbf{x}\| = \frac{1}{14}$ no se compara con la cota, sino
+$\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|}$.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+En cada sistema cuadrado $A\mathbf{x} = \mathbf{b}$, una solución calculada $\tilde{\mathbf{x}}$ tiene un residuo relativo
+$\frac{\|\mathbf{b} - A\tilde{\mathbf{x}}\|}{\|\mathbf{b}\|} = 10^{-16}$. Da una cota del error relativo de $\tilde{\mathbf{x}}$ y las
+cifras que asegura, si
+
+**(a)** $\kappa(A) = 10^4$;
+
+**(b)** $\kappa(A) = 10^{12}$;
+
+**(c)** $\kappa(A) = 10^{17}$.
+
+**(d)** Ahora $\kappa(A) = 100$, y $\mathbf{b}$ se midió con un error relativo de $10^{-3}$. ¿Qué cota tiene el error relativo de
+la solución exacta del sistema medido?
+
+::: {.solucion}
+**Respuesta:** (a) $10^{-12}$: unas 12 cifras. (b) $0.0001$: unas 4. (c) $10$: ninguna. (d) $0.1$: a lo sumo la primera cifra.
+
+En cada caso la cota es $\kappa(A)$ por el cambio relativo de $\mathbf{b}$, que es el residuo relativo en (a)-(c) y el error
+de la medición en (d):
+
+$$
+\begin{aligned}
+10^{4} \cdot 10^{-16} &= 10^{-12} && \text{(a)} \\
+10^{12} \cdot 10^{-16} &= 0.0001 && \text{(b)} \\
+10^{17} \cdot 10^{-16} &= 10 && \text{(c)} \\
+100 \cdot 10^{-3} &= 0.1 && \text{(d)}
+\end{aligned}
+$$
+
+Un error relativo de $10^{-12}$ asegura unas 12 cifras; uno de $10^{-4}$, unas 4. En (c) la cota pasa de $1$: el error puede ser
+mayor que la solución misma, y ninguna cifra está asegurada, aunque el residuo sea diminuto. En (d), un error de hasta el
+$10\,\%$ deja a lo sumo la primera cifra, y no la asegura del todo.
+
+Es una cota, no el error: el error puede ser mucho menor. Lo que dice es que, sin más información, no se puede asegurar más.
+:::
+
+## Mínimos cuadrados
+
+#### Ejercicio 7 (Intermedio)
+
+Sea $A_\delta = \begin{pmatrix} 1 & 1 \\ \delta & 0 \\ 0 & \delta \end{pmatrix}$, con $\delta > 0$, y ahora
+$\mathbf{b} = (3, \delta, 2\delta)$, otro que el de la sección 3 de la página de conceptos.
+
+**(a)** Halla $A_\delta^TA_\delta$ y $A_\delta^T\mathbf{b}$.
+
+**(b)** Halla la solución por mínimos cuadrados $\hat{\mathbf{x}}$.
+
+**(c)** Halla $\kappa(A_\delta)$ y $\kappa(A_\delta^TA_\delta)$ con la fórmula del ángulo (las columnas de $A_\delta^TA_\delta$
+también tienen la misma longitud).
+
+**(d)** En punto flotante, ¿se redondea $1 + \delta^2$ a $1$ con $\delta = 10^{-7}$? ¿Y con $\delta = 10^{-9}$? Con ese $\delta$, ¿qué caminos
+funcionan?
+
+::: {.solucion}
+**Respuesta:** (a) $A_\delta^TA_\delta = \begin{pmatrix} 1 + \delta^2 & 1 \\ 1 & 1 + \delta^2 \end{pmatrix}$ y
+$A_\delta^T\mathbf{b} = (3 + \delta^2, 3 + 2\delta^2)$. (b) $\hat{\mathbf{x}} = (1, 2)$. (c)
+$\kappa(A_\delta) = \frac{\sqrt{2 + \delta^2}}{\delta}$ y $\kappa(A_\delta^TA_\delta) = \frac{2 + \delta^2}{\delta^2}$, su cuadrado. (d) Con
+el primer $\delta$, no; con el segundo, sí: entonces $A_\delta^TA_\delta$ calculada es singular, y funcionan los
+caminos con $QR$ y con `lstsq`.
+
+**(a)** Las columnas de $A_\delta$ son $\mathbf{a}_1 = (1, \delta, 0)$ y $\mathbf{a}_2 = (1, 0, \delta)$:
+
+$$
+\begin{aligned}
+1 \cdot 1 + \delta \cdot \delta + 0 \cdot 0 &= 1 + \delta^2 && \mathbf{a}_1 \cdot \mathbf{a}_1 = \mathbf{a}_2 \cdot \mathbf{a}_2 \\
+1 \cdot 1 + \delta \cdot 0 + 0 \cdot \delta &= 1 && \mathbf{a}_1 \cdot \mathbf{a}_2 \\
+1 \cdot 3 + \delta \cdot \delta + 0 \cdot 2\delta &= 3 + \delta^2 && \mathbf{a}_1 \cdot \mathbf{b} \\
+1 \cdot 3 + 0 \cdot \delta + \delta \cdot 2\delta &= 3 + 2\delta^2 && \mathbf{a}_2 \cdot \mathbf{b}
+\end{aligned}
+$$
+
+**(b)** Las ecuaciones normales son
+
+$$
+\begin{aligned}
+(1 + \delta^2)x_1 + x_2 &= 3 + \delta^2 \\
+x_1 + (1 + \delta^2)x_2 &= 3 + 2\delta^2
+\end{aligned}
+$$
+
+Restando la segunda de la primera, $\delta^2(x_1 - x_2) = -\delta^2$, y como $\delta \neq 0$, $x_1 - x_2 = -1$. Sumándolas,
+$(2 + \delta^2)(x_1 + x_2) = 3(2 + \delta^2)$, así que $x_1 + x_2 = 3$. Entonces $\hat{\mathbf{x}} = (1, 2)$. Para comprobar:
+$1 \cdot (1, \delta, 0) + 2 \cdot (1, 0, \delta) = (3, \delta, 2\delta) = \mathbf{b}$, así que el residuo es $\mathbf{0}$: este
+$\mathbf{b}$ está en $\operatorname{Col} A_\delta$.
+
+**(c)** Para $A_\delta$, $\cos\theta = \frac{1}{1 + \delta^2}$, y
+
+$$
+\begin{aligned}
+\frac{1 + \frac{1}{1 + \delta^2}}{1 - \frac{1}{1 + \delta^2}} &= \frac{2 + \delta^2}{\delta^2} && \kappa(A_\delta)^2
+\end{aligned}
+$$
+
+así que $\kappa(A_\delta) = \frac{\sqrt{2 + \delta^2}}{\delta}$. Las columnas de $A_\delta^TA_\delta$ tienen longitud al cuadrado
+$p = (1 + \delta^2)^2 + 1$ y producto $s = 2(1 + \delta^2)$; con $\cos\theta = s/p$,
+
+$$
+\begin{aligned}
+\frac{(1 + \delta^2)^2 + 1 + 2(1 + \delta^2)}{(1 + \delta^2)^2 + 1 - 2(1 + \delta^2)} &= \frac{(2 + \delta^2)^2}{\delta^4} && \frac{p + s}{p - s} = \kappa(A_\delta^TA_\delta)^2
+\end{aligned}
+$$
+
+así que $\kappa(A_\delta^TA_\delta) = \frac{2 + \delta^2}{\delta^2} = \kappa(A_\delta)^2$.
+
+**(d)** Con $\delta = 10^{-7}$, $\delta^2 = 10^{-14}$, más que $\varepsilon/2 = 1.1 \times 10^{-16}$: $1 + \delta^2$ no se redondea a
+$1$. Las ecuaciones normales todavía tienen una matriz invertible, con $\kappa = \frac{2 + 10^{-14}}{10^{-14}} \approx 2 \times 10^{14}$:
+pueden perder hasta unas 14 cifras.
+
+Con $\delta = 10^{-9}$, $\delta^2 = 10^{-18}$, menos que $\varepsilon/2$: $1 + \delta^2$ se guarda como $1$, y la matriz
+$A_\delta^TA_\delta$ calculada es $\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, singular. Las ecuaciones normales ya no tienen
+una solución única. Los caminos con $QR$ y con `lstsq` trabajan con $A_\delta$ misma, cuyo $\delta$ sí está guardado y cuyo
+$\kappa(A_\delta) = \sqrt{2 + 10^{-18}}/10^{-9} \approx 1.4 \times 10^{9}$ está lejos de $1/\varepsilon$: dan $\hat{\mathbf{x}}$.
+:::
+
+::: {.error-comun}
+$$
+\begin{aligned}
+1 \cdot 1 + \delta \cdot \delta + 0 \cdot 0 &= 1 + \delta && \text{Incorrecto: } \delta \cdot \delta = \delta^2
+\end{aligned}
+$$
+
+La entrada es $1 + \delta^2$. La diferencia decide todo: con $\delta = 10^{-9}$, $1 + \delta = 1 + 10^{-9}$ se guarda bien, y
+$1 + \delta^2$ no. Formar $A^TA$ eleva al cuadrado lo pequeño, y con eso, $\kappa$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+Sea $A = QR$, con
+
+$$
+3Q = \begin{pmatrix} 1 & 2 \\ 2 & 1 \\ 2 & -2 \end{pmatrix}, \qquad R = \begin{pmatrix} 5 & 3 \\ 0 & 4 \end{pmatrix}, \qquad
+3A = \begin{pmatrix} 5 & 11 \\ 10 & 10 \\ 10 & -2 \end{pmatrix},
+$$
+
+y $\mathbf{b} = (3, 0, 0)$.
+
+**(a)** Halla $\kappa(R)$ y $\kappa(A)$, sin usar $A$.
+
+**(b)** Halla $\hat{\mathbf{x}}$ resolviendo $R\mathbf{x} = Q^T\mathbf{b}$.
+
+**(c)** Halla $A^TA$, su $\kappa$, y $\hat{\mathbf{x}}$ con las ecuaciones normales.
+
+::: {.solucion}
+**Respuesta:** (a) $\kappa(R) = \kappa(A) = 2$. (b) $Q^T\mathbf{b} = (1, 2)$ y $\hat{\mathbf{x}} = (-\frac{1}{10}, \frac{1}{2})$. (c)
+$A^TA =\begin{pmatrix} 25 & 15 \\ 15 & 25 \end{pmatrix}$, $\kappa(A^TA) = 4$, $A^T\mathbf{b} = (5, 11)$ y el mismo
+$\hat{\mathbf{x}} = (-\frac{1}{10}, \frac{1}{2})$.
+
+**(a)** Las columnas de $R$, $(5, 0)$ y $(3, 4)$, tienen la misma longitud, $5$, y producto $15$: $\cos\theta = \frac{15}{25}$, y
+
+$$
+\begin{aligned}
+\sqrt{\frac{1 + \frac{15}{25}}{1 - \frac{15}{25}}} &= \sqrt{4} \\
+&= 2 && \kappa(R)
+\end{aligned}
+$$
+
+Las columnas de $Q$ son ortonormales, así que $\|Q\mathbf{y}\| = \|\mathbf{y}\|$, y $\|A\mathbf{x}\| = \|QR\mathbf{x}\| = \|R\mathbf{x}\|$
+para todo $\mathbf{x}$: $A$ y $R$ estiran lo mismo, y $\kappa(A) = \kappa(R) = 2$. Que $Q$ no sea cuadrada no importa: solo se usa
+$Q^TQ = I$.
+
+**(b)** $Q^T\mathbf{b} = \frac{1}{3}(1 \cdot 3, 2 \cdot 3) = (1, 2)$. Por sustitución hacia atrás en $R\mathbf{x} = (1, 2)$:
+$4x_2 = 2$ da $x_2 = \frac{1}{2}$, y $5x_1 + \frac{3}{2} = 1$ da $x_1 = -\frac{1}{10}$.
+
+**(c)** $A^TA = R^TQ^TQR = R^TR$:
+
+$$
+\begin{aligned}
+\begin{pmatrix} 5 & 0 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 5 & 3 \\ 0 & 4 \end{pmatrix} &= \begin{pmatrix} 25 & 15 \\ 15 & 25 \end{pmatrix}
+\end{aligned}
+$$
+
+Sus columnas tienen la misma longitud al cuadrado, $850$, y producto $750$: $\cos\theta = \frac{15}{17}$ y
+$\kappa(A^TA) = \sqrt{\frac{32/17}{2/17}} = 4 = 2^2$. Además, $A^T\mathbf{b} = \frac{1}{3}(5 \cdot 3, 11 \cdot 3) = (5, 11)$, y
+
+$$
+\begin{aligned}
+\tfrac{1}{400}(25 \cdot 5 - 15 \cdot 11, -15 \cdot 5 + 25 \cdot 11) &= (-\tfrac{1}{10}, \tfrac{1}{2})
+\end{aligned}
+$$
+
+con $\det(A^TA) = 625 - 225 = 400$. En aritmética exacta los dos caminos dan el mismo $\hat{\mathbf{x}}$; en punto flotante,
+el de $QR$ trabaja con $\kappa = 2$ y el de las ecuaciones normales con $\kappa = 4$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 9 (Intermedio)
+
+Sea $A$ invertible, $A\mathbf{x} = \mathbf{b}$ con $\mathbf{b} \neq \mathbf{0}$, y
+$A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}$.
+
+**(a)** Demuestra que $\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(A)\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}$, escogiendo la
+razón de cada paso.
+
+**(b)** Demuestra el otro lado, sin ayuda:
+$\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \ge \frac{1}{\kappa(A)}\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}$.
+
+::: {.guiado title="Escoge la razón de cada paso"}
+::: {.paso}
+$A\Delta\mathbf{x} = \Delta\mathbf{b}$, porque
+
+- $A$ es simétrica
+
+  $A$ no tiene por qué ser simétrica, y aquí no se usa $A^T$.
+- [se restan las dos ecuaciones]{.correcta}
+:::
+
+::: {.paso}
+$e_{\min}\|\Delta\mathbf{x}\| \le \|\Delta\mathbf{b}\|$, porque
+
+- [la definición de $e_{\min}$]{.correcta}
+- la desigualdad de Cauchy-Schwarz
+
+  Cauchy-Schwarz acota un producto punto, $|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\|\,\|\mathbf{v}\|$; aquí se compara la
+  longitud de $A\Delta\mathbf{x}$ con la de $\Delta\mathbf{x}$, y eso lo dice $e_{\min}$.
+:::
+
+::: {.paso}
+$\|\mathbf{b}\| \le e_{\max}\|\mathbf{x}\|$, porque
+
+- $\|\mathbf{b}\| = \|\mathbf{x}\|$, ya que $\mathbf{b} = A\mathbf{x}$
+
+  $A$ no tiene por qué conservar longitudes: $\|A\mathbf{x}\|$ puede ser mayor o menor que $\|\mathbf{x}\|$.
+- [la definición de $e_{\max}$]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Respuesta:** (b) $\|\Delta\mathbf{b}\| \le e_{\max}\|\Delta\mathbf{x}\|$ y $e_{\min}\|\mathbf{x}\| \le \|\mathbf{b}\|$; se divide la
+primera entre la segunda.
+
+**(a)** La demostración, con la razón de cada paso:
+
+1. Restando $A\mathbf{x} = \mathbf{b}$ de $A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}$:
+   $A\Delta\mathbf{x} = \Delta\mathbf{b}$.
+2. Por la definición de $e_{\min}$, $\|A\mathbf{v}\| \ge e_{\min}\|\mathbf{v}\|$ para todo $\mathbf{v}$, también para
+   $\mathbf{v} = \mathbf{0}$. Con $\mathbf{v} = \Delta\mathbf{x}$: $e_{\min}\|\Delta\mathbf{x}\| \le \|\Delta\mathbf{b}\|$.
+3. Por la definición de $e_{\max}$: $\|\mathbf{b}\| = \|A\mathbf{x}\| \le e_{\max}\|\mathbf{x}\|$.
+4. Como $A$ es invertible, $e_{\min} > 0$, y como $\mathbf{b} \neq \mathbf{0}$, también $\mathbf{x} \neq \mathbf{0}$. Dividiendo la
+   desigualdad de 2 entre $e_{\min}\|\mathbf{x}\|$ y usando 3, $\frac{1}{\|\mathbf{x}\|} \le \frac{e_{\max}}{\|\mathbf{b}\|}$:
+
+$$
+\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \frac{\|\Delta\mathbf{b}\|}{e_{\min}\|\mathbf{x}\|}
+\le \frac{e_{\max}}{e_{\min}}\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|} = \kappa(A)\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}.
+$$
+
+Las hipótesis se usan en el paso 4: sin $A$ invertible, $e_{\min}$ puede ser $0$, y sin $\mathbf{b} \neq \mathbf{0}$ no se puede
+dividir entre $\|\mathbf{b}\|$. El paso 2 no divide entre $\|\Delta\mathbf{x}\|$, que puede ser $0$: escribir
+$\frac{\|A\Delta\mathbf{x}\|}{\|\Delta\mathbf{x}\|} \ge e_{\min}$ deja fuera el caso $\Delta\mathbf{b} = \mathbf{0}$, en que la
+desigualdad vale con $0 \le 0$.
+
+**(b)** Los mismos pasos, con los papeles de $e_{\max}$ y $e_{\min}$ cambiados:
+
+1. Por la definición de $e_{\max}$: $\|\Delta\mathbf{b}\| = \|A\Delta\mathbf{x}\| \le e_{\max}\|\Delta\mathbf{x}\|$.
+2. Por la definición de $e_{\min}$: $e_{\min}\|\mathbf{x}\| \le \|A\mathbf{x}\| = \|\mathbf{b}\|$.
+3. De 2, $\frac{1}{\|\mathbf{x}\|} \ge \frac{e_{\min}}{\|\mathbf{b}\|}$ (los dos lados positivos). Con 1:
+
+$$
+\frac{\|\Delta\mathbf{x}\|}{\|\mathbf{x}\|} \ge \frac{\|\Delta\mathbf{b}\|}{e_{\max}\|\mathbf{x}\|}
+\ge \frac{e_{\min}}{e_{\max}}\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|} = \frac{1}{\kappa(A)}\frac{\|\Delta\mathbf{b}\|}{\|\mathbf{b}\|}.
+$$
+
+Juntas, (a) y (b) dicen que el cambio relativo de $\mathbf{x}$ está entre $\frac{1}{\kappa(A)}$ y $\kappa(A)$ veces el de
+$\mathbf{b}$. Con $\kappa(A) = 1$, los dos son iguales.
+:::
+
+#### Ejercicio 10 (Intermedio)
+
+Sea $A$ una matriz de columnas independientes. Demuestra:
+
+**(a)** $\kappa(A) \ge 1$;
+
+**(b)** $\kappa(cA) = \kappa(A)$ para todo $c \neq 0$;
+
+**(c)** $\kappa(QA) = \kappa(A)$ si $Q^TQ = I$;
+
+**(d)** si $A$ es cuadrada, $\kappa(A^{-1}) = \kappa(A)$;
+
+**(e)** si las columnas de $A$ son ortogonales, con longitudes $\ell_1, \ldots, \ell_n$, $\kappa(A)$ es la mayor longitud entre la
+menor.
+
+::: {.solucion}
+**Respuesta:** (a) y (b) están en la [sección 2 de la página de conceptos](l21_concept_condicion_qr.qmd#c2-definicion), y (c)
+en la [sección 3 de la página de conceptos](l21_concept_condicion_qr.qmd#c3-cuadrado), una línea cada una. (d)
+$A^{-1}$ estira a lo más $1/e_{\min}$ y a lo menos $1/e_{\max}$. (e) $\|A\mathbf{x}\|^2 = \sum \ell_i^2x_i^2$ está entre
+$(\min \ell_i)^2\|\mathbf{x}\|^2$ y $(\max \ell_i)^2\|\mathbf{x}\|^2$.
+
+Con columnas independientes, $A\mathbf{x} \neq \mathbf{0}$ para todo $\mathbf{x} \neq \mathbf{0}$, así que $e_{\min} > 0$ y
+$\kappa(A)$ es un número. Esa hipótesis se usa en cada inciso.
+
+**(a)-(c)** La razón de cada uno, como en la página de conceptos: (a) el mínimo de un conjunto de números no pasa de su
+máximo, $e_{\min} \le e_{\max}$; (b) $\|cA\mathbf{x}\| = |c|\,\|A\mathbf{x}\|$, así que $e_{\max}$ y $e_{\min}$ se multiplican
+los dos por $|c|$, no por $c$: con $c < 0$, multiplicar por $c$ daría longitudes negativas; (c) $Q^TQ = I$ da
+$\|QA\mathbf{x}\| = \|A\mathbf{x}\|$ para todo $\mathbf{x}$, así que $QA$ estira lo mismo que $A$.
+
+**(d)** Cada $\mathbf{y} \neq \mathbf{0}$ es $A\mathbf{x}$ para exactamente un $\mathbf{x} = A^{-1}\mathbf{y} \neq \mathbf{0}$, y
+
+$$
+\frac{\|A^{-1}\mathbf{y}\|}{\|\mathbf{y}\|} = \frac{\|\mathbf{x}\|}{\|A\mathbf{x}\|} = \frac{1}{\|A\mathbf{x}\|/\|\mathbf{x}\|}.
+$$
+
+Al recorrer $\mathbf{y}$ todos los vectores no nulos, $\mathbf{x}$ también los recorre todos. El cociente de la izquierda es
+mayor cuanto menor es $\|A\mathbf{x}\|/\|\mathbf{x}\|$: su máximo es $1/e_{\min}$ y su mínimo $1/e_{\max}$. Entonces
+
+$$
+\kappa(A^{-1}) = \frac{1/e_{\min}}{1/e_{\max}} = \frac{e_{\max}}{e_{\min}} = \kappa(A).
+$$
+
+**(e)** Con $A\mathbf{x} = x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n$ y las columnas ortogonales, por Pitágoras
+
+$$
+\|A\mathbf{x}\|^2 = \ell_1^2x_1^2 + \cdots + \ell_n^2x_n^2.
+$$
+
+Cada $\ell_i^2$ está entre $m^2 = (\min \ell_i)^2$ y $M^2 = (\max \ell_i)^2$, así que
+$m^2\|\mathbf{x}\|^2 \le \|A\mathbf{x}\|^2 \le M^2\|\mathbf{x}\|^2$. Los dos extremos se alcanzan con el vector canónico de la
+columna más corta y con el de la más larga. Así que $e_{\min} = m$, $e_{\max} = M$ y $\kappa(A) = M/m$. Como las columnas son
+independientes, ninguna es $\mathbf{0}$ y $m > 0$.
+:::
+
+#### Ejercicio 11 (Avanzado)
+
+Sea $A$ una matriz cuyas dos columnas tienen la misma longitud, con $p = \|\mathbf{a}_1\|^2 = \|\mathbf{a}_2\|^2$,
+$s = \mathbf{a}_1 \cdot \mathbf{a}_2$ y $|s| < p$.
+
+**(a)** Demuestra la fórmula del ángulo en la forma $\kappa(A)^2 = \frac{p + |s|}{p - |s|}$.
+
+**(b)** Con $A^TA = \begin{pmatrix} p & s \\ s & p \end{pmatrix}$, demuestra que $\kappa(A^TA) = \kappa(A)^2$.
+
+**(c)** Muestra con $D = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ que, si las columnas tienen longitudes distintas, el ángulo
+no decide $\kappa$.
+
+::: {.solucion}
+**Respuesta:** (a) $\|A\mathbf{x}\|^2 = (p + s)\alpha^2 + (p - s)\beta^2$ en las direcciones $(1, 1)$ y $(1, -1)$. (b) Las
+columnas de $A^TA$ tienen la misma longitud al cuadrado, $p^2 + s^2$, y producto $2ps$; por (a),
+$\kappa(A^TA)^2 = \frac{(p + |s|)^2}{(p - |s|)^2}$. (c) Las columnas de $D$ son perpendiculares y $\kappa(D) = 2$.
+
+**(a)** Para $\mathbf{x} = (x_1, x_2)$,
+
+$$
+\|A\mathbf{x}\|^2 = \|x_1\mathbf{a}_1 + x_2\mathbf{a}_2\|^2 = p x_1^2 + 2s x_1x_2 + p x_2^2.
+$$
+
+Se escribe $\mathbf{x}$ en la base ortonormal $\mathbf{u} = \frac{1}{\sqrt{2}}(1, 1)$, $\mathbf{v} = \frac{1}{\sqrt{2}}(1, -1)$:
+$\mathbf{x} = \alpha\mathbf{u} + \beta\mathbf{v}$, con $x_1 = \frac{\alpha + \beta}{\sqrt{2}}$, $x_2 = \frac{\alpha - \beta}{\sqrt{2}}$ y
+$\|\mathbf{x}\|^2 = \alpha^2 + \beta^2$. Entonces $x_1^2 + x_2^2 = \alpha^2 + \beta^2$ y $2x_1x_2 = \alpha^2 - \beta^2$, y
+
+$$
+\|A\mathbf{x}\|^2 = p(\alpha^2 + \beta^2) + s(\alpha^2 - \beta^2) = (p + s)\alpha^2 + (p - s)\beta^2.
+$$
+
+Los dos coeficientes son positivos porque $|s| < p$. Esa suma está entre el menor coeficiente por $\|\mathbf{x}\|^2$ y el mayor
+por $\|\mathbf{x}\|^2$, y alcanza cada uno en $\mathbf{u}$ o en $\mathbf{v}$. El mayor coeficiente es $p + |s|$ y el menor
+$p - |s|$, sea cual sea el signo de $s$. Así que $e_{\max}^2 = p + |s|$, $e_{\min}^2 = p - |s|$ y
+$\kappa(A)^2 = \frac{p + |s|}{p - |s|}$. Con $\cos\theta = s/p$, dividiendo arriba y abajo entre $p$, es la fórmula del ángulo
+de la [sección 2 de la página de conceptos](l21_concept_condicion_qr.qmd).
+
+**(b)** Las columnas de $A^TA$ son $(p, s)$ y $(s, p)$: las dos tienen longitud al cuadrado $p' = p^2 + s^2$, y su producto es
+$s' = 2ps$. Como $p' - |s'| = (p - |s|)^2 > 0$, se cumple $|s'| < p'$ y (a) vale para $A^TA$:
+
+$$
+\kappa(A^TA)^2 = \frac{p^2 + s^2 + 2p|s|}{p^2 + s^2 - 2p|s|} = \frac{(p + |s|)^2}{(p - |s|)^2}.
+$$
+
+Tomando la raíz, $\kappa(A^TA) = \frac{p + |s|}{p - |s|} = \kappa(A)^2$. Esta demostración vale para dos columnas de la misma
+longitud; la de cualquier matriz espera a la unidad VII.
+
+**(c)** Las columnas de $D$, $(1, 0)$ y $(0, 2)$, son perpendiculares: $\cos\theta = 0$, y la fórmula del ángulo daría
+$\kappa = 1$. Pero tienen longitudes $1$ y $2$, y por el Ejercicio 10 (e), $\kappa(D) = 2/1 = 2$. La fórmula del ángulo
+necesita columnas de la misma longitud: con longitudes distintas, dos matrices con el mismo ángulo entre sus columnas pueden
+tener $\kappa$ distintos.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 12 (Intermedio)
+
+¿Verdadera o falsa? Explica por qué.
+
+1. "$\det A = 10^{-12}$: $A$ está mal condicionada", con $A = 10^{-4}I_3$.
+2. "El área habitable y el área total de las casas de Ames tienen correlación $r = 0.87$: las ecuaciones normales fallan con
+   esas dos columnas".
+3. "$\kappa(A) = 10^8$ y el residuo relativo es $10^{-16}$: las 15 primeras cifras de $\tilde{\mathbf{x}}$ son ciertas".
+4. "En aritmética exacta, $QR$ y las ecuaciones normales dan el mismo $\hat{\mathbf{x}}$".
+5. "Con $\kappa(A) = 10^{10}$, las ecuaciones normales pueden perder todas las cifras".
+6. "Medir el área en m$^2$ ($0.09290304$ m$^2$ por pie cuadrado) no cambia $\kappa([\,\mathbf{1}\ \text{área}\,])$".
+7. "NumPy imprime 16 cifras: todas son ciertas".
+
+::: {.solucion}
+**Respuesta:** 1 falsa; 2 falsa; 3 falsa; 4 verdadera; 5 verdadera; 6 falsa; 7 falsa.
+
+1. **Falsa.** $\det A = (10^{-4})^3 = 1.0 \times 10^{-12}$, pero $A$ estira cada vector por el mismo factor, $10^{-4}$: $\kappa(A) = 1$,
+   el mejor posible. El determinante mide cuánto cambia el volumen, no cuánto más se estira una dirección que otra.
+2. **Falsa.** Una correlación de $0.87$ es el coseno del ángulo entre las dos columnas centradas, unos $30^\circ$: no son casi
+   paralelas. Estandarizadas tienen la misma longitud, y la fórmula del ángulo da $\kappa = \sqrt{1.87/0.13} \approx 3.79$. En
+   esta corrida, las ecuaciones normales dan los pesos con un error relativo del orden de $10^{-15}$ (sección 3 de la
+   [página de conceptos](l21_concept_condicion_qr.qmd)).
+3. **Falsa.** La cota del error relativo es $10^8 \cdot 10^{-16} = 10^{-8}$: hay unas 8 cifras aseguradas, no 15.
+4. **Verdadera.** Con columnas independientes, $R$ es invertible y $R\mathbf{x} = Q^T\mathbf{b}$ equivale a
+   $R^TR\mathbf{x} = R^TQ^T\mathbf{b}$, que es $A^TA\mathbf{x} = A^T\mathbf{b}$: las dos tienen la misma única solución (Ejercicio
+   8). La diferencia aparece en punto flotante.
+5. **Verdadera.** $\kappa(A^TA) = \kappa(A)^2 = 10^{20}$: por la regla práctica pueden perderse hasta unas 20 cifras, más que
+   las unas 16 que hay.
+6. **Falsa.** En esta corrida, `np.linalg.cond` da $5.0 \times 10^{3}$ con `area` y $4.7 \times 10^{2}$ con `area * 0.09290304`.
+   Cambiar de unidad multiplica **una** columna por $0.09290304$, no toda la matriz: la nueva matriz es
+   $[\,\mathbf{1}\ \text{área}\,]\begin{pmatrix} 1 & 0 \\ 0 & 0.09290304 \end{pmatrix}$, no $c[\,\mathbf{1}\ \text{área}\,]$, y
+   $\kappa(cA) = \kappa(A)$ no se aplica. Cambia la razón entre las longitudes de las columnas, y con ella $\kappa$.
+7. **Falsa.** NumPy imprime el número guardado con las cifras que hacen falta para distinguirlo, no las que el cálculo dejó
+   ciertas. En el Ejercicio 2, la resta con $x = 10^4$ imprime $5.000000055588316 \times 10^{-5}$, con 16 cifras, y su error
+   relativo es $1.4 \times 10^{-8}$: solo unas 8 son ciertas.
+:::
+
+#### Ejercicio 13 (Intermedio)
+
+Tres ajustes por mínimos cuadrados, todos con un residuo pequeño, tienen estas filas y estos $\kappa(X)$:
+
+**(a)** 500 filas, $\kappa(X) = 40$;
+
+**(b)** 2000 filas, $\kappa(X) = 10^{7}$;
+
+**(c)** 1000 filas, $\kappa(X) = 10^{14}$.
+
+Para cada uno, ¿cuántas cifras puede conservar cada camino según la regla práctica? ¿Qué harías?
+
+::: {.solucion}
+**Respuesta:** Las ecuaciones normales trabajan con $\kappa(X)^2$ y el camino con $QR$ con $\kappa(X)$; `lstsq` trata las
+columnas como dependientes si $\kappa(X)$ pasa de $1/(\varepsilon m)$, con $m$ filas. (a) $\kappa^2 = 1600$, límite $9.0 \times 10^{12}$: cualquier camino sirve. (b) $\kappa^2 = 10^{14}$, límite $2.3 \times 10^{12}$: las ecuaciones normales pueden conservar solo unas 2 cifras, con $QR$
+unas 9: con $QR$ o con `lstsq`. (c) $\kappa^2 = 10^{28}$, límite $4.5 \times 10^{12}$: las ecuaciones normales ninguna, con $QR$ unas 2, y `lstsq` quita una
+dirección. Antes de ajustar, desplazar o reescalar las columnas, y revisar el rango.
+
+De unas 16 cifras, cada camino puede perder hasta unas $\log_{10}\kappa$ de la matriz con que trabaja:
+
+**(a)** Las ecuaciones normales pueden perder hasta unas $\log_{10}1600 \approx 3$ cifras, y con $QR$ hasta unas
+$\log_{10}40 \approx 2$: quedan más de 12 en los dos. $\kappa = 40$ está muy por debajo de
+$1/(\varepsilon \cdot 500) = 9.0 \times 10^{12}$, y `lstsq` usa todas las columnas. Cualquier camino sirve.
+
+**(b)** Las ecuaciones normales pueden perder hasta 14 cifras y conservar unas 2; con $QR$, hasta 7, y quedan unas 9. $10^7$
+está por debajo de $2.3 \times 10^{12}$, así que `lstsq` también usa todas las columnas. Con $QR$ o con `lstsq`.
+
+**(c)** $\kappa^2 = 10^{28}$: las ecuaciones normales pueden perderlo todo, y $A^TA$ puede salir singular. Con $QR$ quedan unas 2
+cifras. $10^{14}$ pasa de $4.5 \times 10^{12}$: `lstsq` trata las columnas como dependientes, descarta una dirección y reporta
+un rango menor que el número de columnas; sus pesos son los de otro problema. Lo que conviene es bajar
+$\kappa$ antes de ajustar: desplazar una variable cerca de su media o reescalar las columnas (Ejercicio 14), y revisar el
+rango que reporta `lstsq`.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "En (c), con `lstsq`, que es el camino seguro".
+
+`lstsq` es seguro en el sentido de que no forma $A^TA$, pero con $\kappa$ por encima de su límite decide que las columnas son
+dependientes y quita una dirección: devuelve pesos sin aviso, y el único indicio es el rango que reporta. Ningún camino
+recupera cifras que la matriz no permite conservar; lo que cambia el resultado es cambiar las columnas.
+:::
+
+#### Ejercicio 14 (Intermedio)
+
+Sean los años $t = 2020, 2021, 2022, 2023, 2024$, en el vector $\mathbf{t}$, y $s = t - 2022$, en el vector $\mathbf{s}$.
+
+**(a)** Halla el coseno del ángulo entre $\mathbf{1}$ y $\mathbf{t}$.
+
+**(b)** Halla $\kappa([\,\mathbf{1}\ \mathbf{s}\,])$ a mano.
+
+**(c)** ¿Por qué $[\,\mathbf{1}\ \mathbf{t}\,]$ y $[\,\mathbf{1}\ \mathbf{s}\,]$ dan las mismas predicciones para cualquier
+$\mathbf{y}$?
+
+**(d)** NumPy da $\kappa([\,\mathbf{1}\ \mathbf{t}\ \mathbf{t}^2\,]) = 1.0 \times 10^{13}$ y $\kappa([\,\mathbf{1}\ \mathbf{s}\ \mathbf{s}^2\,]) = 4.44$.
+¿Con cuál ajustas, y por qué?
+
+::: {.solucion}
+**Respuesta:** (a) $\cos\theta \approx 0.9999998$; NumPy da $\kappa([\,\mathbf{1}\ \mathbf{t}\,]) = 2.9 \times 10^{6}$. (b) $\sqrt{2}$. (c)
+$\mathbf{s} = \mathbf{t} - 2022\cdot\mathbf{1}$: las dos matrices tienen el mismo espacio columna. (d) Con
+$[\,\mathbf{1}\ \mathbf{s}\ \mathbf{s}^2\,]$: las mismas predicciones, con un $\kappa$ unas $10^{12}$ veces menor.
+
+**(a)**
+
+$$
+\begin{aligned}
+2020 + 2021 + 2022 + 2023 + 2024 &= 10110 && \mathbf{1} \cdot \mathbf{t} \\
+2020^2 + 2021^2 + 2022^2 + 2023^2 + 2024^2 &= 20442430 && \|\mathbf{t}\|^2
+\end{aligned}
+$$
+
+Con $\|\mathbf{1}\|^2 = 5$:
+
+$$
+\cos\theta = \frac{10110}{\sqrt{5}\sqrt{20442430}} \approx 0.9999998
+$$
+
+Las dos columnas son casi paralelas, y NumPy da $\kappa([\,\mathbf{1}\ \mathbf{t}\,]) = 2.9 \times 10^{6}$.
+
+**(b)** $\mathbf{s} = (-2, -1, 0, 1, 2)$ y $\mathbf{1} \cdot \mathbf{s} = 0$: las columnas son ortogonales, con
+$\|\mathbf{1}\| = \sqrt{5}$ y $\|\mathbf{s}\| = \sqrt{10}$. Por el Ejercicio 10 (e), $\kappa = \frac{\sqrt{10}}{\sqrt{5}} = \sqrt{2}$.
+
+**(c)** $\mathbf{s} = \mathbf{t} - 2022\cdot\mathbf{1}$ y $\mathbf{t} = \mathbf{s} + 2022\cdot\mathbf{1}$: cada columna de una matriz es
+combinación de las de la otra, así que $\operatorname{Col}[\,\mathbf{1}\ \mathbf{t}\,] = \operatorname{Col}[\,\mathbf{1}\ \mathbf{s}\,]$.
+Las predicciones son la proyección de $\mathbf{y}$ sobre ese espacio columna, la misma con las dos. Los pesos cambian, como
+cambian las coordenadas de un vector al cambiar de base (lección 14); las predicciones no.
+
+**(d)** Con $[\,\mathbf{1}\ \mathbf{s}\ \mathbf{s}^2\,]$. Como $\mathbf{s}^2 = \mathbf{t}^2 - 4044\,\mathbf{t} + 2022^2\cdot\mathbf{1}$, las dos
+matrices tienen el mismo espacio columna y dan las mismas predicciones, y $1.0 \times 10^{13}/4.44$ es del orden de
+$10^{12}$. Con $\kappa = 1.0 \times 10^{13}$, las ecuaciones normales trabajarían con unos $10^{26}$ y lo perderían todo.
+Desplazar no cambia el modelo: cambia sus pesos y baja $\kappa$.
+:::
+
+## Transferencia
+
+#### Ejercicio 15 (Avanzado)
+
+Un laboratorio (inventado) mide una mezcla de dos colorantes por su absorbancia en cuatro longitudes de onda. Por unidad de
+concentración, cada colorante da estas absorbancias:
+
+| Longitud de onda | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Colorante 1 | 0.62 | 0.5 | 0.33 | 0.12 |
+| Colorante 2 | 0.6 | 0.52 | 0.3 | 0.45 |
+
+El instrumento lee hasta milésimas, $0.0010$, con un error de a lo sumo $0.0005$ en cada lectura. La mezcla lee
+$1.820$, $1.540$, $0.930$ y $1.020$. Con los dos colorantes como columnas de $A$ (una fila por longitud de onda), $\kappa$ vale $56.4$ con las longitudes
+1 y 2, $78.6$ con 1 y 3, $4.42$ con 1 y 4, y $5.65$ con las cuatro.
+
+**(a)** Con la longitud 1 y otra, ¿qué par tiene la menor cota del error? Acota el error relativo de las concentraciones con
+los pares 1-2 y 1-4.
+
+**(b)** ¿Está asegurado un error de a lo sumo $1\,\%$?
+
+**(c)** Halla las concentraciones con el par 1-2 si sus dos lecturas se equivocan lo más posible, con signos opuestos (la
+primera hacia arriba).
+
+::: {.solucion}
+**Respuesta:** (a) El par 1-4, el de menor $\kappa$ de los tres; cotas $0.0167$ (1-2) y $0.0015$ (1-4). (b) Con 1-4, sí; con
+1-2, no. (c) $(1.025, 1.975)$; las concentraciones verdaderas son $1$ y $2$.
+
+**(a)** Con dos lecturas que se equivocan a lo sumo $0.0005$ cada una, $\|\Delta\mathbf{b}\| \le 0.0005\sqrt{2}$, la misma cota
+para los tres pares. Las $\|\mathbf{b}\|$ de los tres pares están entre $2$ y $2.4$, así que decide $\kappa$: el par 1-4, con
+$\kappa = 4.42$, más de diez veces menor que $56.4$ y $78.6$. Con la cota del Ejercicio 9:
+
+$$
+\begin{aligned}
+56.4 \cdot \frac{0.0005\sqrt{2}}{\sqrt{1.82^2 + 1.54^2}} &\approx 0.0167 && \text{par 1-2} \\[12pt]
+4.42 \cdot \frac{0.0005\sqrt{2}}{\sqrt{1.82^2 + 1.02^2}} &\approx 0.0015 && \text{par 1-4}
+\end{aligned}
+$$
+
+**(b)** Con el par 1-4, la cota es $0.15\,\%$: el $1\,\%$ está asegurado. Con el par 1-2, la cota es $1.67\,\%$: el error puede
+pasar del $1\,\%$, y no está asegurado.
+
+**(c)** Las lecturas son $1.820 + 0.0005 = 1.8205$ y $1.540 - 0.0005 = 1.5395$. Con
+$\det\begin{pmatrix} 0.62 & 0.6 \\ 0.5 & 0.52 \end{pmatrix} = 0.0224$, por la regla de Cramer:
+
+$$
+\begin{aligned}
+\frac{0.52 \cdot 1.8205 - 0.6 \cdot 1.5395}{0.0224} &= 1.025 && c_1 \\[6pt]
+\frac{0.62 \cdot 1.5395 - 0.5 \cdot 1.8205}{0.0224} &= 1.975 && c_2
+\end{aligned}
+$$
+
+Las verdaderas son $(1, 2)$: el error es $(0.025, -0.025)$, y su error relativo, $\frac{0.025\sqrt{2}}{\sqrt{5}} \approx 0.016$, pasa
+del $1\,\%$ y queda cerca de la cota $0.0167$. Un error de lectura de $0.03\,\%$ se volvió uno de más del $1\,\%$ en las
+concentraciones.
+
+Usar las cuatro longitudes de onda no baja $\kappa$ por debajo del par 1-4: $5.65$ es más que $4.42$. Añadir filas puede subir o
+bajar $\kappa$; aquí lo baja frente al par 1-2 y lo sube frente al 1-4.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Una columna de ceros.** **Incorrecto:** "Si una columna de $A$ es $\mathbf{0}$, $\kappa(A)$ es muy grande".
+
+Si $\mathbf{a}_j = \mathbf{0}$, entonces $A\mathbf{e}_j = \mathbf{0}$ con $\mathbf{e}_j \neq \mathbf{0}$: lo menos que estira $A$ es
+$0$, las columnas son dependientes y $\kappa(A) = \infty$. No es un número grande: no hay número. Un $\kappa$ grande y finito
+describe columnas independientes que están cerca de ser dependientes.
+:::
+
+::: {.error-comun}
+**Un `inf` que no llega.** **Incorrecto:** "`np.linalg.cond` de esta matriz da un número del orden de $10^{16}$, no `inf`:
+la matriz es invertible".
+
+Con $A = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}$, que es singular (la fila del medio es el promedio de las
+otras dos), `np.linalg.cond` da un número del orden de $10^{16}$. El redondeo hace que lo menos que estira la matriz salga
+como un número diminuto en vez de $0$. Un $\kappa$ cercano a $1/\varepsilon$ dice: singular hasta donde la máquina puede
+distinguir. Para decidir si las columnas de una matriz de enteros son independientes, sirve el rango exacto de SymPy,
+`Matrix.rank()`. El [Paso 2 del laboratorio](l21_lab_condicion_qr.md) calcula $\kappa$ de otra matriz singular.
+:::
+
+::: {.error-comun}
+**$\kappa$ y $\mathbf{b}$.** **Incorrecto:** "$\kappa$ depende de $\mathbf{b}$: con otro $\mathbf{b}$ el sistema está mejor
+condicionado".
+
+$\kappa(A)$ es un número de $A$: la definición no menciona $\mathbf{b}$. Lo que depende de $\mathbf{b}$ y de $\Delta\mathbf{b}$ es
+cuánto de la cota se alcanza. El peor caso necesita un $\mathbf{b}$ y un $\Delta\mathbf{b}$ particulares: los que vienen de un
+$\mathbf{x}$ en la dirección que más estira $A$ y un $\Delta\mathbf{x}$ en la que menos, como en el Ejercicio 5 (b). Con otros,
+el cambio de $\mathbf{x}$ puede ser menor, como en el Ejercicio 5 (a).
+:::
+
+::: {.error-comun}
+**El pivoteo no rescata $A^TA$.** **Incorrecto:** "`np.linalg.solve` pivotea, así que resuelve bien las ecuaciones normales".
+
+El pivoteo corrige un defecto del método, el pivote diminuto de la lección 6, que arruina la solución aunque la matriz esté
+bien condicionada. No corrige la matriz: si $\kappa(A)$ es grande, $A^TA$ tiene $\kappa(A)^2$, y eso lo tiene cualquier método
+que la use. En el Ejercicio 7 con $\delta = 10^{-9}$, la matriz $A^TA$ calculada es singular antes de que empiece la
+eliminación; ningún orden de las filas la arregla.
+:::
