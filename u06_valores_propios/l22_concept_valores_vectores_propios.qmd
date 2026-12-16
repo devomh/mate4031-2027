@@ -1,0 +1,521 @@
+---
+title: "Valores y vectores propios: las direcciones que una matriz no gira"
+unit: "VI"
+lesson: 22
+type: concept
+tags: [valores propios, vectores propios, ecuación característica, espacio propio, multiplicidad, traza, matrices semejantes, pingüinos, numpy]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Explicar** los vectores propios como las direcciones que una matriz no gira: (a) decidir a partir de $A\mathbf{v}$ si $\mathbf{v}$ es vector propio, y con qué valor propio; (b) leer de la geometría los valores y vectores propios del catálogo de la L13 (rotación, reflexión, escalamiento, cizalla, proyección), incluida una aplicación que no tiene ninguno. *(Comprender)*
+- **Hallar** valores propios y espacios propios: (a) de una matriz de $2 \times 2$, por la ecuación característica $\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0$; (b) de una matriz de $3 \times 3$ (triangular, o con una fila o columna cuyos ceros dejan un factor en el desarrollo por cofactores), con una base de cada espacio propio $\operatorname{Nul}(A - \lambda I)$. *(Aplicar)*
+- **Demostrar** (a) que $\lambda$ es valor propio exactamente cuando $\det(A - \lambda I) = 0$, que los vectores propios de $\lambda$ junto con $\mathbf{0}$ forman un subespacio, y que $0$ es valor propio exactamente cuando $A$ es singular; (b) cuáles son los valores propios de una matriz triangular, de $A^k$, de $A^{-1}$, de $A + cI$ y de una matriz semejante, y que los vectores propios de valores propios distintos son linealmente independientes. *(Analizar)*
+- **Calcular** con NumPy: (a) valores y vectores propios con `np.linalg.eig`, comprobando $A\mathbf{v} = \lambda\mathbf{v}$ y leyendo sus columnas de norma 1; (b) en una matriz de correlaciones, cada valor propio como la varianza de las coordenadas a lo largo de su vector propio unitario, y su suma como la varianza total. *(Aplicar)*
+- **Juzgar** (a) afirmaciones sobre valores y vectores propios (después de operaciones de fila, de $A^T$, de $A + B$, de una matriz real); (b) un cálculo: las raíces del polinomio característico frente a `np.linalg.eig`, un valor propio repetido en punto flotante, una matriz de covarianzas en las unidades de los datos frente a la de correlaciones; (c) una decisión en un contexto nuevo que depende de un valor propio. *(Evaluar)*
+
+> **Dónde encaja:** La L21 cerró la Unidad V midiendo lo más y lo menos que una matriz estira un vector unitario.
+> Esta lección abre la Unidad VI con otra pregunta sobre direcciones: cuáles no gira la matriz.
+
+> **Práctica:** [Lab — Valores y vectores propios: las direcciones que una matriz no gira](l22_lab_valores_vectores_propios.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u06_valores_propios/l22_lab_valores_vectores_propios.ipynb) ·
+> [Ejercicios resueltos](l22_exercises_valores_vectores_propios.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4. Lo
+> marcado **Para leer después** amplía la lección; léelo antes del laboratorio. Los errores
+> comunes y los ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Qué direcciones no gira una matriz?** Las aplicaciones del catálogo de la L13 giran casi todas las flechas: la imagen de un vector suele apuntar en otra dirección. Pero la mayoría deja unas pocas rectas en su lugar. La reflexión respecto de una recta deja esa recta donde estaba; la rotación por $\pi/2$, en cambio, no deja ninguna. Dos lecciones ya usaron rectas así sin decirlo:
+
+- **La L14:** en la base $\mathcal{U}$ de las dos diagonales, la proyección sobre la recta $y = x$ y la matriz de covarianzas de la aleta y la masa de los pingüinos se volvieron diagonales. ¿Por qué esa base?
+- **La L17:** la dirección del *tamaño* llevaba unos dos tercios de la varianza total de las cuatro medidas, pero nadie la eligió por ser la mejor. ¿Qué tiene de especial?
+
+Las dos son la misma pregunta: ¿qué direcciones no gira una matriz, y cómo se hallan? Las secciones 1 y 2 la responden, la 3 reúne lo que se deduce de la respuesta, y la 4 paga las dos deudas.
+
+Un ejemplo para toda la lección. La matriz
+
+$$
+A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}
+\quad\text{manda}\quad
+\mathbf{e}_1 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}
+\quad\text{a}\quad
+A\mathbf{e}_1 = \begin{pmatrix} 4 \\ 2 \end{pmatrix},
+$$
+
+la primera columna de $A$. Ese vector ya no está en la recta de $\mathbf{e}_1$, el eje horizontal: $A$ giró a $\mathbf{e}_1$. ¿Hay algún vector que $A$ deje en su recta?
+
+## 1. Direcciones que la matriz no gira
+
+[]{#c1-definicion}**Un vector que $A$ no saca de su recta.** Sea $A$ una matriz cuadrada. Un vector distinto de $\mathbf{0}$ que $A$ manda a un múltiplo de sí mismo se queda en su recta por el origen: $A$ lo estira, lo encoge, lo invierte (con un múltiplo negativo) o lo anula (con el múltiplo $0$), pero no lo gira. Esos vectores, y esos múltiplos, tienen nombre.
+
+::: {.callout-note title="Vector propio y valor propio"}
+Sea $A$ una matriz de $n \times n$. Un **vector propio** de $A$ es un vector $\mathbf{v} \neq \mathbf{0}$ tal que
+
+$$
+A\mathbf{v} = \lambda\mathbf{v}
+$$
+
+para algún escalar $\lambda$. Un escalar $\lambda$ es un **valor propio** de $A$ si la ecuación $A\mathbf{v} = \lambda\mathbf{v}$ tiene alguna solución $\mathbf{v} \neq \mathbf{0}$; esa solución es un vector propio *de* $\lambda$.
+También se llaman valores y vectores característicos.  
+:::
+
+Tres observaciones salen de la definición:
+
+- **Todo múltiplo no nulo de un vector propio es vector propio, con el mismo $\lambda$.** Si $A\mathbf{v} = \lambda\mathbf{v}$ y $c \neq 0$, entonces $A(c\mathbf{v}) = cA\mathbf{v} = c\lambda\mathbf{v} = \lambda(c\mathbf{v})$. Lo que $A$ deja en su lugar es una recta entera, no un vector.
+- **El vector $\mathbf{0}$ nunca es vector propio.** $A\mathbf{0} = \lambda\mathbf{0}$ vale para todo $\lambda$, así que no diría nada; por eso la definición pide $\mathbf{v} \neq \mathbf{0}$.
+- **$\lambda = 0$ sí puede ser valor propio.** Quiere decir que $A\mathbf{v} = \mathbf{0}$ para algún $\mathbf{v} \neq \mathbf{0}$: $A$ anula esa dirección.
+
+Un mismo vector no es vector propio de dos valores propios distintos: si $\lambda\mathbf{v} = A\mathbf{v} = \mu\mathbf{v}$, entonces $(\lambda - \mu)\mathbf{v} = \mathbf{0}$, y como $\mathbf{v} \neq \mathbf{0}$, $\lambda = \mu$. Para saber si un vector $\mathbf{v} \neq \mathbf{0}$ es vector propio, se calcula $A\mathbf{v}$ y se mira si es un múltiplo de $\mathbf{v}$. Con la $A$ de arriba y los vectores $\mathbf{v}_1 = (1, 1)$ y $\mathbf{v}_2 = (1, -2)$:
+
+$$
+\begin{aligned}
+A\mathbf{v}_1 &= \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 4 + 1 \\ 2 + 3 \end{pmatrix} = \begin{pmatrix} 5 \\ 5 \end{pmatrix} = 5\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \\[6pt]
+A\mathbf{v}_2 &= \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 4 - 2 \\ 2 - 6 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \end{pmatrix} = 2\begin{pmatrix} 1 \\ -2 \end{pmatrix}.
+\end{aligned}
+$$
+
+Los dos son vectores propios de $A$: $\mathbf{v}_1$ con valor propio $\lambda_1 = 5$ y $\mathbf{v}_2$ con $\lambda_2 = 2$. En cambio, $A\mathbf{e}_1 = (4, 2)$ no es múltiplo de $\mathbf{e}_1 = (1, 0)$, porque su segunda componente no es $0$: $\mathbf{e}_1$ no es vector propio. Las dos rectas de $\mathbf{v}_1$ y $\mathbf{v}_2$ no son perpendiculares: $\mathbf{v}_1 \cdot \mathbf{v}_2 = 1 - 2 = -1$.
+
+![Las dos rectas que $A$ no gira. En gris, la circunferencia unitaria; en naranja, las imágenes por $A$ del cuadrado y la circunferencia unitarios. Las flechas negras son los vectores unitarios de las dos rectas, y las de color, sus imágenes.](assets/l22_rectas_propias.svg){#fig-rectas-propias width="70%" fig-alt="Ejes de -6 a 6. La circunferencia unitaria en gris (el cuadrado unitario, pequeño, queda bajo las flechas), y las imágenes por A del cuadrado y la circunferencia en naranja: un paralelogramo con vértices (0, 0), (4, 2), (5, 5) y (1, 3), y una elipse. Una flecha azul, rotulada A e1, llega a (4, 2), y una roja, rotulada A e2, a (1, 3). Dos rectas discontinuas pasan por el origen: la verde, y = x, rotulada lambda 1 = 5, y la morada, en la dirección (1, -2), rotulada lambda 2 = 2. Sobre cada recta, una flecha negra corta, el vector unitario, y encima una flecha de su color sobre la misma recta: de largo 5 en la verde y de largo 2 en la morada."}
+
+En la figura, las flechas azul y roja, $A\mathbf{e}_1$ y $A\mathbf{e}_2$, ya no apuntan como $\mathbf{e}_1$ y $\mathbf{e}_2$. Las dos rectas discontinuas son las únicas cuyas flechas se quedan en ellas: la flecha unitaria de la recta verde sale de $A$ 5 veces más larga, y la de la morada, 2 veces más larga, cada una sobre su recta.
+
+### El catálogo de la L13, otra vez {#c1-catalogo}
+
+Las aplicaciones del plano de la L13 se pueden leer sin hacer cuentas: basta preguntarse qué recta por el origen queda en su lugar, y qué le pasa a un vector de esa recta.
+
+| Aplicación del plano | Matriz | Valores y vectores propios |
+|---|---|---|
+| rotación por $\pi/2$ | $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ | ninguno real |
+| reflexión respecto de $y = x$ | $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ | $1$ en $(1, 1)$; $-1$ en $(1, -1)$ |
+| escalamiento | $\begin{pmatrix} 2 & 0 \\ 0 & \frac{1}{2} \end{pmatrix}$ | $2$ en $(1, 0)$; $\frac{1}{2}$ en $(0, 1)$ |
+| cizalla | $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ | $1$ (doble), solo en $(1, 0)$ |
+| proyección sobre $y = x$ | $\begin{pmatrix} \frac{1}{2} & \frac{1}{2} \\ \frac{1}{2} & \frac{1}{2} \end{pmatrix}$ | $1$ en $(1, 1)$; $0$ en $(1, -1)$ |
+
+Cada fila se comprueba con un producto $A\mathbf{v}$:
+
+- **La reflexión** respecto de $y = x$ intercambia las dos coordenadas. Deja fija la recta $y = x$ ($\lambda = 1$) e invierte su perpendicular ($\lambda = -1$): $(1, -1)$ va a $(-1, 1) = -(1, -1)$. Lo mismo pasa con cualquier reflexión del plano respecto de una recta por el origen.
+- **El escalamiento** estira el eje horizontal por $2$ y encoge el vertical a la mitad: $\mathbf{e}_1$ va a $2\mathbf{e}_1$ y $\mathbf{e}_2$ va a $\frac{1}{2}\mathbf{e}_2$.
+- **La cizalla** manda $(x, y)$ a $(x + y, y)$: desliza cada punto en horizontal. Deja fijo el eje horizontal, $(1, 0) \mapsto (1, 0)$, con $\lambda = 1$. Un vector con $y \neq 0$ sale de su recta: si $(x + y, y) = \mu(x, y)$, la segunda componente da $\mu = 1$, y la primera, $x + y = x$, o sea $y = 0$. Que el $1$ sea *doble* se explica en la sección 2.
+- **La proyección** sobre $y = x$ deja fijos los vectores de esa recta ($\lambda = 1$) y anula los de la perpendicular: $(1, -1) \mapsto (0, 0) = 0 \cdot (1, -1)$. El espacio propio de su valor propio $0$ es su núcleo.
+- **La rotación** por $\pi/2$ manda $(x, y)$ a $(-y, x)$, perpendicular a $(x, y)$. Un vector perpendicular a un $\mathbf{v} \neq \mathbf{0}$ solo es múltiplo de $\mathbf{v}$ si es el $\mathbf{0}$, y la rotación no anula ningún vector distinto de $\mathbf{0}$: no tiene vectores propios reales. Una rotación del plano por un ángulo que no es múltiplo de $\pi$ gira todas las direcciones, y tampoco los tiene (la sección 2 lo comprueba).
+
+Las cinco son aplicaciones *del plano*. Una rotación del espacio deja fija al menos una recta, su eje: toda matriz real de $3 \times 3$ tiene algún valor propio real (Para leer después).
+
+Esto responde la primera deuda de la L14 a medias. La base $\mathcal{U}$ de la L14 tenía las direcciones de $(1, 1)$ y $(-1, 1)$, y los dos son vectores propios de la proyección y de la reflexión respecto de $y = x$; por eso, en $\mathcal{U}$, las dos matrices se volvieron diagonales. La sección 4 hace lo mismo con la matriz de covarianzas de los pingüinos.
+
+## 2. La ecuación característica
+
+[]{#c2-ecuacion}**De la definición a un determinante.** Mirar el catálogo no sirve para una matriz cualquiera. La ecuación $A\mathbf{v} = \lambda\mathbf{v}$ se puede reescribir: como $\lambda\mathbf{v} = \lambda I\mathbf{v}$,
+
+$$
+A\mathbf{v} = \lambda\mathbf{v}
+\quad\Longleftrightarrow\quad
+A\mathbf{v} - \lambda I\mathbf{v} = \mathbf{0}
+\quad\Longleftrightarrow\quad
+(A - \lambda I)\mathbf{v} = \mathbf{0}.
+$$
+
+Así, $\lambda$ es valor propio cuando el sistema homogéneo $(A - \lambda I)\mathbf{x} = \mathbf{0}$ tiene una solución distinta de $\mathbf{0}$, y eso se decide con un determinante.
+
+::: {.callout-note title="La ecuación característica"}
+Sea $A$ una matriz de $n \times n$. Un escalar $\lambda$ es valor propio de $A$ si y solo si $A - \lambda I$ no es invertible, es decir, si y solo si
+
+$$
+\det(A - \lambda I) = 0.
+$$
+:::
+
+*Demostración.* Por la definición, $\lambda$ es valor propio si y solo si $(A - \lambda I)\mathbf{x} = \mathbf{0}$ tiene alguna solución $\mathbf{x} \neq \mathbf{0}$. Por el teorema de la matriz invertible (la L12), una matriz cuadrada es invertible si y solo si su sistema homogéneo tiene solo la solución trivial; así que $\lambda$ es valor propio si y solo si $A - \lambda I$ no es invertible. Por el criterio de la L15, una matriz cuadrada no es invertible si y solo si su determinante es $0$. $\square$
+
+La expresión $\det(A - \lambda I)$ es un polinomio de grado $n$ en $\lambda$: el **polinomio característico** de $A$. La ecuación $\det(A - \lambda I) = 0$ es la **ecuación característica**, y sus raíces reales son los valores propios de $A$.
+
+Para $n = 2$ el polinomio se escribe con dos números de la matriz. La **traza** de una matriz cuadrada es la suma de las entradas de su diagonal:
+
+$$
+\operatorname{tr} A = a_{11} + a_{22} + \cdots + a_{nn}.
+$$
+
+Con $n = 2$, al desarrollar el determinante:
+
+$$
+\begin{aligned}
+\det(A - \lambda I) &= \det\begin{pmatrix} a_{11} - \lambda & a_{12} \\ a_{21} & a_{22} - \lambda \end{pmatrix} \\[6pt]
+&= (a_{11} - \lambda)(a_{22} - \lambda) - a_{12}a_{21} \\[6pt]
+&= \lambda^2 - (a_{11} + a_{22})\lambda + (a_{11}a_{22} - a_{12}a_{21}) \\[6pt]
+&= \lambda^2 - (\operatorname{tr} A)\lambda + \det A.
+\end{aligned}
+$$
+
+En el ejemplo, $\operatorname{tr} A = 4 + 3 = 7$ y $\det A = 4 \cdot 3 - 1 \cdot 2 = 10$, así que
+
+$$
+\det(A - \lambda I) = (4 - \lambda)(3 - \lambda) - 1 \cdot 2 = \lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2).
+$$
+
+Las raíces son $5$ y $2$: los valores propios que la sección 1 comprobó, ahora hallados sin conocer los vectores. Con la rotación por $\pi/2$, la traza es $0$ y el determinante $1$: el polinomio es $\lambda^2 + 1$, que no tiene raíces reales, porque $\lambda^2 + 1 \geq 1$ para todo $\lambda$ real. Con la rotación por un ángulo $\theta$, de matriz $\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}$, la traza es $2\cos\theta$ y el determinante $\cos^2\theta + \operatorname{sen}^2\theta = 1$:
+
+$$
+\det(A - \lambda I) = \lambda^2 - 2\cos\theta\,\lambda + 1,
+$$
+
+con discriminante $4\cos^2\theta - 4 = -4\operatorname{sen}^2\theta$. Es negativo salvo si $\operatorname{sen}\theta = 0$, es decir, salvo si $\cos\theta = \pm 1$ y $\theta$ es múltiplo de $\pi$: la rotación por un ángulo que no es múltiplo de $\pi$ no tiene valores propios reales.
+
+Con $\lambda = 0$, la ecuación característica es $\det(A - 0I) = \det A = 0$: **$0$ es valor propio de $A$ si y solo si $A$ es singular.** El teorema de la matriz invertible gana una afirmación más: $A$ es invertible si y solo si $0$ no es valor propio de $A$.
+
+### Los espacios propios {#c2-espacio}
+
+Fijado un valor propio $\lambda$, sus vectores propios son las soluciones distintas de $\mathbf{0}$ de $(A - \lambda I)\mathbf{x} = \mathbf{0}$. Si se les agrega el $\mathbf{0}$, se obtienen todas las soluciones de ese sistema: un espacio nulo, y por lo tanto un subespacio de $\mathbb{R}^n$ (la L09). Se llama el **espacio propio** de $\lambda$:
+
+$$
+\text{espacio propio de } \lambda = \operatorname{Nul}(A - \lambda I) = \{\mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \lambda\mathbf{x}\}.
+$$
+
+Como $A - \lambda I$ es singular, el sistema tiene una solución distinta de $\mathbf{0}$, y el espacio propio de un valor propio tiene dimensión al menos $1$. Una base sale de resolver el sistema homogéneo y escribir sus soluciones en forma paramétrica (la L07). En el ejemplo, para $\lambda_1 = 5$:
+
+$$
+A - 5I = \begin{pmatrix} -1 & 1 \\ 2 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + 2F_1}
+\begin{pmatrix} -1 & 1 \\ 0 & 0 \end{pmatrix}.
+$$
+
+La ecuación que queda es $-x_1 + x_2 = 0$, con $x_2$ libre: $\mathbf{x} = x_2(1, 1)$. El espacio propio de $5$ es $\operatorname{Gen}\{\mathbf{v}_1\}$, la recta verde de la figura. Para $\lambda_2 = 2$:
+
+$$
+A - 2I = \begin{pmatrix} 2 & 1 \\ 2 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 2 & 1 \\ 0 & 0 \end{pmatrix}.
+$$
+
+Queda $2x_1 + x_2 = 0$, con $x_2$ libre: $\mathbf{x} = x_2(-\tfrac{1}{2}, 1)$, y con $x_2 = -2$ sale $(1, -2)$. El espacio propio de $2$ es $\operatorname{Gen}\{\mathbf{v}_2\}$. En cada caso hubo una sola variable libre: cada espacio propio es una recta.
+
+### Una matriz de $3 \times 3$ {#c2-tres}
+
+Con una matriz de $3 \times 3$, conviene desarrollar $\det(M - \lambda I)$ por una fila o una columna con ceros (la L15) y conservar el factor que deja. Multiplicarlo todo da un polinomio de grado 3 que puede ser difícil de factorizar a mano. Sea
+
+$$
+M = \begin{pmatrix} 4 & 0 & 1 \\ -2 & 1 & 0 \\ -2 & 0 & 1 \end{pmatrix},
+\qquad
+M - \lambda I = \begin{pmatrix} 4 - \lambda & 0 & 1 \\ -2 & 1 - \lambda & 0 \\ -2 & 0 & 1 - \lambda \end{pmatrix}.
+$$
+
+La columna 2 de $M - \lambda I$ tiene una sola entrada distinta de $0$, la $(2, 2)$, con signo $(-1)^{2+2} = 1$. Por esa columna:
+
+$$
+\begin{aligned}
+\det(M - \lambda I) &= (1 - \lambda)\det\begin{pmatrix} 4 - \lambda & 1 \\ -2 & 1 - \lambda \end{pmatrix} \\[6pt]
+&= (1 - \lambda)[(4 - \lambda)(1 - \lambda) + 2] \\[6pt]
+&= (1 - \lambda)(\lambda^2 - 5\lambda + 6) \\[6pt]
+&= (1 - \lambda)(\lambda - 2)(\lambda - 3).
+\end{aligned}
+$$
+
+Los valores propios son $1$, $2$ y $3$. Cada espacio propio sale de una reducción por filas. Para $\lambda = 1$:
+
+$$
+M - I = \begin{pmatrix} 3 & 0 & 1 \\ -2 & 0 & 0 \\ -2 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 3 & 0 & 1 \\ -2 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 + \frac{3}{2}F_2}
+\begin{pmatrix} 0 & 0 & 1 \\ -2 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}.
+$$
+
+Quedan $x_3 = 0$ y $-2x_1 = 0$, con $x_2$ libre: una base es $(0, 1, 0)$. Para $\lambda = 2$:
+
+$$
+M - 2I = \begin{pmatrix} 2 & 0 & 1 \\ -2 & -1 & 0 \\ -2 & 0 & -1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + F_1}
+\begin{pmatrix} 2 & 0 & 1 \\ 0 & -1 & 1 \\ -2 & 0 & -1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + F_1}
+\begin{pmatrix} 2 & 0 & 1 \\ 0 & -1 & 1 \\ 0 & 0 & 0 \end{pmatrix}.
+$$
+
+Con $x_3 = t$ libre: $-x_2 + t = 0$ da $x_2 = t$, y $2x_1 + t = 0$ da $x_1 = -\tfrac{1}{2}t$. Con $t = -2$, una base es $(1, -2, -2)$. Para $\lambda = 3$:
+
+$$
+M - 3I = \begin{pmatrix} 1 & 0 & 1 \\ -2 & -2 & 0 \\ -2 & 0 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + 2F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & -2 & 2 \\ -2 & 0 & -2 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 + 2F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & -2 & 2 \\ 0 & 0 & 0 \end{pmatrix}.
+$$
+
+Con $x_3 = t$ libre: $x_2 = t$ y $x_1 = -t$. Con $t = -1$, una base es $(1, -1, -1)$. Un producto lo confirma: $M(1, -1, -1) = (4 - 1, -2 - 1, -2 - 1) = (3, -3, -3) = 3(1, -1, -1)$. El [Paso 2 del laboratorio](l22_lab_valores_vectores_propios.md) repite estas cuentas con SymPy.
+
+### Una raíz doble, una sola dirección {#c2-multiplicidad}
+
+La **multiplicidad** de un valor propio es su multiplicidad como raíz del polinomio característico. La cizalla del catálogo tiene
+
+$$
+\det\left(\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} - \lambda I\right) = \det\begin{pmatrix} 1 - \lambda & 1 \\ 0 & 1 - \lambda \end{pmatrix} = (1 - \lambda)^2,
+$$
+
+así que $\lambda = 1$ tiene multiplicidad 2. Pero su espacio propio es una recta:
+
+$$
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} - I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}
+$$
+
+da la ecuación $x_2 = 0$, con $x_1$ libre: el espacio propio es $\operatorname{Gen}\{\mathbf{e}_1\}$, de dimensión 1. La identidad $I$ de $2 \times 2$ tiene el mismo polinomio, $(1 - \lambda)^2$, y $I - I$ es la matriz nula: su espacio propio es todo $\mathbb{R}^2$, de dimensión 2.
+
+Sin demostración: la dimensión del espacio propio de un valor propio está entre $1$ y su multiplicidad. Una raíz doble puede dar una sola dirección o un plano entero de ellas. Con una sola, como en la cizalla, los vectores propios no alcanzan para formar una base de $\mathbb{R}^2$. Esa es la pregunta de la próxima lección.
+
+## 3. Propiedades
+
+[]{#c3-triangular}**Las triangulares, y lo que la eliminación cambia.** Si $A$ es triangular, $A - \lambda I$ también lo es, con diagonal $a_{11} - \lambda, \ldots, a_{nn} - \lambda$. El determinante de una matriz triangular es el producto de su diagonal (la L15), así que
+
+$$
+\det(A - \lambda I) = (a_{11} - \lambda)(a_{22} - \lambda) \cdots (a_{nn} - \lambda),
+$$
+
+y sus raíces son las entradas de la diagonal: **los valores propios de una matriz triangular son las entradas de su diagonal.** El escalamiento y la cizalla del catálogo ya lo mostraban: $2$ y $\frac{1}{2}$ en una, $1$ y $1$ en la otra.
+
+Las operaciones de fila, en cambio, pueden cambiar los valores propios. Una forma escalonada es triangular, pero la diagonal de una forma escalonada de $A$ no da, en general, los valores propios de $A$. En el ejemplo:
+
+$$
+A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - \frac{1}{2}F_1}
+\begin{pmatrix} 4 & 1 \\ 0 & \frac{5}{2} \end{pmatrix}.
+$$
+
+La diagonal de la forma escalonada es $4, \frac{5}{2}$, y los valores propios de $A$ son $5$ y $2$. El producto sí coincide, $4 \cdot \frac{5}{2} = 10 = \det A$, porque un reemplazo de fila no cambia el determinante; las entradas no. Y la forma escalonada reducida de $A$ es $I$, con el único valor propio $1$. Las operaciones de fila conservan las soluciones de $A\mathbf{x} = \mathbf{0}$, pero no, en general, las de $A\mathbf{x} = \lambda\mathbf{x}$.
+
+### La traza y el determinante {#c3-traza}
+
+Si una matriz $A$ de $2 \times 2$ tiene valores propios reales $\lambda_1$ y $\lambda_2$ (iguales, si son una raíz doble), su polinomio característico, que empieza con $\lambda^2$, se factoriza con esas raíces:
+
+$$
+(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 + \lambda_2)\lambda + \lambda_1\lambda_2.
+$$
+
+Comparado con $\lambda^2 - (\operatorname{tr} A)\lambda + \det A$, coeficiente a coeficiente:
+
+$$
+\lambda_1 + \lambda_2 = \operatorname{tr} A,
+\qquad
+\lambda_1\lambda_2 = \det A.
+$$
+
+Sin demostración, lo mismo vale para $n \times n$: si $A$ tiene $n$ valores propios reales contados con su multiplicidad, su suma es $\operatorname{tr} A$ y su producto es $\det A$. Sirve para comprobar una cuenta a mano. En el ejemplo, $5 + 2 = 7 = \operatorname{tr} A$ y $5 \cdot 2 = 10 = \det A$. Con $M$, $1 + 2 + 3 = 6 = 4 + 1 + 1 = \operatorname{tr} M$, y $1 \cdot 2 \cdot 3 = 6 = \det M$; el determinante sale del polinomio en $\lambda = 0$: $(1 - 0)[(4 - 0)(1 - 0) + 2] = 6$.
+
+### Potencias, inversa y matrices semejantes {#c3-potencias}
+
+Si $A\mathbf{v} = \lambda\mathbf{v}$, el mismo $\mathbf{v}$ es vector propio de otras matrices hechas con $A$:
+
+- **Potencias.** $A^2\mathbf{v} = A(A\mathbf{v}) = A(\lambda\mathbf{v}) = \lambda A\mathbf{v} = \lambda^2\mathbf{v}$. Repitiendo el paso, $A^k\mathbf{v} = \lambda^k\mathbf{v}$ para todo entero $k \geq 1$.
+- **Inversa.** Si $A$ es invertible, $0$ no es valor propio de $A$ (sección 2), así que $\lambda \neq 0$. Al multiplicar $A\mathbf{v} = \lambda\mathbf{v}$ por $A^{-1}$ queda $\mathbf{v} = \lambda A^{-1}\mathbf{v}$, y al dividir por $\lambda$, $A^{-1}\mathbf{v} = \lambda^{-1}\mathbf{v}$.
+- **Desplazamiento.** $(A + cI)\mathbf{v} = A\mathbf{v} + c\mathbf{v} = \lambda\mathbf{v} + c\mathbf{v} = (\lambda + c)\mathbf{v}$.
+
+En el ejemplo, sin calcular $A^3$: $A^3\mathbf{v}_1 = 5^3\mathbf{v}_1 = (125, 125)$. Y con
+
+$$
+A^{-1} = \frac{1}{10}\begin{pmatrix} 3 & -1 \\ -2 & 4 \end{pmatrix} = \begin{pmatrix} \frac{3}{10} & -\frac{1}{10} \\[4pt] -\frac{1}{5} & \frac{2}{5} \end{pmatrix},
+$$
+
+el producto $A^{-1}\mathbf{v}_2 = \left(\frac{3}{10} + \frac{2}{10}, -\frac{1}{5} - \frac{4}{5}\right) = \left(\frac{1}{2}, -1\right) = \frac{1}{2}\mathbf{v}_2$ da el valor propio $\lambda_2^{-1} = \frac{1}{2}$.
+
+**Matrices semejantes.** Si $B = P^{-1}AP$ con $P$ invertible (la L14), entonces $B - \lambda I = P^{-1}AP - \lambda P^{-1}P = P^{-1}(A - \lambda I)P$, y por la regla del producto (la L15):
+
+$$
+\begin{aligned}
+\det(B - \lambda I) &= \det(P^{-1})\det(A - \lambda I)\det P \\[6pt]
+&= \det(A - \lambda I),
+\end{aligned}
+$$
+
+porque $\det(P^{-1})\det P = \det(P^{-1}P) = \det I = 1$. **Matrices semejantes tienen el mismo polinomio característico, y por eso los mismos valores propios.** Como las matrices $[T]_{\mathcal{B}}$ de una misma transformación $T$ en bases distintas son semejantes (la L14), los valores propios de $T$ no dependen de la base. Con el ejemplo y
+
+$$
+P = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix},
+\quad
+P^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix},
+\quad
+AP = \begin{pmatrix} 4 & 5 \\ 2 & 5 \end{pmatrix},
+\quad
+B = P^{-1}AP = \begin{pmatrix} 2 & 0 \\ 2 & 5 \end{pmatrix}.
+$$
+
+$B$ no es $A$, pero su polinomio es el mismo: $\operatorname{tr} B = 7$ y $\det B = 10$ dan $\lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2)$. Además $B$ es triangular, y su diagonal, $2$ y $5$, lo confirma.
+
+Al revés no vale: el mismo polinomio no hace semejantes a dos matrices. La cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ e $I$ tienen el polinomio $(1 - \lambda)^2$, pero $P^{-1}IP = I$ para toda $P$: la única matriz semejante a $I$ es $I$ (la L14), y la cizalla no es $I$. Sin demostración aquí: $A$ y $A^T$ tienen el mismo polinomio característico, pero no siempre los mismos vectores propios. El [Ejercicio 8 de la página de ejercicios](l22_exercises_valores_vectores_propios.qmd) lo demuestra.
+
+### Valores distintos, vectores independientes {#c3-independencia}
+
+**Vectores propios de valores propios distintos son linealmente independientes.** Con dos: sean $A\mathbf{v}_1 = \lambda_1\mathbf{v}_1$ y $A\mathbf{v}_2 = \lambda_2\mathbf{v}_2$, con $\lambda_1 \neq \lambda_2$ y los dos vectores distintos de $\mathbf{0}$. Si fueran dependientes, uno sería múltiplo del otro (la L10); digamos $\mathbf{v}_2 = c\mathbf{v}_1$ (el otro caso es igual). Al aplicar $A$ a los dos lados, $A\mathbf{v}_2 = cA\mathbf{v}_1$; el lado izquierdo es $\lambda_2\mathbf{v}_2$, y el derecho es $c\lambda_1\mathbf{v}_1 = \lambda_1(c\mathbf{v}_1) = \lambda_1\mathbf{v}_2$. Entonces $\lambda_2\mathbf{v}_2 = \lambda_1\mathbf{v}_2$, o sea, $(\lambda_2 - \lambda_1)\mathbf{v}_2 = \mathbf{0}$. Como $\lambda_2 - \lambda_1 \neq 0$, sería $\mathbf{v}_2 = \mathbf{0}$, y un vector propio no es $\mathbf{0}$. En el ejemplo, $(1, 1)$ y $(1, -2)$ no son múltiplos uno del otro. Para cualquier número de vectores propios, la demostración está en Para leer después. Con los tres vectores propios de $M$ como columnas, el desarrollo por la primera columna da
+
+$$
+\det\begin{pmatrix} 0 & 1 & 1 \\ 1 & -2 & -1 \\ 0 & -2 & -1 \end{pmatrix} = -1 \cdot \det\begin{pmatrix} 1 & 1 \\ -2 & -1 \end{pmatrix} = -1 \cdot (-1 + 2) = -1 \neq 0:
+$$
+
+son independientes. Si una matriz de $n \times n$ tiene $n$ valores propios distintos, sus $n$ vectores propios, uno por valor, son $n$ vectores independientes de $\mathbb{R}^n$: una base de $\mathbb{R}^n$ hecha de vectores propios. La próxima lección la usa. Independientes no quiere decir ortogonales: $\mathbf{v}_1 \cdot \mathbf{v}_2 = -1$.
+
+## 4. Con NumPy y con datos
+
+[]{#c4-eig}**`np.linalg.eig`.** La llamada `valores, vectores = np.linalg.eig(A)` devuelve los valores propios en un arreglo y los vectores propios como las columnas de una matriz, cada una de norma 1: la columna $j$ es un vector propio de `valores[j]`. El orden de los valores y el signo de cada columna no están fijados. La expresión `vectores * valores` multiplica cada columna por su valor propio, y `A @ vectores` tiene en la columna $j$ el producto de $A$ por la columna $j$; así, una sola línea comprueba todos los pares a la vez:
+
+```python
+np.allclose(A @ vectores, vectores * valores)
+```
+
+El [Paso 3 del laboratorio](l22_lab_valores_vectores_propios.md) lo hace con $A$ y con $M$. En su salida, $K$ es la matriz ($A$ o $M$) y $V$ es `vectores`, así que la línea "K V = V por los valores" es esa comprobación:
+
+~~~text
+A   valores: [5. 2.]
+vectores (columnas):
+[[ 0.7071 -0.4472]
+ [ 0.7071  0.8944]]
+K V = V por los valores: True
+M   valores: [1. 3. 2.]
+vectores (columnas):
+[[ 0.      0.5774 -0.3333]
+ [ 1.     -0.5774  0.6667]
+ [ 0.     -0.5774  0.6667]]
+K V = V por los valores: True
+~~~
+
+Cuando un espacio propio es una recta, la columna de `eig` es un múltiplo del vector de la base hallada a mano; para compararlos, se divide la columna por una de sus componentes. Para $A$, la primera columna es $\mathbf{v}_1/\sqrt{2}$, con $1/\sqrt{2} \approx 0.7071$, y la segunda es $-\mathbf{v}_2/\sqrt{5}$, con $1/\sqrt{5} \approx 0.4472$ y $2/\sqrt{5} \approx 0.8944$. Para $M$, en esta corrida, los valores salen en el orden $1, 3, 2$, y las columnas en ese orden: $(0, 1, 0)$; $(1, -1, -1)/\sqrt{3}$, con $1/\sqrt{3} \approx 0.5774$; y $-(1, -2, -2)/3$, con $1/3 \approx 0.3333$ y $2/3 \approx 0.6667$. Al dividir la tercera columna por su primera componente, $-0.3333$, sale $(1, -2, -2)$.
+
+### Las correlaciones de los pingüinos {#c4-pinguinos}
+
+Sea $Z$ la matriz de las cuatro medidas estandarizadas de los $342$ pingüinos de la L17 (largo y profundidad del pico, largo de la aleta y masa): una fila por pingüino, cada columna con media $0$ y varianza $1$. Su matriz de correlaciones es
+
+$$
+R = \frac{Z^TZ}{n - 1},
+$$
+
+con $n = 342$ (no es la $R$ de la L11 ni la de la L19). Si $R\mathbf{q} = \lambda\mathbf{q}$ con $\|\mathbf{q}\| = 1$, las coordenadas $Z\mathbf{q}$ de los pingüinos a lo largo de $\mathbf{q}$ tienen media $0$, porque cada columna de $Z$ la tiene, y su varianza es el valor propio, en tres pasos:
+
+1. Con media $0$, la varianza es la suma de los cuadrados entre $n - 1$: ${\operatorname{Var}(Z\mathbf{q}) = (Z\mathbf{q})^T(Z\mathbf{q})/(n - 1)}$.
+2. La transpuesta de un producto invierte el orden (la L05), ${(Z\mathbf{q})^T = \mathbf{q}^TZ^T}$, y queda ${\mathbf{q}^TZ^TZ\mathbf{q}/(n - 1) = \mathbf{q}^TR\mathbf{q}}$.
+3. Como $R\mathbf{q} = \lambda\mathbf{q}$ y $\mathbf{q}^T\mathbf{q} = \|\mathbf{q}\|^2 = 1$, queda ${\mathbf{q}^TR\mathbf{q} = \lambda\,\mathbf{q}^T\mathbf{q} = \lambda}$. La diagonal de $R$ son las cuatro varianzas, todas $1$, así que los valores propios de $R$ suman $\operatorname{tr} R = 4$: la varianza total de la L17.
+
+Con dos variables, la aleta y la masa, $R$ es $\begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}$, y las dos diagonales son sus direcciones propias:
+
+$$
+\begin{aligned}
+\begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} &= \begin{pmatrix} 1 + r \\ r + 1 \end{pmatrix} = (1 + r)\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \\[6pt]
+\begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}\begin{pmatrix} -1 \\ 1 \end{pmatrix} &= \begin{pmatrix} -1 + r \\ -r + 1 \end{pmatrix} = (1 - r)\begin{pmatrix} -1 \\ 1 \end{pmatrix}.
+\end{aligned}
+$$
+
+Esta es la otra mitad de la deuda de la L14: su base $\mathcal{U}$, con las direcciones de $(1, 1)$ y $(-1, 1)$, era una base de vectores propios de $R$, y por eso la matriz de covarianzas de las coordenadas en $\mathcal{U}$ salió diagonal. El [Paso 4 del laboratorio](l22_lab_valores_vectores_propios.md) lo calcula, y luego hace lo mismo con las cuatro medidas:
+
+~~~text
+aleta y masa:  r = 0.8712   valores: [0.1288 1.8712]   1 + r, 1 - r: 1.8712 0.1288
+vectores (columnas):
+[[-0.7071 -0.7071]
+ [ 0.7071 -0.7071]]
+cuatro medidas, valores: [2.7538 0.7725 0.3652 0.1085]   suma: 4.0
+parte de la varianza total (%): [68.8 19.3  9.1  2.7]
+varianzas de las coordenadas Z q: [2.7538 0.7725 0.3652 0.1085]
+q1: [ 0.455 -0.4    0.576  0.548]   coseno con g1: 0.99
+~~~
+
+Línea por línea:
+
+- Con $r = 0.8712$, los valores propios de la aleta y la masa son $1 + r = 1.8712$ y $1 - r = 0.1288$; en esta corrida `eig` los dio de menor a mayor. Sus columnas son $(-1, 1)/\sqrt{2}$ y $-(1, 1)/\sqrt{2}$: las diagonales, con el signo que `eig` eligió.
+- Con las cuatro medidas, ordenados de mayor a menor, los valores propios son $2.7538$, $0.7725$, $0.3652$ y $0.1085$, y suman $4$.
+- Cada valor dividido por $4$ es su parte de la varianza total: $68.8\%$, $19.3\%$, $9.1\%$ y $2.7\%$.
+- Las varianzas de las coordenadas $Z\mathbf{q}_i$, calculadas con los datos, repiten los valores propios: $2.7538$, $0.7725$, $0.3652$ y $0.1085$.
+- El vector propio del mayor, con el signo elegido para que la aleta sea positiva, es $\mathbf{q}_1 = (0.455, -0.400, 0.576, 0.548)$. Su coseno con la dirección del tamaño de la L17, $\mathbf{g}_1 = (1, -1, 1, 1)$, es $0.99$ (un coseno no depende de la longitud).
+
+Esa es la deuda de la L17: $\mathbf{q}_1$ es casi el *tamaño*, y lleva el $68.8\%$ de la varianza total, un poco más que el $67.7\%$ de $\mathbf{g}_1$. Con la aleta y la masa se ve que las dos direcciones propias son perpendiculares, $(1, 1) \cdot (-1, 1) = -1 + 1 = 0$, mientras que las de la $A$ del ejemplo, que no es simétrica, no lo son: $\mathbf{v}_1 \cdot \mathbf{v}_2 = -1$. Si alguna dirección lleva más que $\mathbf{q}_1$, y por qué los $\mathbf{q}_i$ salen perpendiculares entre sí, se verá más adelante en la Unidad VI.
+
+## Para leer después {#leer-despues}
+
+### Cualquier número de valores propios distintos
+
+Sean $\mathbf{v}_1, \ldots, \mathbf{v}_m$ vectores propios de $A$ con valores propios $\lambda_1, \ldots, \lambda_m$ distintos entre sí. Supongamos que fueran dependientes. Como $\mathbf{v}_1 \neq \mathbf{0}$, el conjunto $\{\mathbf{v}_1\}$ es independiente; sea $p$ el mayor índice con $\{\mathbf{v}_1, \ldots, \mathbf{v}_p\}$ independiente, de modo que $\{\mathbf{v}_1, \ldots, \mathbf{v}_{p+1}\}$ es dependiente. En una relación de dependencia entre ellos, el coeficiente de $\mathbf{v}_{p+1}$ no es $0$ (si lo fuera, sería una dependencia entre $\mathbf{v}_1, \ldots, \mathbf{v}_p$), así que $\mathbf{v}_{p+1}$ es combinación de los anteriores:
+
+$$
+\mathbf{v}_{p+1} = c_1\mathbf{v}_1 + \cdots + c_p\mathbf{v}_p. \tag{1}
+$$
+
+Al aplicar $A$ a los dos lados:
+
+$$
+\lambda_{p+1}\mathbf{v}_{p+1} = c_1\lambda_1\mathbf{v}_1 + \cdots + c_p\lambda_p\mathbf{v}_p. \tag{2}
+$$
+
+Al restar de (2) la ecuación (1) multiplicada por $\lambda_{p+1}$:
+
+$$
+\mathbf{0} = c_1(\lambda_1 - \lambda_{p+1})\mathbf{v}_1 + \cdots + c_p(\lambda_p - \lambda_{p+1})\mathbf{v}_p.
+$$
+
+Como $\mathbf{v}_1, \ldots, \mathbf{v}_p$ son independientes, cada $c_i(\lambda_i - \lambda_{p+1})$ es $0$, y como $\lambda_i \neq \lambda_{p+1}$, cada $c_i$ es $0$. Entonces (1) da $\mathbf{v}_{p+1} = \mathbf{0}$, y un vector propio no es $\mathbf{0}$. Así que los $m$ vectores son independientes. Es el argumento del libro de Lay (teorema 2 de la sección 5.1).
+
+### Las potencias de un vector cualquiera
+
+El vector $\mathbf{x} = (2, -1)$ no es vector propio de $A$, pero es la suma de dos: $\mathbf{x} = (1, 1) + (1, -2) = \mathbf{v}_1 + \mathbf{v}_2$. Por la sección 3, $A^k$ actúa en cada sumando por separado: $A^k\mathbf{x} = A^k\mathbf{v}_1 + A^k\mathbf{v}_2 = 5^k\mathbf{v}_1 + 2^k\mathbf{v}_2$. Con $k = 10$:
+
+$$
+\begin{aligned}
+A^{10}\mathbf{x} &= 5^{10}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + 2^{10}\begin{pmatrix} 1 \\ -2 \end{pmatrix} = 9765625\begin{pmatrix} 1 \\ 1 \end{pmatrix} + 1024\begin{pmatrix} 1 \\ -2 \end{pmatrix} \\[6pt]
+&= \begin{pmatrix} 9766649 \\ 9763577 \end{pmatrix}.
+\end{aligned}
+$$
+
+El coseno entre $A^{10}\mathbf{x}$ y $\mathbf{v}_1$ es $0.99999999$. Como $5^k$ crece mucho más rápido que $2^k$, las potencias de $A$ giran a $\mathbf{x}$ hacia la recta de $\mathbf{v}_1$, la del valor propio mayor. La próxima lección calcula así las potencias de una matriz, y más adelante en la Unidad VI esta idea vuelve con las cadenas de Markov.
+
+### Toda matriz real de $3 \times 3$ tiene un valor propio real
+
+Si $A$ es real de $3 \times 3$, $p(\lambda) = \det(A - \lambda I)$ es un polinomio de grado 3 que empieza con $-\lambda^3$: $p(\lambda) = -\lambda^3 + \cdots$. Para $\lambda$ muy negativo, el término $-\lambda^3$ domina y $p(\lambda)$ es positivo; para $\lambda$ muy grande, es negativo. Como $p$ es continuo, pasa por $0$ en algún punto: $A$ tiene un valor propio real, y una dirección que no gira. Una matriz real de $2 \times 2$ no tiene por qué tenerlo: su polinomio empieza con $+\lambda^2$, y la rotación por $\pi/2$ da $\lambda^2 + 1$, que nunca es $0$.
+
+## Errores comunes {#errores-comunes}
+
+1. **Contar $\mathbf{v} = \mathbf{0}$ como vector propio.** $A\mathbf{0} = \lambda\mathbf{0}$ vale con cualquier $\lambda$; la definición pide $\mathbf{v} \neq \mathbf{0}$.
+2. **Leer los valores propios en una forma escalonada.** Las operaciones de fila pueden cambiarlos: la forma escalonada $\begin{pmatrix} 4 & 1 \\ 0 & \frac{5}{2} \end{pmatrix}$ de $A$ tiene en la diagonal $4$ y $\frac{5}{2}$, y los valores propios de $A$ son $5$ y $2$ (sección 3). La diagonal de una matriz triangular da sus propios valores propios; la de una forma escalonada de $A$, en general, no da los de $A$.
+3. **Escribir $A - \lambda$ y restar $\lambda$ a todas las entradas.** Lo que se resta es $\lambda I$: solo la diagonal cambia. Con $A$, restar $\lambda$ a las cuatro entradas da $(4 - \lambda)(3 - \lambda) - (1 - \lambda)(2 - \lambda) = 10 - 4\lambda$, ni siquiera de grado 2.
+4. **Hablar de "el" vector propio.** Todo múltiplo no nulo de un vector propio también lo es. Las columnas de norma 1 de `eig` son una elección entre ellos: $(0.7071, 0.7071)$ y $(1, 1)$ están en el mismo espacio propio.
+5. **Hallar solo $\mathbf{x} = \mathbf{0}$ al resolver $(A - \lambda I)\mathbf{x} = \mathbf{0}$ y seguir adelante.** Si la única solución es $\mathbf{0}$, ese $\lambda$ no es valor propio: hay que revisar el polinomio característico o la reducción por filas.
+6. **Creer que $\lambda = 0$ no está permitido.** Lo está: la proyección sobre $y = x$ tiene el valor propio $0$, con el vector propio $(1, -1)$. Lo que no está permitido es $\mathbf{v} = \mathbf{0}$.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"¿Así calcula NumPy los valores propios?"** No. Las raíces de un polinomio pueden moverse mucho cuando sus coeficientes cambian muy poco, y en punto flotante los coeficientes se redondean. Por eso la ecuación característica es una herramienta para las cuentas a mano y para las demostraciones, no para la computadora. `np.linalg.eig` llama a LAPACK, que trabaja con la matriz misma, sin formar el polinomio (con el algoritmo QR, que este curso solo nombra). El [Tu turno 1 del laboratorio](l22_lab_valores_vectores_propios.md) mide la diferencia con una matriz de $20 \times 20$.
+
+## Ejercicios
+
+- En el [laboratorio](l22_lab_valores_vectores_propios.md) buscas vectores que no giran en el catálogo de la L13 (Paso 1), hallas la ecuación característica y los espacios propios con SymPy (Paso 2), lees la salida de `np.linalg.eig` (Paso 3) y calculas los valores propios de las correlaciones de los pingüinos (Paso 4). En tu turno decides si conviene hallar los valores propios por la ecuación característica (Tu turno 1), juzgas cuatro afirmaciones (Tu turno 2) y ves cómo los gramos deciden la matriz de covarianzas (Tu turno 3).
+- En los [ejercicios resueltos](l22_exercises_valores_vectores_propios.qmd):
+    - *Por la definición* (Ejercicios 1 y 2): ¿vector propio o no?, y valores propios sin calcular.
+    - *La ecuación característica* (Ejercicios 3 a 7): una de $2 \times 2$ completa; una raíz doble, ninguna raíz y un parámetro; una triangular; un plano de vectores propios; y al revés.
+    - *Demostraciones* (Ejercicios 8 a 10): el espacio propio, el valor propio $0$ y $A^T$, demostrados; lo que se hereda; y proyecciones, reflexiones y matrices ortogonales.
+    - *Datos y juicio* (Ejercicios 11 a 13): siete afirmaciones, leer la salida de `eig`, y una raíz doble que se mueve.
+    - *Transferencia* (Ejercicio 14): ¿crece la población?
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${A\mathbf{v} = \lambda\mathbf{v}}$, ${\mathbf{v} \neq \mathbf{0}}$ | $\mathbf{v}$ es vector propio y $\lambda$ valor propio: $A$ no saca a $\mathbf{v}$ de su recta, lo multiplica por $\lambda$ | `A @ v` |
+| ${\det(A - \lambda I) = 0}$ | la ecuación característica: sus raíces reales son los valores propios; $0$ es raíz si y solo si $A$ es singular | |
+| ${\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0}$ | la ecuación característica de una matriz de $2 \times 2$ | |
+| ${\operatorname{tr} A = a_{11} + \cdots + a_{nn}}$ | la suma de la diagonal; con $n$ valores propios reales contados con su multiplicidad, su suma (y su producto, $\det A$) | |
+| ${\operatorname{Nul}(A - \lambda I)}$ | el espacio propio de $\lambda$: sus vectores propios y el $\mathbf{0}$; de dimensión entre $1$ y la multiplicidad de $\lambda$ | `.nullspace()` (SymPy) |
+| $A$ triangular | sus valores propios son su diagonal; los de una forma escalonada de $A$ no son, en general, los de $A$ | |
+| ${A^k\mathbf{v} = \lambda^k\mathbf{v}}$ | el mismo $\mathbf{v}$ para $A^k$, $A^{-1}$ (con $\lambda^{-1}$) y $A + cI$ (con $\lambda + c$); semejantes: mismos valores propios | |
+| ${\operatorname{Var}(Z\mathbf{q}) = \lambda}$ | con $R\mathbf{q} = \lambda\mathbf{q}$, $\|\mathbf{q}\| = 1$: la varianza de los datos a lo largo de $\mathbf{q}$; suman $\operatorname{tr} R$ | `(Z @ vectores)`<br>`.var(axis=0, ddof=1)` |
+| valores, vectores | los valores propios, y los vectores propios como columnas de norma 1, sin orden ni signo fijos | `np.linalg.eig(A)` |
+| ${A\mathbf{v}_j = \lambda_j\mathbf{v}_j}$, para toda $j$ | cada columna por su valor propio: comprueba todos los pares | `np.allclose(A @ vectores,`<br>`vectores * valores)` |
+
+## Ideas clave
+
+- Un vector propio de una matriz cuadrada $A$ es un vector $\mathbf{v} \neq \mathbf{0}$ que $A$ no saca de su recta: $A\mathbf{v} = \lambda\mathbf{v}$, y $\lambda$ es su valor propio. Una reflexión del plano respecto de una recta por el origen deja fija esa recta ($\lambda = 1$) e invierte su perpendicular ($\lambda = -1$); una rotación del plano por un ángulo que no es múltiplo de $\pi$ no tiene vectores propios reales.
+- $\lambda$ es valor propio de $A$ exactamente cuando $\det(A - \lambda I) = 0$; si $A$ es de $2 \times 2$, esa ecuación es $\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0$. Los vectores propios de $\lambda$, con el $\mathbf{0}$, forman el espacio propio $\operatorname{Nul}(A - \lambda I)$.
+- Los valores propios se calculan con $A$ misma: las operaciones de fila pueden cambiarlos, así que la diagonal de una forma escalonada de $A$ no los da en general. La de una matriz triangular sí da los suyos.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, secciones 5.1 (vectores propios y valores propios) y 5.2 (la ecuación característica).
+- **Strang, G.**, *Introduction to Linear Algebra*, sección 6.1 (introducción a los valores propios).
+- **3Blue1Brown**, *Essence of Linear Algebra*, capítulo 14: "Eigenvectors and eigenvalues" (las direcciones que no giran, en animación).
+- **Documentación:** NumPy, `numpy.linalg.eig`; SymPy, `Matrix.eigenvects` y `Matrix.nullspace`.

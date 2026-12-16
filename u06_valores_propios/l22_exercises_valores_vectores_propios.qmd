@@ -1,0 +1,826 @@
+---
+title: "Valores y vectores propios: las direcciones que una matriz no gira: ejercicios"
+unit: "VI"
+lesson: 22
+type: exercises
+tags: [vector propio, valor propio, ecuación característica, espacio propio, multiplicidad, traza, demostraciones, datos]
+difficulty: intermediate
+---
+
+# Valores y vectores propios: las direcciones que una matriz no gira: ejercicios
+
+> **Página de conceptos:** [Valores y vectores propios: las direcciones que una matriz no gira](l22_concept_valores_vectores_propios.qmd). Léela primero.
+
+En toda la página, $\mathbf{v} \neq \mathbf{0}$ es un **vector propio** de $A$ con **valor propio** $\lambda$ si
+$A\mathbf{v} = \lambda\mathbf{v}$: $A$ no lo saca de su recta. Los valores propios son las raíces reales de la
+**ecuación característica** $\det(A - \lambda I) = 0$, y el **espacio propio** de $\lambda$ es $\operatorname{Nul}(A - \lambda I)$. Para una
+matriz de $2 \times 2$,
+
+$$
+\det(A - \lambda I) = \lambda^2 - (\operatorname{tr} A)\lambda + \det A,
+$$
+
+con $\operatorname{tr} A$ la **traza**, la suma de la diagonal. Los vectores propios se dan como una base del espacio propio, con
+componentes enteras y la primera componente no nula positiva. Intenta cada ejercicio antes de abrir la solución.
+
+## Por la definición
+
+#### Ejercicio 1 (Básico)
+
+Sea $A = \begin{pmatrix} 2 & 3 \\ 4 & 1 \end{pmatrix}$.
+
+**(a)** ¿Cuáles de los vectores $(3, -4)$, $(1, 1)$, $(1, 2)$ y $(0, 0)$ son vectores propios de $A$, y con qué valor propio?
+
+**(b)** ¿Es $3$ un valor propio de $A$? Decídelo resolviendo $(A - 3I)\mathbf{x} = \mathbf{0}$, sin determinantes.
+
+::: {.solucion}
+**Respuesta:** (a) $(3, -4)$ con valor propio $-2$; $(1, 1)$ con valor propio $5$. No lo son el vector cero, porque el vector
+cero nunca es vector propio, ni $(1, 2)$, cuya imagen es $(8, 6)$. (b) No: $A - 3I = \begin{pmatrix} -1 & 3 \\ 4 & -2 \end{pmatrix}$ tiene rango $2$, y la única
+solución es $\mathbf{x} = \mathbf{0}$.
+
+**(a)** Se multiplica $A$ por cada vector y se mira si la imagen es un múltiplo del vector:
+
+$$
+\begin{aligned}
+(2 \cdot 3 + 3 \cdot (-4),\ 4 \cdot 3 + 1 \cdot (-4)) &= (-6, 8) \\
+&= -2(3, -4) && \text{vector propio, } \lambda = -2 \\[6pt]
+(2 \cdot 1 + 3 \cdot 1,\ 4 \cdot 1 + 1 \cdot 1) &= (5, 5) \\
+&= 5(1, 1) && \text{vector propio, } \lambda = 5 \\[6pt]
+(2 \cdot 1 + 3 \cdot 2,\ 4 \cdot 1 + 1 \cdot 2) &= (8, 6) && \text{no es múltiplo de } (1, 2)
+\end{aligned}
+$$
+
+La imagen de $(1, 2)$ sería $c(1, 2)$ con $c = 8$ por la primera componente y $c = 3$ por la segunda: no hay tal $c$, y $A$ saca a
+$(1, 2)$ de su recta. Para $(0, 0)$, $A(0, 0) = (0, 0) = \lambda(0, 0)$ vale con **cualquier** $\lambda$; por eso la definición
+pide $\mathbf{v} \neq \mathbf{0}$, y $(0, 0)$ no es vector propio.
+
+**(b)** $3$ es valor propio exactamente cuando $(A - 3I)\mathbf{x} = \mathbf{0}$ tiene una solución $\mathbf{x} \neq \mathbf{0}$:
+
+$$
+\begin{pmatrix} -1 & 3 \\ 4 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + 4F_1}
+\begin{pmatrix} -1 & 3 \\ 0 & 10 \end{pmatrix}
+$$
+
+Hay dos pivotes: el rango es $2$, no hay variables libres y la única solución es $\mathbf{x} = \mathbf{0}$. Ningún vector no nulo
+cumple $A\mathbf{x} = 3\mathbf{x}$, así que $3$ no es valor propio de $A$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$(8, 6) = 2(4, 3)$ tiene las entradas pares, así que $(1, 2)$ es vector propio con valor propio $2$".
+
+Lo que importa no es que la imagen sea múltiplo de algún vector, sino que sea múltiplo de **$(1, 2)$**: $2(1, 2) = (2, 4)$, no
+$(8, 6)$. Tampoco $(0, 0)$ cuenta, aunque $A(0, 0) = (0, 0)$: el vector cero no es vector propio.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Sin escribir ninguna matriz, da los valores propios y los vectores propios de cada aplicación del plano, o di que no tiene:
+
+**(a)** la reflexión respecto a la recta $y = 2x$;
+
+**(b)** la proyección sobre la recta que genera $(3, 4)$;
+
+**(c)** la rotación por $\pi$;
+
+**(d)** el escalamiento $3I$;
+
+**(e)** la cizalla $\begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}$;
+
+**(f)** la rotación por $\pi/6$.
+
+**(g)** Comprueba (a) con la matriz de esa reflexión, $\begin{pmatrix} -3/5 & 4/5 \\ 4/5 & 3/5 \end{pmatrix}$.
+
+::: {.solucion}
+**Respuesta:**
+
+- **(a)** $1$, con espacio propio $\operatorname{Gen}\{(1, 2)\}$; $-1$, con $\operatorname{Gen}\{(2, -1)\}$.
+- **(b)** $1$, con $\operatorname{Gen}\{(3, 4)\}$; $0$, con $\operatorname{Gen}\{(4, -3)\}$.
+- **(c)** $-1$; todo vector no nulo es vector propio.
+- **(d)** $3$; todo vector no nulo es vector propio.
+- **(e)** $1$, solo con $\operatorname{Gen}\{(0, 1)\}$.
+- **(f)** Ninguno real.
+- **(g)** La matriz lleva $(1, 2)$ a $(1, 2)$ y $(2, -1)$ a $(-2, 1)$.
+
+Las razones, desde la geometría:
+
+- **(a)** La reflexión deja fija su recta, $\operatorname{Gen}\{(1, 2)\}$: valor propio $1$. Invierte la recta perpendicular,
+  $\operatorname{Gen}\{(2, -1)\}$: valor propio $-1$. Cualquier otra dirección cambia de recta.
+- **(b)** La proyección deja fija su recta: $(3, 4)$ con valor propio $1$. Manda a $\mathbf{0}$ la recta perpendicular, y
+  $\mathbf{0} = 0 \cdot (4, -3)$: $(4, -3)$ es vector propio con valor propio $0$.
+- **(c)** La rotación por $\pi$ es $-I$: invierte cada vector, que se queda en su recta.
+- **(d)** $3I$ multiplica cada vector por $3$.
+- **(e)** La cizalla suma a la segunda componente el doble de la primera: solo los vectores con primera componente $0$ no se
+  mueven. Su ecuación característica es $(1 - \lambda)^2 = 0$, con una raíz doble pero una sola recta.
+- **(f)** Gira cada vector no nulo $30^\circ$: ninguno se queda en su recta. Su ecuación característica,
+  $\lambda^2 - \sqrt{3}\,\lambda + 1 = 0$, tiene discriminante $3 - 4 = -1 < 0$.
+
+**(g)** Con la matriz de (a), $(1, 2)$ va a $\left(-\tfrac{3}{5} + \tfrac{8}{5}, \tfrac{4}{5} + \tfrac{6}{5}\right) = (1, 2)$, y
+$(2, -1)$ va a $(-2, 1) = -(2, -1)$. Valores propios $1$ y $-1$, como dijo la geometría.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "La proyección de (b) tiene un solo valor propio, $1$" y "el escalamiento $3I$ tiene una dirección propia".
+
+En (b) se olvidó el $0$: lo que la proyección aplasta a $\mathbf{0}$ también está en su recta, con $\lambda = 0$. En (c) y (d)
+**toda** dirección es propia: el espacio propio es el plano entero, no una recta.
+:::
+
+## La ecuación característica
+
+#### Ejercicio 3 (Básico)
+
+Sea $A = \begin{pmatrix} 5 & -2 \\ 3 & 0 \end{pmatrix}$. Halla su polinomio característico, sus valores propios y una base de
+cada espacio propio. Comprueba con la traza y el determinante.
+
+::: {.solucion}
+**Respuesta:** $\det(A - \lambda I) = \lambda^2 - 5\lambda + 6 = (\lambda - 2)(\lambda - 3)$. Valor propio $2$, con espacio
+propio $\operatorname{Gen}\{(2, 3)\}$; valor propio $3$, con espacio propio $\operatorname{Gen}\{(1, 1)\}$.
+
+**El polinomio característico.** Se resta $\lambda$ en la diagonal y se toma el determinante:
+
+$$
+\begin{aligned}
+\det\begin{pmatrix} 5 - \lambda & -2 \\ 3 & 0 - \lambda \end{pmatrix} &= (5 - \lambda)(0 - \lambda) - (-2)(3) && \text{determinante de } 2 \times 2 \\
+&= \lambda^2 - 5\lambda + 6 \\
+&= (\lambda - 2)(\lambda - 3)
+\end{aligned}
+$$
+
+Es la forma $\lambda^2 - (\operatorname{tr} A)\lambda + \det A$, con $\operatorname{tr} A = 5 + 0 = 5$ y
+$\det A = 5 \cdot 0 - (-2) \cdot 3 = 6$.
+
+**Los valores propios.**
+
+$$
+\begin{aligned}
+\lambda^2 - 5\lambda + 6 &= 0 \\
+(\lambda - 2)(\lambda - 3) &= 0 \\
+\lambda = 2 \quad &\text{o} \quad \lambda = 3
+\end{aligned}
+$$
+
+**El espacio propio de $2$** es $\operatorname{Nul}(A - 2I)$:
+
+$$
+A - 2I = \begin{pmatrix} 3 & -2 \\ 3 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 3 & -2 \\ 0 & 0 \end{pmatrix}
+$$
+
+Con $x_2 = t$ libre, $3x_1 = 2t$ y $\mathbf{x} = t\left(\tfrac{2}{3}, 1\right)$. Con $t = 3$, componentes enteras: el espacio
+propio es $\operatorname{Gen}\{(2, 3)\}$. Comprobación:
+
+$$
+\begin{aligned}
+(5 \cdot 2 - 2 \cdot 3,\ 3 \cdot 2 + 0 \cdot 3) &= (4, 6) \\
+&= 2(2, 3)
+\end{aligned}
+$$
+
+**El espacio propio de $3$** es $\operatorname{Nul}(A - 3I)$:
+
+$$
+A - 3I = \begin{pmatrix} 2 & -2 \\ 3 & -3 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - \frac{3}{2}F_1}
+\begin{pmatrix} 2 & -2 \\ 0 & 0 \end{pmatrix}
+$$
+
+Con $x_2 = t$ libre, $x_1 = t$: el espacio propio es $\operatorname{Gen}\{(1, 1)\}$. Comprobación:
+
+$$
+\begin{aligned}
+(5 \cdot 1 - 2 \cdot 1,\ 3 \cdot 1 + 0 \cdot 1) &= (3, 3) \\
+&= 3(1, 1)
+\end{aligned}
+$$
+
+**Con la traza y el determinante.** La suma de los valores propios es la traza y su producto el determinante:
+
+$$
+\begin{aligned}
+2 + 3 &= 5 && \operatorname{tr} A \\
+2 \cdot 3 &= 6 && \det A
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+$$
+\begin{aligned}
+\det(A - \lambda I) &= \lambda^2 + 5\lambda + 6 && \text{Incorrecto: el término en } \lambda \text{ es } -(\operatorname{tr} A)\lambda
+\end{aligned}
+$$
+
+Con ese signo, las raíces serían $-2$ y $-3$, y su suma $-5$ no es la traza. El polinomio correcto es
+$\lambda^2 - 5\lambda + 6$.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+**(a)** Halla los valores propios de $\begin{pmatrix} 6 & -4 \\ 4 & -2 \end{pmatrix}$, su multiplicidad y su espacio propio.
+
+**(b)** Halla los valores propios reales de $\begin{pmatrix} 1 & -2 \\ 1 & 3 \end{pmatrix}$.
+
+**(c)** ¿Para qué valores de $k$ son reales los valores propios de $\begin{pmatrix} 1 & k \\ 1 & 1 \end{pmatrix}$, y cuándo son
+distintos?
+
+::: {.solucion}
+**Respuesta:** (a) $2$, con multiplicidad $2$ y espacio propio $\operatorname{Gen}\{(1, 1)\}$: una sola dirección. (b) Ninguno:
+el discriminante es $-4$. (c) El discriminante es $4k$: son reales para $k \ge 0$, distintos para $k > 0$, y valen
+$1 \pm \sqrt{k}$.
+
+**(a)** Traza $4$ y determinante $6(-2) - (-4)(4) = 4$: el polinomio es $\lambda^2 - 4\lambda + 4 = (\lambda - 2)^2$, y la
+raíz $2$ es doble, de multiplicidad $2$. $A - 2I = \begin{pmatrix} 4 & -4 \\ 4 & -4 \end{pmatrix}$ se reduce a
+$\begin{pmatrix} 4 & -4 \\ 0 & 0 \end{pmatrix}$. Una variable libre: $x_1 = x_2$, y el espacio propio es $\operatorname{Gen}\{(1, 1)\}$, una recta. La raíz doble no da dos
+direcciones.
+
+**(b)** Traza $4$, determinante $3 - (-2) = 5$: $\lambda^2 - 4\lambda + 5$, con discriminante $16 - 20 = -4 < 0$. No hay valor
+propio real. Eso no quiere decir que $0$ sea valor propio: $\det A = 5 \neq 0$.
+
+**(c)** Traza $2$, determinante $1 - k$: $\lambda^2 - 2\lambda + 1 - k$, con discriminante $4 - 4(1 - k) = 4k$. Las raíces son
+$\lambda = \frac{2 \pm \sqrt{4k}}{2} = 1 \pm \sqrt{k}$: reales cuando $4k \ge 0$, es decir $k \ge 0$, y distintas cuando $k > 0$.
+Con $k = 0$ la matriz es una cizalla, con el valor propio doble $1$.
+:::
+
+#### Ejercicio 5 (Básico)
+
+Sea $T = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 3 & 4 \\ 0 & 0 & 2 \end{pmatrix}$. Da sus valores propios sin desarrollar el
+determinante; después, una base de cada espacio propio.
+
+::: {.solucion}
+**Respuesta:** $2$, con multiplicidad $2$ y espacio propio $\operatorname{Gen}\{(1, 0, 0)\}$; $3$, con espacio propio
+$\operatorname{Gen}\{(1, 1, 0)\}$.
+
+$T$ es triangular superior: sus valores propios son las entradas de la diagonal, $2$, $3$ y $2$ (sección 3 de la página de
+conceptos). El $2$ aparece dos veces: multiplicidad $2$.
+
+**Valor propio $2$:**
+
+$$
+T - 2I = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 1 & 4 \\ 0 & 0 & 0 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1}
+\begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 4 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Dos pivotes, $x_2 = 0$ y $x_3 = 0$; solo $x_1$ es libre. El espacio propio es $\operatorname{Gen}\{(1, 0, 0)\}$: una recta,
+aunque el $2$ sea doble.
+
+**Valor propio $3$:** $T - 3I = \begin{pmatrix} -1 & 1 & 0 \\ 0 & 0 & 4 \\ 0 & 0 & -1 \end{pmatrix}$ da $x_3 = 0$ y $x_1 = x_2$: el
+espacio propio es $\operatorname{Gen}\{(1, 1, 0)\}$.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+Sea $A = \begin{pmatrix} 4 & 0 & 1 \\ 2 & 3 & 2 \\ 1 & 0 & 4 \end{pmatrix}$.
+
+**(a)** Calcula $\det(A - \lambda I)$ desarrollando por una columna, y déjalo factorizado.
+
+**(b)** Halla una base de cada espacio propio.
+
+**(c)** Comprueba con la traza y el determinante.
+
+::: {.solucion}
+**Respuesta:** (a) $\det(A - \lambda I) = (3 - \lambda)\left[(4 - \lambda)^2 - 1\right] = (3 - \lambda)^2(5 - \lambda)$. (b) $3$,
+con multiplicidad $2$ y espacio propio $\operatorname{Gen}\{(0, 1, 0), (1, 0, -1)\}$, un plano; $5$, con espacio propio
+$\operatorname{Gen}\{(1, 2, 1)\}$. (c) $\operatorname{tr} A = 11$ y $\det A = 45$.
+
+**(a)** La columna 2 de $A - \lambda I$ es $(0, 3 - \lambda, 0)$: el desarrollo por ella tiene un solo término, y el factor
+$3 - \lambda$ queda a la vista, $(3 - \lambda)\left[(4 - \lambda)^2 - 1\right]$. El corchete es una diferencia de cuadrados,
+$(3 - \lambda)(5 - \lambda)$.
+
+**(b)** Para $3$:
+
+$$
+A - 3I = \begin{pmatrix} 1 & 0 & 1 \\ 2 & 0 & 2 \\ 1 & 0 & 1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - 2F_1,\ F_3 \to F_3 - F_1}
+\begin{pmatrix} 1 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Un pivote y dos variables libres: $x_1 = -x_3$, con $x_2 = s$ y $x_3 = t$. Entonces
+$\mathbf{x} = s(0, 1, 0) + t(-1, 0, 1)$, y con la primera componente no nula positiva el espacio propio es
+$\operatorname{Gen}\{(0, 1, 0), (1, 0, -1)\}$, un plano: hacen falta los dos vectores.
+
+Para $5$:
+
+$$
+A - 5I = \begin{pmatrix} -1 & 0 & 1 \\ 2 & -2 & 2 \\ 1 & 0 & -1 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + 2F_1,\ F_3 \to F_3 + F_1}
+\begin{pmatrix} -1 & 0 & 1 \\ 0 & -2 & 4 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Con $x_3 = t$: $x_1 = t$ y $x_2 = 2t$. El espacio propio es $\operatorname{Gen}\{(1, 2, 1)\}$.
+
+**(c)** Cada valor propio cuenta tantas veces como su multiplicidad: $3 + 3 + 5 = 11 = 4 + 3 + 4 = \operatorname{tr} A$, y
+$3 \cdot 3 \cdot 5 = 45 = \det A$, el polinomio en $\lambda = 0$: $3(4^2 - 1) = 45$.
+:::
+
+#### Ejercicio 7 (Avanzado)
+
+**(a)** ¿Para qué valor de $a$ es $(1, 2)$ un vector propio de $\begin{pmatrix} a & 1 \\ 2 & 3 \end{pmatrix}$? Con ese $a$, da su
+valor propio, el otro valor propio y el espacio propio de este.
+
+**(b)** Sea $B = \begin{pmatrix} 1 & b \\ c & 4 \end{pmatrix}$. ¿Pueden sus valores propios ser $5$ y $2$? ¿Y $4$ y $1$? Si se
+puede, da $b$ y $c$.
+
+::: {.solucion}
+**Respuesta:** (a) $a = 2$, con valor propio $\lambda = 4$; el otro valor propio es $1$, con espacio propio
+$\operatorname{Gen}\{(1, -1)\}$. (b) $5$ y $2$: imposible, porque la traza es $5 \neq 7$. $4$ y $1$: sí, con $bc = 0$; por
+ejemplo $b = 1$, $c = 0$.
+
+**(a)** La imagen de $(1, 2)$ es $(a + 2, 8)$, y tiene que ser $\lambda(1, 2) = (\lambda, 2\lambda)$: la segunda componente da
+$2\lambda = 8$, $\lambda = 4$, y la primera, $a + 2 = 4$, $a = 2$.
+
+Con $a = 2$, la traza es $5$: el otro valor propio es $5 - 4 = 1$ (y $4 \cdot 1 = 4 = \det A$). Su espacio propio:
+$A - I = \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$ da $x_1 = -x_2$, es decir $\operatorname{Gen}\{(1, -1)\}$.
+
+**(b)** No hacen falta cuatro incógnitas: en una matriz de $2 \times 2$ el polinomio característico es
+$\lambda^2 - (\operatorname{tr} B)\lambda + \det B$, y $\operatorname{tr} B = 1 + 4 = 5$ no depende de $b$ ni de $c$.
+
+- $5$ y $2$ suman $7 \neq 5$: ningún $b$, $c$ sirve.
+- $4$ y $1$ suman $5$. Falta el producto: $\det B = 4 - bc$ tiene que ser $4 \cdot 1 = 4$, así que $bc = 0$. Con $b = 1$ y
+  $c = 0$, $B = \begin{pmatrix} 1 & 1 \\ 0 & 4 \end{pmatrix}$ es triangular y sus valores propios son $1$ y $4$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 8 (Intermedio)
+
+**(a)** Sin citar que $\operatorname{Nul}$ es un subespacio, demuestra que los vectores propios de $A$ con valor propio
+$\lambda$, junto con $\mathbf{0}$, forman un subespacio.
+
+**(b)** Demuestra, sin determinantes, a través de $\operatorname{Nul} A$ y el teorema de la matriz invertible (L12): $0$ es valor
+propio de $A$ si y solo si $A$ no es invertible.
+
+**(c)** Demuestra que $A$ y $A^T$ tienen el mismo polinomio característico. Después, con la $A$ del Ejercicio 3, muestra que su
+vector propio $(1, 1)$ no es vector propio de $A^T$.
+
+::: {.solucion}
+**Respuesta:** (a) Por las tres condiciones de subespacio. (b) $0$ es valor propio exactamente cuando
+$\operatorname{Nul} A \neq \{\mathbf{0}\}$, que por el teorema de la matriz invertible es exactamente cuando $A$ no es
+invertible. (c) $(A - \lambda I)^T = A^T - \lambda I$ y el determinante de una transpuesta es el mismo (L15); $A^T(1, 1) = (8, -2)$,
+que no es múltiplo de $(1, 1)$.
+
+**(a)** Sea $E = \{\mathbf{v} : A\mathbf{v} = \lambda\mathbf{v}\}$: los vectores propios de $\lambda$ y el $\mathbf{0}$.
+
+1. **Contiene a $\mathbf{0}$:** $A\mathbf{0} = \mathbf{0} = \lambda\mathbf{0}$.
+2. **Cerrado bajo la suma:** si $\mathbf{u}, \mathbf{w} \in E$,
+   $A(\mathbf{u} + \mathbf{w}) = A\mathbf{u} + A\mathbf{w} = \lambda\mathbf{u} + \lambda\mathbf{w} = \lambda(\mathbf{u} + \mathbf{w})$.
+3. **Cerrado bajo escalares:** si $\mathbf{u} \in E$ y $c$ es un número,
+   $A(c\mathbf{u}) = cA\mathbf{u} = c\lambda\mathbf{u} = \lambda(c\mathbf{u})$.
+
+Las tres usan solo que multiplicar por $A$ es lineal. Si $\lambda$ no es valor propio, $E = \{\mathbf{0}\}$, que también es un
+subespacio.
+
+**(b)** Las dos direcciones a la vez, porque cada paso es una equivalencia:
+
+- $0$ es valor propio de $A$ $\iff$ hay un $\mathbf{v} \neq \mathbf{0}$ con $A\mathbf{v} = 0\mathbf{v} = \mathbf{0}$ (la definición);
+- $\iff$ $\operatorname{Nul} A$ contiene un vector no nulo, es decir $\operatorname{Nul} A \neq \{\mathbf{0}\}$;
+- $\iff$ $A$ no es invertible: el teorema de la matriz invertible dice que $A$ es invertible si y solo si
+  $A\mathbf{x} = \mathbf{0}$ tiene solo la solución trivial.
+
+Leída de abajo hacia arriba, la cadena es el recíproco: si $A$ no es invertible, un $\mathbf{v} \neq \mathbf{0}$ de
+$\operatorname{Nul} A$ es vector propio con valor propio $0$.
+
+**(c)** Como $I^T = I$ y la transpuesta de una suma es la suma de las transpuestas,
+$(A - \lambda I)^T = A^T - \lambda I$. Y $\det M^T = \det M$ para toda matriz cuadrada (L15). Entonces
+
+$$
+\det(A^T - \lambda I) = \det\left((A - \lambda I)^T\right) = \det(A - \lambda I)
+$$
+
+para todo $\lambda$: el mismo polinomio, y por tanto los mismos valores propios. Los vectores propios, en cambio, pueden cambiar.
+Con $A = \begin{pmatrix} 5 & -2 \\ 3 & 0 \end{pmatrix}$, $(1, 1)$ es vector propio con valor propio $3$ (Ejercicio 3), pero
+
+$$
+\begin{aligned}
+(5 \cdot 1 + 3 \cdot 1,\ -2 \cdot 1 + 0 \cdot 1) &= (8, -2)
+\end{aligned}
+$$
+
+es $A^T(1, 1)$, y $(8, -2)$ no es múltiplo de $(1, 1)$: $A^T$ tiene el valor propio $3$, pero no en la dirección $(1, 1)$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (b), demostrar solo "si $0$ es valor propio, $A$ no es invertible" y parar.
+
+Un "si y solo si" pide las dos direcciones. Aquí salen juntas porque cada paso es una equivalencia, pero hay que decirlo, o
+escribir aparte el recíproco: si $A$ no es invertible, hay un $\mathbf{v} \neq \mathbf{0}$ con $A\mathbf{v} = \mathbf{0}$.
+:::
+
+#### Ejercicio 9 (Intermedio)
+
+Sean $A\mathbf{v} = \lambda\mathbf{v}$ y $\mathbf{v} \neq \mathbf{0}$.
+
+**(a)** Demuestra por inducción en $k$ que $A^k\mathbf{v} = \lambda^k\mathbf{v}$ para todo $k \ge 1$. Escribe el caso base y el
+paso inductivo.
+
+**(b)** Si $A$ es invertible, explica por qué $\lambda \neq 0$ y demuestra que $A^{-1}\mathbf{v} = \lambda^{-1}\mathbf{v}$.
+
+**(c)** Si además $B\mathbf{v} = \mu\mathbf{v}$, demuestra que $\mathbf{v}$ es vector propio de $AB$ y de $A + B$. ¿Con qué
+valores propios?
+
+**(d)** Sea $G$ la rotación por $\pi/2$. Demuestra que todo vector no nulo es vector propio de $G^2$ y que ninguno lo es de $G$.
+Concluye que un vector propio de $A^2$ no tiene por qué serlo de $A$.
+
+::: {.solucion}
+**Respuesta:** (a) y (b) en las demostraciones de abajo. (c) $AB\mathbf{v} = \lambda\mu\mathbf{v}$ y
+$(A + B)\mathbf{v} = (\lambda + \mu)\mathbf{v}$: valores propios $\lambda\mu$ y $\lambda + \mu$. (d) $G^2 = -I$.
+
+**(a)** *Caso base,* $k = 1$: $A^1\mathbf{v} = A\mathbf{v} = \lambda\mathbf{v}$, la hipótesis.
+
+*Paso inductivo:* si $A^k\mathbf{v} = \lambda^k\mathbf{v}$ para un $k \ge 1$, entonces, paso a paso,
+
+1. $A^{k+1}\mathbf{v} = A(A^k\mathbf{v})$, por la definición de las potencias de $A$;
+2. $A(A^k\mathbf{v}) = A(\lambda^k\mathbf{v})$, por la hipótesis de inducción;
+3. $A(\lambda^k\mathbf{v}) = \lambda^k(A\mathbf{v})$, porque multiplicar por $A$ es lineal;
+4. $\lambda^k(A\mathbf{v}) = \lambda^k(\lambda\mathbf{v}) = \lambda^{k+1}\mathbf{v}$, por la hipótesis $A\mathbf{v} = \lambda\mathbf{v}$.
+
+Por inducción, vale para todo $k \ge 1$, y $\mathbf{v} \neq \mathbf{0}$ es vector propio de $A^k$ con valor propio $\lambda^k$.
+
+**(b)** Si $\lambda = 0$, $A\mathbf{v} = \mathbf{0}$ con $\mathbf{v} \neq \mathbf{0}$, y $A$ no sería invertible (Ejercicio 8 (b)):
+con $A$ invertible, $\lambda \neq 0$. Se multiplica $A\mathbf{v} = \lambda\mathbf{v}$ por $A^{-1}$ a la izquierda:
+$\mathbf{v} = \lambda A^{-1}\mathbf{v}$, y al dividir entre $\lambda \neq 0$, $A^{-1}\mathbf{v} = \lambda^{-1}\mathbf{v}$.
+
+**(c)** Con el mismo $\mathbf{v}$ para las dos matrices:
+
+$$
+\begin{aligned}
+AB\mathbf{v} &= A(\mu\mathbf{v}) \\
+&= \mu A\mathbf{v} \\
+&= \lambda\mu\mathbf{v}
+\end{aligned}
+\qquad\qquad
+\begin{aligned}
+(A + B)\mathbf{v} &= A\mathbf{v} + B\mathbf{v} \\
+&= \lambda\mathbf{v} + \mu\mathbf{v} \\
+&= (\lambda + \mu)\mathbf{v}
+\end{aligned}
+$$
+
+Como $\mathbf{v} \neq \mathbf{0}$, es vector propio de $AB$ con $\lambda\mu$ y de $A + B$ con $\lambda + \mu$.
+
+**(d)** La rotación por $\pi/2$ y su cuadrado:
+
+$$
+\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+= \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}
+$$
+
+$G^2 = -I$: $G^2\mathbf{v} = -\mathbf{v}$ para todo $\mathbf{v}$, y todo vector no nulo es vector propio de $G^2$ con valor
+propio $-1$. En cambio $\det(G - \lambda I) = \lambda^2 + 1$ no tiene raíces reales: $G$ gira todo vector no nulo un cuarto de
+vuelta y ninguno se queda en su recta. Así, $(1, 0)$ es vector propio de $G^2$ y no de $G$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "por (c), los valores propios de $A + B$ son siempre sumas de un valor propio de $A$ y uno de $B$".
+
+El inciso (c) solo habla de un $\mathbf{v}$ que es vector propio **de las dos** matrices. Si no comparten vectores propios, nada obliga a
+eso. La cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ y su transpuesta tienen solo el valor propio $1$, y su suma
+$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ tiene valores propios $3$ y $1$, ninguno igual a $1 + 1 = 2$.
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+Demuestra:
+
+**(a)** si $P^2 = P$ (L18), todo valor propio de $P$ es $0$ o $1$;
+
+**(b)** si $A^2 = I$, todo valor propio de $A$ es $1$ o $-1$;
+
+**(c)** si $Q^TQ = I$ (L17), todo valor propio real de $Q$ es $1$ o $-1$;
+
+**(d)** tres vectores propios de $A$ con tres valores propios distintos son linealmente independientes, sin usar la sección "Para
+leer después" de la página de conceptos.
+
+::: {.solucion}
+**Respuesta:** (a) $\lambda\mathbf{v} = P\mathbf{v} = P^2\mathbf{v} = \lambda^2\mathbf{v}$, así que $\lambda^2 = \lambda$. (b)
+Igual, con $\lambda^2 = 1$. (c) $\|Q\mathbf{v}\| = \|\mathbf{v}\|$, así que $|\lambda| = 1$. (d) Se toma una relación
+$c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = \mathbf{0}$, se le aplica $A - \lambda_3 I$ y se usa el caso de dos.
+
+En todos, $\mathbf{v} \neq \mathbf{0}$ es un vector propio con valor propio $\lambda$.
+
+**(a)** Por el Ejercicio 9 (a) con $k = 2$, $P^2\mathbf{v} = \lambda^2\mathbf{v}$. Como $P^2 = P$:
+
+$$
+\begin{aligned}
+\lambda\mathbf{v} &= \lambda^2\mathbf{v} && P\mathbf{v} = P^2\mathbf{v} \\
+(\lambda^2 - \lambda)\mathbf{v} &= \mathbf{0} \\
+\lambda^2 - \lambda &= 0 && \mathbf{v} \neq \mathbf{0} \\
+\lambda = 0 \quad &\text{o} \quad \lambda = 1
+\end{aligned}
+$$
+
+No se divide entre $\lambda$: puede ser $0$, y de hecho lo es para los vectores que $P$ manda a $\mathbf{0}$.
+
+**(b)** Igual: $\mathbf{v} = I\mathbf{v} = A^2\mathbf{v} = \lambda^2\mathbf{v}$, así que $(\lambda^2 - 1)\mathbf{v} = \mathbf{0}$, y
+como $\mathbf{v} \neq \mathbf{0}$, $\lambda^2 = 1$: $\lambda = 1$ o $\lambda = -1$.
+
+**(c)** Si $Q^TQ = I$, $Q$ conserva longitudes: $\|Q\mathbf{v}\| = \|\mathbf{v}\|$ (L17). Con $Q\mathbf{v} = \lambda\mathbf{v}$:
+
+$$
+\|\mathbf{v}\| = \|Q\mathbf{v}\| = \|\lambda\mathbf{v}\| = |\lambda|\,\|\mathbf{v}\|,
+$$
+
+y como $\|\mathbf{v}\| \neq 0$, $|\lambda| = 1$. Un número real con valor absoluto $1$ es $1$ o $-1$. La hipótesis "real" hace
+falta: una rotación por $\pi/2$ cumple $Q^TQ = I$ y no tiene valores propios reales.
+
+**(d)** Sean $A\mathbf{v}_i = \lambda_i\mathbf{v}_i$, $\mathbf{v}_i \neq \mathbf{0}$, con $\lambda_1, \lambda_2, \lambda_3$
+distintos. Primero, el caso de dos: si $a_1\mathbf{v}_1 + a_2\mathbf{v}_2 = \mathbf{0}$, al aplicar $A - \lambda_2 I$ queda
+$a_1(\lambda_1 - \lambda_2)\mathbf{v}_1 = \mathbf{0}$; como $\lambda_1 \neq \lambda_2$ y $\mathbf{v}_1 \neq \mathbf{0}$,
+$a_1 = 0$, y entonces $a_2\mathbf{v}_2 = \mathbf{0}$ da $a_2 = 0$.
+
+Ahora los tres. Sea $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = \mathbf{0}$. Como
+$(A - \lambda_3 I)\mathbf{v}_i = (\lambda_i - \lambda_3)\mathbf{v}_i$, al aplicar $A - \lambda_3 I$ el tercer término desaparece:
+
+$$
+c_1(\lambda_1 - \lambda_3)\mathbf{v}_1 + c_2(\lambda_2 - \lambda_3)\mathbf{v}_2 = \mathbf{0}.
+$$
+
+Por el caso de dos, $c_1(\lambda_1 - \lambda_3) = 0$ y $c_2(\lambda_2 - \lambda_3) = 0$; como los valores propios son distintos,
+$c_1 = c_2 = 0$. Queda $c_3\mathbf{v}_3 = \mathbf{0}$ con $\mathbf{v}_3 \neq \mathbf{0}$: $c_3 = 0$. La única relación es la
+trivial, y los tres son independientes.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 11 (Intermedio)
+
+¿Verdadera o falsa? Da la razón o un contraejemplo.
+
+1. "Toda matriz real de $2 \times 2$ tiene un valor propio real".
+2. "Toda matriz real de $3 \times 3$ tiene un valor propio real".
+3. "Si $A$ es invertible, $0$ no es valor propio de $A$".
+4. "Un mismo vector puede ser vector propio de $A$ para dos valores propios distintos".
+5. "Si $A$ y $B$ tienen los mismos valores propios, son semejantes".
+6. "Si $\mathbf{v}$ es vector propio de $A$, también lo es de $A + 5I$".
+7. "Si una $A$ de $2 \times 2$ tiene valores propios $2$ y $3$, es invertible".
+
+::: {.solucion}
+**Respuesta:** 1 falsa; 2 verdadera; 3 verdadera; 4 falsa; 5 falsa; 6 verdadera; 7 verdadera.
+
+1. **Falsa.** La rotación por $\pi/2$, $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, tiene
+   $\det(A - \lambda I) = \lambda^2 + 1$, sin raíces reales.
+2. **Verdadera.** El polinomio característico tiene grado $3$, impar, y coeficientes reales: su término principal es
+   $-\lambda^3$, así que toma valores positivos para $\lambda$ muy negativo y negativos para $\lambda$ muy positivo, y entre
+   ellos cruza el $0$ (Para leer después, en la página de conceptos). El contraejemplo de 1 no sirve aquí: el grado cambia el
+   argumento.
+3. **Verdadera.** Es el Ejercicio 8 (b): $0$ es valor propio exactamente cuando $A$ no es invertible.
+4. **Falsa.** Si $A\mathbf{v} = \lambda\mathbf{v}$ y $A\mathbf{v} = \mu\mathbf{v}$, restando,
+   $(\lambda - \mu)\mathbf{v} = \mathbf{0}$; con $\lambda \neq \mu$, $\mathbf{v} = \mathbf{0}$, que no es vector propio.
+5. **Falsa.** La cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ e $I$ tienen los dos el valor propio $1$, doble. Pero
+   $P^{-1}IP = I$ para toda $P$ invertible: la única matriz semejante a $I$ es $I$, y la cizalla no lo es.
+6. **Verdadera.** $(A + 5I)\mathbf{v} = A\mathbf{v} + 5\mathbf{v} = (\lambda + 5)\mathbf{v}$: el mismo vector, con valor propio
+   $\lambda + 5$.
+7. **Verdadera.** $\det A = \lambda_1\lambda_2 = 2 \cdot 3 = 6 \neq 0$; también por 3, pues $0$ no está entre sus valores
+   propios.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "2 es falsa: la rotación por $\pi/2$ no tiene valores propios reales".
+
+Esa rotación es de $2 \times 2$: responde a 1, no a 2. Para una de $3 \times 3$ el polinomio tiene grado impar y siempre tiene
+una raíz real. Una rotación del espacio, por ejemplo, deja fijo su eje: valor propio $1$.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+La matriz de correlaciones del largo del pico, la aleta y la masa de los pingüinos es
+
+$$
+R = \begin{pmatrix} 1.000 & 0.656 & 0.595 \\ 0.656 & 1.000 & 0.871 \\ 0.595 & 0.871 & 1.000 \end{pmatrix}.
+$$
+
+`np.linalg.eig(R)` da los valores propios $\lambda_1 = 2.422$, $\lambda_2 = 0.454$ y $\lambda_3 = 0.124$ y, entre sus columnas,
+$\mathbf{q}_1 = (0.528, 0.607, 0.593)$ y $\mathbf{q}_3 = (-0.100, 0.739, -0.667)$. Sea $Z$ la matriz de datos estandarizados de
+esas tres medidas.
+
+**(a)** Comprueba a mano que $R\mathbf{q}_1 \approx \lambda_1\mathbf{q}_1$.
+
+**(b)** ¿Cuál es la varianza total? ¿Qué parte de ella corresponde a $\lambda_1$, y cuál a $\lambda_3$?
+
+**(c)** ¿Cuál es la varianza de las coordenadas $Z\mathbf{q}_1$? ¿Y de $Z\mathbf{q}_3$?
+
+**(d)** A un compañero, `eig` le dio $-\mathbf{q}_1$ en lugar de $\mathbf{q}_1$. ¿Está mal?
+
+::: {.solucion}
+**Respuesta:** (a) $R\mathbf{q}_1 \approx (1.279, 1.470, 1.436)$ y $\lambda_1\mathbf{q}_1 \approx (1.279, 1.470, 1.436)$. (b) La
+varianza total es $3.0$; $\lambda_1$ es el $80.7\%$ y $\lambda_3$ el $4.1\%$. (c) $\lambda_1 = 2.422$ y $\lambda_3 = 0.124$. (d)
+No: $-\mathbf{q}_1$ es un múltiplo no nulo de $\mathbf{q}_1$, y también es unitario.
+
+**(a)** La primera fila de $R$ por $\mathbf{q}_1$ da $1.000(0.528) + 0.656(0.607) + 0.595(0.593) \approx 1.279$, y
+$2.422(0.528) \approx 1.279$; las otras dos filas dan $1.470$ y $1.436$ por los dos lados. Coinciden en las tres cifras que tienen los datos.
+
+**(b)** Cada medida estandarizada tiene varianza $1$: la varianza total es la traza de $R$, $1 + 1 + 1$, y la suma de los
+valores propios da lo mismo, $2.422 + 0.454 + 0.124 = 3.000$. Se divide entre $3$, el número de medidas de esta $R$:
+$\frac{2.422}{3} \approx 0.807$ y $\frac{0.124}{3} \approx 0.041$, así que $\lambda_1$ es el $80.7\%$ de la varianza total y
+$\lambda_3$ el $4.1\%$.
+
+**(c)** La varianza de las coordenadas a lo largo de un vector propio unitario es su valor propio (sección 4 de la página de
+conceptos): $\mathbf{q}^TR\mathbf{q} = \mathbf{q}^T(\lambda\mathbf{q}) = \lambda\,\mathbf{q}^T\mathbf{q} = \lambda$. La de
+$Z\mathbf{q}_1$ es $2.422$ y la de $Z\mathbf{q}_3$ es $0.124$: la mayor parte de la variación de las tres medidas, el $80.7\%$,
+va a lo largo de $\mathbf{q}_1$. El [Paso 4 del laboratorio](l22_lab_valores_vectores_propios.md) lo comprueba con las cuatro medidas.
+
+**(d)** No está mal. $R(-\mathbf{q}_1) = -R\mathbf{q}_1 = \lambda_1(-\mathbf{q}_1)$ y $\|-\mathbf{q}_1\| = \|\mathbf{q}_1\| = 1$:
+los dos son vectores propios unitarios del mismo espacio propio. Las coordenadas cambian de signo y su varianza no cambia.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la parte de $\lambda_1$ es $\frac{2.422}{4}$, porque los pingüinos tienen cuatro medidas".
+
+Esta $R$ es de tres medidas, no de cuatro. La varianza total es la traza de la $R$ que se usa: con el pico, la aleta y la masa, $3$. Lo correcto es
+$\frac{2.422}{3} \approx 0.807$.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Sea $\delta = 10^{-10}$.
+
+**(a)** Calcula a mano los valores propios de $\begin{pmatrix} 1 & 1 \\ \delta & 1 \end{pmatrix}$.
+
+**(b)** Calcula los de $\begin{pmatrix} 1 & \delta \\ \delta & 1 \end{pmatrix}$.
+
+**(c)** Si la esquina de abajo a la izquierda de la cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ tuviera un error de
+unos $10^{-16}$, el tamaño de un redondeo en punto flotante, ¿a qué distancia de $1$ podrían quedar sus valores propios? Usa (a).
+
+**(d)** Juzga: "`eig` da cada valor propio con unas 16 cifras".
+
+::: {.solucion}
+**Respuesta:** (a) y (b) $1 \pm 10^{-5}$, $1 \pm 10^{-10}$. (c) $1 \pm 10^{-8}$: a unos $10^{-8}$ de $1$, con unas 8 cifras
+ciertas. (d) Falsa para un valor propio repetido con una sola dirección en una matriz que no es triangular: puede perder la
+mitad de las cifras; en (b) el cambio es del tamaño de $\delta$.
+
+**(a)** $\det\begin{pmatrix} 1 - \lambda & 1 \\ \delta & 1 - \lambda \end{pmatrix} = (1 - \lambda)^2 - \delta = 0$, así que
+$1 - \lambda = \pm\sqrt{\delta} = \pm 10^{-5}$ y $\lambda = 1 \pm 10^{-5}$. Un cambio de $10^{-10}$ en una entrada movió los
+valores propios $10^{-5}$: cien mil veces más.
+
+**(b)** $(1 - \lambda)^2 - \delta^2 = 0$, así que $1 - \lambda = \pm\delta$ y $\lambda = 1 \pm 10^{-10}$: se movieron lo mismo
+que la entrada.
+
+**(c)** Es (a) con $\delta$ en el lugar del error. Un error de $10^{-16}$ en la esquina de abajo a la izquierda de la cizalla
+da $(1 - \lambda)^2 = 10^{-16}$ y $\lambda = 1 \pm \sqrt{10^{-16}} = 1 \pm 10^{-8}$. El valor propio doble $1$ puede salir a unos
+$10^{-8}$ de $1$: de unas 16 cifras quedan unas 8. (Con el error negativo, las raíces son complejas, a la misma distancia
+de $1$).
+
+Ese error puede venir de redondear las entradas al guardarlas o de los redondeos de las cuentas que hace `eig`. La cizalla
+misma se salva porque es triangular: `eig` la deja como está y devuelve su diagonal, y por eso el
+[Paso 3 del laboratorio](l22_lab_valores_vectores_propios.md) obtuvo `[1. 1.]` exactos. Una matriz semejante a la cizalla que
+no es triangular no se salva, aunque sus entradas sean enteras: los valores propios de
+$\begin{pmatrix} 3 & 4 \\ -1 & -1 \end{pmatrix}$ (traza $2$, determinante $1$) salen, en esta corrida, a unos $2.1 \times 10^{-8}$
+de $1$. Con
+$P = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, la matriz
+$P\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}P^{-1} = \begin{pmatrix} \dfrac{1}{3} & \dfrac{4}{3} \\ -\dfrac{1}{3} & \dfrac{5}{3} \end{pmatrix}$
+tiene también el valor propio doble $1$, y `np.linalg.eig` da, en esta corrida, dos valores a unos $1.7 \times 10^{-8}$ de $1$.
+
+**(d)** **Falsa** como regla general. En (b), una matriz con dos direcciones propias perpendiculares, el valor propio se
+mueve lo mismo que la entrada, y un error de $10^{-16}$ deja unas 16 cifras. En una matriz semejante a la cizalla que no es
+triangular, con un valor propio repetido y una sola dirección, el valor propio se puede mover la raíz cuadrada del error, y
+quedan unas 8. Para la misma pregunta con matrices más grandes, ve
+[Tu turno 1 del laboratorio](l22_lab_valores_vectores_propios.md).
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$\delta = 10^{-10}$ es diminuto: los valores propios de (a) siguen siendo $1$ para cualquier fin práctico".
+
+En (a) se mueven $\sqrt{\delta} = 10^{-5}$, cien mil veces más que $\delta$. Junto a una raíz doble con una sola dirección, un
+cambio pequeño en la matriz puede ser un cambio mucho mayor en los valores propios.
+:::
+
+## Transferencia
+
+#### Ejercicio 14 (Avanzado)
+
+Una especie tiene juveniles y adultos (números inventados). Si $\mathbf{x}_k$ da los juveniles y los adultos del año $k$,
+$\mathbf{x}_{k+1} = L\mathbf{x}_k$ con
+
+$$
+L = \begin{pmatrix} 0 & f \\ s & p \end{pmatrix} = \begin{pmatrix} 0 & 1.2 \\ 0.3 & 0.5 \end{pmatrix},
+$$
+
+donde $f = 1.2$ son los juveniles que nacen por adulto, $s = 0.3$ la supervivencia de los juveniles (que pasan a adultos) y
+$p = 0.5$ la supervivencia de los adultos.
+
+**(a)** Halla los valores propios de $L$ y un vector propio del positivo.
+
+**(b)** Si la población está en esas proporciones, ¿cuál es la del año siguiente? ¿Por qué factor se multiplica cada año?
+
+**(c)** Dos programas cuestan lo mismo: A sube $s$ a $0.45$; B sube $p$ a $0.62$. Halla el valor propio positivo de cada nueva
+matriz. ¿Con cuál crece la población?
+
+**(d)** Demuestra que, con $f, s > 0$, el valor propio positivo es $\ge 1$ exactamente cuando $p + fs \ge 1$.
+
+::: {.solucion}
+**Respuesta:** (a) $0.9$ y $-0.4$; un vector propio de $0.9$ es $(4, 3)$, o cualquier múltiplo no nulo. (b) $(4, 3)$ pasa a
+$(3.6, 2.7)$: se multiplica por $0.9$ cada año. (c) Con A, $1.0262$; con B, $0.9854$. Crece con A, aunque la nueva tasa de B
+sea la mayor. (d) $p + fs$ vale $0.86$ ahora, $1.04$ con A y $0.98$ con B.
+
+**(a)** Traza $0.5$, determinante $0 \cdot 0.5 - 1.2 \cdot 0.3 = -0.36$:
+
+$$
+\begin{aligned}
+\lambda^2 - 0.5\lambda - 0.36 &= 0 \\
+(\lambda - 0.9)(\lambda + 0.4) &= 0 \\
+\lambda = 0.9 \quad &\text{o} \quad \lambda = -0.4
+\end{aligned}
+$$
+
+Para $0.9$, $L - 0.9I = \begin{pmatrix} -0.9 & 1.2 \\ 0.3 & -0.4 \end{pmatrix}$ da $0.9x_1 = 1.2x_2$, es decir
+$3x_1 = 4x_2$: el espacio propio es $\operatorname{Gen}\{(4, 3)\}$.
+
+**(b)** $L$ por $(4, 3)$ da
+
+$$
+\begin{aligned}
+(0 \cdot 4 + 1.2 \cdot 3,\ 0.3 \cdot 4 + 0.5 \cdot 3) &= (3.6, 2.7) \\
+&= 0.9(4, 3)
+\end{aligned}
+$$
+
+En esas proporciones, la población se multiplica por $0.9$ cada año: baja un $10\%$ por año.
+
+**(c)** Con A, $L_A = \begin{pmatrix} 0 & 1.2 \\ 0.45 & 0.5 \end{pmatrix}$; con B,
+$L_B = \begin{pmatrix} 0 & 1.2 \\ 0.3 & 0.62 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+\lambda_A &= \frac{0.5 + \sqrt{0.25 + 2.16}}{2} && \text{raíz positiva de } \lambda^2 - 0.5\lambda - 0.54 \\[12pt]
+&\approx 1.0262 \\[12pt]
+\lambda_B &= \frac{0.62 + \sqrt{0.3844 + 1.44}}{2} && \text{raíz positiva de } \lambda^2 - 0.62\lambda - 0.36 \\[12pt]
+&\approx 0.9854
+\end{aligned}
+$$
+
+Con A el valor propio positivo pasa de $1$ y la población crece; con B se queda por debajo de $1$ y sigue bajando, aunque su
+nueva tasa, $0.62$, sea mayor que la de A, $0.45$. Lo que decide no es qué tasa es mayor, sino el valor propio.
+
+Y decide para cualquier población inicial, no solo para una en las proporciones de un vector propio. Cada matriz tiene dos
+valores propios distintos, así que sus vectores propios, uno por valor, forman una base de $\mathbb{R}^2$ (sección 3 de la
+página de conceptos), y cada año $L$ multiplica la parte de la población en cada uno por su valor propio. Los valores propios
+negativos, $-0.5262$ con A y $-0.3654$ con B, son menores en valor absoluto que $1.0262$ y $0.9854$, así que con los años la
+población crece o baja como la parte del positivo (Para leer después, en la página de conceptos). Una población real tiene esa
+parte, porque el vector propio del valor negativo tiene una componente negativa.
+
+**(d)** Con $L = \begin{pmatrix} 0 & f \\ s & p \end{pmatrix}$, $\det(L - \lambda I) = \lambda^2 - p\lambda - fs$. En
+$\lambda = 0$ vale $-fs < 0$, y la parábola abre hacia arriba: tiene una raíz negativa y una positiva $r$, y es negativa
+exactamente entre ellas. Como $1 > 0$, $1$ está a la derecha de la raíz negativa, así que
+
+$$
+r \ge 1 \iff \det(L - 1 \cdot I) \le 0 \iff 1 - p - fs \le 0 \iff p + fs \ge 1.
+$$
+
+Con los números: ahora $0.5 + 1.2 \cdot 0.3 = 0.86$; con A, $0.5 + 1.2 \cdot 0.45 = 1.04$; con B, $0.62 + 1.2 \cdot 0.3 = 0.98$.
+Solo A pasa de $1$, como dijo (c), sin calcular ninguna raíz.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "B sube la supervivencia a $0.62$, más que A a $0.45$: con B la población crece más".
+
+Las dos tasas no pesan lo mismo. La de los juveniles entra en $fs$ multiplicada por los $1.2$ juveniles por adulto; el criterio
+es $p + fs$, y A lo lleva a $1.04$ mientras B lo lleva a $0.98$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Una raíz doble no da dos direcciones.** La cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ tiene
+$\det(A - \lambda I) = (1 - \lambda)^2$, con el valor propio $1$ doble.
+
+**Incorrecto:** "el espacio propio de $1$ es todo el plano, porque la raíz es doble".
+
+$A - I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ tiene un pivote: $x_2 = 0$, y el espacio propio es
+$\operatorname{Gen}\{(1, 0)\}$, una recta. La multiplicidad dice cuántas veces se repite la raíz; la dimensión del espacio
+propio sale de $\operatorname{Nul}(A - \lambda I)$, y puede ser menor.
+:::
+
+::: {.error-comun}
+**Un plano escrito con un vector.** En el Ejercicio 6, alguien da el espacio propio de $3$ como
+$\operatorname{Gen}\{(1, 0, -1)\}$.
+
+**Incorrecto:** $(1, 0, -1)$ solo genera una recta. $A - 3I$ tiene rango $1$ y dos variables libres: el espacio propio tiene
+dimensión $2$ y su base, dos vectores, $\{(0, 1, 0), (1, 0, -1)\}$. Una variable libre por vector de la base.
+:::
+
+::: {.error-comun}
+**Desarrollar hasta una cúbica.** Con la $A$ del Ejercicio 6, alguien multiplica todo:
+
+$$
+\begin{aligned}
+\det(A - \lambda I) &= -\lambda^3 + 11\lambda^2 \\
+&\quad - 39\lambda + 45 && \text{Incorrecto: cierto, pero hay que volver a factorizarla}
+\end{aligned}
+$$
+
+El polinomio es el mismo, pero ahora hay que adivinar una raíz entre los divisores de $45$. Si se desarrolla por la columna que
+tiene ceros, el factor $3 - \lambda$ sale solo y no se multiplica: $(3 - \lambda)\left[(4 - \lambda)^2 - 1\right]$, y el
+corchete es una diferencia de cuadrados.
+:::
+
+::: {.error-comun}
+**"Sin valor propio real" no es "valor propio $0$".** Para $\begin{pmatrix} 1 & -2 \\ 1 & 3 \end{pmatrix}$ (Ejercicio 4 (b)),
+$\lambda^2 - 4\lambda + 5$ tiene discriminante $-4$.
+
+**Incorrecto:** "no tiene valores propios reales, así que su valor propio es $0$".
+
+$0$ es valor propio exactamente cuando $\det A = 0$, y aquí $\det A = 5$. Que no haya raíz real quiere decir que ninguna
+dirección del plano se queda en su recta; $0$ es una raíz como cualquier otra, la de una matriz no invertible.
+:::
