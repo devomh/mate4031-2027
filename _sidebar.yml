@@ -140,7 +140,7 @@ website:
         href: u05_ortogonalidad/l21_exercises_condicion_qr.qmd
       - text: <span class="nav-lnum">L21 · </span>Lab
         href: u05_ortogonalidad/l21_lab_condicion_qr.md
-    - section: Unidad VI — Valores y vectores propios (L22)
+    - section: Unidad VI — Valores y vectores propios (L22–L23)
       contents:
       - text: L22 · Valores y vectores propios
         href: u06_valores_propios/l22_concept_valores_vectores_propios.qmd
@@ -148,5 +148,11 @@ website:
         href: u06_valores_propios/l22_exercises_valores_vectores_propios.qmd
       - text: <span class="nav-lnum">L22 · </span>Lab
         href: u06_valores_propios/l22_lab_valores_vectores_propios.md
+      - text: L23 · Diagonalización y potencias
+        href: u06_valores_propios/l23_concept_diagonalizacion_potencias.qmd
+      - text: <span class="nav-lnum">L23 · </span>Ejercicios
+        href: u06_valores_propios/l23_exercises_diagonalizacion_potencias.qmd
+      - text: <span class="nav-lnum">L23 · </span>Lab
+        href: u06_valores_propios/l23_lab_diagonalizacion_potencias.md
     - text: Glosario
       href: glosario.qmd

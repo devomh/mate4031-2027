@@ -1,0 +1,847 @@
+---
+title: "Diagonalización y potencias de una matriz: $A = PDP^{-1}$ en una base de vectores propios: ejercicios"
+unit: "VI"
+lesson: 23
+type: exercises
+tags: [diagonalizable, diagonalización, teorema de diagonalización, base de vectores propios, potencias de una matriz, demostraciones, datos]
+difficulty: intermediate
+---
+
+# Diagonalización y potencias de una matriz: $A = PDP^{-1}$ en una base de vectores propios: ejercicios
+
+> **Página de conceptos:** [Diagonalización y potencias de una matriz: $A = PDP^{-1}$ en una base de vectores propios](l23_concept_diagonalizacion_potencias.qmd). Léela primero.
+
+En toda la página, una matriz $A$ de $n \times n$ es **diagonalizable** si $A = PDP^{-1}$ con $P$ invertible y
+$D = \operatorname{diag}(\lambda_1, \ldots, \lambda_n)$. Las columnas $\mathbf{v}_1, \ldots, \mathbf{v}_n$ de $P$ son vectores propios
+y la diagonal de $D$ son sus valores propios, **en el mismo orden**: la columna $i$ de $P$ va con la entrada $i$ de $D$. Por el
+**teorema de diagonalización**, eso ocurre exactamente cuando $A$ tiene $n$ vectores propios linealmente independientes, una
+**base de vectores propios** $\mathcal{B}$. Los vectores propios se dan con componentes enteras y la primera componente no nula
+positiva, y $\mathbf{c} = P^{-1}\mathbf{x} = [\mathbf{x}]_{\mathcal{B}}$ son las coordenadas de $\mathbf{x}$ en esa base. Intenta
+cada ejercicio antes de abrir la solución.
+
+## Diagonalizar
+
+#### Ejercicio 1 (Básico)
+
+Sea $A = \begin{pmatrix} 1 & 2 \\ 3 & 2 \end{pmatrix}$. Halla sus valores propios y una base de cada espacio propio. Forma $P$ y
+$D$ con el valor propio mayor primero, calcula $P^{-1}$ y comprueba que $AP = PD$.
+
+::: {.solucion}
+**Respuesta:** $\det(A - \lambda I) = \lambda^2 - 3\lambda - 4 = (\lambda - 4)(\lambda + 1)$, con valores propios $4$ y $-1$ y
+espacios propios $\operatorname{Gen}\{(2, 3)\}$ y $\operatorname{Gen}\{(1, -1)\}$;
+$P = \begin{pmatrix} 2 & 1 \\ 3 & -1 \end{pmatrix}$, $D = \operatorname{diag}(4, -1)$,
+$P^{-1} = \frac{1}{5}\begin{pmatrix} 1 & 1 \\ 3 & -2 \end{pmatrix}$ y $AP = PD = \begin{pmatrix} 8 & -1 \\ 12 & 1 \end{pmatrix}$.
+
+**Los valores propios.** La ecuación característica:
+
+$$
+\begin{aligned}
+\det(A - \lambda I) &= (1 - \lambda)(2 - \lambda) - 2 \cdot 3 \\
+&= \lambda^2 - 3\lambda - 4 \\
+&= (\lambda - 4)(\lambda + 1)
+\end{aligned}
+$$
+
+Sus raíces son $\lambda_1 = 4$ y $\lambda_2 = -1$.
+
+**Los espacios propios.** Para $\lambda_1 = 4$ se resuelve $(A - 4I)\mathbf{x} = \mathbf{0}$:
+
+$$
+\begin{pmatrix} -3 & 2 \\ 3 & -2 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + F_1}
+\begin{pmatrix} -3 & 2 \\ 0 & 0 \end{pmatrix}
+$$
+
+Queda $-3x_1 + 2x_2 = 0$, es decir, $x_1 = \frac{2}{3}x_2$; con $x_2 = 3$ sale $\mathbf{v}_1 = (2, 3)$. Para $\lambda_2 = -1$:
+
+$$
+\begin{pmatrix} 2 & 2 \\ 3 & 3 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - \frac{3}{2}F_1}
+\begin{pmatrix} 2 & 2 \\ 0 & 0 \end{pmatrix}
+$$
+
+Queda $x_1 = -x_2$; con $x_1 = 1$ sale $\mathbf{v}_2 = (1, -1)$. Cada espacio propio es una recta.
+
+**$P$ y $D$.** Las columnas de $P$ son $\mathbf{v}_1$ y $\mathbf{v}_2$, en el orden $4$, $-1$, y la diagonal de $D$ sigue ese orden:
+
+$$
+P = \begin{pmatrix} 2 & 1 \\ 3 & -1 \end{pmatrix}, \qquad D = \begin{pmatrix} 4 & 0 \\ 0 & -1 \end{pmatrix}
+$$
+
+**$P^{-1}$.** Con $\det P = 2 \cdot (-1) - 1 \cdot 3 = -5$:
+
+$$
+P^{-1} = \frac{1}{-5}\begin{pmatrix} -1 & -1 \\ -3 & 2 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} 1 & 1 \\ 3 & -2 \end{pmatrix}
+$$
+
+**La comprobación.**
+
+$$
+\begin{aligned}
+AP &= \begin{pmatrix} 1 \cdot 2 + 2 \cdot 3 & 1 \cdot 1 + 2 \cdot (-1) \\ 3 \cdot 2 + 2 \cdot 3 & 3 \cdot 1 + 2 \cdot (-1) \end{pmatrix} \\
+&= \begin{pmatrix} 8 & -1 \\ 12 & 1 \end{pmatrix} \\[6pt]
+PD &= \begin{pmatrix} 2 \cdot 4 & 1 \cdot (-1) \\ 3 \cdot 4 & (-1) \cdot (-1) \end{pmatrix} \\
+&= \begin{pmatrix} 8 & -1 \\ 12 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+La columna $i$ de $AP$ es $A\mathbf{v}_i$ y la de $PD$ es $\lambda_i\mathbf{v}_i$: que coincidan dice que cada columna es un vector
+propio con su valor propio. Como $\det P \neq 0$, se multiplica a la derecha por $P^{-1}$ y sale $A = PDP^{-1}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$P = \begin{pmatrix} 2 & 1 \\ 3 & -1 \end{pmatrix}$ y $D = \operatorname{diag}(-1, 4)$, porque el orden de los
+valores propios no importa".
+
+El orden sí importa, pero el mismo en las dos: con esas $P$ y $D$, $PD = \begin{pmatrix} -2 & 4 \\ -3 & -4 \end{pmatrix} \neq AP$,
+porque la primera columna $(2, 3)$ quedó junto al valor propio $-1$. Si $D = \operatorname{diag}(-1, 4)$, también las columnas de
+$P$ se cambian de lugar: $P = \begin{pmatrix} 1 & 2 \\ -1 & 3 \end{pmatrix}$.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+La matriz $A = \begin{pmatrix} -1 & 2 & -2 \\ -3 & 4 & -2 \\ -3 & 3 & -1 \end{pmatrix}$ tiene los valores propios $1$, $2$ y $-1$.
+
+**(a)** Halla una base de cada espacio propio.
+
+**(b)** Forma $P$ y $D$ en el orden $1$, $2$, $-1$; comprueba que $AP = PD$ y que $\det P \neq 0$.
+
+**(c)** Forma $P$ y $D$ con $-1$ primero.
+
+::: {.solucion}
+**Respuesta:** (a) $\lambda = 1$: $\operatorname{Gen}\{(1, 1, 0)\}$; $\lambda = 2$: $\operatorname{Gen}\{(0, 1, 1)\}$; $\lambda = -1$:
+$\operatorname{Gen}\{(1, 1, 1)\}$. (b) $P$ con las columnas $(1, 1, 0)$, $(0, 1, 1)$, $(1, 1, 1)$,
+$D = \operatorname{diag}(1, 2, -1)$ y $\det P = 1$. (c) $D = \operatorname{diag}(-1, 1, 2)$ y $P$ con las columnas $(1, 1, 1)$,
+$(1, 1, 0)$, $(0, 1, 1)$.
+
+**(a)** Para $\lambda = 1$:
+
+$$
+\begin{pmatrix} -2 & 2 & -2 \\ -3 & 3 & -2 \\ -3 & 3 & -2 \end{pmatrix}
+\xrightarrow{F_1 \to -\frac{1}{2}F_1,\ F_2 \to F_2 + 3F_1,\ F_3 \to F_3 + 3F_1}
+\begin{pmatrix} 1 & -1 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+y después
+
+$$
+\begin{pmatrix} 1 & -1 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 1 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2}
+\begin{pmatrix} 1 & -1 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Queda $x_3 = 0$ y $x_1 = x_2$: $(1, 1, 0)$. Para $\lambda = 2$:
+
+$$
+\begin{pmatrix} -3 & 2 & -2 \\ -3 & 2 & -2 \\ -3 & 3 & -3 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 - F_1,\ F_3 \to F_3 - F_1}
+\begin{pmatrix} -3 & 2 & -2 \\ 0 & 0 & 0 \\ 0 & 1 & -1 \end{pmatrix}
+$$
+
+Queda $x_2 = x_3$ y $-3x_1 + 2x_2 - 2x_3 = 0$, así que $x_1 = 0$: $(0, 1, 1)$. Para $\lambda = -1$:
+
+$$
+\begin{pmatrix} 0 & 2 & -2 \\ -3 & 5 & -2 \\ -3 & 3 & 0 \end{pmatrix}
+\xrightarrow{F_3 \to F_3 - F_2,\ F_3 \to F_3 + F_1}
+\begin{pmatrix} 0 & 2 & -2 \\ -3 & 5 & -2 \\ 0 & 0 & 0 \end{pmatrix}
+$$
+
+Queda $x_2 = x_3$ y $-3x_1 + 5x_2 - 2x_3 = 0$, así que $x_1 = x_2$: $(1, 1, 1)$.
+
+**(b)** Las columnas de $AP$ son $A(1, 1, 0) = (1, 1, 0)$, $A(0, 1, 1) = (0, 2, 2)$ y $A(1, 1, 1) = (-1, -1, -1)$, y las de
+$PD$ son $1(1, 1, 0)$, $2(0, 1, 1)$ y $-1(1, 1, 1)$: coinciden.
+
+$$
+AP = PD = \begin{pmatrix} 1 & 0 & -1 \\ 1 & 2 & -1 \\ 0 & 2 & -1 \end{pmatrix}
+$$
+
+Por la primera fila, $\det P = 1 \cdot (1 \cdot 1 - 1 \cdot 1) - 0 + 1 \cdot (1 \cdot 1 - 1 \cdot 0) = 1 \neq 0$.
+
+**(c)** Las mismas tres columnas, en el orden $-1$, $1$, $2$:
+
+$$
+P = \begin{pmatrix} 1 & 1 & 0 \\ 1 & 1 & 1 \\ 1 & 0 & 1 \end{pmatrix}, \qquad D = \begin{pmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}
+$$
+
+La misma $A$ tiene muchas parejas $P$, $D$: cambian el orden y la escala de las columnas, no la matriz.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(b) para comprobar, hay que calcular $P^{-1}$ y multiplicar $PDP^{-1}$".
+
+No hace falta la inversa. Si $P$ es invertible, $AP = PD$ ya da $A = PDP^{-1}$, multiplicando a la derecha por $P^{-1}$; y
+para saber que $P$ es invertible basta $\det P \neq 0$, como en la $3 \times 3$ de la sección 1 de la página de conceptos.
+Aquí, tres productos $A\mathbf{v}_j$ y un determinante.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Decide si cada matriz es diagonalizable y di por qué, calculando lo menos posible.
+
+**(a)** $\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$
+
+**(b)** $\begin{pmatrix} 3 & 0 \\ 0 & 3 \end{pmatrix}$
+
+**(c)** $\begin{pmatrix} 4 & 2 \\ 0 & 1 \end{pmatrix}$
+
+**(d)** $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$
+
+**(e)** $\begin{pmatrix} 2 & 0 & 1 \\ 0 & 2 & 0 \\ 0 & 0 & 1 \end{pmatrix}$
+
+**(f)** $\begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 1 \end{pmatrix}$
+
+::: {.solucion}
+**Respuesta:** (a) No: $3$ es doble y $\operatorname{Nul}(A - 3I)$ es una recta. (b) Sí: ya es diagonal. (c) Sí: $4$ y $1$ son
+distintos. (d) No: no tiene ningún valor propio real. (e) Sí: $2$ es doble con un plano, porque el rango de $A - 2I$ es $1$. (f)
+No: $2$ es doble y el rango de $A - 2I$ es $2$.
+
+Todas menos (d) son triangulares: sus valores propios se leen en la diagonal.
+
+**(a)** $A - 3I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ tiene rango $1$: el espacio propio de $3$ tiene dimensión
+$2 - 1 = 1$. Una recta da una sola columna, y hacen falta dos.
+
+**(b)** $P = I$ y $D = A$.
+
+**(c)** Dos valores propios distintos en una de $2 \times 2$: sus vectores propios son independientes y bastan (sección 2 de la
+página de conceptos).
+
+**(d)** $\det(A - \lambda I) = \lambda^2 + 1$, positivo para todo $\lambda$ real: la matriz gira cada vector $90^\circ$ y ninguna
+dirección se queda en su recta. Sin vectores propios reales no hay $P$ real.
+
+**(e)** $A - 2I = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & -1 \end{pmatrix}$ tiene rango $1$, así que el espacio propio de
+$2$ tiene dimensión $3 - 1 = 2$; con la recta de $\lambda = 1$, las dimensiones suman $2 + 1 = 3$.
+
+**(f)** $A - 2I = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & -1 \end{pmatrix}$ tiene rango $2$: el espacio propio de $2$ es
+una recta, y las dimensiones suman $1 + 1 = 2 < 3$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(a) y (f) son triangulares, así que son diagonalizables".
+
+Ser triangular solo deja leer los valores propios; no da los vectores propios. En (a) y (f) el valor propio doble tiene una
+recta de vectores propios, y faltan columnas para $P$.
+
+**Incorrecto:** "(e) tiene un valor propio repetido, así que no es diagonalizable".
+
+Lo que decide es la dimensión de cada espacio propio, no si la raíz se repite: en (e) el valor propio doble tiene un plano, y las
+dimensiones suman $3$.
+:::
+
+#### Ejercicio 4 (Avanzado)
+
+**(a)** Halla la matriz $A$ de $2 \times 2$ que tiene el vector propio $(1, 2)$ con valor propio $3$ y el vector propio $(1, 1)$
+con valor propio $-1$.
+
+**(b)** ¿Para qué valores de $a$ y $b$ es diagonalizable $\begin{pmatrix} 2 & a \\ 0 & b \end{pmatrix}$?
+
+::: {.solucion}
+**Respuesta:** (a) $A = \begin{pmatrix} -5 & 4 \\ -8 & 7 \end{pmatrix}$. (b) Si $b \neq 2$, para todo $a$ (dos valores propios
+distintos); si $b = 2$, solo con $a = 0$.
+
+**(a)** Con $P = \begin{pmatrix} 1 & 1 \\ 2 & 1 \end{pmatrix}$ y $D = \operatorname{diag}(3, -1)$, en el mismo orden, y
+$\det P = -1$:
+
+$$
+\begin{aligned}
+A &= PDP^{-1} \\
+&= \begin{pmatrix} 1 & 1 \\ 2 & 1 \end{pmatrix}\begin{pmatrix} 3 & 0 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} -1 & 1 \\ 2 & -1 \end{pmatrix} \\
+&= \begin{pmatrix} 3 & -1 \\ 6 & -1 \end{pmatrix}\begin{pmatrix} -1 & 1 \\ 2 & -1 \end{pmatrix} \\
+&= \begin{pmatrix} -5 & 4 \\ -8 & 7 \end{pmatrix}
+\end{aligned}
+$$
+
+Comprobación: $A(1, 2) = (3, 6) = 3(1, 2)$ y $A(1, 1) = (-1, -1)$.
+
+**(b)** La matriz es triangular: sus valores propios son $2$ y $b$.
+
+- Si $b \neq 2$, son dos valores propios distintos y la matriz es diagonalizable, sea cual sea $a$.
+- Si $b = 2$, el único valor propio es $2$ y $A - 2I = \begin{pmatrix} 0 & a \\ 0 & 0 \end{pmatrix}$. Con $a \neq 0$ tiene
+  rango $1$: el espacio propio es una recta y no hay $P$. Con $a = 0$ la matriz es $2I$, ya diagonal.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(a) $A = P^{-1}DP$".
+
+Da $\begin{pmatrix} -5 & -4 \\ 8 & 7 \end{pmatrix}$, que manda $(1, 2)$ a $(-13, 22)$, no a $3(1, 2)$. Las columnas de $P$ son los
+vectores propios, así que $P$ va a la izquierda: $A = PDP^{-1}$.
+
+**Incorrecto:** "(b) con dos parámetros libres, siempre se puede: los valores propios $2$ y $b$ se leen en la diagonal".
+
+Cuando $b = 2$ los dos valores coinciden, y entonces decide $a$: con $a = 1$ sale $\begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$, cuyo
+espacio propio es una recta, y no es diagonalizable.
+:::
+
+## Potencias
+
+#### Ejercicio 5 (Básico)
+
+Sea $A = \begin{pmatrix} 1 & 2 \\ 0 & 3 \end{pmatrix}$. Diagonalízala, da $A^k$ para todo $k$ y después $A^5$. Comprueba la
+fórmula con $k = 1$.
+
+::: {.solucion}
+**Respuesta:** espacios propios $\operatorname{Gen}\{(1, 0)\}$ para $1$ y $\operatorname{Gen}\{(1, 1)\}$ para $3$;
+$A^k = \begin{pmatrix} 1 & 3^k - 1 \\ 0 & 3^k \end{pmatrix}$ y $A^5 = \begin{pmatrix} 1 & 242 \\ 0 & 243 \end{pmatrix}$.
+
+**Los valores propios.** $A$ es triangular: sus valores propios son $1$ y $3$, distintos, así que es diagonalizable.
+
+**Los espacios propios.** Para $\lambda = 1$, $A - I = \begin{pmatrix} 0 & 2 \\ 0 & 2 \end{pmatrix}$ da $x_2 = 0$:
+$\mathbf{v}_1 = (1, 0)$. Para $\lambda = 3$, $A - 3I = \begin{pmatrix} -2 & 2 \\ 0 & 0 \end{pmatrix}$ da $x_1 = x_2$:
+$\mathbf{v}_2 = (1, 1)$.
+
+**$P$, $D$ y $P^{-1}$.** En el orden $1$, $3$:
+
+$$
+P = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad D = \begin{pmatrix} 1 & 0 \\ 0 & 3 \end{pmatrix}, \qquad P^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}
+$$
+
+**La potencia.** $D^k$ eleva cada entrada de la diagonal a la $k$, y $1^k = 1$:
+
+$$
+\begin{aligned}
+A^k &= PD^kP^{-1} \\
+&= \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & 3^k \end{pmatrix}\begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix} \\
+&= \begin{pmatrix} 1 & 3^k \\ 0 & 3^k \end{pmatrix}\begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix} \\
+&= \begin{pmatrix} 1 & 3^k - 1 \\ 0 & 3^k \end{pmatrix}
+\end{aligned}
+$$
+
+Con $k = 5$, $3^5 = 243$:
+
+$$
+A^5 = \begin{pmatrix} 1 & 3^5 - 1 \\ 0 & 3^5 \end{pmatrix} = \begin{pmatrix} 1 & 242 \\ 0 & 243 \end{pmatrix}
+$$
+
+**La comprobación.** Con $k = 1$ la fórmula da $\begin{pmatrix} 1 & 3 - 1 \\ 0 & 3 \end{pmatrix} = \begin{pmatrix} 1 & 2 \\ 0 & 3 \end{pmatrix}$,
+que es $A$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$A^5 = \begin{pmatrix} 1^5 & 2^5 \\ 0 & 3^5 \end{pmatrix} = \begin{pmatrix} 1 & 32 \\ 0 & 243 \end{pmatrix}$, entrada
+por entrada".
+
+Elevar entrada por entrada solo vale para una matriz diagonal. Aquí la entrada de arriba a la derecha es $3^5 - 1 = 242$: por eso
+se pasa por $D$, que sí es diagonal.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+Sean $A = \begin{pmatrix} 1.5 & -0.5 \\ 1 & 0 \end{pmatrix}$ y $\mathbf{x} = (3, 4)$.
+
+**(a)** Halla los valores propios y los vectores propios de $A$.
+
+**(b)** Halla las coordenadas $\mathbf{c}$ de $\mathbf{x}$ en esa base.
+
+**(c)** Da $A^k\mathbf{x}$ para todo $k$, $A^{10}\mathbf{x}$ y el límite de $A^k\mathbf{x}$ cuando $k$ crece.
+
+**(d)** ¿Para qué vectores $\mathbf{x}$ se cumple $A^k\mathbf{x} \to \mathbf{0}$?
+
+::: {.solucion}
+**Respuesta:** (a) $1$ con $\operatorname{Gen}\{(1, 1)\}$ y $\frac{1}{2}$ con $\operatorname{Gen}\{(1, 2)\}$. (b) $\mathbf{c} = (2, 1)$. (c)
+$A^k\mathbf{x} = 2(1, 1) + \left(\frac{1}{2}\right)^k(1, 2)$; $A^{10}\mathbf{x} = \left(2 + \frac{1}{1024},\ 2 + \frac{2}{1024}\right) \approx (2.0010, 2.0020)$;
+el límite es $(2, 2)$. (d) Exactamente los $\mathbf{x}$ de la recta $\operatorname{Gen}\{(1, 2)\}$.
+
+**(a)** $\det(A - \lambda I) = \lambda^2 - 1.5\lambda + 0.5 = (\lambda - 1)(\lambda - \frac{1}{2})$. Con $\lambda = 1$,
+$A - I = \begin{pmatrix} 0.5 & -0.5 \\ 1 & -1 \end{pmatrix}$ da $x_1 = x_2$: $(1, 1)$. Con $\lambda = \frac{1}{2}$,
+$A - \frac{1}{2}I = \begin{pmatrix} 1 & -0.5 \\ 1 & -0.5 \end{pmatrix}$ da $x_2 = 2x_1$: $(1, 2)$.
+
+**(b)** $\mathbf{c}$ resuelve $P\mathbf{c} = \mathbf{x}$, con $P = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$:
+
+$$
+\begin{aligned}
+c_1 + c_2 &= 3 \\
+c_1 + 2c_2 &= 4
+\end{aligned}
+$$
+
+Restando, $c_2 = 1$, y $c_1 = 2$: $\mathbf{x} = 2(1, 1) + 1(1, 2)$.
+
+**(c)** Cada término se multiplica por su valor propio en cada paso:
+
+$$
+A^k\mathbf{x} = 2 \cdot 1^k(1, 1) + 1 \cdot \left(\tfrac{1}{2}\right)^k(1, 2) = 2(1, 1) + \left(\tfrac{1}{2}\right)^k(1, 2)
+$$
+
+Con $k = 10$, $\left(\frac{1}{2}\right)^{10} = \frac{1}{1024}$, y $A^{10}\mathbf{x} = \left(2 + \frac{1}{1024},\ 2 + \frac{2}{1024}\right) \approx (2.0010, 2.0020)$.
+El segundo término tiende a $\mathbf{0}$ y el primero no cambia: $A^k\mathbf{x} \to (2, 2)$.
+
+**(d)** Para un $\mathbf{x}$ cualquiera, $A^k\mathbf{x} = c_1(1, 1) + c_2\left(\frac{1}{2}\right)^k(1, 2) \to c_1(1, 1)$, que es
+$\mathbf{0}$ solo si $c_1 = 0$. Eso pasa exactamente cuando $\mathbf{x} = c_2(1, 2)$, en la recta del valor propio $\frac{1}{2}$
+(el vector cero incluido). El [Paso 2 del laboratorio](l23_lab_diagonalizacion_potencias.md) calcula potencias así, por coordenadas.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(c) los dos valores propios son a lo sumo $1$, así que los dos términos se van a cero y $A^k\mathbf{x} \to \mathbf{0}$".
+
+Solo se van a cero las potencias de un valor propio con $|\lambda| < 1$. Como $1^k = 1$ para todo $k$, el término $2(1, 1)$ se queda
+igual en cada paso, y el límite es $(2, 2)$.
+:::
+
+#### Ejercicio 7 (Avanzado)
+
+La sucesión $a_0 = 0$, $a_1 = 1$, $a_{k+2} = a_{k+1} + 2a_k$ empieza con $0, 1, 1, 3, 5, 11, 21, 43$.
+
+**(a)** Con $\mathbf{x}_k = (a_{k+1}, a_k)$, halla la matriz $A$ con $\mathbf{x}_{k+1} = A\mathbf{x}_k$.
+
+**(b)** Diagonaliza $A$.
+
+**(c)** Da una fórmula cerrada para $a_k$, y $a_{20}$.
+
+**(d)** A partir de (c), halla el límite de $a_{k+1}/a_k$.
+
+::: {.solucion}
+**Respuesta:** (a) $A = \begin{pmatrix} 1 & 2 \\ 1 & 0 \end{pmatrix}$. (b) $2$ con $\operatorname{Gen}\{(2, 1)\}$ y $-1$ con
+$\operatorname{Gen}\{(1, -1)\}$. (c) $a_k = \frac{2^k - (-1)^k}{3}$ y $a_{20} = 349525$. (d) $a_{k+1}/a_k \to 2$.
+
+**(a)** $\mathbf{x}_{k+1} = (a_{k+2}, a_{k+1}) = (a_{k+1} + 2a_k,\ a_{k+1})$: la primera fila de $A$ toma $1$ vez $a_{k+1}$ y $2$
+veces $a_k$, y la segunda copia $a_{k+1}$.
+
+**(b)** $\det(A - \lambda I) = \lambda^2 - \lambda - 2 = (\lambda - 2)(\lambda + 1)$. Con $\lambda = 2$,
+$A - 2I = \begin{pmatrix} -1 & 2 \\ 1 & -2 \end{pmatrix}$ da $x_1 = 2x_2$: $(2, 1)$. Con $\lambda = -1$,
+$A + I = \begin{pmatrix} 2 & 2 \\ 1 & 1 \end{pmatrix}$ da $x_1 = -x_2$: $(1, -1)$.
+
+**(c)** El punto de partida es $\mathbf{x}_0 = (a_1, a_0) = (1, 0)$. Sus coordenadas resuelven $c_1(2, 1) + c_2(1, -1) = (1, 0)$:
+$c_1 = c_2$ y $3c_1 = 1$, así que $c_1 = c_2 = \frac{1}{3}$. Entonces $\mathbf{x}_k = A^k\mathbf{x}_0$ es
+
+$$
+\mathbf{x}_k = \tfrac{1}{3} \cdot 2^k(2, 1) + \tfrac{1}{3}(-1)^k(1, -1),
+$$
+
+y $a_k$ es la segunda componente:
+
+$$
+\begin{aligned}
+a_k &= \frac{2^k - (-1)^k}{3} \\[6pt]
+a_{20} &= \frac{2^{20} - 1}{3} \\[6pt]
+&= 349525
+\end{aligned}
+$$
+
+Con $k = 2$ y $k = 3$ da $\frac{4 - 1}{3} = 1$ y $\frac{8 + 1}{3} = 3$, como la sucesión.
+
+**(d)** Dividiendo arriba y abajo por $2^k$:
+
+$$
+\frac{a_{k+1}}{a_k} = \frac{2^{k+1} - (-1)^{k+1}}{2^k - (-1)^k} = \frac{2 + (-\frac{1}{2})^k}{1 - (-\frac{1}{2})^k} \to 2
+$$
+
+Manda el valor propio $2$, cuyo coeficiente $\frac{1}{3}$ no es $0$: cada término es, a la larga, casi el doble del anterior.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(a) $A = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}$", con las filas cambiadas.
+
+Esa matriz manda $\mathbf{x}_1 = (1, 1)$ a $(1, 3)$, pero $\mathbf{x}_2 = (a_3, a_2) = (3, 1)$. La primera componente de
+$\mathbf{x}_{k+1}$ es la nueva, $a_{k+2}$, y su fila es la de la recurrencia.
+
+**Incorrecto:** "(c) $\mathbf{x}_0 = (0, 1)$".
+
+Con $\mathbf{x}_k = (a_{k+1}, a_k)$, el vector inicial es $(a_1, a_0) = (1, 0)$. El orden de las componentes es el de la definición
+de $\mathbf{x}_k$, no el de los índices.
+:::
+
+## Demostraciones
+
+#### Ejercicio 8 (Intermedio)
+
+Sea $A = PDP^{-1}$ con $D = \operatorname{diag}(\lambda_1, \ldots, \lambda_n)$. Demuestra que:
+
+**(a)** $A^k = PD^kP^{-1}$ para todo $k \geq 1$, por inducción sobre $k$, con el caso base y el paso escritos.
+
+**(b)** Si $A$ es invertible, ningún $\lambda_i$ es $0$, y $A^{-1} = PD^{-1}P^{-1}$.
+
+**(c)** $\det A = \lambda_1 \cdots \lambda_n$.
+
+**(d)** $A^T$ es diagonalizable.
+
+::: {.solucion}
+**Respuesta:** (a) El paso usa $P^{-1}P = I$. (b) Un $\lambda_i = 0$ daría un vector no nulo en $\operatorname{Nul} A$. (c) Por la
+regla del producto y $\det P^{-1} = 1/\det P$. (d) $A^T = (P^T)^{-1}DP^T$.
+
+**(a)** *Caso base,* $k = 1$: $A^1 = A = PDP^{-1} = PD^1P^{-1}$.
+
+*Paso:* si $A^k = PD^kP^{-1}$ para un $k \geq 1$, entonces $A^{k+1} = A^kA = (PD^kP^{-1})(PDP^{-1})$. Por la
+asociatividad del producto, eso es $PD^k(P^{-1}P)DP^{-1}$, y como $P^{-1}P = I$, queda $PD^kDP^{-1} = PD^{k+1}P^{-1}$. Por inducción vale para todo $k \geq 1$. Además $D^k = \operatorname{diag}(\lambda_1^k, \ldots, \lambda_n^k)$,
+porque el producto de dos matrices diagonales multiplica sus diagonales entrada por entrada.
+
+**(b)** De $AP = PD$, la columna $\mathbf{v}_i$ de $P$ cumple $A\mathbf{v}_i = \lambda_i\mathbf{v}_i$, y $\mathbf{v}_i \neq \mathbf{0}$
+porque $P$ es invertible. Si fuera $\lambda_i = 0$, entonces $A\mathbf{v}_i = \mathbf{0}$ con $\mathbf{v}_i \neq \mathbf{0}$, y $A$ no
+sería invertible por el teorema de la matriz invertible. Así que ningún $\lambda_i$ es $0$, $D^{-1} = \operatorname{diag}(1/\lambda_1, \ldots, 1/\lambda_n)$
+existe, y $(PDP^{-1})(PD^{-1}P^{-1}) = PD(P^{-1}P)D^{-1}P^{-1}$, que se reduce a $PDD^{-1}P^{-1}$ y a $PP^{-1}$, la
+identidad. Así que $A^{-1} = PD^{-1}P^{-1}$. La sección 3 de la página de conceptos usa esta fórmula suponiendo que ningún $\lambda_i$ es $0$;
+aquí esa condición se deduce de que $A$ sea invertible.
+
+**(c)** Por la regla del producto, $\det P \cdot \det P^{-1} = \det(PP^{-1}) = \det I = 1$, así que $\det P^{-1} = 1/\det P$.
+Entonces
+
+$$
+\det A = \det P \cdot \det D \cdot \det P^{-1} = \det D = \lambda_1 \cdots \lambda_n,
+$$
+
+porque el determinante de una matriz diagonal es el producto de su diagonal.
+
+**(d)** Por $(XY)^T = Y^TX^T$, aplicado dos veces, $A^T = (PDP^{-1})^T = (P^{-1})^TD^TP^T$, y como $D^T = D$, eso es
+$(P^{-1})^TDP^T$.
+
+Además $(P^{-1})^T = (P^T)^{-1}$, porque $P^T(P^{-1})^T = (P^{-1}P)^T = I^T = I$. Con $Q = (P^T)^{-1}$, invertible,
+$A^T = QDQ^{-1}$: $A^T$ es diagonalizable, con la misma $D$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(d) $A^T = (P^{-1})^TDP^T$, pero $(P^{-1})^T$ no es la inversa de $P^T$, así que no tiene la forma $QDQ^{-1}$".
+
+Son la misma matriz: $P^T(P^{-1})^T = (P^{-1}P)^T = I$. Transponer y luego invertir da lo mismo que invertir y luego transponer.
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+Demuestra:
+
+**(a)** Si $A$ es diagonalizable y tiene un solo valor propio $\lambda$, entonces $A = \lambda I$. Concluye que la cizalla
+$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ no es diagonalizable.
+
+**(b)** Si $A$ es diagonalizable y $B = Q^{-1}AQ$, con $Q$ invertible, también $B$ es diagonalizable.
+
+**(c)** Si $A$ es diagonalizable y sus únicos valores propios son $0$ y $1$, entonces $A^2 = A$. Con
+$C = \begin{pmatrix} -1 & 1 \\ -2 & 2 \end{pmatrix}$, muestra que una tal $A$ no tiene que ser simétrica.
+
+::: {.solucion}
+**Respuesta:** (a) $D = \lambda I$, y $P(\lambda I)P^{-1} = \lambda I$. (b) $B = (Q^{-1}P)D(Q^{-1}P)^{-1}$. (c) $D^2 = D$; $C$
+cumple $C^2 = C$ con valores propios $0$ y $1$, y $C^T \neq C$.
+
+**(a)** Sea $A = PDP^{-1}$. Por $AP = PD$, cada entrada de la diagonal de $D$ es el valor propio de una columna de $P$, así que
+todas valen $\lambda$ y $D = \lambda I$. Entonces $A = P(\lambda I)P^{-1} = \lambda PP^{-1} = \lambda I$. La cizalla es triangular, con
+el único valor propio $1$; si fuera diagonalizable sería $I$, y no lo es.
+
+**(b)** Sea $A = PDP^{-1}$. Entonces $B = Q^{-1}AQ = Q^{-1}PDP^{-1}Q$, que es $(Q^{-1}P)D(Q^{-1}P)^{-1}$, porque
+$(Q^{-1}P)^{-1} = P^{-1}Q$. La matriz $Q^{-1}P$ es invertible por ser producto de invertibles: $B$ es diagonalizable, con
+la misma $D$.
+
+**(c)** Cada entrada de la diagonal de $D$ es $0$ o $1$, y $0^2 = 0$, $1^2 = 1$: $D^2 = D$. Por el ejercicio 8 (a),
+$A^2 = PD^2P^{-1} = PDP^{-1} = A$.
+
+Para $C$: $\operatorname{tr} C = 1$ y $\det C = -2 + 2 = 0$, así que $\det(C - \lambda I) = \lambda^2 - \lambda$, con valores propios $0$
+y $1$, distintos: $C$ es diagonalizable. Sus vectores propios son $(1, 1)$ para $0$ y $(1, 2)$ para $1$, y
+
+$$
+C^2 = \begin{pmatrix} 1 - 2 & -1 + 2 \\ 2 - 4 & -2 + 4 \end{pmatrix} = \begin{pmatrix} -1 & 1 \\ -2 & 2 \end{pmatrix} = C.
+$$
+
+Pero $C^T = \begin{pmatrix} -1 & -2 \\ 1 & 2 \end{pmatrix} \neq C$. Por la L18, una matriz de proyección ortogonal cumple
+$P^2 = P$ **y** $P^T = P$; $C$ cumple solo la primera. Es una proyección oblicua: manda cada vector a la recta de $(1, 2)$ a lo
+largo de la recta de $(1, 1)$, que no es perpendicular a ella, porque $(1, 1) \cdot (1, 2) = 3$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(a) $A = PDP^{-1}$ y $D = \lambda I$, así que $A = D = \lambda I$", tomando $P = I$.
+
+$P$ es una matriz invertible cualquiera, no la identidad. Lo que hace funcionar la prueba es que $\lambda I$ conmuta con todas:
+$P(\lambda I)P^{-1} = \lambda PP^{-1}$.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 10 (Intermedio)
+
+¿Verdadera o falsa? Da la razón o un contraejemplo.
+
+1. "Toda matriz de $n \times n$ con $n$ valores propios distintos es diagonalizable."
+2. "Si $A$ es diagonalizable, sus valores propios son distintos."
+3. "Toda matriz invertible es diagonalizable."
+4. "Toda matriz diagonalizable es invertible."
+5. "Si $A = PDP^{-1}$, también $A = P^{-1}DP$."
+6. "Si $A$ y $B$ son diagonalizables, $A + B$ también."
+7. "Si $A$ es diagonalizable, $A + 5I$ también."
+
+::: {.solucion}
+**Respuesta:** (1) Verdadera. (2) Falsa. (3) Falsa. (4) Falsa. (5) Falsa. (6) Falsa. (7) Verdadera.
+
+**(1)** Verdadera: los vectores propios de valores propios distintos son linealmente independientes, así que hay $n$ columnas
+independientes para $P$ (sección 2 de la página de conceptos).
+
+**(2)** Falsa: $I$ de $2 \times 2$ es diagonal, con el valor propio $1$ doble. Tener $n$ valores propios distintos basta, pero no hace
+falta.
+
+**(3)** Falsa: la cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ tiene $\det = 1$ y no es diagonalizable (ejercicio 9).
+
+**(4)** Falsa: la proyección $\begin{pmatrix} 1/2 & 1/2 \\ 1/2 & 1/2 \end{pmatrix}$ tiene los valores propios $1$ y $0$, distintos, y
+es diagonalizable; pero $\det = 0$. Invertible y diagonalizable no dependen una de la otra: una pregunta es si $0$ es valor propio, la
+otra si hay $n$ vectores propios independientes.
+
+**(5)** Falsa: con $A$, $P$ y $D$ del ejercicio 1,
+
+$$
+P^{-1}DP = \begin{pmatrix} 1 & 1 \\ 6 & 2 \end{pmatrix} \neq A = \begin{pmatrix} 1 & 2 \\ 3 & 2 \end{pmatrix}.
+$$
+
+Lo cierto es $A = PDP^{-1}$, o $D = P^{-1}AP$: $P$, cuyas columnas son los vectores propios, va a la izquierda de $D$.
+
+**(6)** Falsa: $\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ es diagonal y $\begin{pmatrix} 0 & 1 \\ 0 & -1 \end{pmatrix}$ tiene los
+valores propios $0$ y $-1$, distintos; su suma es la cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$. Sí vale si las dos se
+diagonalizan con la misma $P$: $PD_1P^{-1} + PD_2P^{-1} = P(D_1 + D_2)P^{-1}$.
+
+**(7)** Verdadera: con la misma $P$, $A + 5I = PDP^{-1} + P(5I)P^{-1} = P(D + 5I)P^{-1}$, y $D + 5I$ es diagonal.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(5) la inversa puede ir a cualquier lado: $PDP^{-1}$ y $P^{-1}DP$ son la misma matriz".
+
+El producto de matrices no conmuta. $PDP^{-1}$ usa las columnas de $P$ como vectores propios; $P^{-1}DP$ usaría las de $P^{-1}$, que
+en el ejercicio 1 no lo son: por eso sale $\begin{pmatrix} 1 & 1 \\ 6 & 2 \end{pmatrix}$ y no $A$.
+:::
+
+#### Ejercicio 11 (Intermedio)
+
+La matriz de correlaciones de la profundidad del pico, la aleta y la masa de los pingüinos es
+
+$$
+R = \begin{pmatrix} 1.000 & -0.584 & -0.472 \\ -0.584 & 1.000 & 0.871 \\ -0.472 & 0.871 & 1.000 \end{pmatrix}.
+$$
+
+`np.linalg.eig` da los valores propios $2.301$, $0.582$, $0.118$ y
+
+$$
+P = \begin{pmatrix} -0.499 & 0.856 & 0.139 \\ 0.626 & 0.245 & 0.741 \\ 0.600 & 0.456 & -0.657 \end{pmatrix},
+$$
+
+cuyas columnas son $\mathbf{q}_1$, $\mathbf{q}_2$, $\mathbf{q}_3$.
+
+**(a)** Comprueba a mano que $R\mathbf{q}_2 \approx \lambda_2\mathbf{q}_2$.
+
+**(b)** Calcula $\mathbf{q}_1 \cdot \mathbf{q}_2$ y $\mathbf{q}_1 \cdot \mathbf{q}_1$. ¿Qué es $P^{-1}$?
+
+**(c)** Sea $Z$ la matriz de las medidas estandarizadas, aquí con sus tres columnas, y sea $Y = ZP$. ¿Cuál es la matriz de covarianzas de $Y$? ¿Y la
+varianza total?
+
+**(d)** Un compañero ordena los valores propios de menor a mayor. ¿Qué cambia?
+
+::: {.solucion}
+**Respuesta:** (a) $R\mathbf{q}_2 \approx (0.498, 0.142, 0.265)$ y $\lambda_2\mathbf{q}_2 \approx (0.498, 0.143, 0.265)$. (b)
+$\mathbf{q}_1 \cdot \mathbf{q}_2 \approx 0.000$ (más exactamente, $-0.0002$) y $\mathbf{q}_1 \cdot \mathbf{q}_1 \approx 1.001$:
+$P^{-1} = P^T$, salvo redondeo. (c) $C_Y = \operatorname{diag}(2.301, 0.582, 0.118)$; la varianza total es $3.000$, la traza de $R$,
+aunque los valores redondeados suman $3.001$. (d) La diagonal de $D$, las columnas de $P$ y las de $Y$ cambian de orden juntas; nada
+más.
+
+**(a)** Fila por fila, con $\mathbf{q}_2 = (0.856, 0.245, 0.456)$:
+
+$$
+\begin{aligned}
+1.000(0.856) - 0.584(0.245) - 0.472(0.456) &\approx 0.498 \\
+-0.584(0.856) + 1.000(0.245) + 0.871(0.456) &\approx 0.142 \\
+-0.472(0.856) + 0.871(0.245) + 1.000(0.456) &\approx 0.265
+\end{aligned}
+$$
+
+y $0.582(0.856, 0.245, 0.456) \approx (0.498, 0.143, 0.265)$. La diferencia en la tercera cifra decimal viene de redondear $R$ y
+$P$ a tres.
+
+**(b)**
+
+$$
+\begin{aligned}
+\mathbf{q}_1 \cdot \mathbf{q}_2 &= (-0.499)(0.856) + 0.626(0.245) + 0.600(0.456) \approx -0.0002 \\
+\mathbf{q}_1 \cdot \mathbf{q}_1 &= (-0.499)^2 + 0.626^2 + 0.600^2 \approx 1.001
+\end{aligned}
+$$
+
+Con tres decimales, $\mathbf{q}_1 \cdot \mathbf{q}_2 = 0.000$, y las otras parejas de columnas dan lo mismo: las columnas son
+ortonormales salvo redondeo, $P^TP = I$, y $P^{-1} = P^T$. Por qué la $P$ de una matriz de correlaciones sale así se verá más
+adelante en la Unidad VI.
+
+**(c)** Las columnas de $Z$ tienen media $0$, así que también las de $Y = ZP$, y $C_Y = \frac{1}{n - 1}Y^TY = P^T\left(\frac{1}{n - 1}Z^TZ\right)P$. Como
+$\frac{1}{n - 1}Z^TZ = R$ y, por (b), $P^T = P^{-1}$, queda $C_Y = P^{-1}RP = D$.
+
+Fuera de la diagonal hay ceros: en la base de vectores propios, las tres coordenadas no están correlacionadas. La varianza total
+es la suma de la diagonal, $\operatorname{tr} D = \operatorname{tr} R = 1 + 1 + 1 = 3.000$, porque la traza es la suma de los valores
+propios. Con los valores redondeados a tres decimales, $2.301 + 0.582 + 0.118 = 3.001$.
+
+**(d)** Con el orden $0.118$, $0.582$, $2.301$, la diagonal de $D$ se invierte, las columnas de $P$ pasan a ser $\mathbf{q}_3$,
+$\mathbf{q}_2$, $\mathbf{q}_1$, y las de $Y$ se reordenan igual. $C_Y$ sigue siendo diagonal, con los mismos números en el nuevo
+orden, y la varianza total no cambia. El [Paso 3 del laboratorio](l23_lab_diagonalizacion_potencias.md) hace lo mismo con las
+cuatro medidas.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(c) $Y$ sale de $Z$, así que su matriz de covarianzas es la de $Z$, $R$".
+
+Cambiar de base cambia las covarianzas: $C_Y = P^TRP$. Las covarianzas de $Z$ fuera de la diagonal son $-0.584$, $-0.472$ y
+$0.871$; las de $Y$ son $0$, y su diagonal son los valores propios, no unos.
+:::
+
+#### Ejercicio 12 (Avanzado)
+
+Sea $A_\varepsilon = \begin{pmatrix} 1 & 1 \\ 0 & 1 + \varepsilon \end{pmatrix}$, con $\varepsilon \neq 0$.
+
+**(a)** Diagonalízala a mano y halla $P^{-1}$.
+
+**(b)** A partir de $PD^kP^{-1}$, halla la entrada de arriba a la derecha de $A_\varepsilon^k$ y su límite cuando
+$\varepsilon \to 0$. Compárala con la cizalla.
+
+**(c)** Con $\varepsilon = 10^{-10}$, el número de condición de $P$ es $\kappa(P) = 2.0 \times 10^{10}$. ¿Por qué tan grande?
+
+**(d)** Para $k = 10$, una computadora da $10.0000008274$ por la ruta de `eig` ($PD^{10}P^{-1}$), $10.0000000045$ el valor
+exacto y $10.0000000045$ con `matrix_power`, con errores relativos $8.2 \times 10^{-8}$ y $0.0 \times 10^{0}$. Juzga la afirmación:
+"$A_\varepsilon$ es diagonalizable, así que $PD^{10}P^{-1}$ da $A^{10}$ con unas 16 cifras".
+
+::: {.solucion}
+**Respuesta:** (a) $1$ con $\operatorname{Gen}\{(1, 0)\}$ y $1 + \varepsilon$ con $\operatorname{Gen}\{(1, \varepsilon)\}$;
+$P^{-1} = \begin{pmatrix} 1 & -1/\varepsilon \\ 0 & 1/\varepsilon \end{pmatrix}$. (b) La entrada $(1, 2)$ de $A_\varepsilon^k$ es
+$\frac{(1 + \varepsilon)^k - 1}{\varepsilon}$, que tiende a $k$ cuando $\varepsilon \to 0$: la de la potencia de la cizalla,
+$\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$. (c) Las dos columnas de $P$, $(1, 0)$ y $(1, \varepsilon)$, son casi paralelas. (d)
+Falsa: da unas 7 cifras.
+
+**(a)** Es triangular, con valores propios $1$ y $1 + \varepsilon$, distintos porque $\varepsilon \neq 0$.
+$A_\varepsilon - I = \begin{pmatrix} 0 & 1 \\ 0 & \varepsilon \end{pmatrix}$ da $x_2 = 0$: $(1, 0)$.
+$A_\varepsilon - (1 + \varepsilon)I = \begin{pmatrix} -\varepsilon & 1 \\ 0 & 0 \end{pmatrix}$ da $x_2 = \varepsilon x_1$: $(1, \varepsilon)$.
+Con $P = \begin{pmatrix} 1 & 1 \\ 0 & \varepsilon \end{pmatrix}$, $\det P = \varepsilon$ y
+$P^{-1} = \frac{1}{\varepsilon}\begin{pmatrix} \varepsilon & -1 \\ 0 & 1 \end{pmatrix}$.
+
+**(b)**
+
+$$
+\begin{aligned}
+A_\varepsilon^k &= \begin{pmatrix} 1 & 1 \\ 0 & \varepsilon \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & (1 + \varepsilon)^k \end{pmatrix}\begin{pmatrix} 1 & -1/\varepsilon \\ 0 & 1/\varepsilon \end{pmatrix} \\
+&= \begin{pmatrix} 1 & \dfrac{(1 + \varepsilon)^k - 1}{\varepsilon} \\ 0 & (1 + \varepsilon)^k \end{pmatrix}
+\end{aligned}
+$$
+
+Por el binomio, $(1 + \varepsilon)^k = 1 + k\varepsilon + \binom{k}{2}\varepsilon^2 + \cdots + \varepsilon^k$, así que la entrada es
+$k + \binom{k}{2}\varepsilon + \cdots + \varepsilon^{k-1} \to k$. En el límite, $A_\varepsilon^k \to \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$,
+la potencia de la cizalla. Pero la cizalla misma no es diagonalizable: con $\varepsilon = 0$, $P$ tiene dos columnas iguales y no
+tiene inversa, y la fórmula $PD^kP^{-1}$ deja de existir.
+
+**(c)** $\det P = \varepsilon = 10^{-10}$: las columnas $(1, 0)$ y $(1, \varepsilon)$ casi coinciden, y $P$ está muy cerca de una
+matriz singular. Su inversa tiene entradas de tamaño $1/\varepsilon = 10^{10}$, y $\kappa(P) = 2.0 \times 10^{10}$ dice que $P$ puede
+amplificar el error relativo unas $10^{10}$ veces.
+
+**(d)** Falsa. El error relativo de la ruta de `eig` es $8.2 \times 10^{-8}$: unas 7 cifras correctas, no 16. En
+$(1 + \varepsilon)^k - 1$ se restan dos números que coinciden en sus primeras 9 cifras, una cancelación (L21), y lo que queda se
+divide por $\varepsilon = 10^{-10}$. `matrix_power` multiplica $A_\varepsilon$ por sí misma, sin $P^{-1}$, y en esta corrida su error
+fue $0.0 \times 10^{0}$. Diagonalizable dice que $A^k = PD^kP^{-1}$ es exacta en aritmética exacta; en punto flotante, el resultado
+depende de $P$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "es diagonalizable, así que la fórmula $PD^kP^{-1}$ es segura".
+
+La fórmula es exacta, pero se calcula con una $P$ cuyas columnas son casi paralelas. Antes de confiar en ella, mira $\kappa(P)$:
+cerca de $10^{10}$, se pierden unas 10 de las 16 cifras.
+:::
+
+## Transferencia
+
+#### Ejercicio 13 (Avanzado)
+
+Un fármaco (los números son inventados) se reparte entre la sangre y los tejidos. Sea $\mathbf{x}_k$ = (mg en la sangre, mg en
+los tejidos) a las $k$ horas de la dosis. Cada hora se elimina una fracción $e$ de lo que hay en la sangre y una fracción $t$ pasa a
+los tejidos, y una fracción $r$ de lo que hay en los tejidos vuelve a la sangre. Hay dos fármacos:
+
+- fármaco 1: $e = 0.2$, $t = 0.3$, $r = 0.4$;
+- fármaco 2: $e = 0.3$, $t = 0.1$, $r = 0.4$.
+
+Los dos empiezan con la dosis $\mathbf{x}_0 = (100, 0)$.
+
+**(a)** Escribe la matriz $M$ de cada fármaco, con $\mathbf{x}_{k+1} = M\mathbf{x}_k$ (columnas: lo que sale de la sangre, lo que sale
+de los tejidos).
+
+**(b)** Halla sus valores propios, sus vectores propios y $\mathbf{x}_k$.
+
+**(c)** Después de una hora, ¿en cuál bajó más la cantidad en la sangre?
+
+**(d)** Juzga la afirmación "el fármaco cuya cantidad en la sangre baja más en la primera hora sale antes del cuerpo", por las horas
+que tarda cada uno en quedar por debajo de $1$ mg en el cuerpo.
+
+::: {.solucion}
+**Respuesta:** (a) $M_1 = \begin{pmatrix} 0.5 & 0.4 \\ 0.3 & 0.6 \end{pmatrix}$ y $M_2 = \begin{pmatrix} 0.6 & 0.4 \\ 0.1 & 0.6 \end{pmatrix}$. (b)
+Fármaco 1: $0.9$ con $(1, 1)$ y $0.2$ con $(4, -3)$, y
+$\mathbf{x}_k = \frac{300}{7}(0.9)^k(1, 1) + \frac{100}{7}(0.2)^k(4, -3)$. Fármaco 2: $0.8$ con $(2, 1)$ y $0.4$ con $(2, -1)$, y
+$\mathbf{x}_k = 25(0.8)^k(2, 1) + 25(0.4)^k(2, -1)$. (c) A la hora, $\mathbf{x}_1 = (50, 30)$ y $(60, 10)$: bajó más el fármaco 1. (d)
+Falsa: el fármaco 1 tarda $43$ horas y el 2, $20$.
+
+**(a)** De la sangre, cada hora queda $1 - e - t$ y pasa $t$ a los tejidos; de los tejidos vuelve $r$ y queda $1 - r$. Así
+$M = \begin{pmatrix} 1 - e - t & r \\ t & 1 - r \end{pmatrix}$, que con los números da $M_1$ y $M_2$.
+
+**(b)** Para $M_1$, $\det(M_1 - \lambda I) = \lambda^2 - 1.1\lambda + 0.18 = (\lambda - 0.9)(\lambda - 0.2)$;
+$M_1 - 0.9I = \begin{pmatrix} -0.4 & 0.4 \\ 0.3 & -0.3 \end{pmatrix}$ da $(1, 1)$ y
+$M_1 - 0.2I = \begin{pmatrix} 0.3 & 0.4 \\ 0.3 & 0.4 \end{pmatrix}$ da $(4, -3)$. Las coordenadas de $(100, 0)$ resuelven
+$c_1 + 4c_2 = 100$ y $c_1 - 3c_2 = 0$: $c_2 = \frac{100}{7}$, $c_1 = \frac{300}{7}$.
+
+Para $M_2$, $\det(M_2 - \lambda I) = \lambda^2 - 1.2\lambda + 0.32 = (\lambda - 0.8)(\lambda - 0.4)$;
+$M_2 - 0.8I = \begin{pmatrix} -0.2 & 0.4 \\ 0.1 & -0.2 \end{pmatrix}$ da $(2, 1)$ y
+$M_2 - 0.4I = \begin{pmatrix} 0.2 & 0.4 \\ 0.1 & 0.2 \end{pmatrix}$ da $(2, -1)$. Las coordenadas resuelven $2c_1 + 2c_2 = 100$ y
+$c_1 - c_2 = 0$: $c_1 = c_2 = 25$.
+
+**(c)** $M_1(100, 0) = (50, 30)$ y $M_2(100, 0) = (60, 10)$: en la sangre, el fármaco 1 bajó $50$ mg y el 2, $40$.
+
+**(d)** La cantidad en el cuerpo es la suma de las dos componentes. Como $(1, 1)$ suma $2$, $(4, -3)$ suma $1$, $(2, 1)$ suma $3$ y
+$(2, -1)$ suma $1$:
+
+$$
+\begin{aligned}
+\text{fármaco 1:} &\quad \tfrac{600}{7}(0.9)^k + \tfrac{100}{7}(0.2)^k \\
+\text{fármaco 2:} &\quad 75(0.8)^k + 25(0.4)^k
+\end{aligned}
+$$
+
+El fármaco 1 queda por debajo de $1$ mg a las $43$ horas y el 2 a las $20$. Con el término dominante solo,
+$\frac{600}{7}(0.9)^k < 1$ pide $k > 42.2$, y $75(0.8)^k < 1$ pide $k > 19.3$: el otro término ya casi no cuenta. A las $24$ horas
+quedan $6.84$ mg del fármaco 1 y $0.35$ mg del 2.
+
+La afirmación es falsa. La primera hora la deciden los dos términos; a la larga manda el valor propio mayor de cada matriz, porque su
+coeficiente no es $0$: $0.9$ contra $0.8$. El fármaco 1 baja más al principio, pero a la larga solo pierde el $10\%$ por hora, y el 2
+el $20\%$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la primera hora decide: el fármaco 1 bajó $50$ mg en la sangre y el 2 solo $40$, así que el 1 sale antes".
+
+En la primera hora pesa también el término del valor propio pequeño, que desaparece pronto. Lo que queda a la larga es el término
+del valor propio mayor, y $0.9^k$ baja más despacio que $0.8^k$.
+
+**Incorrecto:** "el fármaco 1 tiene el valor propio $0.2$, más pequeño que el $0.4$ del fármaco 2, así que sale antes".
+
+El valor propio pequeño solo controla un término que se va enseguida. El ritmo al que sale el fármaco lo da el mayor: $0.9$ y $0.8$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Tres columnas de un plano no forman una base.** Sea $B_1 = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 2 & -1 \\ -2 & 0 & 4 \end{pmatrix}$,
+cuyo espacio propio para $\lambda = 2$ es un plano.
+
+**Incorrecto:** "$P = \begin{pmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 0 & 1 & 1 \end{pmatrix}$ diagonaliza $B_1$ con $D = 2I$: sus tres
+columnas son vectores propios de $2$ y ninguna es paralela a otra".
+
+Es cierto que $B_1P = 2P$, pero la tercera columna es la suma de las dos primeras: $\det P = 0$ y el rango de $P$ es $2$, y $P$
+no es invertible. Un espacio propio de dimensión $d$ da a lo sumo $d$ columnas independientes. Aquí salen dos del plano, y la
+tercera tiene que salir del otro valor propio de $B_1$. Lo que decide es $\det P \neq 0$, no que las columnas no sean paralelas de
+dos en dos.
+:::
+
+::: {.error-comun}
+**$D^k$ no es $k$ veces $D$.**
+
+**Incorrecto:** "con $D = \operatorname{diag}(4, -1)$, $D^2 = 2D = \operatorname{diag}(8, -2)$".
+
+Una potencia eleva cada entrada de la diagonal: $D^2 = \operatorname{diag}(4^2, (-1)^2) = \operatorname{diag}(16, 1)$, y en general
+$D^k = \operatorname{diag}(\lambda_1^k, \ldots, \lambda_n^k)$.
+:::
+
+::: {.error-comun}
+**Sin valores propios reales no significa que $0$ sea uno.**
+
+**Incorrecto:** "la rotación $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ no tiene valores propios reales, así que su valor propio
+es $0$".
+
+$0$ es valor propio exactamente cuando $\det A = 0$, y aquí $\det A = 1$. La rotación no tiene **ningún** valor propio real: ni
+$0$ ni otro. Por eso no es diagonalizable con $P$ y $D$ reales, aunque sea invertible.
+:::
+
+::: {.error-comun}
+**Las coordenadas son $P^{-1}\mathbf{x}$, no $P\mathbf{x}$.** Con la $P = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$ y el
+$\mathbf{x} = (3, 4)$ del ejercicio 6:
+
+**Incorrecto:** "$\mathbf{c} = P\mathbf{x} = (7, 11)$".
+
+Las coordenadas cumplen $P\mathbf{c} = \mathbf{x}$, así que $\mathbf{c} = P^{-1}\mathbf{x} = (2, 1)$. Se comprueba al volver:
+$2(1, 1) + 1(1, 2) = (3, 4)$, mientras que $7(1, 1) + 11(1, 2) = (18, 29)$.
+:::

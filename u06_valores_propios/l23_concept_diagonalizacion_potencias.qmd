@@ -1,0 +1,487 @@
+---
+title: "Diagonalización y potencias de una matriz: $A = PDP^{-1}$ en una base de vectores propios"
+unit: "VI"
+lesson: 23
+type: concept
+tags: [diagonalización, matriz diagonalizable, teorema de diagonalización, base de vectores propios, potencias de una matriz, espacio propio, multiplicidad, pingüinos, sympy, numpy]
+difficulty: intermediate
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Diagonalizar** una matriz: (a) armar $P$ y $D$ con los valores propios y las bases de los espacios propios de una matriz de $2 \times 2$ o de $3 \times 3$, en el mismo orden, y comprobar $AP = PD$; (b) decidir si una matriz es diagonalizable, por sus valores propios distintos o por las dimensiones de sus espacios propios, y decir por qué cuando no lo es. *(Aplicar)*
+- **Calcular** potencias: (a) $A^k = PD^kP^{-1}$ en forma cerrada; (b) $A^k\mathbf{x}$ a través de las coordenadas de $\mathbf{x}$ en una base de vectores propios, y cómo se comporta cuando $k$ crece. *(Aplicar)*
+- **Demostrar** (a) el teorema de diagonalización y lo que dice sobre qué matrices son diagonalizables; (b) $A^k = PD^kP^{-1}$ y sus consecuencias ($A^{-1}$, $\det A$, $A^T$, matrices semejantes). *(Analizar)*
+- **Calcular** con SymPy y NumPy: (a) diagonalizar (`diagonalize`, `is_diagonalizable`, `eig`), comprobar $AP = PD$ y calcular $A^k\mathbf{x}$ por coordenadas frente a `matrix_power`; (b) en una matriz de correlaciones, las coordenadas en la base de vectores propios y su matriz de covarianzas diagonal. *(Aplicar)*
+- **Juzgar** (a) afirmaciones sobre la diagonalización (invertible frente a diagonalizable, sumas y productos, el orden de $P$ y $D$, el mismo polinomio); (b) una potencia calculada: enteros que se desbordan, una $P$ de columnas casi paralelas; (c) una decisión en un contexto nuevo que depende de los valores propios y de la expansión de $\mathbf{x}$. *(Evaluar)*
+
+> **Dónde encaja:** La L22 halló las direcciones que una matriz no gira, sus vectores propios.
+> Esta lección los toma como base: en ella la matriz se vuelve diagonal, y sus potencias se calculan solas.
+
+> **Práctica:** [Lab — Diagonalización y potencias de una matriz](l23_lab_diagonalizacion_potencias.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u06_valores_propios/l23_lab_diagonalizacion_potencias.ipynb) ·
+> [Ejercicios resueltos](l23_exercises_diagonalizacion_potencias.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4. Lo
+> marcado **Para leer después** amplía la lección; léelo antes del laboratorio. Los errores
+> comunes y los ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Hay una base en la que la matriz sea diagonal?** La L14 ya encontró una sin decir de dónde salía. La matriz
+
+$$
+\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix},
+\quad\text{en la base de las columnas de}\quad
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix},
+\quad\text{se volvió}\quad
+\begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}.
+$$
+
+Con lo de la L22 se ve por qué: los dos vectores de esa base son vectores propios, y basta un producto para cada uno,
+
+$$
+\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ 0 \end{pmatrix} = 2\begin{pmatrix} 1 \\ 0 \end{pmatrix},
+\qquad
+\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 3 \\ 3 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 1 \end{pmatrix}.
+$$
+
+Lo mismo pasó con la base $\mathcal{U}$ de los pingüinos en la L14, que volvió diagonal la matriz de covarianzas de la aleta y la masa. La L22, por su parte, halló las rectas que una matriz deja en su lugar, y en su sección para leer después calculó una potencia $A^{10}\mathbf{x}$. Esta lección junta las dos cosas y responde tres preguntas: ¿hay siempre una base así?, ¿cómo se halla?, y ¿qué da para $A^k$, en lugar de multiplicar $A$ por sí misma $k$ veces?
+
+El ejemplo de toda la lección es el de la L22, $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$. En la sección 3 saldrá, sin hacer diez productos,
+
+$$
+A^{10}\mathbf{e}_1 = \begin{pmatrix} 6510758 \\ 6509734 \end{pmatrix}.
+$$
+
+## 1. Diagonalizar
+
+[]{#c1-definicion}**$A = PDP^{-1}$: la misma transformación en otra base.** Una matriz es diagonalizable cuando es una matriz diagonal vista en otra base: en esa base, la transformación multiplica cada coordenada por un número. Con la notación de la L14, una $A$ de $n \times n$ es **diagonalizable** si es semejante a una matriz diagonal, es decir, si
+
+$$
+A = PDP^{-1}, \qquad D = \operatorname{diag}(\lambda_1, \ldots, \lambda_n),
+$$
+
+para alguna $P$ invertible y alguna $D$ diagonal. **Diagonalizar** $A$ es hallar esas $P$ y $D$. Aquí $P = [\mathbf{v}_1 \cdots \mathbf{v}_n]$ es la $P_{\mathcal{B}}$ de la L14, la matriz cuyas columnas son los vectores de una base $\mathcal{B}$; no es la matriz de proyección que la L18 llamó $P$.
+
+¿Qué columnas sirven? Las que da el **teorema de diagonalización**:
+
+::: {.callout-note}
+**Teorema de diagonalización.** Una matriz $A$ de $n \times n$ es diagonalizable si y solo si tiene $n$ vectores propios linealmente independientes. En ese caso $A = PDP^{-1}$, con esos vectores propios como columnas de $P$ y sus valores propios en la diagonal de $D$, en el mismo orden.
+:::
+
+*Demostración.* La clave es leer $AP$ y $PD$ columna por columna. Para cualquier $P = [\mathbf{v}_1 \cdots \mathbf{v}_n]$ y cualquier $D = \operatorname{diag}(\lambda_1, \ldots, \lambda_n)$,
+
+$$
+AP = [A\mathbf{v}_1 \cdots A\mathbf{v}_n], \qquad PD = [\lambda_1\mathbf{v}_1 \cdots \lambda_n\mathbf{v}_n],
+$$
+
+la primera porque la columna $j$ de $AP$ es $A$ por la columna $j$ de $P$, y la segunda porque la columna $j$ de $PD$ es $P$ por la columna $j$ de $D$, que solo tiene $\lambda_j$ en la posición $j$. Así que $AP = PD$ dice exactamente $A\mathbf{v}_j = \lambda_j\mathbf{v}_j$ para cada $j$.
+
+- **Si hay $n$ vectores propios independientes**, ponlos como columnas de $P$ y sus valores propios en $D$, en el mismo orden. Entonces $AP = PD$, por lo anterior. Las columnas de $P$ son $n$ vectores independientes de $\mathbb{R}^n$, así que $P$ tiene $n$ pivotes y es invertible (L10, teorema de la matriz invertible). Multiplicando $AP = PD$ por $P^{-1}$ a la derecha, $A = PDP^{-1}$.
+- **Si $A = PDP^{-1}$**, multiplicando por $P$ a la derecha, $AP = PD$, y entonces $A\mathbf{v}_j = \lambda_j\mathbf{v}_j$ para cada $j$. Como $P$ es invertible, sus columnas son linealmente independientes; en particular ninguna es $\mathbf{0}$, así que cada $\mathbf{v}_j$ es de verdad un vector propio. Son $n$ vectores propios independientes. $\square$
+
+Hay otra manera de leer el teorema. Despejando, $D = P^{-1}AP$, que es la fórmula de la L14 para $[T]_{\mathcal{B}}$, la matriz de $T(\mathbf{x}) = A\mathbf{x}$ en la base $\mathcal{B}$ de las columnas de $P$. Si $\mathbf{x} = c_1\mathbf{v}_1 + \cdots + c_n\mathbf{v}_n$, entonces $A\mathbf{x} = c_1\lambda_1\mathbf{v}_1 + \cdots + c_n\lambda_n\mathbf{v}_n$: en esas coordenadas, $A$ multiplica cada coordenada por su valor propio, y eso es lo que hace una matriz diagonal.
+
+**En el ejemplo.** La L22 halló $\mathbf{v}_1 = (1, 1)$ con $\lambda_1 = 5$ y $\mathbf{v}_2 = (1, -2)$ con $\lambda_2 = 2$. En ese orden,
+
+$$
+P = \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}, \qquad
+P^{-1} = \frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix},
+$$
+
+con $\det P = -2 - 1 = -3$. Las dos maneras de multiplicar dan lo mismo:
+
+$$
+\begin{aligned}
+AP &= \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix} = \begin{pmatrix} 4 + 1 & 4 - 2 \\ 2 + 3 & 2 - 6 \end{pmatrix} = \begin{pmatrix} 5 & 2 \\ 5 & -4 \end{pmatrix}, \\[6pt]
+PD &= \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix}\begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix} = \begin{pmatrix} 5 & 2 \\ 5 & -4 \end{pmatrix}.
+\end{aligned}
+$$
+
+La primera columna es $5\mathbf{v}_1$ y la segunda $2\mathbf{v}_2$. Y, como pide el teorema,
+
+$$
+PDP^{-1} = \begin{pmatrix} 5 & 2 \\ 5 & -4 \end{pmatrix}\frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 12 & 3 \\ 6 & 9 \end{pmatrix} = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix} = A.
+$$
+
+El lado de la inversa importa. Con la inversa del otro lado sale otra matriz:
+
+$$
+P^{-1}DP = \frac{1}{3}\begin{pmatrix} 10 & 2 \\ 5 & -2 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 12 & 6 \\ 3 & 9 \end{pmatrix} = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix} \neq A.
+$$
+
+![La misma transformación en dos bases. A la izquierda, $A$ en la base canónica; a la derecha, $D$ en la base de los vectores propios $\mathbf{v}_1$ y $\mathbf{v}_2$.](assets/l23_dos_bases.svg){#fig-dos-bases width="100%" fig-alt="Dos paneles, con ejes de -5 a 8. En los dos, el cuadrado y la circunferencia unitarios en gris y sus imágenes en naranja, con una flecha azul y una roja para las imágenes de e1 y e2. Izquierda, A: el paralelogramo naranja con vértices (0, 0), (4, 2), (5, 5) y (1, 3); la flecha azul, A e1, llega a (4, 2) y la roja, A e2, a (1, 3); dos rectas discontinuas por el origen, la verde en la dirección de v1 = (1, 1), rotulada lambda 1 = 5, y la morada en la dirección de v2 = (1, -2), rotulada lambda 2 = 2; la celda de v1 y v2, con vértices (0, 0), (1, 1), (2, -1) y (1, -2), con contorno gris rayado, y su imagen, en marrón con relleno claro, con vértices (0, 0), (5, 5), (7, 1) y (2, -4). Derecha, D: el rectángulo naranja de 5 por 2, la flecha azul D e1 hasta (5, 0) y la roja D e2 hasta (0, 2); el eje horizontal es una recta discontinua verde, rotulada v1, y el vertical una morada, rotulada v2."}
+
+**Cómo leer la figura.** Es una sola transformación vista en dos bases. A la izquierda, en la base canónica, $A$ gira y estira el cuadrado unitario hasta el paralelogramo naranja. La celda rayada es el "cuadrado unitario" de la base $\{\mathbf{v}_1, \mathbf{v}_2\}$, la que tiene lados $\mathbf{v}_1$ y $\mathbf{v}_2$; su imagen, la celda marrón, tiene lados $5\mathbf{v}_1$ y $2\mathbf{v}_2$, sobre las mismas dos rectas discontinuas. A la derecha, los ejes son esas dos rectas, cada vector escrito en sus coordenadas respecto de $\mathbf{v}_1$ y $\mathbf{v}_2$: en coordenadas de $\mathcal{B}$, $\mathbf{v}_1$ es $\mathbf{e}_1$ y $\mathbf{v}_2$ es $\mathbf{e}_2$. Ahí la celda rayada de la izquierda se vuelve el cuadrado unitario gris, y la transformación lo lleva al rectángulo naranja de $5 \times 2$, con $D\mathbf{e}_1 = (5, 0)$ y $D\mathbf{e}_2 = (0, 2)$. La celda marrón de la izquierda es ese rectángulo naranja de la derecha.
+
+### Una de $3 \times 3$, paso a paso {#c1-tres}
+
+El teorema da un procedimiento en cuatro pasos:
+
+1. Hallar los valores propios.
+2. Hallar una base de cada espacio propio.
+3. Formar $P$ con esos vectores como columnas, y $D$ con sus valores propios en la diagonal, en el mismo orden.
+4. Comprobar $AP = PD$ y que $P$ sea invertible ($\det P \neq 0$; no hace falta calcular la inversa).
+
+La matriz de $3 \times 3$ de la L22 es
+
+$$
+M = \begin{pmatrix} 4 & 0 & 1 \\ -2 & 1 & 0 \\ -2 & 0 & 1 \end{pmatrix}.
+$$
+
+La L22 halló sus valores propios, $1$, $2$ y $3$, y sus espacios propios, tres rectas: $\operatorname{Gen}\{(0, 1, 0)\}$, $\operatorname{Gen}\{(1, -2, -2)\}$ y $\operatorname{Gen}\{(1, -1, -1)\}$. Tomando los valores propios de menor a mayor,
+
+$$
+P = \begin{pmatrix} 0 & 1 & 1 \\ 1 & -2 & -1 \\ 0 & -2 & -1 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}.
+$$
+
+La comprobación de $AP = PD$, columna por columna, es $M\mathbf{v}_j = \lambda_j\mathbf{v}_j$:
+
+$$
+\begin{aligned}
+M\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} &= \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} = 1\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}, \\[6pt]
+M\begin{pmatrix} 1 \\ -2 \\ -2 \end{pmatrix} &= \begin{pmatrix} 4 - 2 \\ -2 - 2 \\ -2 - 2 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \\ -4 \end{pmatrix} = 2\begin{pmatrix} 1 \\ -2 \\ -2 \end{pmatrix}, \\[6pt]
+M\begin{pmatrix} 1 \\ -1 \\ -1 \end{pmatrix} &= \begin{pmatrix} 4 - 1 \\ -2 - 1 \\ -2 - 1 \end{pmatrix} = \begin{pmatrix} 3 \\ -3 \\ -3 \end{pmatrix} = 3\begin{pmatrix} 1 \\ -1 \\ -1 \end{pmatrix}.
+\end{aligned}
+$$
+
+Falta que $P$ sea invertible. Desarrollando por la primera columna, cuya única entrada no nula es el $1$ de la fila 2,
+
+$$
+\det P = (-1)^{2+1}\cdot 1 \cdot \det\begin{pmatrix} 1 & 1 \\ -2 & -1 \end{pmatrix} = -(-1 + 2) = -1 \neq 0.
+$$
+
+Sin este paso, $AP = PD$ no basta: una $P$ con dos columnas de la misma recta también cumple $AP = PD$, y no es invertible (el error (6) de los [errores comunes](#errores-comunes)).
+
+**$P$ y $D$ no son únicas.** Otro orden de los valores propios reordena las columnas de $P$ y la diagonal de $D$ a la vez. Con el orden al revés,
+
+$$
+P = \begin{pmatrix} 1 & 1 & 0 \\ -1 & -2 & 1 \\ -1 & -2 & 0 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 3 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+$$
+
+también sirven. Cambiar una columna de $P$ por un múltiplo no nulo de ella no cambia nada en $D$: sigue siendo un vector propio del mismo valor propio. Y cuando un valor propio se repite, en sus columnas puede ir cualquier base de su espacio propio, no solo múltiplos de la que se eligió primero (la sección 2 tiene un ejemplo). Lo que no cambia es la diagonal de $D$: siempre tiene los valores propios de $A$, cada uno tantas veces como su multiplicidad.
+
+## 2. ¿Cuándo se puede?
+
+[]{#c2-cuando}**¿Cuándo se puede diagonalizar?** El teorema lo dice en términos de vectores propios independientes. En términos de los valores propios, hay un caso fácil:
+
+::: {.callout-important}
+**$n$ valores propios distintos bastan.** Si $A$ de $n \times n$ tiene $n$ valores propios distintos, es diagonalizable: un vector propio de cada uno da $n$ vectores propios, que son independientes porque sus valores propios son distintos (L22), y el teorema hace el resto.
+:::
+
+Pero no hacen falta: la identidad $I$ de $n \times n$ tiene un solo valor propio, $1$, y es diagonalizable ($I = I\,I\,I^{-1}$, con $P = D = I$). El criterio que sirve siempre es este (lo enunciamos; la demostración está en [Para leer después](#leer-despues)): si $\lambda_1, \ldots, \lambda_p$ son los valores propios distintos de $A$,
+
+$$
+A \text{ es diagonalizable} \iff \dim\operatorname{Nul}(A - \lambda_1 I) + \cdots + \dim\operatorname{Nul}(A - \lambda_p I) = n.
+$$
+
+La L22 mostró que la dimensión de cada espacio propio está entre $1$ y la multiplicidad de su valor propio, y las multiplicidades suman a lo más $n$, el grado del polinomio característico. Por eso las dimensiones suman $n$ solo si cada una es igual a su multiplicidad y las multiplicidades suman $n$. Un valor propio repetido, entonces, es una pregunta, no un veredicto: hay que mirar la dimensión de su espacio propio.
+
+**Dos matrices con el mismo polinomio.** Estas dos matrices difieren en una sola entrada, la de la fila 2 y la columna 3:
+
+$$
+B_1 = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 2 & -1 \\ -2 & 0 & 4 \end{pmatrix}, \qquad
+B_2 = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 2 & 1 \\ -2 & 0 & 4 \end{pmatrix}.
+$$
+
+La columna 2 de $B - \lambda I$ es $(0, 2 - \lambda, 0)$ en las dos, y desarrollando por ella queda un solo término, cuyo menor tacha la fila 2 y con ella la entrada en que difieren:
+
+$$
+\det(B - \lambda I) = (2 - \lambda)\big[(1 - \lambda)(4 - \lambda) + 2\big] = -(\lambda - 2)^2(\lambda - 3),
+$$
+
+porque $(1 - \lambda)(4 - \lambda) + 2 = \lambda^2 - 5\lambda + 6 = (\lambda - 2)(\lambda - 3)$. Las dos tienen el valor propio $2$ con multiplicidad 2 y el $3$ con multiplicidad 1. La diferencia está en el espacio propio de $2$:
+
+$$
+B_1 - 2I = \begin{pmatrix} -1 & 0 & 1 \\ 1 & 0 & -1 \\ -2 & 0 & 2 \end{pmatrix}, \qquad
+B_2 - 2I = \begin{pmatrix} -1 & 0 & 1 \\ 1 & 0 & 1 \\ -2 & 0 & 2 \end{pmatrix}.
+$$
+
+En $B_1 - 2I$ las tres filas son múltiplos de $(-1, 0, 1)$: rango 1, y su espacio nulo tiene dimensión $3 - 1 = 2$. En $B_2 - 2I$ las dos primeras filas no son múltiplo una de la otra y la tercera es el doble de la primera: rango 2, y dimensión $3 - 2 = 1$. Resolviendo cada sistema,
+
+- $B_1$: el valor propio $2$ (multiplicidad 2) tiene el plano $\operatorname{Gen}\{(0, 1, 0), (1, 0, 1)\}$, y el $3$, la recta $\operatorname{Gen}\{(1, -1, 2)\}$. Las dimensiones suman $2 + 1 = 3$: **diagonalizable**.
+
+- $B_2$: el valor propio $2$ (multiplicidad 2) tiene solo la recta $\operatorname{Gen}\{(0, 1, 0)\}$, y el $3$, la recta $\operatorname{Gen}\{(1, 3, 2)\}$. Las dimensiones suman $1 + 1 = 2 < 3$: **no es diagonalizable**. Todos sus vectores propios están en dos rectas, así que no hay tres independientes.
+
+Para $B_1$, con los dos vectores del plano de $2$ y el de la recta de $3$, en ese orden, $B_1 = PDP^{-1}$ con
+
+$$
+P = \begin{pmatrix} 0 & 1 & 1 \\ 1 & 0 & -1 \\ 0 & 1 & 2 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}.
+$$
+
+En las dos primeras columnas podría ir cualquier otra base del plano de $2$.
+
+**Sin valores propios reales.** Una rotación del plano por un ángulo $\theta$ que no es múltiplo de $\pi$ gira todas las direcciones, y su polinomio característico lo confirma:
+
+$$
+R_\theta = \begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}, \qquad
+\det(R_\theta - \lambda I) = (\cos\theta - \lambda)^2 + \operatorname{sen}^2\theta = \lambda^2 - 2\cos\theta\,\lambda + 1.
+$$
+
+Su discriminante es $4\cos^2\theta - 4 = -4\operatorname{sen}^2\theta < 0$, negativo cuando $\theta$ no es múltiplo de $\pi$. No hay valores propios reales ni vectores propios reales: $R_\theta$ no es diagonalizable con matrices reales.
+
+### Diagonalizable no es lo mismo que invertible {#c2-invertible}
+
+Son dos preguntas distintas. Por la L22, **invertible** pregunta si $0$ es valor propio: $A$ es invertible si y solo si $0$ no lo es. **Diagonalizable** pregunta si hay suficientes vectores propios independientes. Ninguna respuesta decide la otra, y las cuatro combinaciones ocurren:
+
+| Matriz | Valores propios y espacios propios | ¿Diagonalizable? | ¿Invertible? |
+|---|---|---|---|
+| $I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ | solo $1$; todo el plano | sí | sí |
+| $\begin{pmatrix} 1/2 & 1/2 \\ 1/2 & 1/2 \end{pmatrix}$ | $1$: la recta $y = x$; $0$: la recta $y = -x$ | sí | no |
+| $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ | solo $1$; la recta del eje $x$ | no | sí |
+| $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ | solo $0$; la recta del eje $x$ | no | no |
+
+La segunda es la proyección sobre la recta $y = x$ y la tercera la cizalla, las dos del catálogo de la L22. La proyección tiene dos valores propios distintos, así que es diagonalizable, pero uno es $0$: es singular. La cizalla es triangular con diagonal $1, 1$, así que $\det = 1$ y es invertible, pero su único valor propio, de multiplicidad 2, tiene una recta de vectores propios: $1 < 2$, no es diagonalizable. La última tiene solo el $0$ y una recta de vectores propios: ni una cosa ni la otra.
+
+## 3. Potencias
+
+[]{#c3-potencias}**Potencias: $A^k = PD^kP^{-1}$.** Si $A = PDP^{-1}$, al multiplicar $A$ por sí misma las $P^{-1}P$ de en medio se cancelan:
+
+$$
+A^2 = PDP^{-1}\,PDP^{-1} = PD\,(P^{-1}P)\,DP^{-1} = PD^2P^{-1}.
+$$
+
+Con un factor más pasa lo mismo, $A^3 = A^2A = PD^2P^{-1}PDP^{-1} = PD^3P^{-1}$, y así sucesivamente (la inducción, en el [Ejercicio 8 de la página de ejercicios](l23_exercises_diagonalizacion_potencias.qmd)). Y la potencia de una matriz diagonal es fácil: al multiplicar dos matrices diagonales se multiplican las entradas de sus diagonales, una a una. Así, para todo entero $k \ge 1$,
+
+$$
+A^k = PD^kP^{-1}, \qquad D^k = \operatorname{diag}(\lambda_1^k, \ldots, \lambda_n^k).
+$$
+
+Lo mismo da la inversa: si ningún $\lambda_i$ es $0$, $D^{-1} = \operatorname{diag}(1/\lambda_1, \ldots, 1/\lambda_n)$ existe, y $A^{-1} = PD^{-1}P^{-1}$, porque $(PDP^{-1})(PD^{-1}P^{-1}) = PDD^{-1}P^{-1} = PP^{-1} = I$.
+
+**En el ejemplo.** Con $D^k = \operatorname{diag}(5^k, 2^k)$,
+
+$$
+\begin{aligned}
+A^k &= \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix}\begin{pmatrix} 5^k & 0 \\ 0 & 2^k \end{pmatrix}\frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 5^k & 2^k \\ 5^k & -2\cdot 2^k \end{pmatrix}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix} \\[6pt]
+&= \frac{1}{3}\begin{pmatrix} 2\cdot 5^k + 2^k & 5^k - 2^k \\ 2\cdot 5^k - 2\cdot 2^k & 5^k + 2\cdot 2^k \end{pmatrix}.
+\end{aligned}
+$$
+
+Una fórmula para todas las potencias a la vez. En $k = 2$, sus cuatro entradas son
+
+$$
+\frac{2\cdot 25 + 4}{3} = 18, \qquad \frac{25 - 4}{3} = 7, \qquad \frac{50 - 8}{3} = 14, \qquad \frac{25 + 8}{3} = 11,
+$$
+
+y en efecto
+
+$$
+A^2 = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix} = \begin{pmatrix} 16 + 2 & 4 + 3 \\ 8 + 6 & 2 + 9 \end{pmatrix} = \begin{pmatrix} 18 & 7 \\ 14 & 11 \end{pmatrix}.
+$$
+
+**Sin diagonalizar, no hay fórmula.** Una matriz que no es diagonalizable no tiene la forma $PD^kP^{-1}$. La cizalla tiene el único valor propio $1$, y aun así sus potencias, calculadas multiplicando, crecen:
+
+$$
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}, \qquad
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}^3 = \begin{pmatrix} 1 & 3 \\ 0 & 1 \end{pmatrix}, \qquad
+\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}^k = \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}.
+$$
+
+La entrada de arriba a la derecha crece como $k$, aunque $1^k = 1$. Por qué, en [Para leer después](#leer-despues).
+
+### $A^k\mathbf{x}$ por coordenadas: manda el valor propio de mayor valor absoluto, si es único {#c3-coordenadas}
+
+Para aplicar $A^k$ a un vector no hace falta la matriz $A^k$. Se escribe $\mathbf{x}$ en la base de vectores propios, $\mathbf{x} = c_1\mathbf{v}_1 + \cdots + c_n\mathbf{v}_n$, con las coordenadas $\mathbf{c} = P^{-1}\mathbf{x} = [\mathbf{x}]_{\mathcal{B}}$ de la L10. Como $A^k\mathbf{v}_i = \lambda_i^k\mathbf{v}_i$ (L22), cada término se multiplica por su propio $\lambda_i^k$:
+
+$$
+A^k\mathbf{x} = c_1\lambda_1^k\mathbf{v}_1 + c_2\lambda_2^k\mathbf{v}_2 + \cdots + c_n\lambda_n^k\mathbf{v}_n.
+$$
+
+Es $A^k = PD^kP^{-1}$ leída de derecha a izquierda: $P^{-1}$ da las coordenadas, $D^k$ las multiplica, $P$ vuelve a la base canónica.
+
+Cuando $k$ crece, cada término cambia al ritmo de su $\lambda_i^k$. Supón que $|\lambda_1| > |\lambda_i|$ para todo $i \ge 2$ y que $c_1 \neq 0$. Dividiendo por $\lambda_1^k$,
+
+$$
+\frac{A^k\mathbf{x}}{\lambda_1^k} = c_1\mathbf{v}_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k\mathbf{v}_2 + \cdots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k\mathbf{v}_n,
+$$
+
+y cada cociente tiene valor absoluto menor que 1, así que sus potencias tienden a $0$. Por eso $A^k\mathbf{x}/\lambda_1^k$ tiende a $c_1\mathbf{v}_1$, y la dirección de $A^k\mathbf{x}$ se acerca a la recta de $\mathbf{v}_1$. Las dos condiciones hacen falta: si $c_1 = 0$, el primer término no está; y si otro valor propio tiene el mismo $|\lambda|$, como $1$ y $-1$, su término no se apaga frente al primero. Aparte, cada término con $|\lambda_i| < 1$ tiende a $\mathbf{0}$ por sí solo. La próxima lección vive de esta observación.
+
+**En el ejemplo, con $\mathbf{x} = \mathbf{e}_1$.** Sus coordenadas son
+
+$$
+\mathbf{c} = P^{-1}\mathbf{e}_1 = \frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2/3 \\ 1/3 \end{pmatrix},
+$$
+
+es decir, $\mathbf{e}_1 = \tfrac{2}{3}\mathbf{v}_1 + \tfrac{1}{3}\mathbf{v}_2$. Entonces
+
+$$
+A^k\mathbf{e}_1 = \frac{2}{3}\cdot 5^k\begin{pmatrix} 1 \\ 1 \end{pmatrix} + \frac{1}{3}\cdot 2^k\begin{pmatrix} 1 \\ -2 \end{pmatrix}.
+$$
+
+En $k = 10$, con $5^{10} = 9765625$ y $2^{10} = 1024$, sale el vector de Por qué importa:
+
+$$
+A^{10}\mathbf{e}_1 = \begin{pmatrix} (2\cdot 9765625 + 1024)/3 \\ (2\cdot 9765625 - 2048)/3 \end{pmatrix} = \begin{pmatrix} 6510758 \\ 6509734 \end{pmatrix}.
+$$
+
+Aquí $\lambda_1 = 5$ es mayor que $\lambda_2 = 2$ y $c_1 = 2/3 \neq 0$, así que manda el primer término. Las primeras potencias muestran cómo $A^k\mathbf{e}_1$ gira hacia la recta de $\mathbf{v}_1 = (1, 1)$:
+
+| $k$ | $0$ | $1$ | $2$ | $3$ | $4$ |
+|---|---|---|---|---|---|
+| $A^k\mathbf{e}_1$ | $(1, 0)$ | $(4, 2)$ | $(18, 14)$ | $(86, 78)$ | $(422, 406)$ |
+| ángulo con $\mathbf{v}_1$ (grados) | 45.0 | 18.4 | 7.1 | 2.8 | 1.1 |
+
+Y dividiendo por $5^k$, el segundo término se apaga como $(2/5)^k$:
+
+$$
+\frac{A^k\mathbf{e}_1}{5^k} = \frac{2}{3}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + \frac{1}{3}\left(\frac{2}{5}\right)^k\begin{pmatrix} 1 \\ -2 \end{pmatrix} \longrightarrow \begin{pmatrix} 2/3 \\ 2/3 \end{pmatrix}.
+$$
+
+## 4. Con SymPy, NumPy y datos
+
+[]{#c4-numpy}**Con SymPy y NumPy.** El [Paso 1 del laboratorio](l23_lab_diagonalizacion_potencias.md) diagonaliza $A$ dos veces: con SymPy, en forma exacta, con `sp.Matrix(A).diagonalize(reals_only=True)` (el `reals_only=True` pide matrices reales), y con NumPy, con `np.linalg.eig`. Después decide $B_1$ y $B_2$ con `is_diagonalizable`. Su salida:
+
+~~~text
+SymPy:  P = [[-1, 1], [2, 1]]   D = [[2, 0], [0, 5]]
+P D P^(-1) == A: True
+NumPy:  valores = [5. 2.]   A P == P D: True
+P (columnas de norma 1):
+[[ 0.7071 -0.4472]
+ [ 0.7071  0.8944]]
+(valor, multiplicidad, dim del espacio propio):
+B1 diagonalizable: True   [(2, 2, 2), (3, 1, 1)]
+B2 diagonalizable: False   [(2, 2, 1), (3, 1, 1)]
+~~~
+
+SymPy elige su propio orden y su propia escala: pone primero el $2$, y su primera columna, $(-1, 2)$, es $-1$ por $\mathbf{v}_2$; la segunda es $\mathbf{v}_1$. No es la $P$ de la sección 1, y está bien, porque $P$ y $D$ no son únicas; lo que importa es que el orden de las columnas y el de la diagonal coincidan, y la segunda línea lo confirma. NumPy da los valores propios con $5$ primero y cada columna de $P$ de norma 1: $0.7071 \approx 1/\sqrt{2}$ en las dos entradas de la primera, un múltiplo de $\mathbf{v}_1$, y $(-0.4472, 0.8944)$ en la segunda, un múltiplo de $\mathbf{v}_2$. Con $D$ = `np.diag(valores)`, la comprobación es `np.allclose(A @ P, P @ D)`. Las tres últimas líneas son la sección 2 en código: cada terna es (valor propio, multiplicidad, dimensión del espacio propio), y $B_2$ falla porque su $2$ tiene multiplicidad 2 y un espacio propio de dimensión 1.
+
+El [Paso 2 del laboratorio](l23_lab_diagonalizacion_potencias.md) calcula las potencias. Con SymPy arma $PD^kP^{-1}$ con $k$ simbólico; con NumPy calcula las coordenadas de $\mathbf{x} = \mathbf{e}_1$ con `c = np.linalg.solve(P, x)`, como en la L14, multiplica cada una por $\lambda_i^k$ y vuelve con `P @ (valores**j * c)`, y lo compara con `np.linalg.matrix_power(A, j) @ x`. Ahí el exponente se llama `j`, porque `k` ya es el símbolo de SymPy:
+
+~~~text
+A^k fila 1 = [2**k/3 + 2*5**k/3, -2**k/3 + 5**k/3]
+A^k fila 2 = [-2*2**k/3 + 2*5**k/3, 2*2**k/3 + 5**k/3]
+k = 2: [[18, 7], [14, 11]]   A @ A: [[18, 7], [14, 11]]
+k = 1   por coordenadas: [4. 2.]   matrix_power: [4 2]
+k = 5   por coordenadas: [2094. 2062.]   matrix_power: [2094 2062]
+k = 10   por coordenadas: [6510758. 6509734.]   matrix_power: [6510758 6509734]
+~~~
+
+Las dos primeras líneas son la fórmula de la sección 3, fila por fila, con los términos en otro orden. Por coordenadas y con `matrix_power` salen los mismos vectores; los primeros en punto flotante (`4.`), los segundos en enteros (`4`). Las columnas de norma 1 de NumPy dan las mismas coordenadas multiplicadas por otras escalas, y el resultado no cambia: cada escala se deshace al volver con `P`.
+
+### Los pingüinos en la base de sus vectores propios {#c4-pinguinos}
+
+La L22 calculó la matriz de correlaciones $R$ de las cuatro medidas estandarizadas $Z$ de los 342 pingüinos completos, y sus valores propios. Ahora $R = PDP^{-1}$ da una base nueva para los datos. El [Paso 3 del laboratorio](l23_lab_diagonalizacion_potencias.md) la calcula. Las filas y columnas de $R$ van en el orden de `VARIABLES`: longitud del pico, profundidad del pico, longitud de la aleta y masa corporal.
+
+~~~text
+R, en el orden de VARIABLES:
+[[ 1.     -0.2351  0.6562  0.5951]
+ [-0.2351  1.     -0.5839 -0.4719]
+ [ 0.6562 -0.5839  1.      0.8712]
+ [ 0.5951 -0.4719  0.8712  1.    ]]
+valores: [2.7538 0.7725 0.3652 0.1085]
+R P == P D: True   P^T P == I: True
+covarianzas de las coordenadas Y:
+[[2.7538 0.     0.     0.    ]
+ [0.     0.7725 0.     0.    ]
+ [0.     0.     0.3652 0.    ]
+ [0.     0.     0.     0.1085]]
+mayor |valor| fuera de la diagonal:  R 0.8712   C_Y 0.0
+~~~
+
+Las seis correlaciones de $R$ son distintas de cero: la menor en valor absoluto, $0.2351$ (con signo, $-0.2351$), es la de la longitud y la profundidad del pico, y la mayor, $0.8712$, la de la aleta y la masa. Los valores propios, ordenados de mayor a menor, son $2.7538$, $0.7725$, $0.3652$ y $0.1085$.
+
+La línea `R P == P D: True   P^T P == I: True` trae algo más que la comprobación. En esta corrida $P^TP = I$: las columnas de $P$ son ortonormales (L17), y entonces $P^{-1} = P^T$ (por qué pasa esto con una $R$ simétrica lo veremos más adelante en la Unidad VI). Las coordenadas de cada pingüino en la base de las columnas de $P$ son las filas de $Y = ZP$: si $\mathbf{z}_i$ es la fila $i$ de $Z$, escrita como columna, la fila $i$ de $Y$ es $\mathbf{z}_i^TP = (P^T\mathbf{z}_i)^T = (P^{-1}\mathbf{z}_i)^T$, y $P^{-1}\mathbf{z}_i$ son las coordenadas de ese pingüino en la base (L10). Las columnas de $Z$ tienen media 0, y cada columna de $Y$ es una combinación de ellas, así que también tienen media 0; por eso su matriz de covarianzas es $C_Y = Y^TY/(n - 1)$. Como $Y^T = P^TZ^T$, $C_Y$ es $P^T$ por $Z^TZ/(n - 1)$ por $P$, es decir, $P^TRP$; y como $P^T = P^{-1}$, eso es $P^{-1}RP$, que es $D$. Es lo que imprime la celda: la matriz de covarianzas de $Y$ es diagonal. Las seis covarianzas fuera de la diagonal, que en $R$ llegaban a $0.8712$, ahora son $0.0$: las cuatro coordenadas nuevas no están correlacionadas, y sus varianzas son los valores propios, como anticipó la L22. La L14 hizo esto mismo con dos medidas, la aleta y la masa, y la base $\mathcal{U}$, que le dio la matriz de covarianzas $\operatorname{diag}(1.8712, 0.1288)$; aquí son cuatro medidas, y la base no se adivinó: la dieron los vectores propios de $R$.
+
+## Para leer después {#leer-despues}
+
+### Por qué el criterio de las dimensiones funciona
+
+**Las bases de los espacios propios, juntas, son independientes.** Sean $\lambda_1, \ldots, \lambda_p$ los valores propios distintos de $A$, y toma una base de cada espacio propio. Supón que una combinación lineal de todos esos vectores da $\mathbf{0}$. Agrupa los términos por espacio propio: queda $\mathbf{w}_1 + \cdots + \mathbf{w}_p = \mathbf{0}$, donde cada $\mathbf{w}_j$ es la parte de la combinación que está en el espacio propio de $\lambda_j$. Cada $\mathbf{w}_j$ es $\mathbf{0}$ o un vector propio de $\lambda_j$. Si alguno no fuera $\mathbf{0}$, los que no lo son serían vectores propios de valores propios distintos con suma $\mathbf{0}$, una dependencia que la L22 descarta. Así que todo $\mathbf{w}_j = \mathbf{0}$; y como $\mathbf{w}_j$ es una combinación de una base de su espacio propio, todos sus coeficientes son $0$.
+
+**El criterio.** Si las dimensiones suman $n$, esas bases juntas son $n$ vectores propios independientes, y el teorema de diagonalización dice que $A$ es diagonalizable. Al revés, si $A = PDP^{-1}$, las columnas de $P$ que van con $\lambda_j$ son vectores independientes de su espacio propio, así que hay a lo más $\dim\operatorname{Nul}(A - \lambda_j I)$ de ellas; como son $n$ columnas en total, las dimensiones suman al menos $n$. Y suman a lo más $n$, porque las bases juntas son vectores independientes de $\mathbb{R}^n$. Suman exactamente $n$.
+
+**En $B_1$.** La $P$ de la sección 2, con su $D$,
+
+$$
+P = \begin{pmatrix} 0 & 1 & 1 \\ 1 & 0 & -1 \\ 0 & 1 & 2 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix},
+$$
+
+junta dos columnas del plano de $2$ y una de la recta de $3$, y es invertible, como dice el argumento. Desarrollando por la primera columna,
+
+$$
+\det P = (-1)^{2+1}\cdot 1 \cdot \det\begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix} = -(2 - 1) = -1.
+$$
+
+### Por qué las potencias de la cizalla crecen
+
+La cizalla es $I + N$, con
+
+$$
+N = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad N^2 = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}.
+$$
+
+Si $(I + N)^k = I + kN$ para un $k \ge 1$, entonces, como $N^2 = 0$,
+
+$$
+\begin{aligned}
+(I + N)^{k+1} &= (I + kN)(I + N) = I + N + kN + kN^2 = I + (k + 1)N, \\
+I + kN &= \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}.
+\end{aligned}
+$$
+
+Como $(I + N)^1 = I + N$, por inducción $(I + N)^k = I + kN$ para todo $k \ge 1$, y la segunda línea es la potencia de la cizalla de la sección 3. El término $kN$ es lo que crece. Si la cizalla fuera diagonalizable, su $D$ tendría solo unos en la diagonal, $D = I$, y entonces $PIP^{-1} = I$: una matriz diagonalizable cuyo único valor propio es $1$ es la identidad (el [Ejercicio 9 de la página de ejercicios](l23_exercises_diagonalizacion_potencias.qmd)), e $I^k = I$ no crece.
+
+## Errores comunes {#errores-comunes}
+
+1. **Las columnas de $P$ en un orden y la diagonal de $D$ en otro.** Con $P = [\mathbf{v}_1\ \mathbf{v}_2]$ y $D = \operatorname{diag}(2, 5)$, la primera columna de $PD$ es $2\mathbf{v}_1$, pero la de $AP$ es $A\mathbf{v}_1 = 5\mathbf{v}_1$. *Corrección:* el valor propio de la posición $j$ de $D$ es el de la columna $j$ de $P$; escribe los pares antes de armar las matrices.
+
+2. **La inversa del lado equivocado: $A = P^{-1}DP$.** En el ejemplo, $P^{-1}DP = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix}$, que no es $A$. *Corrección:* $P$ va a la izquierda, porque sus columnas son los vectores propios; comprueba $AP = PD$, con $P$ invertible.
+
+3. **$A^k$ entrada por entrada, $a_{ij}^k$.** Elevar cada entrada al cuadrado da $4^2 = 16$ en la esquina, pero la entrada $(1, 1)$ de $A^2$ es $18$. *Corrección:* solo una matriz diagonal se eleva entrada por entrada; para $A$, $A^k = PD^kP^{-1}$.
+
+4. **"Tiene un valor propio repetido, así que no es diagonalizable."** $B_1$ y $B_2$ tienen el mismo valor propio doble, y $B_1$ es diagonalizable. *Corrección:* lo deciden las dimensiones de los espacios propios, no la multiplicidad sola.
+
+5. **"Diagonalizable quiere decir invertible", o al revés.** La proyección sobre $y = x$ es diagonalizable y singular; la cizalla es invertible y no es diagonalizable. *Corrección:* invertible pregunta si $0$ es valor propio; diagonalizable, si hay $n$ vectores propios independientes.
+
+6. **Dos columnas de $P$ de la misma recta.** Si las dos columnas son múltiplos de $\mathbf{v}_1$, $AP = PD$ se cumple, pero $P$ no es invertible y no hay $P^{-1}$. *Corrección:* las columnas que van con un mismo valor propio salen de una base de su espacio propio; comprueba $\det P \neq 0$.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"¿Así calcula NumPy $A^k$?"** No. Según su documentación, `np.linalg.matrix_power` multiplica por cuadrados sucesivos: para $k = 30$ calcula $A^2$, $A^4$, $A^8$ y $A^{16}$ elevando al cuadrado, y después junta $A^{30} = A^{16}A^8A^4A^2$, en total 7 productos de matrices, frente a 29 si multiplicara de uno en uno. No usa $P$ ni $D$. La ruta de `eig` sirve para entender lo que pasa y para obtener fórmulas cerradas como la de la sección 3. En punto flotante tiene un riesgo: si dos vectores propios son casi paralelos, $P$ está mal condicionada (L21) y $PD^kP^{-1}$ puede perder cifras; lo verás en el [Ejercicio 12 de la página de ejercicios](l23_exercises_diagonalizacion_potencias.qmd). Y con un arreglo de enteros, `matrix_power` se desborda sin aviso cuando el resultado pasa de $2^{63} - 1$: lo verás en [Tu turno 2 del laboratorio](l23_lab_diagonalizacion_potencias.md).
+
+## Ejercicios
+
+- En el [laboratorio](l23_lab_diagonalizacion_potencias.md) diagonalizas con SymPy y NumPy y decides $B_1$ y $B_2$ (Paso 1), calculas potencias por coordenadas y las comparas con `matrix_power` (Paso 2) y pasas los pingüinos a la base de los vectores propios de $R$ (Paso 3). En tu turno juzgas cuatro afirmaciones (Tu turno 1) y elevas $A$ a la 30 de cuatro maneras (Tu turno 2).
+- En los [ejercicios resueltos](l23_exercises_diagonalizacion_potencias.qmd):
+    - *Diagonalizar* (Ejercicios 1 a 4): una de $2 \times 2$ completa; una de $3 \times 3$ con sus valores propios; ¿diagonalizable?; y al revés.
+    - *Potencias* (Ejercicios 5 a 7): una potencia cerrada; a dónde va $A^k\mathbf{x}$; y una recurrencia.
+    - *Demostraciones* (Ejercicios 8 y 9): lo que da $A = PDP^{-1}$; un solo valor propio, matrices semejantes y proyecciones.
+    - *Datos y juicio* (Ejercicios 10 a 12): siete afirmaciones; leer $P$ y $D$ de los pingüinos; y casi una cizalla.
+    - *Transferencia* (Ejercicio 13): ¿cuál sale antes del cuerpo?
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${A = PDP^{-1}}$ | $A$ es diagonalizable: la columna $j$ de $P$ es un vector propio y el valor propio va en la posición $j$ de $D$ | `sp.Matrix(A)`<br>`.diagonalize(reals_only=True)` |
+| ${AP = PD}$, $P$ invertible | la comprobación, columna por columna: $A\mathbf{v}_j = \lambda_j\mathbf{v}_j$ | `np.allclose(A @ P, P @ D)` |
+| ${D = P^{-1}AP}$ | la matriz $[T]_{\mathcal{B}}$ de la L14 en la base de las columnas de $P$: multiplica cada coordenada por su valor propio | |
+| ${\sum_j \dim\operatorname{Nul}(A - \lambda_j I) = n}$ | sobre los valores propios distintos: $A$ es diagonalizable si y solo si las dimensiones suman $n$; $n$ valores propios distintos bastan | `.is_diagonalizable(reals_only=True)` |
+| ${A^k = PD^kP^{-1}}$ | con $D^k = \operatorname{diag}(\lambda_1^k, \ldots, \lambda_n^k)$, para todo entero $k \ge 1$ | `np.linalg.matrix_power(A, k)`, con un entero `k` |
+| ${A^k\mathbf{x} = \sum_i c_i\lambda_i^k\mathbf{v}_i}$ | con $\mathbf{c} = P^{-1}\mathbf{x}$; si un $\lvert\lambda_i\rvert$ es mayor que todos los demás y su $c_i \neq 0$, manda ese término; dos valores propios distintos con el mismo $\lvert\lambda\rvert$, como $1$ y $-1$, pueden no asentarse | `P @ (valores**k * c)`, con un entero `k` |
+| ${Y = ZP}$ | las coordenadas de los datos en la base de vectores propios de $R$: con $P^TP = I$, su matriz de covarianzas es $D$, sin correlaciones | `Y = Z @ P` |
+
+## Ideas clave
+
+- Una matriz $A$ de $n \times n$ es diagonalizable, $A = PDP^{-1}$ con $D$ diagonal, exactamente cuando tiene $n$ vectores propios linealmente independientes: son las columnas de $P$, y la diagonal de $D$ tiene sus valores propios en el mismo orden ($AP = PD$, columna por columna).
+- Si $A = PDP^{-1}$, entonces $A^k = PD^kP^{-1}$, y $D^k$ eleva a la $k$ cada entrada de su diagonal. Si $\mathbf{x} = c_1\mathbf{v}_1 + \cdots + c_n\mathbf{v}_n$ en la base de las columnas de $P$, $A^k\mathbf{x} = c_1\lambda_1^k\mathbf{v}_1 + \cdots + c_n\lambda_n^k\mathbf{v}_n$.
+- $n$ valores propios distintos bastan para diagonalizar, pero no hacen falta: $A$ es diagonalizable exactamente cuando las dimensiones de sus espacios propios suman $n$. Diagonalizable e invertible son cosas distintas: la proyección sobre una recta del plano es diagonalizable y singular; la cizalla $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ es invertible y no es diagonalizable.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 5.3 (diagonalización).
+- **Strang, G.**, *Introduction to Linear Algebra*, sección 6.2 (diagonalizar una matriz).
+- **3Blue1Brown**, *Essence of Linear Algebra*, capítulo 14: "Eigenvectors and eigenvalues" (al final, la base de vectores propios en la que la matriz es diagonal).
+- **Documentación:** SymPy, `Matrix.diagonalize` y `Matrix.is_diagonalizable`; NumPy, `numpy.linalg.eig` y `numpy.linalg.matrix_power`.
