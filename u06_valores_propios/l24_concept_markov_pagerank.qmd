@@ -1,0 +1,538 @@
+---
+title: "Cadenas de Markov, PageRank y el método de la potencia: el valor propio que manda"
+unit: "VI"
+lesson: 24
+type: concept
+tags: [cadena de Markov, matriz estocástica, vector de probabilidad, vector estacionario, cadena regular, valor propio dominante, método de la potencia, caminata aleatoria, centralidad de vector propio, matriz de Google, PageRank, club de karate, numpy, networkx]
+difficulty: intermediate
+duration: "90 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** con cadenas de Markov: (a) armar la matriz estocástica de una cadena a partir de una descripción y calcular sus estados $\mathbf{x}_k = M^k\mathbf{x}_0$; (b) hallar el vector estacionario y decir si $\mathbf{x}_k$ se acerca a él, y por qué. *(Aplicar)*
+- **Ordenar** a los miembros de una red: (a) por la caminata aleatoria y por el PageRank, los vectores estacionarios de $M$ y de la matriz de Google $M_\alpha$; (b) por la centralidad de vector propio, el vector propio del valor propio mayor de $A$. *(Aplicar)*
+- **Aplicar** el método de la potencia: (a) a mano, sus vectores $\mathbf{x}_k$ y sus estimaciones $\mu_k$; (b) predecir su rapidez por $|\lambda_2/\lambda_1|$ y reconocer cuándo falla (sin valor propio dominante, o con $c_1 = 0$). *(Aplicar)*
+- **Demostrar** (a) las propiedades de las matrices estocásticas (conservan los vectores de probabilidad, tienen el valor propio 1, $|\lambda| \le 1$, sus productos) y de la matriz de Google; (b) por qué se acercan una cadena regular diagonalizable y el método de la potencia, desde la expansión de la L23, y por qué $\mathbf{d}$ es estacionario para la caminata. *(Analizar)*
+- **Calcular** con NumPy y NetworkX: (a) los estados de una cadena con `matrix_power` y su vector estacionario con `eig`; (b) el método de la potencia como una función, y la centralidad de vector propio y el PageRank del club de karate, comparados con NetworkX. *(Aplicar)*
+- **Juzgar** (a) afirmaciones sobre cadenas, ordenamientos y el método de la potencia; (b) un resultado calculado: una regla para detenerse, los pesos que NetworkX usa por omisión; (c) una decisión que depende de un ordenamiento o de un vector estacionario, en el club o en un contexto nuevo. *(Evaluar)*
+
+> **Dónde encaja:** La L23 vio que $A^k\mathbf{x}$ termina apuntando en la dirección del vector propio del valor propio de mayor valor absoluto.
+> Esta lección usa ese hecho dos veces: para predecir a dónde va un proceso que se repite y para calcular ese vector propio sin resolver el polinomio característico.
+
+> **Práctica:** [Lab — Cadenas de Markov, PageRank y el método de la potencia](l24_lab_markov_pagerank.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u06_valores_propios/l24_lab_markov_pagerank.ipynb) ·
+> [Ejercicios resueltos](l24_exercises_markov_pagerank.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4. Lo
+> marcado **Para leer después** amplía la lección; léelo antes del laboratorio. Los errores
+> comunes y los ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Quién es el más importante del club de karate?** En la L05 contamos amigos: con la matriz de adyacencia $A$ del club, $A\mathbf{1}$ da el grado de cada miembro, y los dos con más amigos son el 33, con 17, y el 0, con 16. Pero contar amigos responde una sola pregunta. Hay otras dos. ¿Vale más un amigo que tiene muchos amigos? ¿Y dónde pasa más tiempo alguien que camina de amigo en amigo, al azar?
+
+El [Paso 3 del laboratorio](l24_lab_markov_pagerank.md) ordena a los 34 miembros de tres maneras. Estos son los seis primeros de cada una:
+
+| Medida | lugar 1 | lugar 2 | lugar 3 | lugar 4 | lugar 5 | lugar 6 |
+|---|---|---|---|---|---|---|
+| grado | 33 | 0 | 32 | 2 | 1 | 31 |
+| vector propio | 33 | 0 | 2 | 32 | 1 | 8 |
+| PageRank | 33 | 0 | 32 | 2 | 1 | 31 |
+
+En el grado, el sexto lugar es un empate: el 31 y el 3 tienen 6 amigos cada uno, y la lista pone al 31. Las tres coinciden en los dos primeros. Más abajo empiezan a separarse: en la segunda lista el miembro 2 pasa delante del 32, que tiene más amigos, y aparece el 8. La sección 4 explica por qué. La centralidad de vector propio responde la primera pregunta. La segunda la responde la caminata, y el PageRank la responde para quien, además, de vez en cuando salta a cualquier miembro. Todas son vectores propios de matrices construidas a partir de $A$. Para hallarlos usaremos lo que vio la L23: al multiplicar por $A$ una y otra vez, $A^k\mathbf{x}$ gira hacia el vector propio del valor propio de mayor $|\lambda|$. Esta lección convierte esa observación en un método.
+
+## 1. Cadenas de Markov
+
+[]{#c1-cadena}**Una cadena de Markov.** Un servicio de música (los números son inventados) tiene un plan gratis y un plan de pago. Cada mes, de los usuarios del plan gratis, el 80% se queda en él y el 20% pasa a pagar; de los usuarios del plan de pago, el 40% vuelve al plan gratis y el 60% se queda. El **vector de estado** $\mathbf{x}_k$ guarda, después de $k$ meses, qué fracción de los usuarios está en cada plan: la primera entrada para el plan gratis y la segunda para el de pago. Leído para un solo usuario, es la probabilidad de que esté en cada plan.
+
+Esas fracciones no son negativas y suman 1. Un vector así es un **vector de probabilidad**: sus entradas son mayores o iguales que 0 y suman 1. Con el vector de unos $\mathbf{1}$ de la L04, la suma se escribe como un producto:
+
+$$
+\mathbf{1}^T\mathbf{x} = x_1 + x_2 + \cdots + x_n = 1.
+$$
+
+Lo que pasa en un mes cabe en una matriz. La entrada $m_{ij}$ es la probabilidad de pasar del estado $j$ al estado $i$ en un paso: la columna $j$, desde el estado $j$; la fila $i$, hacia el estado $i$. Así, la columna $j$ dice adónde va lo que está en el estado $j$. En el servicio de música,
+
+$$
+M = \begin{pmatrix} 0.8 & 0.4 \\ 0.2 & 0.6 \end{pmatrix}
+\qquad
+\begin{array}{l}
+\text{primera columna: desde el plan gratis,}\\
+\text{segunda columna: desde el plan de pago.}
+\end{array}
+$$
+
+De los usuarios del plan gratis (la primera columna), 0.8 se quedan y 0.2 pasan a pagar; de los del plan de pago (la segunda), 0.4 vuelven y 0.6 se quedan. Cada columna es un vector de probabilidad, porque todo usuario termina el mes en algún plan. Una matriz cuadrada cuyas columnas son vectores de probabilidad es una **matriz estocástica**: $m_{ij} \ge 0$ y cada columna suma 1, es decir,
+
+$$
+\mathbf{1}^TM = \mathbf{1}^T.
+$$
+
+El curso la escribe $M$, porque $P$ es la matriz de vectores propios de la L23.
+
+La fracción que termina el mes en el estado $i$ es lo que llega a $i$ desde cada estado $j$: la fracción que estaba en $j$, por la probabilidad de pasar de $j$ a $i$, sumado sobre $j$. Esa suma es la fila $i$ de un producto matriz-vector. Una **cadena de Markov** es la sucesión de estados que resulta:
+
+$$
+\mathbf{x}_{k+1} = M\mathbf{x}_k, \qquad\text{así que}\qquad \mathbf{x}_k = M^k\mathbf{x}_0.
+$$
+
+Que cada $\mathbf{x}_k$ sea otra vez un vector de probabilidad no es casualidad: **si $M$ es estocástica y $\mathbf{x}$ es un vector de probabilidad, $M\mathbf{x}$ también lo es.** Cada entrada de $M\mathbf{x}$ es una suma de productos de números mayores o iguales que 0, así que es mayor o igual que 0. Y la suma de sus entradas es 1, porque $\mathbf{1}^TM = \mathbf{1}^T$: al agrupar, $\mathbf{1}^T(M\mathbf{x}) = (\mathbf{1}^TM)\mathbf{x}$, que es $\mathbf{1}^T\mathbf{x} = 1$.
+
+Un usuario nuevo empieza en el plan gratis, $\mathbf{x}_0 = (1, 0)$. Los tres primeros meses:
+
+$$
+\begin{aligned}
+\mathbf{x}_1 &= \begin{pmatrix} 0.8 & 0.4 \\ 0.2 & 0.6 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 0.8 \\ 0.2 \end{pmatrix},\\[6pt]
+\mathbf{x}_2 &= \begin{pmatrix} 0.8 & 0.4 \\ 0.2 & 0.6 \end{pmatrix}\begin{pmatrix} 0.8 \\ 0.2 \end{pmatrix} = \begin{pmatrix} 0.64 + 0.08 \\ 0.16 + 0.12 \end{pmatrix} = \begin{pmatrix} 0.72 \\ 0.28 \end{pmatrix},\\[6pt]
+\mathbf{x}_3 &= \begin{pmatrix} 0.8 & 0.4 \\ 0.2 & 0.6 \end{pmatrix}\begin{pmatrix} 0.72 \\ 0.28 \end{pmatrix} = \begin{pmatrix} 0.576 + 0.112 \\ 0.144 + 0.168 \end{pmatrix} = \begin{pmatrix} 0.688 \\ 0.312 \end{pmatrix}.
+\end{aligned}
+$$
+
+Leído sobre muchos usuarios nuevos: después de un mes, el 80% sigue en el plan gratis y el 20% paga; después de dos, 72% y 28%; después de tres, 68.8% y 31.2%. Cada estado suma 1, como acabamos de demostrar.
+
+### El vector estacionario {#c1-estacionario}
+
+Los estados cambian cada vez menos: de $0.8$ a $0.72$, luego a $0.688$. Parece que $\mathbf{x}_k$ se asienta. Un estado que ya no cambia al aplicar $M$ es un **vector estacionario**: un vector de probabilidad $\mathbf{q}$ con
+
+$$
+M\mathbf{q} = \mathbf{q}, \qquad \mathbf{1}^T\mathbf{q} = 1.
+$$
+
+Este $\mathbf{q}$ no es uno de los vectores unitarios $\mathbf{q}_i$ de la L19 y la L22: aquí es un vector de probabilidad. La ecuación $M\mathbf{q} = \mathbf{q}$ dice que $\mathbf{q}$ es un vector propio de $M$ del valor propio 1, una solución distinta de $\mathbf{0}$ de $(M - I)\mathbf{x} = \mathbf{0}$. Si 1 es un valor propio simple (de multiplicidad 1, L22; por ejemplo, si $M$ es regular, como veremos), su espacio propio es una recta, y contiene a $\mathbf{q}$ (toda matriz estocástica tiene un vector estacionario: lo enunciamos más abajo); entonces cualquier vector propio del valor propio 1 es un múltiplo de $\mathbf{q}$, y basta dividirlo entre la suma de sus entradas. Si 1 no es simple, esa receta elige una dirección entre varias posibles: la identidad, más abajo, es el ejemplo extremo.
+
+¿Tiene $M$ siempre el valor propio 1? Sí: **1 es valor propio de toda matriz estocástica.** La razón está en $M^T$. Al trasponer $\mathbf{1}^TM = \mathbf{1}^T$ queda
+
+$$
+M^T\mathbf{1} = \mathbf{1},
+$$
+
+así que $\mathbf{1}$, que no es $\mathbf{0}$, es un vector propio de $M^T$ del valor propio 1. Y $M$ y $M^T$ tienen el mismo polinomio característico, porque $M^T - \lambda I = (M - \lambda I)^T$ y una matriz y su traspuesta tienen el mismo determinante (L15: $\det B^T = \det B$):
+
+$$
+\det(M^T - \lambda I) = \det\big((M - \lambda I)^T\big) = \det(M - \lambda I).
+$$
+
+Tienen, entonces, los mismos valores propios, y 1 es uno de ellos. Ojo: los vectores propios no se comparten; el de $M^T$ es $\mathbf{1}$, y el de $M$ es $\mathbf{q}$. Además, y lo enunciamos sin demostrarlo, toda matriz estocástica tiene un vector estacionario.
+
+En el servicio de música,
+
+$$
+M - I = \begin{pmatrix} -0.2 & 0.4 \\ 0.2 & -0.4 \end{pmatrix}
+\xrightarrow{F_2 \to F_2 + F_1}
+\begin{pmatrix} -0.2 & 0.4 \\ 0 & 0 \end{pmatrix}.
+$$
+
+El rango es 1, y la ecuación que queda, $-0.2x_1 + 0.4x_2 = 0$, da $x_1 = 2x_2$: el vector propio $(2, 1)$, cuyas entradas suman 3. Al dividir entre 3,
+
+$$
+\mathbf{q} = \begin{pmatrix} 2/3 \\ 1/3 \end{pmatrix},
+\qquad
+M\mathbf{q} = \begin{pmatrix} 0.8 \cdot \frac{2}{3} + 0.4 \cdot \frac{1}{3} \\[4pt] 0.2 \cdot \frac{2}{3} + 0.6 \cdot \frac{1}{3} \end{pmatrix} = \begin{pmatrix} 2/3 \\ 1/3 \end{pmatrix}.
+$$
+
+A la larga, dos tercios de los usuarios están en el plan gratis y un tercio paga. Si esas son las proporciones, el flujo de un mes se compensa: salen hacia el plan de pago $0.2 \cdot \frac{2}{3}$ y vuelven $0.4 \cdot \frac{1}{3}$, la misma cantidad.
+
+### ¿Siempre se llega? Las cadenas regulares {#c1-regular}
+
+Que exista $\mathbf{q}$ no dice que $\mathbf{x}_k$ se acerque a él. Para verlo en el ejemplo, diagonalizamos como en la L23. El valor propio 1 tiene el vector propio $(2, 1)$; el otro valor propio es $0.4$, con vector propio $(1, -1)$, pues $M(1, -1) = (0.8 - 0.4,\ 0.2 - 0.6) = (0.4, -0.4)$. Así $M = PDP^{-1}$ con
+
+$$
+P = \begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix}, \qquad D = \begin{pmatrix} 1 & 0 \\ 0 & 0.4 \end{pmatrix}.
+$$
+
+Las coordenadas de $\mathbf{x}_0 = (1, 0)$ en la base de las columnas de $P$ salen de $c_1(2, 1) + c_2(1, -1) = (1, 0)$, es decir, $2c_1 + c_2 = 1$ y $c_1 - c_2 = 0$: $\mathbf{c} = (1/3, 1/3)$. Con la expansión de la L23,
+
+$$
+\mathbf{x}_k = c_1\,1^k\begin{pmatrix} 2 \\ 1 \end{pmatrix} + c_2\,(0.4)^k\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 2 \\ 1 \end{pmatrix} + \frac{1}{3}(0.4)^k\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+$$
+
+El primer término es $\mathbf{q}$, y el segundo se apaga, porque $(0.4)^k \to 0$. En $k = 10$, la primera entrada es $\frac{2}{3} + \frac{1}{3}(0.4)^{10} \approx 0.6667$, a $\frac{1}{3}(0.4)^{10} \approx 3.5 \times 10^{-5}$ de $q_1 = 2/3$.
+
+Que el coeficiente de $\mathbf{q}$ salga exactamente 1 no es suerte. Escribamos $\mathbf{x}_0 = a\,\mathbf{q} + c_2\mathbf{v}_2$, con $\mathbf{v}_2 = (1, -1)$. Las entradas de $\mathbf{x}_0$ suman 1, las de $\mathbf{q}$ suman 1 y las de $\mathbf{v}_2$ suman 0; al sumar las entradas de los dos lados queda $1 = a \cdot 1 + c_2 \cdot 0$, así que $a = 1$. Lo mismo vale en general, porque las entradas de un vector propio de un valor propio $\lambda \neq 1$ suman 0. En efecto, si $M\mathbf{v} = \lambda\mathbf{v}$, el producto $\mathbf{1}^TM\mathbf{v}$ se puede leer de dos maneras: como $(\mathbf{1}^TM)\mathbf{v} = \mathbf{1}^T\mathbf{v}$, porque $\mathbf{1}^TM = \mathbf{1}^T$, y como $\mathbf{1}^T(M\mathbf{v}) = \lambda\,\mathbf{1}^T\mathbf{v}$. Así $(1 - \lambda)\mathbf{1}^T\mathbf{v} = 0$, y como $\lambda \neq 1$, $\mathbf{1}^T\mathbf{v} = 0$. Por eso, si $M$ es diagonalizable,
+
+$$
+\mathbf{x}_k = \mathbf{q} + c_2\lambda_2^k\mathbf{v}_2 + \cdots + c_n\lambda_n^k\mathbf{v}_n.
+$$
+
+Si además $|\lambda_i| < 1$ para $i \ge 2$, cada término después de $\mathbf{q}$ se apaga y $\mathbf{x}_k \to \mathbf{q}$, desde cualquier vector de probabilidad $\mathbf{x}_0$. El [Ejercicio 9 de la página de ejercicios](l24_exercises_markov_pagerank.qmd) lo escribe completo. La condición que lo garantiza es la regularidad.
+
+::: {.callout-note title="Cadenas regulares (teorema de Perron-Frobenius, enunciado)"}
+Una matriz estocástica $M$ es **regular** si alguna potencia $M^k$ tiene todas sus entradas positivas. Si $M$ es regular, entonces $M$ tiene un solo vector estacionario $\mathbf{q}$, con todas sus entradas positivas, todos sus otros valores propios cumplen $|\lambda| < 1$, y para todo vector de probabilidad $\mathbf{x}_0$,
+
+$$
+M^k\mathbf{x}_0 \to \mathbf{q} \qquad (k \to \infty).
+$$
+:::
+
+El servicio de música es regular desde $k = 1$: $M$ ya tiene todas sus entradas positivas. La figura sigue la primera entrada de $\mathbf{x}_k$ desde los dos planes.
+
+![La primera entrada de $\mathbf{x}_k$ para $k = 0, \ldots, 10$, desde $\mathbf{e}_1$ y desde $\mathbf{e}_2$. Las dos sucesiones llegan a $q_1 = 2/3$.](assets/l24_regular.svg){#fig-regular width="100%" fig-alt="Gráfica de la primera entrada de x_k contra k, de 0 a 10, con el eje vertical de 0 a 1. Círculos azules unidos, desde e1: 1, 0.8, 0.72, 0.688, que bajan hasta la recta. Cuadrados naranja unidos, desde e2: 0, 0.4, 0.56, 0.624, que suben hasta la recta. Una recta gris discontinua horizontal en q1 = 2/3. Desde k = 6 los dos casi tocan la recta."}
+
+Desde $\mathbf{e}_1$ (todos en el plan gratis) la primera entrada baja hacia $2/3$; desde $\mathbf{e}_2$ (todos pagando) sube. Las dos llegan al mismo valor, y la distancia a $2/3$ se multiplica por $\lambda_2 = 0.4$ en cada paso: de $1/3$ a $0.4/3$ desde arriba, de $2/3$ a $0.8/3$ desde abajo.
+
+Sin regularidad, puede fallar. Dos cadenas que no son regulares:
+
+$$
+\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+$$
+
+La primera intercambia los dos estados en cada paso. Su cuadrado es $I$, así que sus potencias alternan entre ella misma e $I$, y todas tienen ceros. Desde $\mathbf{e}_1$, la cadena va a $\mathbf{e}_2$, vuelve a $\mathbf{e}_1$, y así sin fin: $\mathbf{x}_k$ alterna y no se acerca a nada. Tiene un solo vector estacionario, $\mathbf{q} = (1/2, 1/2)$, pero sus valores propios son 1 y $-1$, y el término de $-1$, multiplicado por $(-1)^k$, nunca se apaga. La segunda, $I$, deja quieto todo vector: cada vector de probabilidad es estacionario, $\mathbf{x}_k = \mathbf{x}_0$ para todo $k$, y a dónde "se llega" depende de dónde se empezó.
+
+## 2. El método de la potencia
+
+[]{#c2-metodo}**El valor propio que manda.** Un valor propio de $A$ es **dominante** si su valor absoluto es mayor que el de cada uno de los demás valores propios:
+
+$$
+|\lambda_1| > |\lambda_i| \qquad \text{para todo otro valor propio } \lambda_i \text{ de } A.
+$$
+
+En una matriz estocástica regular, 1 es dominante (es lo que dice el teorema del recuadro). La cadena que alterna no tiene valor propio dominante: 1 y $-1$ tienen el mismo valor absoluto.
+
+La L23 escribió $A^k\mathbf{x}_0$ en una base de vectores propios $\mathbf{v}_1, \ldots, \mathbf{v}_n$, con $\lambda_1$ dominante y $\mathbf{x}_0 = c_1\mathbf{v}_1 + \cdots + c_n\mathbf{v}_n$:
+
+$$
+A^k\mathbf{x}_0 = c_1\lambda_1^k\mathbf{v}_1 + c_2\lambda_2^k\mathbf{v}_2 + \cdots + c_n\lambda_n^k\mathbf{v}_n = \lambda_1^k\Big(c_1\mathbf{v}_1 + c_2\Big(\frac{\lambda_2}{\lambda_1}\Big)^k\mathbf{v}_2 + \cdots + c_n\Big(\frac{\lambda_n}{\lambda_1}\Big)^k\mathbf{v}_n\Big).
+$$
+
+Cada cociente $\lambda_i/\lambda_1$ tiene valor absoluto menor que 1, así que, si $c_1 \neq 0$, el paréntesis se acerca a $c_1\mathbf{v}_1$ y $A^k\mathbf{x}_0$ gira hacia la recta de $\mathbf{v}_1$. Eso da una manera de hallar $\mathbf{v}_1$: multiplicar por $A$ muchas veces. El problema es el factor $\lambda_1^k$. Con la $A$ de la L23, $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, la primera entrada de $A^{30}\mathbf{e}_1$ es $620881716410676924358$, más de lo que cabe en los enteros de 64 bits de NumPy: es el desbordamiento que vio la L23.
+
+El **método de la potencia** reescala en cada paso. Desde un $\mathbf{x}_0 \neq \mathbf{0}$,
+
+$$
+\mathbf{x}_{k+1} = \frac{A\mathbf{x}_k}{\mu_k}, \qquad \mu_k = \text{la entrada de } A\mathbf{x}_k \text{ de mayor valor absoluto, con su signo}
+$$
+
+(la primera de ellas, si hay empate). Dividir entre un número no cambia la recta: por inducción, $\mathbf{x}_k$ es $A^k\mathbf{x}_0$ dividido entre el número $\mu_0\mu_1\cdots\mu_{k-1}$, así que está en la misma recta que $A^k\mathbf{x}_0$ y gira igual hacia $\mathbf{v}_1$; pero, para $k \ge 1$, sus entradas quedan entre $-1$ y $1$, y nada se desborda. ¿Y $\mu_k$? Cuando $\mathbf{x}_k$ está cerca de la recta de $\mathbf{v}_1$, $A\mathbf{x}_k \approx \lambda_1\mathbf{x}_k$; las entradas de mayor valor absoluto de $\mathbf{x}_k$ valen $\pm 1$, así que las de $A\mathbf{x}_k$ valen cerca de $\pm\lambda_1$: $|\mu_k| \approx |\lambda_1|$.
+
+En resumen: si $A$ es diagonalizable, tiene un valor propio dominante $\lambda_1$ y $c_1 \neq 0$, entonces $\mathbf{x}_k$ se acerca a la recta de $\mathbf{v}_1$ y $|\mu_k|$ a $|\lambda_1|$, con un error del orden de
+
+$$
+\left|\frac{\lambda_2}{\lambda_1}\right|^k,
+$$
+
+donde $\lambda_2$ es el siguiente valor propio en valor absoluto (el error es menor si $\mathbf{x}_0$ no tiene componente sobre $\mathbf{v}_2$). Si además las entradas de $\mathbf{v}_1$ son todas positivas, $\mathbf{x}_k$ se acerca a $\mathbf{v}_1$ dividido entre su entrada mayor, y $\mu_k$ a $\lambda_1$. Una cadena de Markov no necesita reescalar: $M$ conserva la suma de las entradas (sección 1), y un vector de probabilidad sigue siéndolo.
+
+**A mano, con la $A$ de la L23.** Sus valores propios son $5$ y $2$, con $\mathbf{v}_1 = (1, 1)$, de entradas positivas. Desde $\mathbf{x}_0 = \mathbf{e}_1 = (1, 0)$, el primer paso es $A\mathbf{x}_0 = (4, 2)$, $\mu_0 = 4$, $\mathbf{x}_1 = (1, \frac{1}{2})$. El segundo:
+
+$$
+A\mathbf{x}_1 = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ 1/2 \end{pmatrix} = \begin{pmatrix} 9/2 \\ 7/2 \end{pmatrix}, \qquad \mu_1 = \frac{9}{2}, \qquad \mathbf{x}_2 = \frac{2}{9}\begin{pmatrix} 9/2 \\ 7/2 \end{pmatrix} = \begin{pmatrix} 1 \\ 7/9 \end{pmatrix}.
+$$
+
+Los cuatro pasos:
+
+| $k$ | $\mathbf{x}_k$ | $A\mathbf{x}_k$ | $\mu_k$ |
+|---|---|---|---|
+| 0 | ${(1, 0)}$ | ${(4, 2)}$ | ${4 = 4.000}$ |
+| 1 | ${(1, \tfrac{1}{2})}$ | ${(\tfrac{9}{2}, \tfrac{7}{2})}$ | ${\tfrac{9}{2} = 4.500}$ |
+| 2 | ${(1, \tfrac{7}{9})}$ | ${(\tfrac{43}{9}, \tfrac{13}{3})}$ | ${\tfrac{43}{9} \approx 4.778}$ |
+| 3 | ${(1, \tfrac{39}{43})}$ | ${(\tfrac{211}{43}, \tfrac{203}{43})}$ | ${\tfrac{211}{43} \approx 4.907}$ |
+| 4 | ${(1, \tfrac{203}{211})}$ | | |
+
+Las estimaciones $4.000$, $4.500$, $4.778$, $4.907$ suben hacia $\lambda_1 = 5$, y los vectores se acercan a $\mathbf{v}_1 = (1, 1)$. Como la primera entrada ya es 1, la distancia a $\mathbf{v}_1$ es $|1 - \text{segunda entrada}|$: para $\mathbf{x}_1, \ldots, \mathbf{x}_4$, $\frac{1}{2}$, $\frac{2}{9}$, $\frac{4}{43}$ y $\frac{8}{211}$. Cada una entre la anterior:
+
+$$
+\frac{2/9}{1/2} = \frac{4}{9} \approx 0.444, \qquad \frac{4/43}{2/9} = \frac{18}{43} \approx 0.419, \qquad \frac{8/211}{4/43} = \frac{86}{211} \approx 0.408,
+$$
+
+cada vez más cerca de $|\lambda_2/\lambda_1| = 2/5$: el error se multiplica por algo cercano a $2/5$ en cada paso.
+
+### Cuándo falla {#c2-falla}
+
+El método pide dos cosas, y sin cada una falla.
+
+**Con $c_1 = 0$.** Si $\mathbf{x}_0$ no tiene componente sobre $\mathbf{v}_1$, la expansión no tiene término que gane, y el método da otro valor propio. Desde $\mathbf{x}_0 = \mathbf{v}_2 = (1, -2)$, con la misma $A$:
+
+$$
+\begin{aligned}
+A\mathbf{x}_0 &= \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \end{pmatrix},\\[6pt]
+\mathbf{x}_1 &= \frac{1}{-4}\begin{pmatrix} 2 \\ -4 \end{pmatrix} = \begin{pmatrix} -1/2 \\ 1 \end{pmatrix},\\[6pt]
+A\mathbf{x}_1 &= \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} -1/2 \\ 1 \end{pmatrix} = \begin{pmatrix} -1 \\ 2 \end{pmatrix},\\[6pt]
+\mathbf{x}_2 &= \frac{1}{2}\begin{pmatrix} -1 \\ 2 \end{pmatrix} = \begin{pmatrix} -1/2 \\ 1 \end{pmatrix}.
+\end{aligned}
+$$
+
+Con $\mu_0 = -4$ y $\mu_1 = 2$, el método se queda en la recta de $\mathbf{v}_2$ y da $\mu_k = 2 = \lambda_2$ en cada paso desde entonces, nunca 5. El primer $\mu_0 = -4$ no estima nada: $\mathbf{x}_0$ aún no estaba reescalado, y $A\mathbf{x}_0 = 2\mathbf{x}_0$ tiene como entrada mayor en valor absoluto $2 \cdot (-2)$. NetworkX empieza desde $\mathbf{1}$, "una elección segura" según su documentación.
+
+**Sin valor propio dominante.** La cadena que alterna, $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, tiene valores propios 1 y $-1$. Desde $\mathbf{e}_1$, $A\mathbf{e}_1 = \mathbf{e}_2$ y $\mu_0 = 1$; luego $A\mathbf{e}_2 = \mathbf{e}_1$ y $\mu_1 = 1$. El método da $\mu_k = 1$ en cada paso, pero $\mathbf{x}_k$ alterna entre $\mathbf{e}_1$ y $\mathbf{e}_2$ y nunca se asienta.
+
+**Lento.** Aun con todo en orden, si $|\lambda_2/\lambda_1|$ está cerca de 1 el error baja despacio; la sección 4 lo mide en el club.
+
+Un remedio para la falta de dominante es correr los valores propios. Si $A\mathbf{v} = \lambda\mathbf{v}$, entonces $(A + cI)\mathbf{v} = A\mathbf{v} + c\mathbf{v}$, que es $\lambda\mathbf{v} + c\mathbf{v}$:
+
+$$
+(A + cI)\mathbf{v} = (\lambda + c)\mathbf{v}.
+$$
+
+Así, $A + cI$ tiene los mismos vectores propios que $A$, y cada valor propio corrido en $c$. Eso puede dar un valor propio dominante donde no lo había: en una estrella (un miembro con tres amigos que no son amigos entre sí), los valores propios $\pm\sqrt{3}$ empatan en valor absoluto, y el [Ejercicio 8 de la página de ejercicios](l24_exercises_markov_pagerank.qmd) ve qué pasa al sumar $I$. Aquí no hay código: la sección 4 corre los dos casos.
+
+## 3. ¿Quién importa en una red?
+
+[]{#c3-caminata}**Una caminata por la red.** Tomemos una red de amistades en la que cada miembro tiene al menos un amigo, y alguien que camina por ella: en cada paso, quien camina pasa del miembro $j$ a uno de sus $d_j$ amigos, cada uno con probabilidad $1/d_j$. Es una cadena de Markov con un estado por miembro. Con la matriz de adyacencia $A$ (L05), la probabilidad de pasar de $j$ a $i$ es
+
+$$
+m_{ij} = \frac{a_{ij}}{d_j}.
+$$
+
+La columna $j$, desde el miembro $j$, es la columna $j$ de $A$ dividida entre el grado de $j$. Como $A$ es simétrica, esa columna de $A$ suma $d_j$, y la de $M$ suma 1: $M$ es estocástica. Aquí $\mathbf{d} = A\mathbf{1}$ es el vector de los grados, $d_i$ la cantidad de amigos de $i$; no son los pesos de la L16.
+
+**El vector de los grados es estacionario.** La fila $i$ de $M\mathbf{d}$ es
+
+$$
+(M\mathbf{d})_i = \sum_j \frac{a_{ij}}{d_j}\,d_j = \sum_j a_{ij} = d_i,
+$$
+
+porque la fila $i$ de $A$ suma los amigos de $i$. Así $M\mathbf{d} = \mathbf{d}$, y al dividir entre la suma de sus entradas,
+
+$$
+\mathbf{q} = \frac{\mathbf{d}}{d_1 + d_2 + \cdots + d_n}
+$$
+
+es un vector estacionario. Con los miembros numerados desde 0, como en NetworkX, el denominador es $d_0 + d_1 + \cdots + d_{n-1}$. La suma de los grados es el doble de la cantidad de amistades, porque cada amistad se cuenta en sus dos extremos. Si la red es conexa (se llega de cualquier miembro a cualquier otro por amistades), es el único; lo enunciamos. Quien camina pasa, a la larga, una fracción de su tiempo en cada miembro proporcional a sus amigos: el $\mathbf{q}$ de la caminata depende solo de cuántos amigos tiene cada uno, y ordena a los miembros igual que el grado.
+
+Una red pequeña, con los miembros numerados desde 0 como en NetworkX (L05) y estas 8 amistades (la @fig-centralidad, más abajo, la dibuja):
+
+$$
+(0, 1),\ (0, 2),\ (0, 3),\ (0, 4),\ (1, 2),\ (1, 3),\ (4, 5),\ (4, 6).
+$$
+
+Sus grados son $4, 3, 2, 2, 3, 1, 1$, que suman $16 = 2 \cdot 8$. El miembro 4 tiene tres amigos, 0, 5 y 6, así que la columna 4 de $M$ es
+
+$$
+\Big(\frac{1}{3}, 0, 0, 0, 0, \frac{1}{3}, \frac{1}{3}\Big),
+$$
+
+y el vector estacionario es $\mathbf{q} = \mathbf{d}/16$:
+
+$$
+\mathbf{q} = \Big(\frac{1}{4}, \frac{3}{16}, \frac{1}{8}, \frac{1}{8}, \frac{3}{16}, \frac{1}{16}, \frac{1}{16}\Big).
+$$
+
+Esta caminata es regular: todas las entradas de $M^k$ son positivas desde $k = 6$. Con $k = 5$ todavía no: $M^5$ tiene ceros en las posiciones $(5, 5)$, $(5, 6)$, $(6, 5)$ y $(6, 6)$. La entrada $(i, j)$ de $M^5$ es positiva solo si hay un camino de 5 pasos de $j$ a $i$, y un camino de longitud impar entre 5 y 6 (o de uno de ellos a sí mismo) tiene que dar la vuelta a un triángulo, 0, 1, 2 o 0, 1, 3, que está a dos pasos: al menos $2 + 3 + 2 = 7$ pasos. El [Paso 3 del laboratorio](l24_lab_markov_pagerank.md) comprueba $k = 5$ y $k = 6$.
+
+### Centralidad de vector propio: amigos importantes {#c3-centralidad}
+
+El grado cuenta amigos, pero no mira quiénes son. Otra idea: mi puntaje es proporcional a la suma de los puntajes de mis amigos. Con $x_i$ el puntaje del miembro $i$,
+
+$$
+\lambda x_i = \sum_j a_{ij}x_j \quad \text{para cada } i, \qquad \text{es decir,} \qquad A\mathbf{x} = \lambda\mathbf{x}.
+$$
+
+Los puntajes forman un vector propio de $A$. ¿Cuál? El teorema de Perron-Frobenius (enunciado) responde: en una red conexa, el valor propio mayor $\lambda_1$ de $A$ tiene un vector propio con todas sus entradas positivas, único salvo múltiplos. Su entrada $i$ es la **centralidad de vector propio** del miembro $i$, y $\lambda_1x_i$ es la suma de las centralidades de sus amigos: es central quien tiene amigos centrales.
+
+El método de la potencia lo halla, y su primer paso es conocido. Desde $\mathbf{1}$, $A\mathbf{1}$ son los grados (L05). El paso siguiente, $A^2\mathbf{1} = A\mathbf{d}$, suma los grados de los amigos: pesa a cada amigo por sus amigos. En la red pequeña, cada entrada suma las entradas anteriores de los amigos:
+
+$$
+A\mathbf{1} = (4, 3, 2, 2, 3, 1, 1), \quad A^2\mathbf{1} = (10, 8, 7, 7, 6, 3, 3), \quad A^3\mathbf{1} = (28, 24, 18, 18, 16, 6, 6).
+$$
+
+Por ejemplo, el miembro 4 tiene como amigos a 0, 5 y 6: en $A^2\mathbf{1}$ recibe $4 + 1 + 1 = 6$, y en $A^3\mathbf{1}$, $10 + 3 + 3 = 16$. El miembro 4 tiene más amigos que el 2 y el 3, pero dos de sus amigos, 5 y 6, no tienen otro amigo; los del 2 son 0 y 1, los dos muy conectados. En $A^2\mathbf{1}$ y en $A^3\mathbf{1}$ el 4 ya queda detrás del 2 y del 3: los pasos siguientes cambian el orden del grado.
+
+El límite es el vector propio de $\lambda_1 = 1 + \sqrt{3} \approx 2.7321$:
+
+$$
+\mathbf{v}_1 = \Big(1, \frac{\sqrt{3}}{2}, \frac{1 + \sqrt{3}}{4}, \frac{1 + \sqrt{3}}{4}, \frac{1}{2}, \frac{\sqrt{3} - 1}{4}, \frac{\sqrt{3} - 1}{4}\Big).
+$$
+
+Una fila a mano, la del miembro 4: sus amigos 0, 5 y 6 suman
+
+$$
+1 + \frac{\sqrt{3} - 1}{4} + \frac{\sqrt{3} - 1}{4} = \frac{1 + \sqrt{3}}{2} = (1 + \sqrt{3}) \cdot \frac{1}{2},
+$$
+
+que es $\lambda_1$ por su entrada, $\frac{1}{2}$. En decimales, $\mathbf{v}_1$ dividido entre su entrada mayor es $(1.0000, 0.8660, 0.6830, 0.6830, 0.5000, 0.1830, 0.1830)$, y con norma 1, como lo da NetworkX, $(0.5774, 0.5000, 0.3943, 0.3943, 0.2887, 0.1057, 0.1057)$. El miembro 4 queda quinto.
+
+![La red pequeña dos veces. El área de cada círculo es proporcional al grado (izquierda) o a la centralidad de vector propio con norma 1 (derecha).](assets/l24_centralidad.svg){#fig-centralidad width="100%" fig-alt="Dos paneles con la misma red de 7 miembros y aristas grises: 0 en el centro, unido a 1, 2, 3 y 4; 1 a la derecha, unido a 2 y 3, que están arriba y abajo entre 0 y 1; 4 a la izquierda, unido a 5 y 6, más a la izquierda. El miembro 4 en naranja, 2 y 3 en verde, los demás en azul. Bajo cada número, su valor. Izquierda, Grado: 4, 3, 2, 2, 3, 1, 1 para los miembros 0 a 6; el círculo de 4 es mayor que los de 2 y 3. Derecha, Centralidad de vector propio: 0.58, 0.50, 0.39, 0.39, 0.29, 0.11, 0.11; el círculo de 4 es menor que los de 2 y 3."}
+
+A la izquierda, el 4, con 3 amigos, supera al 2 y al 3, con 2 cada uno. A la derecha ya no: sus amigos 5 y 6 casi no aportan, y el 2 y el 3, amigos de los dos miembros más centrales, quedan delante.
+
+### PageRank: importa quién te enlaza {#c3-pagerank}
+
+En una red de páginas, los enlaces tienen dirección: que la página $j$ enlace a la $i$ no quiere decir que $i$ enlace a $j$. Supongamos que cada página enlaza al menos a una. Quien navega al azar sigue uno de los enlaces que salen de la página en la que está, cada uno con la misma probabilidad. La matriz estocástica tiene, en la columna $j$ (desde la página $j$),
+
+$$
+m_{ij} = \begin{cases} \dfrac{1}{\text{enlaces que salen de } j} & \text{si } j \text{ enlaza a } i,\\[10pt] 0 & \text{si no.} \end{cases}
+$$
+
+Su vector estacionario ordena las páginas: una página gana por recibir enlaces de páginas importantes, no solo por cuántos recibe. Una web de 4 páginas, con estos 7 enlaces (de la primera página a la segunda):
+
+$$
+(0, 1),\ (0, 2),\ (0, 3),\ (1, 0),\ (1, 2),\ (2, 0),\ (3, 2).
+$$
+
+La página 0 enlaza a tres, la 1 a dos, y la 2 y la 3 a una cada una, así que
+
+$$
+M = \begin{pmatrix} 0 & 1/2 & 1 & 0 \\ 1/3 & 0 & 0 & 0 \\ 1/3 & 1/2 & 0 & 1 \\ 1/3 & 0 & 0 & 0 \end{pmatrix}.
+$$
+
+Los enlaces que recibe cada página son $2, 1, 3, 1$: la página 2 es la más enlazada. Su vector estacionario, a mano: las filas 1 y 3 dan $q_1 = q_0/3$ y $q_3 = q_0/3$; la fila 2 da $q_2 = q_0/3 + q_1/2 + q_3 = \frac{5}{6}q_0$; y la suma $q_0\big(1 + \frac{1}{3} + \frac{5}{6} + \frac{1}{3}\big) = \frac{5}{2}q_0 = 1$ da $q_0 = 2/5$:
+
+$$
+\mathbf{q} = \Big(\frac{2}{5}, \frac{2}{15}, \frac{1}{3}, \frac{2}{15}\Big).
+$$
+
+La página 2 tiene tres enlaces de entrada, pero le da todo lo que tiene a la página 0, su único enlace de salida; la 0, con dos de entrada, queda primera.
+
+Una cadena así tiene dos riesgos. Un grupo de páginas que solo se enlazan entre sí puede quedarse con todo, y las demás pueden quedar en 0 (el [Ejercicio 6 de la página de ejercicios](l24_exercises_markov_pagerank.qmd)); y una cadena puede alternar, como en la sección 1. El remedio es la **matriz de Google**: con probabilidad $\alpha$ se sigue un enlace, y si no, se salta a cualquiera de las $n$ páginas, cada una con probabilidad $1/n$:
+
+$$
+M_\alpha = \alpha M + \frac{1 - \alpha}{n}\mathbf{1}\mathbf{1}^T, \qquad 0 < \alpha < 1.
+$$
+
+El número $\alpha$ es el **factor de amortiguación**; NetworkX usa $0.85$. La matriz $\mathbf{1}\mathbf{1}^T$ tiene todas sus entradas iguales a 1. $M_\alpha$ es estocástica: sus entradas no son negativas y, como $\mathbf{1}^TM = \mathbf{1}^T$ y $\mathbf{1}^T\mathbf{1} = n$, la suma de cada columna es $\mathbf{1}^TM_\alpha = \alpha\,\mathbf{1}^TM + \frac{1 - \alpha}{n}(\mathbf{1}^T\mathbf{1})\mathbf{1}^T$, es decir, $\alpha\,\mathbf{1}^T + (1 - \alpha)\mathbf{1}^T = \mathbf{1}^T$.
+
+Además, cada entrada de $M_\alpha$ es al menos $(1 - \alpha)/n > 0$: la misma $M_\alpha$ ya tiene todas sus entradas positivas, así que es regular. Por el teorema de la sección 1, tiene un solo vector estacionario, con todas sus entradas positivas, y $M_\alpha^k\mathbf{x}_0$ se acerca a él. Ese vector es el **PageRank**.
+
+En la web, la entrada menor de $M_\alpha$ con $\alpha = 0.85$ es $(1 - 0.85)/4 = 3/80$. Por ejemplo, la columna 2 de $M$ es $(1, 0, 0, 0)$, porque la página 2 enlaza solo a la 0; en $M_{0.85}$ es $0.85\,(1, 0, 0, 0) + \frac{3}{80}(1, 1, 1, 1) = (0.8875, 0.0375, 0.0375, 0.0375)$: quien está en la página 2 sigue casi siempre su enlace, y a veces salta a cualquiera. El [Paso 3 del laboratorio](l24_lab_markov_pagerank.md) calcula el PageRank con $\alpha = 0.85$: $(0.3797, 0.1451, 0.3301, 0.1451)$, el mismo orden que con $\alpha = 1$.
+
+En una red de amistades, cada amistad cuenta como un enlace en cada sentido, y $M$ es la de la caminata. El mismo Paso 3 calcula el PageRank de la red pequeña con $\alpha = 0.85$:
+
+$$
+(0.2284, 0.1705, 0.1183, 0.1183, 0.2053, 0.0796, 0.0796).
+$$
+
+El miembro 4 queda segundo, mientras que en la centralidad de vector propio quedaba quinto: las dos medidas miden cosas distintas.
+
+## 4. Con NumPy, NetworkX y el club de karate
+
+[]{#c4-numpy}**Con NumPy.** El [Paso 1 del laboratorio](l24_lab_markov_pagerank.md) calcula los estados del servicio de música con `np.linalg.matrix_power(M, k) @ x0`, y su vector estacionario con `np.linalg.eig`: `valores, V = np.linalg.eig(M)`, luego `j = np.argmin(np.abs(valores - 1))` para elegir el valor propio más cercano a 1 (en punto flotante puede no salir exactamente 1), y `q = V[:, j] / V[:, j].sum()`. La división hace falta porque `eig` da cada vector propio con norma 1, no con suma 1. La receta supone que 1 es simple; con $I$ daría uno de muchos vectores estacionarios. Su salida:
+
+~~~text
+k = 1   x_k = [0.8 0.2]
+k = 2   x_k = [0.72 0.28]
+k = 3   x_k = [0.688 0.312]
+k = 10   x_k = [0.6667 0.3333]
+k = 30   x_k = [0.6667 0.3333]
+valores propios: [1.  0.4]   q = [0.6667 0.3333]   M q == q: True
+~~~
+
+Las tres primeras líneas son las de la sección 1. Con cuatro decimales, $\mathbf{x}_{10}$ y $\mathbf{x}_{30}$ ya son $\mathbf{q} = (2/3, 1/3)$, y la última línea lo obtiene de `eig`, con los valores propios 1 y 0.4.
+
+El [Paso 2 del laboratorio](l24_lab_markov_pagerank.md) escribe el método de la sección 2 como una función, `potencia(A, x0, tol, max_iter)`: reescala cada paso por la entrada de mayor valor absoluto, se detiene cuando el mayor cambio de una entrada de $\mathbf{x}$ baja de `tol` (por omisión $10^{-10}$), y devuelve $\mu$, $\mathbf{x}$ y el número de iteraciones. En el código, la $A$ de la L23 se llama `B`, porque `A` será la del club. En esta corrida:
+
+~~~text
+desde (1, 0):   mu = 5.0   x = [1. 1.]   iteraciones: 27
+desde (1, -2):  mu = 2.0   x = [-0.5  1. ]   iteraciones: 2
+no se acerca en 1000 iteraciones
+M_per:          mu = 1.0   x = [1. 0.]
+~~~
+
+Desde $\mathbf{e}_1$, el método llega a $\mu = 5$ y $\mathbf{x} = (1, 1) = \mathbf{v}_1$ en 27 iteraciones: el error se reduce más o menos a $2/5$ en cada paso, como en la tabla. Desde $\mathbf{v}_2 = (1, -2)$ se detiene en 2 iteraciones, en $\mu = 2$ y $\mathbf{x} = (-\frac{1}{2}, 1)$: la falla de $c_1 = 0$. Con la cadena que alterna no se asienta nunca: la función avisa y devuelve lo último que tenía, $\mu = 1$ y $\mathbf{e}_1$, porque tras un número par de pasos la cadena vuelve al inicio.
+
+### El club de karate: tres maneras de medir {#c4-karate}
+
+El club tiene 34 miembros y 78 amistades; la suma de los grados es $156 = 2 \cdot 78$. Lo cargamos como en la L05, con `nx.karate_club_graph()`, y con `weight=None` en `pagerank`, porque el club trae pesos en sus amistades (Tu turno 2 los mira). El [Paso 3 del laboratorio](l24_lab_markov_pagerank.md) corre `potencia` con la matriz de adyacencia $A$ del club desde $\mathbf{1}$, la compara con NetworkX, arma la caminata `M_cam = A / grados` (cada columna entre su grado) y la matriz de Google con $\alpha = 0.85$, y ordena a los miembros. Su salida, en esta corrida:
+
+~~~text
+lambda_1 = 6.7257   iteraciones: 59   como NetworkX: True
+A      dos mayores |lambda|: [6.7257 4.9771]   cociente: 0.740
+A + I  dos mayores |lambda|: [7.7257 5.9771]   cociente: 0.774
+iteraciones con A + I: 64
+PageRank: iteraciones: 62   como NetworkX: True
+grado          los 6 primeros: [33  0 32  2  1 31]
+               valores: [17. 16. 12. 10.  9.  6.]
+               pares con mayor grado y menor valor: 0
+vector propio  los 6 primeros: [33  0  2 32  1  8]
+               valores: [0.3734 0.3555 0.3172 0.3086 0.266  0.2274]
+               pares con mayor grado y menor valor: 70
+PageRank       los 6 primeros: [33  0 32  2  1 31]
+               valores: [0.1009 0.097  0.0717 0.0571 0.0529 0.0372]
+               pares con mayor grado y menor valor: 0
+con 1 a 3      amigos, suben respecto de grados/156: 18 de 18
+con 4          amigos, suben respecto de grados/156: 3 de 6
+con al menos 5 amigos, suben respecto de grados/156: 0 de 10
+~~~
+
+**Lo que dice cada línea.** La primera: $\lambda_1 = 6.7257$, y el vector de `potencia`, dividido entre su norma, coincide con `nx.eigenvector_centrality(G)`, que da norma 1. Las tres siguientes comparan $A$ con $A + I$: los dos mayores $|\lambda|$ de cada una y su cociente, y las iteraciones de `potencia` con $A + I$; las explica la [Pregunta frecuente](#pregunta-frecuente). La quinta: el PageRank de `potencia` con la matriz de Google, dividido entre su suma, coincide con `nx.pagerank(G, alpha=0.85, weight=None)`, que suma 1.
+
+**Tres órdenes.** Las tres medidas ponen primero al 33 y al 0, los dos líderes del club, y difieren más abajo. La centralidad de vector propio sube a los amigos de los líderes. El miembro 2 tiene 10 amigos y el 32, 12, pero sus centralidades son $0.3172$ y $0.3086$: el 2 queda delante. El miembro 8 entra en los seis primeros con 5 amigos, 0, 2, 30, 32, 33: entre ellos, los dos líderes y el 2 y el 32, también de los seis primeros. La línea "pares con mayor grado y menor valor" cuenta los pares $(i, j)$ con $d_i > d_j$ en los que $i$ tiene un valor menor que $j$; los empates de grado no cuentan. La centralidad de vector propio ordena 70 pares al revés que el grado; el PageRank, 0.
+
+**El PageRank, cerca del grado pero no igual.** La caminata del club es regular (la red es conexa y tiene un triángulo, así que no alterna; lo enunciamos), y por la sección 3 su vector estacionario es exactamente $\mathbf{d}/156$. Esa es la respuesta a la pregunta del principio sobre quien camina de amigo en amigo: a la larga pasa en cada miembro un tiempo proporcional a sus amigos, así que la caminata ordena igual que el grado. Lo que separa al PageRank de $\mathbf{d}/156$ es el salto. El PageRank no ordena ningún par al revés que los grados, pero no es $\mathbf{d}/156$: el del miembro 0 es $0.0970$ frente a $16/156 \approx 0.1026$, y el del 33, $0.1009$ frente a $17/156 \approx 0.1090$. Las tres últimas líneas lo resumen por grado: respecto de $\mathbf{d}/156$, el PageRank sube a todos los miembros de 1 a 3 amigos (18), baja a todos los de 5 o más (10) y reparte a los de 4 (3 suben y 3 bajan).
+
+`potencia` coincide con NetworkX en las dos medidas. ¿Cuántas iteraciones necesita la caminata frente a la matriz de Google, y por qué? Es la pregunta del Paso 3; la respuesta está en [Para leer después](#leer-despues).
+
+## Para leer después {#leer-despues}
+
+### Por qué todo valor propio cumple $|\lambda| \le 1$
+
+Sea $M$ estocástica. Como $M$ y $M^T$ tienen los mismos valores propios (sección 1), basta mirar $M^T$. Sea $M^T\mathbf{y} = \lambda\mathbf{y}$ con $\mathbf{y} \neq \mathbf{0}$, y sea $i$ una posición en la que $|y_i|$ es la mayor, así que $|y_i| > 0$. La fila $i$ de $M^T$ es la columna $i$ de $M$, cuyas entradas $m_{ji}$ son mayores o iguales que 0 y suman 1. Entonces
+
+$$
+|\lambda|\,|y_i| = \Big|\sum_j m_{ji}y_j\Big| \le \sum_j m_{ji}|y_j| \le \sum_j m_{ji}|y_i| = |y_i|.
+$$
+
+La primera desigualdad es la del triángulo, con $m_{ji} \ge 0$; la segunda usa $|y_j| \le |y_i|$; la igualdad final, que la columna $i$ suma 1. Al dividir entre $|y_i| > 0$, $|\lambda| \le 1$.
+
+### Por qué la matriz de Google se acerca más rápido
+
+Sea $M\mathbf{v} = \lambda\mathbf{v}$ con $\lambda \neq 1$. Por la [sección 1](#c1-regular), las entradas de $\mathbf{v}$ suman 0: $\mathbf{1}^T\mathbf{v} = 0$. Entonces, en $M_\alpha\mathbf{v} = \alpha M\mathbf{v} + \frac{1 - \alpha}{n}\mathbf{1}(\mathbf{1}^T\mathbf{v})$, el término de los saltos se anula y queda
+
+$$
+M_\alpha\mathbf{v} = \alpha\lambda\mathbf{v}.
+$$
+
+Cada vector propio de $M$ de un valor propio $\lambda \neq 1$ es vector propio de $M_\alpha$, con el valor propio $\alpha\lambda$. Más en general (lo enunciamos), contando multiplicidades, los valores propios de $M_\alpha$ son 1 y $\alpha$ por los demás valores propios de $M$, los que quedan al quitar un 1; con $M = I$, son 1 y $\alpha, \ldots, \alpha$. Así, el siguiente valor absoluto de $M_\alpha$, después del 1, es $\alpha$ veces el de $M$; y como $|\lambda| \le 1$, es a lo sumo $\alpha$.
+
+En el servicio de música, $\mathbf{v}_2 = (1, -1)$, del valor propio $0.4$, suma 0, y
+
+$$
+M_\alpha\begin{pmatrix} 1 \\ -1 \end{pmatrix} = 0.4\,\alpha\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+$$
+
+El [Paso 3 del laboratorio](l24_lab_markov_pagerank.md) lo comprueba en el club: el segundo $|\lambda|$ de $M_\alpha$ es 0.85 veces el de la caminata, y la matriz de Google necesita menos iteraciones.
+
+## Errores comunes {#errores-comunes}
+
+- **Armar la matriz por filas.** Poner en la fila $i$ lo que sale del estado $i$ da, en el servicio de música, $\begin{pmatrix} 0.8 & 0.2 \\ 0.4 & 0.6 \end{pmatrix}$, cuyas columnas suman $1.2$ y $0.8$: no es estocástica por columnas, y $M\mathbf{x}$ no da el estado siguiente. Corrección: la columna $j$, desde el estado $j$.
+- **Tomar el vector propio del valor propio 1 como $\mathbf{q}$ sin dividir entre su suma.** `eig` lo da con norma 1, y puede venir con signo negativo; sus entradas no suman 1. Corrección: dividir entre la suma de sus entradas, que arregla la escala y el signo.
+- **Leer $\mathbf{x}_1$ o $\mathbf{x}_2$ como el largo plazo.** En el servicio de música, $\mathbf{x}_1 = (0.8, 0.2)$ y $\mathbf{x}_2 = (0.72, 0.28)$, pero a la larga es $\mathbf{q} = (2/3, 1/3)$. Corrección: el largo plazo es $\mathbf{q}$, si la cadena es regular.
+- **Aplicar el método de la potencia sin reescalar.** Las entradas de $A^k\mathbf{x}_0$ crecen como $|\lambda_1|^k$, y con enteros se desbordan (L23). Corrección: dividir cada paso entre $\mu_k$.
+- **Leer $\mu_k$ como $\lambda_1$ después de pocos pasos cuando $|\lambda_2/\lambda_1|$ está cerca de 1.** El error se reduce como $|\lambda_2/\lambda_1|^k$; con un cociente de $0.740$, como en el club, `potencia` necesitó 59 iteraciones. Corrección: mirar el cociente; cuando está cerca de 1, que dos pasos seguidos casi no cambien no garantiza que el error sea pequeño (el [Ejercicio 13 de la página de ejercicios](l24_exercises_markov_pagerank.qmd)).
+- **"Más enlaces de entrada, más PageRank".** En la web de la sección 3, la página 2 recibe tres enlaces y la 0 dos, pero la 0 queda primera. Corrección: importa quién enlaza, y cuánto le da a cada página que enlaza.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"¿Así lo calcula NetworkX?"** Sí: según su documentación, `nx.eigenvector_centrality` y `nx.pagerank` usan el método de la potencia. Con un detalle: `eigenvector_centrality` no itera con $A$ sino con $A + I$. Por la sección 2, $A + I$ tiene los mismos vectores propios que $A$ y los valores propios corridos en 1. En una red conexa, todo valor propio de $A$ es al menos $-\lambda_1$ (lo enunciamos), así que $\lambda_1 + 1$ es dominante aun cuando $-\lambda_1$ es valor propio, como en la estrella del [Ejercicio 8 de la página de ejercicios](l24_exercises_markov_pagerank.qmd). En el club, ese seguro cuesta unas iteraciones. Lo dicen la primera línea de la salida de la [sección 4](#c4-karate), $\lambda_1 = 6.7257$, y las tres que la siguen, las que comparan $A$ con $A + I$. Con $A$, el cociente es $4.9771/6.7257 \approx 0.740$ y `potencia` necesita 59 iteraciones; con $A + I$, $5.9771/7.7257 \approx 0.774$, más cerca de 1, y necesita 64. Por su parte, `pagerank` se detiene cuando el cambio total baja de `n * tol`, con `tol` $= 10^{-6}$ por omisión, y usa los pesos de las aristas salvo que se le diga `weight=None` ([Tu turno 2 del laboratorio](l24_lab_markov_pagerank.md)).
+
+## Ejercicios
+
+- En el [laboratorio](l24_lab_markov_pagerank.md) sigues una cadena de Markov con `matrix_power` y hallas su vector estacionario con `eig` (Paso 1), usas el método de la potencia (la función `potencia`) y lo pones a prueba (Paso 2) y mides el club de karate de tres maneras (Paso 3). En tu turno juzgas cuatro afirmaciones (Tu turno 1) y decides si el PageRank del club cambia con pesos o sin pesos (Tu turno 2).
+- En los [ejercicios resueltos](l24_exercises_markov_pagerank.qmd):
+    - *Cadenas de Markov* (Ejercicios 1 a 3): el tiempo de mañana; ¿dónde almuerza?; y todas las de $2 \times 2$.
+    - *Redes* (Ejercicios 4 a 6): una caminata en una cometa; cuatro páginas; y una trampa para quien camina.
+    - *El método de la potencia* (Ejercicios 7 y 8): tres pasos a mano; y la estrella.
+    - *Demostraciones* (Ejercicios 9 y 10): las propiedades de las matrices estocásticas; y la matriz de Google.
+    - *Datos y juicio* (Ejercicios 11 a 13): siete afirmaciones; seis miembros del club; y ¿ya se acercó?
+    - *Transferencia* (Ejercicio 14): bicicletas en tres estaciones.
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\mathbf{1}^T\mathbf{x} = 1}$, $x_i \ge 0$ | $\mathbf{x}$ es un vector de probabilidad | |
+| ${\mathbf{1}^TM = \mathbf{1}^T}$, $m_{ij} \ge 0$ | $M$ es estocástica: la columna $j$ dice adónde se va desde el estado $j$ | |
+| ${\mathbf{x}_k = M^k\mathbf{x}_0}$ | la cadena de Markov: $\mathbf{x}_{k+1} = M\mathbf{x}_k$, y cada estado es un vector de probabilidad | `np.linalg.matrix_power(M, k)`, por $\mathbf{x}_0$ |
+| ${M\mathbf{q} = \mathbf{q}}$, ${\mathbf{1}^T\mathbf{q} = 1}$ | el vector estacionario: un vector propio del valor propio 1, que toda $M$ estocástica tiene, dividido entre su suma (si 1 es simple) | `np.linalg.eig(M)` (la receta, en la [sección 4](#c4-numpy)) |
+| $M^k$ de entradas positivas | $M$ es regular: un solo $\mathbf{q}$, de entradas positivas, y $M^k\mathbf{x}_0 \to \mathbf{q}$ desde todo vector de probabilidad | |
+| ${\mathbf{x}_{k+1} = A\mathbf{x}_k/\mu_k}$ | el método de la potencia, con $\mu_k$ la entrada de $A\mathbf{x}_k$ de mayor valor absoluto: se acerca a la recta de $\mathbf{v}_1$ si $\lambda_1$ es dominante y $c_1 \neq 0$ | `potencia(A, x0)` |
+| ${\lvert\lambda_2/\lambda_1\rvert^k}$ | el orden del error del método de la potencia | |
+| ${m_{ij} = a_{ij}/d_j}$ | la caminata aleatoria; su $\mathbf{q} = \mathbf{d}/(d_1 + \cdots + d_n)$ ordena como el grado | `A / grados` |
+| ${A\mathbf{x} = \lambda_1\mathbf{x}}$, $x_i > 0$ | la centralidad de vector propio: es central quien tiene amigos centrales | `nx.eigenvector_centrality(G)` |
+| ${M_\alpha = \alpha M + \tfrac{1-\alpha}{n}\mathbf{1}\mathbf{1}^T}$ | la matriz de Google: regular; su vector estacionario es el PageRank | `nx.pagerank(G, weight=None)` |
+
+## Ideas clave
+
+- En una cadena de Markov, $\mathbf{x}_{k+1} = M\mathbf{x}_k$ con $M$ estocástica: sus columnas son vectores de probabilidad, y la columna $j$ dice adónde se va desde el estado $j$. Un vector estacionario cumple $M\mathbf{q} = \mathbf{q}$ y sus entradas suman 1: es un vector propio del valor propio 1, que toda matriz estocástica tiene. Si $M$ es regular, $M^k\mathbf{x}_0$ se acerca a ese único $\mathbf{q}$ desde cualquier vector de probabilidad $\mathbf{x}_0$.
+- El método de la potencia multiplica por $A$ y reescala: $\mathbf{x}_{k+1} = A\mathbf{x}_k/\mu_k$, con $\mu_k$ la entrada de $A\mathbf{x}_k$ de mayor valor absoluto. Si $A$ es diagonalizable, tiene un valor propio dominante $\lambda_1$ y $\mathbf{x}_0$ tiene componente $c_1 \neq 0$ sobre $\mathbf{v}_1$, $\mathbf{x}_k$ se acerca a la recta de $\mathbf{v}_1$, con un error que se reduce como $|\lambda_2/\lambda_1|^k$; si las entradas de $\mathbf{v}_1$ son todas positivas, $\mu_k$ se acerca a $\lambda_1$.
+- En una red en la que cada página enlaza a alguna, el PageRank es el vector estacionario de la matriz de Google $M_\alpha = \alpha M + \frac{1-\alpha}{n}\mathbf{1}\mathbf{1}^T$: con $0 < \alpha < 1$ todas sus entradas son positivas, así que hay un solo vector estacionario y las potencias se acercan a él. Con $\alpha = 1$, un grupo de páginas que solo se enlazan entre sí puede quedarse con todo. Importa quién enlaza, no solo cuántos enlazan.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 4.9 (aplicaciones a las cadenas de Markov) y sección 5.8 (estimaciones iterativas de valores propios: el método de la potencia).
+- **Strang, G.**, *Introduction to Linear Algebra*, sección 10.3 (matrices de Markov).
+- **Brin, S. y Page, L.** (1998), "The anatomy of a large-scale hypertextual Web search engine", el artículo que presentó el PageRank.
+- **Documentación:** NetworkX, `eigenvector_centrality`, `pagerank` y `karate_club_graph`; NumPy, `numpy.linalg.matrix_power` y `numpy.linalg.eig`.

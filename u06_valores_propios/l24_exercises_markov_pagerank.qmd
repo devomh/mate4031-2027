@@ -1,0 +1,938 @@
+---
+title: "Cadenas de Markov, PageRank y el método de la potencia: ejercicios"
+unit: "VI"
+lesson: 24
+type: exercises
+tags: [cadena de Markov, matriz estocástica, vector estacionario, cadena regular, PageRank, centralidad de vector propio, método de la potencia, demostraciones, datos]
+difficulty: intermediate
+---
+
+# Cadenas de Markov, PageRank y el método de la potencia: ejercicios
+
+> **Página de conceptos:** [Cadenas de Markov, PageRank y el método de la potencia](l24_concept_markov_pagerank.qmd). Léela primero.
+
+En toda la página, una matriz estocástica $M$ se lee **por columnas**: la entrada $m_{ij}$ es la probabilidad de pasar del estado
+$j$ al estado $i$, y cada columna suma 1. Los estados son $\mathbf{x}_{k+1} = M\mathbf{x}_k$, así que $\mathbf{x}_k = M^k\mathbf{x}_0$, y
+el vector estacionario $\mathbf{q}$ es el vector de probabilidad con $M\mathbf{q} = \mathbf{q}$. En el método de la potencia,
+$\mu_k$ es la entrada de mayor valor absoluto de $A\mathbf{x}_k$, con su signo, y $\mathbf{x}_{k+1} = A\mathbf{x}_k/\mu_k$. Los
+estados de una cadena, los miembros de una red y las páginas de una web se numeran desde 0, como en NetworkX: la primera
+fila y la primera columna de $M$ son la fila 0 y la columna 0, y la primera entrada de $\mathbf{q}$ es $q_0$. Intenta cada ejercicio antes de abrir la solución.
+
+## Cadenas de Markov
+
+#### Ejercicio 1 (Básico)
+
+En un pueblo, después de un día seco el día siguiente es seco con probabilidad 0.7 y lluvioso con probabilidad 0.3; después de
+un día lluvioso, es seco con probabilidad 0.4 y lluvioso con probabilidad 0.6 (números inventados). El estado de un día es el vector
+(probabilidad de seco, probabilidad de lluvia).
+
+**(a)** Escribe la matriz estocástica $M$, con las columnas en este orden: desde seco, desde lluvioso.
+
+**(b)** Si hoy está seco, calcula $\mathbf{x}_1$ y $\mathbf{x}_2$.
+
+**(c)** Halla el vector estacionario $\mathbf{q}$.
+
+**(d)** Halla el otro valor propio de $M$ con la traza, y di qué fracción de los días llueve a la larga.
+
+::: {.solucion}
+**Respuesta:** (a) $M = \begin{pmatrix} 0.7 & 0.4 \\ 0.3 & 0.6 \end{pmatrix}$. (b) $\mathbf{x}_1 = (0.7, 0.3)$ y
+$\mathbf{x}_2 = (0.61, 0.39)$. (c) $\mathbf{q} = (4/7, 3/7)$. (d) El otro valor propio es $0.3$; a la larga llueve $3/7$ de los días.
+
+**(a)** La columna $j$: desde el estado $j$. Después de un día seco (columna 0) se va a seco con 0.7 y a lluvioso con 0.3; después
+de uno lluvioso (columna 1), a seco con 0.4 y a lluvioso con 0.6:
+
+$$
+M = \begin{pmatrix} 0.7 & 0.4 \\ 0.3 & 0.6 \end{pmatrix}
+$$
+
+Cada columna suma 1 y ninguna entrada es negativa: $M$ es estocástica.
+
+**(b)** Hoy está seco: $\mathbf{x}_0 = (1, 0)$. Entonces $\mathbf{x}_1 = M\mathbf{x}_0$ es la primera columna de $M$, y
+$\mathbf{x}_2 = M\mathbf{x}_1$:
+
+$$
+\begin{aligned}
+\mathbf{x}_1 &= (0.7 \cdot 1 + 0.4 \cdot 0, 0.3 \cdot 1 + 0.6 \cdot 0) \\
+&= (0.7, 0.3) \\[6pt]
+\mathbf{x}_2 &= (0.7 \cdot 0.7 + 0.4 \cdot 0.3, 0.3 \cdot 0.7 + 0.6 \cdot 0.3) \\
+&= (0.61, 0.39)
+\end{aligned}
+$$
+
+Pasado mañana llueve con probabilidad 0.39.
+
+**(c)** $M\mathbf{q} = \mathbf{q}$ es $(M - I)\mathbf{q} = \mathbf{0}$. Con $\mathbf{q} = (q_0, q_1)$, las dos filas de
+$M - I = \begin{pmatrix} -0.3 & 0.4 \\ 0.3 & -0.4 \end{pmatrix}$ dan la misma ecuación:
+
+$$
+\begin{aligned}
+-0.3 q_0 + 0.4 q_1 &= 0 \\
+q_0 &= \frac{4}{3} q_1
+\end{aligned}
+$$
+
+Un vector de probabilidad suma 1: $\frac{4}{3}q_1 + q_1 = 1$, así que $\frac{7}{3}q_1 = 1$, $q_1 = 3/7$ y $q_0 = 4/7$. La comprobación:
+
+$$
+\begin{aligned}
+M\mathbf{q} &= \left(0.7 \cdot \frac{4}{7} + 0.4 \cdot \frac{3}{7}, 0.3 \cdot \frac{4}{7} + 0.6 \cdot \frac{3}{7}\right) \\[6pt]
+&= \left(\frac{4}{7}, \frac{3}{7}\right)
+\end{aligned}
+$$
+
+**(d)** La suma de los valores propios es la traza (lección 22), y uno de ellos es 1 (sección 1 de la página de conceptos):
+
+$$
+\begin{aligned}
+1 + \lambda_2 &= 0.7 + 0.6 \\
+\lambda_2 &= 0.3
+\end{aligned}
+$$
+
+Todas las entradas de $M$ son positivas, así que $M$ es regular, y $\mathbf{x}_k$ se acerca a $\mathbf{q}$ desde cualquier estado de
+hoy (sección 1 de la página de conceptos); aquí se ve en la expansión $\mathbf{x}_k = \mathbf{q} + c_2(0.3)^k\mathbf{v}_2$, con
+$(0.3)^k \to 0$. A la larga, la probabilidad de lluvia en un día es $q_1 = 3/7$: llueve unos 3 de cada 7 días.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$M = \begin{pmatrix} 0.7 & 0.3 \\ 0.4 & 0.6 \end{pmatrix}$", con los datos de cada día en una **fila**.
+
+Las columnas de esa matriz suman $1.1$ y $0.9$: no es estocástica, y $M\mathbf{x}_0 = (0.7, 0.4)$ ni siquiera es un vector de
+probabilidad. En $M$ la columna $j$ es el estado del que se sale: la columna 0 es $(0.7, 0.3)$.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Una estudiante almuerza en la cafetería (0), en su casa (1) o en un camión de comida (2), y nunca va a la cafetería dos días
+seguidos (números inventados). Con las columnas desde 0, 1 y 2,
+
+$$
+M = \begin{pmatrix} 0 & 0.2 & 0.2 \\ 0.3 & 0.7 & 0.3 \\ 0.7 & 0.1 & 0.5 \end{pmatrix}
+$$
+
+**(a)** Si hoy almorzó en la cafetería, calcula $\mathbf{x}_1$ y $\mathbf{x}_2$.
+
+**(b)** ¿Es $M$ regular?
+
+**(c)** Halla $\mathbf{q}$.
+
+**(d)** De 30 días, ¿cuántos almuerza, más o menos, en cada lugar a la larga?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{x}_1 = (0, 0.3, 0.7)$ y $\mathbf{x}_2 = (0.2, 0.42, 0.38)$. (b) Sí: todas las entradas de
+$M^2 = \begin{pmatrix} 0.2 & 0.16 & 0.16 \\ 0.42 & 0.58 & 0.42 \\ 0.38 & 0.26 & 0.42 \end{pmatrix}$ son positivas. (c) $\mathbf{q} = (1/6, 1/2, 1/3)$. (d) Unos 5 días en la cafetería, 15 en casa y 10 en el camión.
+
+**(a)** Con $\mathbf{x}_0 = (1, 0, 0)$, $\mathbf{x}_1$ es la columna 0 de $M$, y $\mathbf{x}_2 = M\mathbf{x}_1$:
+
+$$
+\begin{aligned}
+\mathbf{x}_1 &= (0, 0.3, 0.7) \\
+\mathbf{x}_2 &= (0.2 \cdot 0.3 + 0.2 \cdot 0.7, 0.7 \cdot 0.3 + 0.3 \cdot 0.7, 0.1 \cdot 0.3 + 0.5 \cdot 0.7) \\
+&= (0.2, 0.42, 0.38)
+\end{aligned}
+$$
+
+**(b)** $M$ tiene un 0, pero ser regular pide que **alguna** potencia tenga todas sus entradas positivas, y $M^2$ las tiene. Su
+columna 0 es $\mathbf{x}_2$ de (a).
+
+**(c)** Con $\mathbf{q} = (q_0, q_1, q_2)$ y $q_0 + q_1 + q_2 = 1$, la fila 0 de $M\mathbf{q} = \mathbf{q}$ y la fila 1 dan
+
+$$
+\begin{aligned}
+q_0 &= 0.2 q_1 + 0.2 q_2 \\
+q_1 &= 0.3 q_0 + 0.7 q_1 + 0.3 q_2
+\end{aligned}
+$$
+
+Con $q_1 + q_2 = 1 - q_0$, la primera es $q_0 = 0.2(1 - q_0)$, así que $1.2 q_0 = 0.2$ y $q_0 = 1/6$. La segunda es $0.3(q_0 + q_2) = 0.3 q_1$, es decir, $q_1 = q_0 + q_2 = 1 - q_1$: $q_1 = 1/2$, y
+queda $q_2 = 1/3$.
+
+**(d)** $M$ es regular, así que desde cualquier comienzo $\mathbf{x}_k$ se acerca a $\mathbf{q}$. De 30 días,
+$30\mathbf{q} = (5, 15, 10)$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$M$ tiene un 0 en la esquina, así que no es regular".
+
+Regular no pide que $M$ no tenga ceros, sino que alguna potencia $M^k$ tenga todas sus entradas positivas. Aquí basta $k = 2$. La
+estudiante no va a la cafetería dos días seguidos, pero sí puede volver en dos días.
+:::
+
+#### Ejercicio 3 (Avanzado)
+
+Toda matriz estocástica de $2 \times 2$ es de la forma
+
+$$
+M = \begin{pmatrix} 1 - a & b \\ a & 1 - b \end{pmatrix}, \qquad 0 \le a, b \le 1.
+$$
+
+**(a)** Halla sus valores propios y, cuando $a + b > 0$, su vector estacionario $\mathbf{q}$.
+
+**(b)** ¿Para qué $a, b$ hay algún $\mathbf{x}_0$ desde el que $\mathbf{x}_k$ no se acerca a un mismo $\mathbf{q}$? Demuéstralo a
+partir de (a).
+
+**(c)** Halla $M$ con $\mathbf{q} = (3/4, 1/4)$ y $\lambda_2 = 1/2$.
+
+::: {.solucion}
+**Respuesta:** (a) $1$ y $1 - a - b$; $\mathbf{q} = \frac{1}{a + b}(b, a)$ cuando $a + b > 0$. (b) Solo para $a = b = 0$ (la
+identidad) y $a = b = 1$ (la cadena que alterna), donde $|1 - a - b| = 1$; en los demás casos $|1 - a - b| < 1$ y $\mathbf{x}_k \to \mathbf{q}$. (c) $M = \begin{pmatrix} 7/8 & 3/8 \\ 1/8 & 5/8 \end{pmatrix}$.
+
+**(a)** Uno de los valores propios es 1, y la suma es la traza, $2 - a - b$: el otro es $\lambda_2 = 1 - a - b$. Para $\mathbf{q}$,
+la fila 0 de $(M - I)\mathbf{q} = \mathbf{0}$ es $-aq_0 + bq_1 = 0$, que cumple $(b, a)$; dividido entre su suma, $a + b > 0$:
+
+$$
+\mathbf{q} = \frac{1}{a + b}(b, a).
+$$
+
+Para $\lambda_2$, las filas de $M - (1 - a - b)I = \begin{pmatrix} b & b \\ a & a \end{pmatrix}$ dan $\mathbf{v}_2 = (1, -1)$.
+
+**(b)** Como $a + b$ está entre 0 y 2, $\lambda_2 = 1 - a - b$ está entre $-1$ y $1$, y $|\lambda_2| = 1$ solo en los extremos:
+
+- $a + b = 0$, es decir, $a = b = 0$: $M = I$, todo vector de probabilidad es estacionario y $\mathbf{x}_k = \mathbf{x}_0$ para
+  todo $k$. Desde $(1, 0)$ y desde $(0, 1)$ los estados no se acercan al mismo vector.
+
+- $a + b = 2$, es decir, $a = b = 1$: $M = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, y desde $(1, 0)$ los estados alternan
+  entre $(1, 0)$ y $(0, 1)$ sin acercarse a nada.
+
+- $0 < a + b < 2$: $|\lambda_2| < 1$ y $\lambda_2 \neq 1$, así que $\mathbf{q}$ y $\mathbf{v}_2$ son una base de vectores propios.
+  Se escribe $\mathbf{x}_0 = c_1\mathbf{q} + c_2\mathbf{v}_2$; sumando las entradas, $1 = c_1 \cdot 1 + c_2 \cdot 0$, así que
+  $c_1 = 1$. Por la expansión de la lección 23, $\mathbf{x}_k = \mathbf{q} + c_2\lambda_2^k\mathbf{v}_2$, que se acerca a $\mathbf{q}$
+  porque $\lambda_2^k \to 0$.
+
+**(c)** $\lambda_2 = 1/2$ da $a + b = 1/2$, y $q_0 = b/(a + b) = 3/4$ da $b = 3/8$; entonces $a = 1/8$:
+
+$$
+M = \begin{pmatrix} 1 - \frac{1}{8} & \frac{3}{8} \\[2pt] \frac{1}{8} & 1 - \frac{3}{8} \end{pmatrix} = \begin{pmatrix} 7/8 & 3/8 \\ 1/8 & 5/8 \end{pmatrix}
+$$
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(c) $q_0 = a/(a + b)$, así que $a = 3/8$ y $b = 1/8$".
+
+Esa $M$, con columnas $(5/8, 3/8)$ y $(1/8, 7/8)$, tiene $\mathbf{q} = (1/4, 3/4)$: el orden está al revés. En $\mathbf{q}$ va $b$
+arriba porque $b$ es lo que entra al estado 0 desde el estado 1, y $a$ lo que sale de él.
+:::
+
+## Redes
+
+#### Ejercicio 4 (Básico)
+
+En la red de amistades con aristas $(0, 1)$, $(0, 2)$, $(1, 2)$, $(2, 3)$ (un triángulo con una cola), una caminata aleatoria pasa
+en cada paso del miembro $j$ a uno de sus amigos, elegido al azar.
+
+**(a)** Halla los grados y la matriz $M$ de la caminata.
+
+**(b)** Si la caminata empieza en el miembro 3, calcula $\mathbf{x}_1$, $\mathbf{x}_2$ y $\mathbf{x}_3$.
+
+**(c)** Halla $\mathbf{q}$ y comprueba que $M\mathbf{q} = \mathbf{q}$.
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{d} = (2, 2, 3, 1)$ y
+
+$$
+M = \begin{pmatrix} 0 & 1/2 & 1/3 & 0 \\ 1/2 & 0 & 1/3 & 0 \\ 1/2 & 1/2 & 0 & 1 \\ 0 & 0 & 1/3 & 0 \end{pmatrix}.
+$$
+
+**(b)** $\mathbf{x}_1 = (0, 0, 1, 0)$, $\mathbf{x}_2 = (1/3, 1/3, 0, 1/3)$ y $\mathbf{x}_3 = (1/6, 1/6, 2/3, 0)$. **(c)** $\mathbf{q} = (1/4, 1/4, 3/8, 1/8)$.
+
+**(a)** Los grados: el miembro 0 es amigo de 1 y 2; el 1, de 0 y 2; el 2, de 0, 1 y 3; el 3, solo de 2. Así,
+$\mathbf{d} = (2, 2, 3, 1)$, con suma $8$, el doble de las 4 aristas.
+
+La columna $j$: desde el miembro $j$. Desde $j$ se va a cada amigo con probabilidad $1/d_j$, así que la columna $j$ es la columna $j$
+de la matriz de adyacencia dividida entre $d_j$:
+
+- columna 0, a 1 y 2 con $1/2$ cada uno: $(0, 1/2, 1/2, 0)$;
+
+- columna 1, a 0 y 2: $(1/2, 0, 1/2, 0)$;
+
+- columna 2, a 0, 1 y 3 con $1/3$: $(1/3, 1/3, 0, 1/3)$;
+
+- columna 3, solo a 2: $(0, 0, 1, 0)$.
+
+**(b)** Con $\mathbf{x}_0 = (0, 0, 0, 1)$, $M\mathbf{x}_0$ es la columna 3, y $M$ por una columna de la identidad da esa columna
+de $M$:
+
+$$
+\begin{aligned}
+\mathbf{x}_1 &= (0, 0, 1, 0) \\
+\mathbf{x}_2 &= \left(\frac{1}{3}, \frac{1}{3}, 0, \frac{1}{3}\right) \\[6pt]
+\mathbf{x}_3 &= \frac{1}{3}\left(0, \frac{1}{2}, \frac{1}{2}, 0\right) + \frac{1}{3}\left(\frac{1}{2}, 0, \frac{1}{2}, 0\right) + \frac{1}{3}(0, 0, 1, 0) \\[6pt]
+&= \left(\frac{1}{6}, \frac{1}{6}, \frac{2}{3}, 0\right)
+\end{aligned}
+$$
+
+$\mathbf{x}_2$ es la columna 2, y $\mathbf{x}_3 = M\mathbf{x}_2$ suma las columnas 0, 1 y 3 con peso $1/3$. Tras un paso, la caminata
+está seguro en el miembro 2; tras tres, está en 2 con probabilidad $2/3$.
+
+**(c)** Por la sección 3 de la página de conceptos, el vector de los grados dividido entre su suma es estacionario para la
+caminata:
+
+$$
+\begin{aligned}
+\mathbf{q} &= \frac{1}{8}(2, 2, 3, 1) \\[6pt]
+&= \left(\frac{1}{4}, \frac{1}{4}, \frac{3}{8}, \frac{1}{8}\right)
+\end{aligned}
+$$
+
+La comprobación, fila por fila:
+
+$$
+\begin{aligned}
+M\mathbf{q} &= \left(\frac{1}{2} \cdot \frac{1}{4} + \frac{1}{3} \cdot \frac{3}{8}, \frac{1}{2} \cdot \frac{1}{4} + \frac{1}{3} \cdot \frac{3}{8}, \frac{1}{2} \cdot \frac{1}{4} + \frac{1}{2} \cdot \frac{1}{4} + 1 \cdot \frac{1}{8}, \frac{1}{3} \cdot \frac{3}{8}\right) \\[6pt]
+&= \left(\frac{1}{4}, \frac{1}{4}, \frac{3}{8}, \frac{1}{8}\right)
+\end{aligned}
+$$
+
+La red es conexa, así que este es su único vector estacionario (sección 3 de la página de conceptos). El miembro 2, con más
+amigos, es donde más tiempo pasa la caminata.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "La caminata no prefiere a nadie, así que $\mathbf{q} = (1/4, 1/4, 1/4, 1/4)$".
+
+Cada paso sí elige al azar, pero entre los amigos del miembro en que está, y a quien tiene más amigos se llega desde más lugares.
+Con el vector uniforme, la fila 0 de $M\mathbf{q}$ da $\frac{1}{4}(\frac{1}{2} + \frac{1}{3}) = \frac{5}{24} \neq \frac{1}{4}$: no es
+estacionario. El estacionario es proporcional a los grados.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+En una web de cuatro páginas, los enlaces son $(0, 1)$, $(1, 2)$, $(1, 3)$, $(2, 0)$, $(3, 0)$, $(3, 2)$, donde $(i, j)$ quiere
+decir que la página $i$ enlaza a la página $j$. Quien navega sigue en cada paso uno de los enlaces de su página, al azar.
+
+**(a)** Escribe $M$.
+
+**(b)** Halla $\mathbf{q}$ con $\alpha = 1$, es decir, sin saltos.
+
+**(c)** Las páginas reciben $2$, $1$, $2$ y $1$ enlaces. ¿Por qué la página 1, que recibe uno, empata con la página 0, que recibe dos?
+
+::: {.solucion}
+**Respuesta:** (a) $M = \begin{pmatrix} 0 & 0 & 1 & 1/2 \\ 1 & 0 & 0 & 0 \\ 0 & 1/2 & 0 & 1/2 \\ 0 & 1/2 & 0 & 0 \end{pmatrix}$. (b) $\mathbf{q} = (4/13, 4/13, 3/13, 2/13)$. (c) La página 0 enlaza solo a la página 1: todo el peso de la 0 pasa a la 1.
+
+**(a)** La columna $j$: desde la página $j$, que reparte $1/(\text{enlaces que salen de } j)$ a cada página que enlaza. La página 0
+enlaza solo a la 1; la 1, a la 2 y la 3; la 2, solo a la 0; la 3, a la 0 y la 2.
+
+**(b)** Las filas de $M\mathbf{q} = \mathbf{q}$ son
+
+$$
+q_0 = q_2 + \tfrac{1}{2}q_3, \qquad q_1 = q_0, \qquad q_2 = \tfrac{1}{2}q_1 + \tfrac{1}{2}q_3, \qquad q_3 = \tfrac{1}{2}q_1.
+$$
+
+Con $q_0 = t$: $q_1 = t$, $q_3 = t/2$ y $q_2 = t/2 + t/4 = 3t/4$; la primera ecuación se cumple, $3t/4 + t/4 = t$. La suma es
+$t + t + \frac{3t}{4} + \frac{t}{2} = \frac{13t}{4} = 1$, así que $t = 4/13$ y $\mathbf{q} = (4/13, 4/13, 3/13, 2/13)$.
+
+**(c)** La fila 1 de $M$ tiene un solo 1, en la columna 0: la página 1 recibe exactamente lo que tiene la 0, $q_1 = q_0$. No cuenta
+cuántos enlaces llegan, sino cuánto peso trae cada uno: el único enlace que llega a la 1 trae **todo** el peso de la página 0.
+:::
+
+::: {.error-comun}
+**Incorrecto:** poner un 1 por cada enlace que sale, por ejemplo la columna 1 como $(0, 0, 1, 1)$.
+
+Esa columna suma 2, así que $M$ no es estocástica y $M\mathbf{x}$ deja de sumar 1. Quien está en la página 1 sigue uno de sus dos
+enlaces: cada uno con probabilidad $1/2$, la columna $(0, 0, 1/2, 1/2)$.
+:::
+
+#### Ejercicio 6 (Avanzado)
+
+En la web de tres páginas con enlaces $(0, 1)$, $(0, 2)$, $(1, 2)$, $(2, 1)$, sea $M$ la matriz de quien navega y
+$M_\alpha = \alpha M + \frac{1 - \alpha}{3}\mathbf{1}\mathbf{1}^T$ la matriz de Google (todas las entradas de
+$\mathbf{1}\mathbf{1}^T$ son 1).
+
+**(a)** Escribe $M$.
+
+**(b)** Con $\alpha = 1$: halla $\mathbf{q}$; ¿qué hacen los estados desde $\mathbf{x}_0 = (0, 1, 0)$?
+
+**(c)** Halla el $\mathbf{q}$ de $M_\alpha$ para cualquier $0 < \alpha < 1$, y su valor con $\alpha = 0.85$.
+
+**(d)** ¿Por qué la página 0 recibe solo lo que le da el salto?
+
+::: {.solucion}
+**Respuesta:** (a) $M = \begin{pmatrix} 0 & 0 & 0 \\ 1/2 & 0 & 1 \\ 1/2 & 1 & 0 \end{pmatrix}$. (b) $\mathbf{q} = (0, 1/2, 1/2)$;
+desde $(0, 1, 0)$ los estados alternan entre $(0, 0, 1)$ y $(0, 1, 0)$. (c)
+$\mathbf{q} = \left(\frac{1 - \alpha}{3}, \frac{2 + \alpha}{6}, \frac{2 + \alpha}{6}\right)$; con $\alpha = 0.85$,
+$\mathbf{q} = (0.05, 0.475, 0.475)$. (d) Ninguna página enlaza a la 0.
+
+**(a)** La columna $j$: desde la página $j$. La 0 enlaza a la 1 y la 2, con $1/2$ cada una; la 1 solo a la 2; la 2 solo a la 1.
+
+**(b)** La fila 0 de $M\mathbf{q} = \mathbf{q}$ es $q_0 = 0$, y las otras dos, $q_1 = q_2$ (más $q_0/2 = 0$): con suma 1,
+$\mathbf{q} = (0, 1/2, 1/2)$. Desde $(0, 1, 0)$, $M\mathbf{x}_0$ es la columna 1, $(0, 0, 1)$, y $M$ por ella es la columna 2,
+$(0, 1, 0)$: quien navega queda atrapado entre las páginas 1 y 2, y los estados alternan sin acercarse a $\mathbf{q}$.
+$M$ no es regular.
+
+**(c)** Para un vector de probabilidad, $M_\alpha\mathbf{q} = \alpha M\mathbf{q} + \frac{1 - \alpha}{3}\mathbf{1}$, porque
+$\mathbf{1}^T\mathbf{q} = 1$ ([Ejercicio 10](#ejercicio-10-avanzado) (b)). Las filas de $M_\alpha\mathbf{q} = \mathbf{q}$:
+
+$$
+q_0 = \tfrac{1 - \alpha}{3}, \qquad q_1 = \alpha\left(\tfrac{1}{2}q_0 + q_2\right) + \tfrac{1 - \alpha}{3}, \qquad q_2 = \alpha\left(\tfrac{1}{2}q_0 + q_1\right) + \tfrac{1 - \alpha}{3}.
+$$
+
+Restando las dos últimas, $q_1 - q_2 = \alpha(q_2 - q_1)$, es decir, $(1 + \alpha)(q_1 - q_2) = 0$: $q_1 = q_2$. Con la suma 1,
+$q_1 = q_2 = \frac{1}{2}\left(1 - \frac{1 - \alpha}{3}\right) = \frac{2 + \alpha}{6}$. Con $\alpha = 0.85$:
+
+$$
+\begin{aligned}
+q_0 &= \frac{1 - 0.85}{3} \\[6pt]
+&= 0.05 \\[6pt]
+q_1 &= \frac{2 + 0.85}{6} \\[6pt]
+&= 0.475
+\end{aligned}
+$$
+
+**(d)** La fila 0 de $M$ es cero: ninguna página enlaza a la 0, así que de $\alpha M\mathbf{q}$ no le llega nada y solo recibe el
+$\frac{1 - \alpha}{3}$ del salto. Sin salto, $\alpha = 1$, se queda en 0, como en (b).
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(c) $q_0 = \frac{1 - \alpha}{3}$ y $q_1 = q_2$, así que $q_1 = q_2 = \frac{1}{2}$, como con $\alpha = 1$".
+
+Entonces $\mathbf{q}$ suma $1 + \frac{1 - \alpha}{3}$, más de 1; con $\alpha = 0.85$, $(0.05, 0.5, 0.5)$ suma $1.05$. El PageRank es
+un vector de probabilidad: lo que se lleva la página 0 sale de las otras dos, $q_1 = q_2 = \frac{1}{2}(1 - q_0)$.
+:::
+
+## El método de la potencia
+
+#### Ejercicio 7 (Básico)
+
+Sean $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ y $\mathbf{x}_0 = (1, 0)$.
+
+**(a)** Da tres pasos del método de la potencia: $A\mathbf{x}_k$, $\mu_k$ y $\mathbf{x}_{k+1}$ para $k = 0, 1, 2$.
+
+**(b)** Halla los valores propios de $A$ y el vector propio $\mathbf{v}_1$ del dominante, con primera entrada 1.
+
+**(c)** Calcula la distancia de cada $\mathbf{x}_k$ a $\mathbf{v}_1$, para $k = 1, 2, 3$, y los cocientes entre distancias
+seguidas. Compáralos con $|\lambda_2/\lambda_1|$.
+
+::: {.solucion}
+**Respuesta:** (a) $A\mathbf{x}_0 = (2, 1)$, $\mu_0 = 2$, $\mathbf{x}_1 = (1, 1/2)$; $A\mathbf{x}_1 = (5/2, 2)$, $\mu_1 = 5/2$,
+$\mathbf{x}_2 = (1, 4/5)$; $A\mathbf{x}_2 = (14/5, 13/5)$, $\mu_2 = 14/5$, $\mathbf{x}_3 = (1, 13/14)$. (b) $\lambda_1 = 3$,
+$\lambda_2 = 1$ y $\mathbf{v}_1 = (1, 1)$. (c) Las distancias son $1/2$, $1/5$ y $1/14$; sus cocientes, $2/5$ y $5/14 \approx 0.357$,
+se acercan a $|\lambda_2/\lambda_1| = 1/3$.
+
+**(a)** En cada paso se multiplica por $A$, se toma $\mu_k$, la entrada de mayor valor absoluto, y se divide entre ella:
+
+$$
+\begin{aligned}
+A\mathbf{x}_0 &= (2 \cdot 1 + 1 \cdot 0, 1 \cdot 1 + 2 \cdot 0) \\
+&= (2, 1) \\
+\mathbf{x}_1 &= \frac{1}{2}(2, 1) \\[6pt]
+&= \left(1, \frac{1}{2}\right) \\[6pt]
+A\mathbf{x}_1 &= \left(2 \cdot 1 + 1 \cdot \frac{1}{2}, 1 \cdot 1 + 2 \cdot \frac{1}{2}\right) \\[6pt]
+&= \left(\frac{5}{2}, 2\right) \\[6pt]
+\mathbf{x}_2 &= \frac{2}{5}\left(\frac{5}{2}, 2\right) \\[6pt]
+&= \left(1, \frac{4}{5}\right) \\[6pt]
+A\mathbf{x}_2 &= \left(2 \cdot 1 + 1 \cdot \frac{4}{5}, 1 \cdot 1 + 2 \cdot \frac{4}{5}\right) \\[6pt]
+&= \left(\frac{14}{5}, \frac{13}{5}\right) \\[6pt]
+\mathbf{x}_3 &= \frac{5}{14}\left(\frac{14}{5}, \frac{13}{5}\right) \\[6pt]
+&= \left(1, \frac{13}{14}\right)
+\end{aligned}
+$$
+
+Las estimaciones $\mu_0 = 2$, $\mu_1 = 2.5$, $\mu_2 = 2.8$ suben hacia el valor propio dominante.
+
+**(b)** $\det(A - \lambda I) = (2 - \lambda)^2 - 1$, con raíces $\lambda_1 = 3$ y $\lambda_2 = 1$. Para $\lambda_1 = 3$,
+$A - 3I = \begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}$ da $x_1 = x_2$: $\mathbf{v}_1 = (1, 1)$.
+
+**(c)** Cada $\mathbf{x}_k$ tiene primera entrada 1, así que la distancia a $(1, 1)$ es lo que le falta a la segunda entrada:
+
+$$
+\begin{aligned}
+1 - \frac{1}{2} &= \frac{1}{2} \\[6pt]
+1 - \frac{4}{5} &= \frac{1}{5} \\[6pt]
+1 - \frac{13}{14} &= \frac{1}{14}
+\end{aligned}
+$$
+
+Los cocientes son $\frac{1/5}{1/2} = \frac{2}{5} = 0.4$ y $\frac{1/14}{1/5} = \frac{5}{14} \approx 0.357$: cada paso multiplica la distancia
+por algo cercano a $|\lambda_2/\lambda_1| = 1/3$, y por eso el método converge rápido aquí (sección 2 de la página de conceptos).
+:::
+
+::: {.error-comun}
+**Incorrecto:** dividir $A\mathbf{x}_0$ entre su norma, $\mathbf{x}_1 = (2, 1)/\sqrt{5}$, y en el paso siguiente tomar $\mu_1$
+como la entrada mayor de $A\mathbf{x}_1 = (5, 4)/\sqrt{5}$, que es $\sqrt{5} \approx 2.236$.
+
+Con $\mathbf{x}_k$ de entrada mayor 1, la entrada mayor de $A\mathbf{x}_k$ se acerca a $\lambda_1 = 3$; con $\mathbf{x}_k$ de
+norma 1, se acerca a otro número, $3/\sqrt{2} \approx 2.121$. Mezclar las dos escalas mezcla dos estimaciones distintas. Con la
+escala de esta página en todos los pasos, $\mu_1 = 5/2$.
+:::
+
+#### Ejercicio 8 (Avanzado)
+
+En una red, el miembro 0 tiene tres amigos que solo lo conocen a él (una estrella):
+
+$$
+A = \begin{pmatrix} 0 & 1 & 1 & 1 \\ 1 & 0 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 1 & 0 & 0 & 0 \end{pmatrix}
+$$
+
+**(a)** Halla su polinomio característico y sus valores propios.
+
+**(b)** Da dos pasos del método de la potencia desde $\mathbf{x}_0 = \mathbf{1}$. ¿Qué pasa después de ellos?
+
+**(c)** Da tres pasos con $A + I$ desde $\mathbf{1}$. ¿A qué se acercan?
+
+**(d)** ¿Por qué funciona con $A + I$?
+
+::: {.solucion}
+**Respuesta:** (a) $\det(A - \lambda I) = \lambda^2(\lambda^2 - 3)$, con valores propios $\sqrt{3}$, $-\sqrt{3}$, $0$ y $0$. (b) $\mu_0 = 3$, $\mathbf{x}_1 = (1, 1/3, 1/3, 1/3)$, $\mu_1 = 1$, $\mathbf{x}_2 = (1, 1, 1, 1)$: $\mathbf{x}_2 = \mathbf{x}_0$, así
+que los dos pasos se repiten para siempre; no hay valor propio dominante. (c) $\mu_0 = 4$, $\mu_1 = 5/2$, $\mu_2 = 14/5$ y
+$\mathbf{x}_3 = (1, 4/7, 4/7, 4/7)$; se acercan a $\mathbf{x} = (1, 1/\sqrt{3}, 1/\sqrt{3}, 1/\sqrt{3}) \approx (1, 0.5774, 0.5774, 0.5774)$
+y $\mu = 1 + \sqrt{3} \approx 2.7321$. (d) Los valores propios de $A + I$ son $1 + \sqrt{3}$, $1 - \sqrt{3}$, $1$ y $1$: ahora
+$1 + \sqrt{3}$ es dominante, con los mismos vectores propios.
+
+**(a)** Para $\lambda \neq 0$, la operación $F_1 \to F_1 + \frac{1}{\lambda}(F_2 + F_3 + F_4)$ no cambia el determinante
+(lección 15) y deja la primera fila de $A - \lambda I$ como $(-\lambda + \frac{3}{\lambda}, 0, 0, 0)$. La matriz queda triangular
+inferior, con diagonal $-\lambda + \frac{3}{\lambda}, -\lambda, -\lambda, -\lambda$:
+
+$$
+\det(A - \lambda I) = \left(-\lambda + \frac{3}{\lambda}\right)(-\lambda)^3 = \lambda^4 - 3\lambda^2 = \lambda^2(\lambda^2 - 3).
+$$
+
+Dos polinomios iguales para todo $\lambda \neq 0$ son iguales. Las raíces: $\pm\sqrt{3}$, y $0$ dos veces.
+
+**(b)** Desde $\mathbf{1}$:
+
+$$
+\begin{aligned}
+A\mathbf{x}_0 &= (3, 1, 1, 1) \\
+\mathbf{x}_1 &= \frac{1}{3}(3, 1, 1, 1) \\[6pt]
+&= \left(1, \frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right) \\[6pt]
+A\mathbf{x}_1 &= (1, 1, 1, 1)
+\end{aligned}
+$$
+
+Así $\mu_1 = 1$ y $\mathbf{x}_2 = (1, 1, 1, 1) = \mathbf{x}_0$: el método vuelve al comienzo y repite los mismos dos pasos, con
+$\mu_k$ alternando entre $3$ y $1$. No converge porque $\sqrt{3}$ y $-\sqrt{3}$ tienen el mismo valor absoluto: no hay valor
+propio dominante (sección 2 de la página de conceptos). La red es bipartita: el centro y las puntas se turnan.
+
+**(c)** $A + I$ tiene unos en la diagonal. Desde $\mathbf{1}$:
+
+$$
+\begin{aligned}
+(A + I)\mathbf{x}_0 &= (4, 2, 2, 2) \\
+\mathbf{x}_1 &= \left(1, \frac{1}{2}, \frac{1}{2}, \frac{1}{2}\right) \\[6pt]
+(A + I)\mathbf{x}_1 &= \left(\frac{5}{2}, \frac{3}{2}, \frac{3}{2}, \frac{3}{2}\right) \\[6pt]
+\mathbf{x}_2 &= \left(1, \frac{3}{5}, \frac{3}{5}, \frac{3}{5}\right) \\[6pt]
+(A + I)\mathbf{x}_2 &= \left(\frac{14}{5}, \frac{8}{5}, \frac{8}{5}, \frac{8}{5}\right) \\[6pt]
+\mathbf{x}_3 &= \left(1, \frac{4}{7}, \frac{4}{7}, \frac{4}{7}\right)
+\end{aligned}
+$$
+
+con $\mu_0 = 4$, $\mu_1 = 5/2$ y $\mu_2 = 14/5$. El vector propio de $A$ para $\sqrt{3}$ es $(\sqrt{3}, 1, 1, 1)$, pues
+$A(\sqrt{3}, 1, 1, 1) = (3, \sqrt{3}, \sqrt{3}, \sqrt{3})$; escalado, $(1, 1/\sqrt{3}, 1/\sqrt{3}, 1/\sqrt{3}) \approx (1, 0.5774, 0.5774, 0.5774)$,
+y $\mu_k \to 1 + \sqrt{3} \approx 2.7321$. Las entradas $4/7 \approx 0.571$ ya están cerca.
+
+**(d)** Si $A\mathbf{v} = \lambda\mathbf{v}$, entonces $(A + I)\mathbf{v} = (\lambda + 1)\mathbf{v}$: los mismos vectores propios, con
+valores propios $1 + \sqrt{3}$, $1 - \sqrt{3}$, $1$ y $1$. Ahora $|1 - \sqrt{3}| \approx 0.732$ es menor que $1 + \sqrt{3}$: hay un valor
+propio dominante, y su vector propio es el de $\sqrt{3}$ para $A$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$\mu_0 = 3$: el método convergió en un paso y $\lambda_1 = 3$".
+
+Un $\mu$ aislado no prueba que el método convergió: hay que ver si $\mathbf{x}_k$ deja de cambiar. El paso siguiente da $\mu_1 = 1$ y vuelve a
+$\mathbf{1}$, y $3$ ni siquiera es valor propio de $A$: los valores propios son $\pm\sqrt{3} \approx \pm 1.732$ y $0$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 9 (Intermedio)
+
+Demuestra:
+
+**(a)** Si $M$ y $N$ son estocásticas de $n \times n$, también lo es $MN$; por lo tanto, también $M^k$.
+
+**(b)** Los valores propios de una matriz estocástica $M$ de $2 \times 2$ son $1$ y $\operatorname{tr} M - 1$.
+
+**(c)** Si además las filas de $M$ suman 1, el vector $\frac{1}{n}\mathbf{1}$ es estacionario.
+
+**(d)** Si $M$ es diagonalizable, 1 es un valor propio simple con vector estacionario $\mathbf{q}$, y todo otro valor propio cumple
+$|\lambda| < 1$, entonces $M^k\mathbf{x}_0 \to \mathbf{q}$ para todo vector de probabilidad $\mathbf{x}_0$.
+
+**(e)** Si $A$ es diagonalizable, $|\lambda_1| > |\lambda_i|$ para $i \ge 2$ y $c_1 \neq 0$, entonces
+$A^k\mathbf{x}_0/\lambda_1^k \to c_1\mathbf{v}_1$. ¿Por qué el $\mathbf{x}_k$ del método de la potencia se acerca entonces a la recta
+de $\mathbf{v}_1$?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{1}^TMN = \mathbf{1}^TN = \mathbf{1}^T$, y las entradas de $MN$ son sumas de productos $\ge 0$. (b) La suma
+de los valores propios es la traza y uno es 1. (c) $M\mathbf{1} = \mathbf{1}$. (d) En
+$\mathbf{x}_0 = c_1\mathbf{q} + \sum_{i \ge 2} c_i\mathbf{v}_i$, sumar las entradas da $c_1 = 1$, porque cada $\mathbf{v}_i$ suma 0, y
+$\lambda_i^k \to 0$. (e) $A^k\mathbf{x}_0/\lambda_1^k = c_1\mathbf{v}_1 + \sum_{i \ge 2} c_i(\lambda_i/\lambda_1)^k\mathbf{v}_i$, y
+$\mathbf{x}_k$ es $A^k\mathbf{x}_0$ dividido entre un número: está en la misma recta.
+
+**(a)** Que $M$ sea estocástica dice dos cosas: sus entradas son $\ge 0$ y $\mathbf{1}^TM = \mathbf{1}^T$ (cada columna suma 1).
+*Signos:* $(MN)_{ij} = \sum_k m_{ik}n_{kj}$ es una suma de productos de números $\ge 0$, así que es $\ge 0$. *Sumas:* por la
+asociatividad, $\mathbf{1}^T(MN) = (\mathbf{1}^TM)N = \mathbf{1}^TN = \mathbf{1}^T$. Así $MN$ es estocástica. Para $M^k$, por
+inducción: $M^1 = M$ lo es, y si $M^k$ lo es, $M^{k+1} = M^kM$ es producto de dos estocásticas.
+
+**(b)** $\mathbf{1}^TM = \mathbf{1}^T$ es $M^T\mathbf{1} = \mathbf{1}$: 1 es valor propio de $M^T$, y como
+$\det(M^T - \lambda I) = \det(M - \lambda I)$, también de $M$ (sección 1 de la página de conceptos). La suma de los dos valores
+propios es la traza (lección 22): $1 + \lambda_2 = \operatorname{tr} M$, así que $\lambda_2 = \operatorname{tr} M - 1$.
+
+**(c)** Que las filas sumen 1 es $M\mathbf{1} = \mathbf{1}$. Entonces $M\left(\frac{1}{n}\mathbf{1}\right) = \frac{1}{n}\mathbf{1}$,
+y $\frac{1}{n}\mathbf{1}$ es un vector de probabilidad: entradas $\frac{1}{n} \ge 0$ que suman 1.
+
+**(d)** $M$ es diagonalizable: hay una base de vectores propios. Como 1 es simple, su espacio propio es la recta de $\mathbf{q}$,
+y la base es $\mathbf{q}, \mathbf{v}_2, \ldots, \mathbf{v}_n$, con $M\mathbf{v}_i = \lambda_i\mathbf{v}_i$ y $|\lambda_i| < 1$ (en
+particular $\lambda_i \neq 1$).
+
+*Cada $\mathbf{v}_i$ suma 0:* $\mathbf{1}^T\mathbf{v}_i = \mathbf{1}^TM\mathbf{v}_i = \lambda_i\mathbf{1}^T\mathbf{v}_i$, así que
+$(1 - \lambda_i)\mathbf{1}^T\mathbf{v}_i = 0$, y como $\lambda_i \neq 1$, $\mathbf{1}^T\mathbf{v}_i = 0$.
+
+*$c_1 = 1$:* se escribe $\mathbf{x}_0 = c_1\mathbf{q} + c_2\mathbf{v}_2 + \cdots + c_n\mathbf{v}_n$ y se multiplica por
+$\mathbf{1}^T$: $1 = c_1 \cdot 1 + 0$, porque $\mathbf{x}_0$ y $\mathbf{q}$ son vectores de probabilidad.
+
+*El límite:* por la expansión de la lección 23, $M^k\mathbf{x}_0 = \mathbf{q} + c_2\lambda_2^k\mathbf{v}_2 + \cdots + c_n\lambda_n^k\mathbf{v}_n$,
+y cada $\lambda_i^k \to 0$ porque $|\lambda_i| < 1$. Así $M^k\mathbf{x}_0 \to \mathbf{q}$. Es el argumento de la sección 1 de la
+página de conceptos, para cualquier $n$.
+
+**(e)** Con $\mathbf{x}_0 = c_1\mathbf{v}_1 + \cdots + c_n\mathbf{v}_n$ en una base de vectores propios,
+$A^k\mathbf{x}_0 = c_1\lambda_1^k\mathbf{v}_1 + \cdots + c_n\lambda_n^k\mathbf{v}_n$ (lección 23), y dividiendo entre $\lambda_1^k$,
+
+$$
+\frac{A^k\mathbf{x}_0}{\lambda_1^k} = c_1\mathbf{v}_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k\mathbf{v}_2 + \cdots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k\mathbf{v}_n.
+$$
+
+Cada $|\lambda_i/\lambda_1| < 1$, así que esos términos tienden a $\mathbf{0}$ y el límite es $c_1\mathbf{v}_1$. En el método,
+$\mathbf{x}_{k+1} = A\mathbf{x}_k/\mu_k$, y por inducción $\mathbf{x}_k = A^k\mathbf{x}_0/(\mu_0\mu_1\cdots\mu_{k-1})$: un múltiplo no
+nulo de $A^k\mathbf{x}_0/\lambda_1^k$, que se acerca a $c_1\mathbf{v}_1$. Como $c_1 \neq 0$, ese límite no es $\mathbf{0}$ y está en
+la recta de $\mathbf{v}_1$, así que la dirección de $\mathbf{x}_k$ se acerca a la de esa recta. Aquí se usa la hipótesis
+$c_1 \neq 0$: con $c_1 = 0$ el límite es $\mathbf{0}$ y no dice nada de $\mathbf{v}_1$ ([Ejercicio 11](#ejercicio-11-intermedio), afirmación 7).
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(a) $\mathbf{1}^T(MN) = \mathbf{1}^T$, así que $MN$ es estocástica".
+
+Eso prueba la mitad. Que las columnas sumen 1 no basta: $\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$ tiene columnas que suman 1 y no
+es estocástica. Falta ver que las entradas de $MN$ son $\ge 0$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(d) $M^k\mathbf{x}_0 \to c_1\mathbf{q}$, que es el vector estacionario".
+
+$c_1\mathbf{q}$ solo es $\mathbf{q}$ si $c_1 = 1$, y eso hay que demostrarlo: sale de sumar las entradas, porque cada $\mathbf{v}_i$
+suma 0 y $\mathbf{x}_0$ suma 1. Sin ese paso, el límite podría ser cualquier múltiplo de $\mathbf{q}$.
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+Sean $M$ estocástica de $n \times n$, $0 < \alpha < 1$ y $M_\alpha = \alpha M + \frac{1 - \alpha}{n}\mathbf{1}\mathbf{1}^T$ la
+matriz de Google. Demuestra:
+
+**(a)** $M_\alpha$ es estocástica, y cada entrada es al menos $\frac{1 - \alpha}{n}$.
+
+**(b)** Para un vector de probabilidad $\mathbf{x}$, $M_\alpha\mathbf{x} = \alpha M\mathbf{x} + \frac{1 - \alpha}{n}\mathbf{1}$.
+
+**(c)** $I - \alpha M$ es invertible y el PageRank es $\mathbf{q} = \frac{1 - \alpha}{n}(I - \alpha M)^{-1}\mathbf{1}$.
+
+**(d)** Cuando $\alpha \to 0$, $\mathbf{q} \to \frac{1}{n}\mathbf{1}$.
+
+::: {.solucion}
+**Respuesta:** (a) $m_{ij} \ge 0$ y $\mathbf{1}^T\mathbf{1} = n$. (b) $\mathbf{1}^T\mathbf{x} = 1$. (c) Los valores propios de
+$\alpha M$ cumplen $|\alpha\lambda| \le \alpha < 1$, así que 1 no es uno de ellos; $\mathbf{q} = M_\alpha\mathbf{q}$ con (b) da la
+fórmula. (d) De la ecuación de (c).
+
+**(a)** La entrada $(i, j)$ de $M_\alpha$ es $\alpha m_{ij} + \frac{1 - \alpha}{n}$, y como $\alpha > 0$ y $m_{ij} \ge 0$, es al menos
+$\frac{1 - \alpha}{n}$, que es positivo. Las columnas: $\mathbf{1}^TM_\alpha = \alpha\mathbf{1}^TM + \frac{1 - \alpha}{n}(\mathbf{1}^T\mathbf{1})\mathbf{1}^T = \alpha\mathbf{1}^T + (1 - \alpha)\mathbf{1}^T = \mathbf{1}^T$,
+porque $\mathbf{1}^TM = \mathbf{1}^T$ y $\mathbf{1}^T\mathbf{1} = n$.
+
+**(b)** $M_\alpha\mathbf{x} = \alpha M\mathbf{x} + \frac{1 - \alpha}{n}\mathbf{1}(\mathbf{1}^T\mathbf{x})$, y $\mathbf{1}^T\mathbf{x} = 1$
+porque $\mathbf{x}$ suma 1.
+
+**(c)** *Invertible:* si $\alpha M\mathbf{v} = \beta\mathbf{v}$ con $\mathbf{v} \neq \mathbf{0}$, entonces $M\mathbf{v} = (\beta/\alpha)\mathbf{v}$,
+así que $\beta/\alpha$ es valor propio de $M$ y $|\beta/\alpha| \le 1$ ([Para leer después](l24_concept_markov_pagerank.qmd) en la
+página de conceptos). Así $|\beta| \le \alpha < 1$: 1 no es valor propio de $\alpha M$, y por la lección 22, $\alpha M - 1 \cdot I$ es
+invertible, y con ella $I - \alpha M$.
+
+*La fórmula:* el PageRank es el vector de probabilidad $\mathbf{q}$ con $M_\alpha\mathbf{q} = \mathbf{q}$. Por (b),
+$\mathbf{q} = \alpha M\mathbf{q} + \frac{1 - \alpha}{n}\mathbf{1}$, es decir, $(I - \alpha M)\mathbf{q} = \frac{1 - \alpha}{n}\mathbf{1}$;
+multiplicando por la inversa, $\mathbf{q} = \frac{1 - \alpha}{n}(I - \alpha M)^{-1}\mathbf{1}$. De paso, eso muestra que hay uno solo.
+
+**(d)** De la ecuación de (c), $\mathbf{q} - \frac{1 - \alpha}{n}\mathbf{1} = \alpha M\mathbf{q}$. Como $\mathbf{q}$ es de
+probabilidad, $M\mathbf{q}$ también lo es (cada columna de $M$ suma 1), así que sus entradas están entre 0 y 1, y cada entrada de
+$\alpha M\mathbf{q}$ está entre 0 y $\alpha$. Cuando $\alpha \to 0$, eso tiende a $\mathbf{0}$ y $\frac{1 - \alpha}{n}\mathbf{1} \to \frac{1}{n}\mathbf{1}$:
+$\mathbf{q} \to \frac{1}{n}\mathbf{1}$. Sin seguir enlaces, todas las páginas pesan igual.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$(I - \alpha M)^{-1} = I + \alpha M$".
+
+Al multiplicar, $(I - \alpha M)(I + \alpha M) = I - \alpha^2M^2$, y $M^2$ es estocástica (Ejercicio 9 (a)), así que no es cero: el
+producto no es $I$. La inversa existe por (c), pero no tiene esa forma; para calcular $\mathbf{q}$ se resuelve el sistema
+$(I - \alpha M)\mathbf{q} = \frac{1 - \alpha}{n}\mathbf{1}$.
+:::
+
+## Datos y juicio
+
+#### Ejercicio 11 (Intermedio)
+
+¿Verdadera o falsa? Da la razón o un contraejemplo.
+
+1. "Toda matriz estocástica tiene el valor propio 1."
+
+2. "Toda matriz estocástica tiene un solo vector estacionario."
+
+3. "Si $M$ es regular, $M^k\mathbf{x}_0$ se acerca al mismo $\mathbf{q}$ desde cualquier vector de probabilidad $\mathbf{x}_0$."
+
+4. "Si $M^k\mathbf{x}_0$ no se acerca a nada, $M$ no tiene vector estacionario."
+
+5. "La página con más enlaces que llegan tiene el mayor PageRank."
+
+6. "En una red conexa, el vector estacionario de la caminata es proporcional a los grados."
+
+7. "Si el método de la potencia se acerca a un vector, es un vector propio del valor propio dominante."
+
+::: {.solucion}
+**Respuesta:** verdaderas 1, 3 y 6; falsas 2 (la identidad), 4 (la cadena que alterna, que sí tiene uno), 5 (la web de la sección 3
+de la página de conceptos, página 2) y 7 (la matriz de la lección 23 desde $\mathbf{v}_2$).
+
+1. **Verdadera.** $\mathbf{1}^TM = \mathbf{1}^T$ es $M^T\mathbf{1} = \mathbf{1}$, y $M$ y $M^T$ tienen el mismo polinomio
+   característico (sección 1 de la página de conceptos).
+
+2. **Falsa.** Con $M = I$ de $2 \times 2$, $(1, 0)$ y $(0, 1)$ son estacionarios, y también todo vector de probabilidad.
+
+3. **Verdadera.** Es el teorema de las cadenas regulares de la sección 1 de la página de conceptos, demostrado allí para el
+   servicio de música; el [Ejercicio 3](#ejercicio-3-avanzado) (b) lo demuestra para toda $M$ regular de $2 \times 2$, y el
+   [Ejercicio 9](#ejercicio-9-intermedio) (d), para una $M$ diagonalizable.
+
+4. **Falsa.** Con $M = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ y $\mathbf{x}_0 = (1, 0)$, los estados alternan entre
+   $(1, 0)$ y $(0, 1)$, pero $\mathbf{q} = (1/2, 1/2)$ es estacionario: $M\mathbf{q} = \mathbf{q}$.
+
+5. **Falsa.** En la web de la sección 3 de la página de conceptos, la página 2 recibe tres enlaces, más que ninguna otra, pero la
+   página 0, que recibe dos, tiene mayor PageRank: la página 2 enlaza solo a la 0 y le pasa todo su peso.
+
+6. **Verdadera.** Con $m_{ij} = a_{ij}/d_j$ (sección 3 de la página de conceptos), $M\mathbf{d} = A\mathbf{1} = \mathbf{d}$, así que
+   $\mathbf{d}/(d_0 + \cdots + d_{n-1})$ es estacionario; en una red conexa es el único (sección 3 de la página de conceptos).
+
+7. **Falsa.** Con $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, de valores propios 5 y 2, desde $\mathbf{x}_0 = \mathbf{v}_2 = (1, -2)$
+   se tiene $c_1 = 0$: a mano, cada $\mathbf{x}_k$ queda en la recta de $\mathbf{v}_2$, $\mathbf{x}_k = (-1/2, 1)$ desde $k = 1$, y
+   $\mu_k = 2$, no 5. El método se acerca a un vector propio, pero no al del dominante.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(4) Los estados no tienen límite, así que no hay vector estacionario".
+
+El límite depende de $\mathbf{x}_0$; el vector estacionario, no. En la cadena que alterna, desde $(1, 0)$ no hay límite, pero desde
+$\mathbf{q} = (1/2, 1/2)$ los estados se quedan quietos. Que $\mathbf{x}_k$ no converja dice que la cadena no es regular, no que le
+falte $\mathbf{q}$.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+En el club de karate (lección 5), seis miembros con su número de amigos (grado), su centralidad de vector propio y su PageRank:
+
+| Miembro | Grado | Centralidad | PageRank |
+|---|---|---|---|
+| 3 | 6 | 0.2112 | 0.0359 |
+| 13 | 5 | 0.2265 | 0.0295 |
+| 19 | 3 | 0.1479 | 0.0196 |
+| 23 | 5 | 0.1501 | 0.0315 |
+| 30 | 4 | 0.1748 | 0.0246 |
+| 5 | 4 | 0.0795 | 0.0291 |
+
+Los amigos del miembro 3 son 0, 1, 2, 7, 12 y 13; los del 5, 0, 6, 10 y 16; los del 30, 1, 8, 32 y 33. Los miembros 13 y 19 son
+amigos de 0 y de 33, los dos líderes (lección 5).
+
+**(a)** ¿Por qué 13 tiene mayor centralidad que 3, que tiene más amigos?
+
+**(b)** 5 y 30 tienen 4 amigos cada uno. ¿Por qué la centralidad de 5 es menos de la mitad de la de 30, mientras que su PageRank es
+mayor?
+
+**(c)** Un mensaje debe llegar a las dos facciones a través de amigos de amigos. ¿Qué medida usarías, y cuál de los seis lo
+empezaría?
+
+**(d)** El PageRank salió de `nx.pagerank(G, weight=None)`. ¿Cuál es la llamada para la centralidad, y cómo la compruebas con
+`potencia`?
+
+::: {.solucion}
+**Respuesta:** (a) Los amigos de 3 están todos del lado de 0, y 33 no es uno de ellos; 13 llega a los dos líderes. (b) La centralidad
+suma las centralidades de los amigos: los de 5 (menos 0) son periféricos y los de 30, centrales; el PageRank recibe $q_j/d_j$ de cada
+amigo $j$, y los amigos de 5, con pocos amigos, le mandan mucho. (c) La centralidad: el miembro 13, el de mayor centralidad de los
+seis. (d) `nx.eigenvector_centrality(G)`; el vector de `potencia(A, np.ones(n))`, dividido entre su norma, difiere de ella en menos de $10^{-5}$.
+
+**(a)** La centralidad de vector propio cumple $\lambda_1 x_i = \sum_{j \text{ amigo de } i} x_j$ (sección 3 de la página de
+conceptos): no cuenta amigos, suma lo centrales que son. Los dos miembros más centrales del club son 0 y 33. El 13 es amigo de los
+dos; el 3 es amigo de 0, pero no de 33, y sus otros amigos están en el mismo grupo alrededor de 0. Cinco amigos que incluyen a los
+dos líderes pesan más que seis de un solo lado.
+
+**(b)** *Centralidad:* fuera de 0, los amigos de 5 (6, 10 y 16) son periféricos, mientras que los de 30 incluyen a 32 y 33, de los
+más centrales del club; con el mismo grado, 5 suma mucho menos: $0.0795 < 0.1748/2 = 0.0874$.
+*PageRank:* cada amigo $j$ reparte su peso $q_j$ en partes iguales entre sus $d_j$ amigos, así que a $i$ le da $q_j/d_j$. Los amigos
+de 5 que no son 0 tienen a lo más cuatro amigos cada uno, y le dan una parte grande; los de 30 tienen cinco o más, y reparten su peso
+entre muchos. Por eso $0.0291 > 0.0246$.
+
+**(c)** Llegar a las dos facciones a través de amigos de amigos es estar cerca de quienes están bien conectados, que es lo que mide
+la centralidad de vector propio. De los seis, 13 tiene la mayor, $0.2265$, y es amigo directo de los dos líderes: lo empezaría 13.
+El 19 también es amigo de los dos, pero con menos amigos su centralidad es $0.1479$.
+
+**(d)** La llamada es `nx.eigenvector_centrality(G)`, que ya trabaja sin pesos: su valor por omisión es `weight=None`. Para
+comprobarla, el vector que da `potencia(A, np.ones(n))` sobre la matriz de adyacencia del club,
+dividido entre su norma, difiere de ella en menos de $10^{-5}$, del orden de la tolerancia con que NetworkX se detiene
+([Paso 3 del laboratorio](l24_lab_markov_pagerank.md)).
+:::
+
+::: {.error-comun}
+**Incorrecto:** "(b) 5 y 30 tienen el mismo grado, así que son igual de importantes".
+
+El grado cuenta amigos; las otras dos medidas miran quiénes son. En la centralidad, 30 gana por tener amigos centrales; en el
+PageRank, 5 gana porque sus amigos tienen pocos amigos y le pasan una parte mayor de su peso. Cada medida responde otra pregunta.
+:::
+
+#### Ejercicio 13 (Avanzado)
+
+Sean $M = \begin{pmatrix} 0.94 & 0.09 \\ 0.06 & 0.91 \end{pmatrix}$ y $\mathbf{x}_0 = (0, 1)$.
+
+**(a)** Halla $\mathbf{q}$, $\lambda_2$ y una fórmula para $\mathbf{x}_k$.
+
+**(b)** Un compañero de clase detiene el cálculo cuando el mayor cambio, en valor absoluto, entre las entradas de dos estados
+seguidos es menor que $0.001$, y afirma que el estado está así de cerca de $\mathbf{q}$. ¿Dónde se detiene, y a qué distancia de
+$\mathbf{q}$ está ese estado? (Aquí la distancia entre dos vectores es la mayor diferencia, en valor absoluto, entre sus
+entradas.)
+
+**(c)** Halla el cociente entre el error y el cambio, para cualquier $k$.
+
+**(d)** ¿Desde qué $k$ es el error menor que $0.001$?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{q} = (3/5, 2/5)$, $\lambda_2 = 0.85$ y $\mathbf{x}_k = (3/5, 2/5) - (3/5)(0.85)^k(1, -1)$. (b) Se detiene en $k = 28$ y se queda con el estado 29: el cambio de $\mathbf{x}_{28}$ a $\mathbf{x}_{29}$ es $0.000951$, pero $\mathbf{x}_{29}$ está a $0.005386$
+de $\mathbf{q}$. La afirmación es falsa. (c) $\lambda_2/(1 - \lambda_2) = 17/3$. (d) Desde $k = 40$.
+
+En toda la solución, el **error** de $\mathbf{x}_k$ es la mayor entrada, en valor absoluto, de $\mathbf{x}_k - \mathbf{q}$, y el
+**cambio** en el paso $k$ es la mayor entrada, en valor absoluto, de $\mathbf{x}_{k+1} - \mathbf{x}_k$. Quien se detiene en el
+paso $k$ se queda con $\mathbf{x}_{k+1}$, así que (c) compara el error de $\mathbf{x}_{k+1}$ con el cambio en el paso $k$.
+
+**(a)** La fila 0 de $(M - I)\mathbf{q} = \mathbf{0}$ es $-0.06q_0 + 0.09q_1 = 0$, que con la suma 1 da $\mathbf{q} = (3/5, 2/5)$.
+Por la traza, $\lambda_2 = 0.94 + 0.91 - 1 = 0.85$, con $\mathbf{v}_2 = (1, -1)$ (como en el [Ejercicio 3](#ejercicio-3-avanzado)).
+Este $0.85$ coincide por azar con el $\alpha = 0.85$ del PageRank; no tiene nada que ver con él. De
+$(0, 1) = (3/5, 2/5) + c_2(1, -1)$ sale $c_2 = -3/5$, y
+
+$$
+\mathbf{x}_k = (3/5, 2/5) - \frac{3}{5}(0.85)^k(1, -1).
+$$
+
+**(b)** Los dos vectores son múltiplos de $(1, -1)$:
+
+$$
+\mathbf{x}_{k+1} - \mathbf{x}_k = \frac{3}{5}(0.85)^k(1 - 0.85)(1, -1), \qquad \mathbf{x}_{k+1} - \mathbf{q} = -\frac{3}{5}(0.85)^{k+1}(1, -1).
+$$
+
+El cambio en el paso $k$ es $0.09(0.85)^k$, que baja de $0.001$ por primera vez en $k = 28$: $0.09(0.85)^{28} \approx 0.000951$. El estado que tiene
+entonces es $\mathbf{x}_{29}$, con error $\frac{3}{5}(0.85)^{29} \approx 0.005386$: más de cinco veces la tolerancia.
+
+**(c)** El error de $\mathbf{x}_{k+1}$ entre el cambio en el paso $k$ es $\dfrac{\frac{3}{5}(0.85)^{k+1}}{\frac{3}{5}(0.85)^k \cdot 0.15} = \dfrac{0.85}{0.15} = \dfrac{17}{3}$, el mismo para todo
+$k$. Con $\lambda_2$ cerca de 1, el cambio por paso, que lleva el factor $1 - \lambda_2 = 0.15$, es mucho menor que lo que falta.
+
+**(d)** El error de $\mathbf{x}_k$ es $\frac{3}{5}(0.85)^k$, y $\frac{3}{5}(0.85)^k < 0.001$ es $(0.85)^k < 1/600$; la primera vez es $k = 40$, once pasos después de donde se detuvo.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "El cambio entre dos estados ya es menor que $0.001$, así que el error también".
+
+El error es $17/3$ veces el cambio: cuando $\lambda_2$ está cerca de 1, los estados se mueven poco en cada paso aunque falte mucho.
+Un cambio pequeño dice que el paso es corto, no que se llegó. Con el cociente de (c) se puede corregir la regla: parar cuando el
+cambio sea menor que $0.001 \cdot 3/17$.
+:::
+
+## Transferencia
+
+#### Ejercicio 14 (Avanzado)
+
+Un servicio de bicicletas tiene estaciones en la plaza (0), la universidad (1) y el malecón (2) (números inventados). Una bicicleta
+que se toma en la estación $j$ termina el día en la estación $i$ con la probabilidad $m_{ij}$ de
+
+$$
+M = \begin{pmatrix} 0.8 & 0.2 & 0.2 \\ 0.1 & 0.1 & 0.3 \\ 0.1 & 0.7 & 0.5 \end{pmatrix},
+$$
+
+con las columnas desde 0, 1 y 2. Hay 300 bicicletas, 100 en cada estación.
+
+**(a)** ¿Cuántas hay en cada estación después de un día?
+
+**(b)** Halla $\mathbf{q}$ y el reparto a la larga.
+
+**(c)** Juzga la afirmación: "el malecón necesita más espacios: es la estación con más bicicletas al final del primer día". ¿Desde
+qué día están todas las estaciones a 5 bicicletas o menos del reparto a la larga?
+
+::: {.solucion}
+**Respuesta:** (a) $\mathbf{b}_1 = (120, 50, 130)$. (b) $\mathbf{q} = (1/2, 1/6, 1/3)$: a la larga, $(150, 50, 100)$. (c) Falsa: la
+que más espacios necesita es la plaza. Los valores propios son $1$, $0.6$ y $-0.2$, y la diferencia $\mathbf{b}_k - 300\mathbf{q}$ es
+$(0.6)^k(-50, 12.5, 37.5) + (-0.2)^k(0, 37.5, -37.5)$; desde el día 5, $\mathbf{b}_5 \approx (146.1, 51.0, 102.9)$, todas están a 5
+o menos.
+
+**(a)** Con $\mathbf{b}_0 = (100, 100, 100)$, $\mathbf{b}_1 = M\mathbf{b}_0$ es 100 veces la suma de cada fila:
+
+$$
+\mathbf{b}_1 = (100 \cdot 1.2, 100 \cdot 0.5, 100 \cdot 1.3) = (120, 50, 130)
+$$
+
+**(b)** La fila 0 de $M\mathbf{q} = \mathbf{q}$ es $0.8q_0 + 0.2(q_1 + q_2) = q_0$, que con la suma 1 da $0.2(1 - q_0) = 0.2q_0$:
+$q_0 = 1/2$. La fila 1, $0.1 \cdot \frac{1}{2} + 0.1q_1 + 0.3q_2 = q_1$, con $q_2 = \frac{1}{2} - q_1$, da $0.2 = 1.2q_1$: $q_1 = 1/6$ y
+$q_2 = 1/3$. Todas las entradas de $M$ son positivas, así que $M$ es regular y el reparto se acerca a $300\mathbf{q} = (150, 50, 100)$
+desde cualquier comienzo.
+
+**(c)** El primer día el malecón tiene más, $130$, pero a la larga tiene $100$ y la plaza $150$: la afirmación mira un solo día. Para
+saber cuándo se llega, los valores propios: la traza da $\lambda_2 + \lambda_3 = 1.4 - 1 = 0.4$, el determinante,
+$\det M = -0.12 = \lambda_2\lambda_3$, y $t^2 - 0.4t - 0.12 = (t - 0.6)(t + 0.2)$: $\lambda_2 = 0.6$ y $\lambda_3 = -0.2$. Sus
+vectores propios son $(-4, 1, 3)$ para $0.6$ y $(0, 1, -1)$ para $-0.2$; por ejemplo,
+$M(-4, 1, 3) = (-2.4, 0.6, 1.8) = 0.6\,(-4, 1, 3)$. La diferencia inicial es
+$\mathbf{b}_0 - 300\mathbf{q} = (-50, 50, 0) = 12.5\,(-4, 1, 3) + 37.5\,(0, 1, -1)$, y por la expansión de la lección 23:
+
+$$
+\mathbf{b}_k - 300\mathbf{q} = (0.6)^k(-50, 12.5, 37.5) + (-0.2)^k(0, 37.5, -37.5).
+$$
+
+Con $k = 1$ da $(-30, 0, 30)$, que es $\mathbf{b}_1 - (150, 50, 100)$. La diferencia **no** es $(0.6)^k(-50, 50, 0)$: tiene dos
+términos, y el segundo se apaga más rápido. La entrada de la plaza es solo del primero, $-50(0.6)^k$, y es la que más tarda:
+$50(0.6)^4 = 6.48$ y $50(0.6)^5 \approx 3.89$. Las otras dos, acotadas por $37.5\left((0.6)^k + (0.2)^k\right)$, ya están por
+debajo de 3 en el día 5. Desde el día 5, $\mathbf{b}_5 \approx (146.1, 51.0, 102.9)$, todas están a 5 bicicletas o menos.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "El primer día decide: el malecón termina con 130, la que más".
+
+El primer día depende del comienzo, 100 en cada estación: desde 300 bicicletas en la plaza, la que más tendría al final del primer
+día sería la plaza. Lo que decide a la larga es el vector estacionario:
+$300\mathbf{q} = (150, 50, 100)$, y la plaza necesita 50 espacios más que el malecón.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "Gana la estación que más bicicletas retiene: la diagonal de $M$ es $0.8$, $0.1$ y $0.5$, y la plaza retiene más".
+
+Aquí la conclusión coincide por azar. La diagonal solo mira las bicicletas que se quedan, no las que llegan de otras estaciones: la
+universidad retiene $0.1$ y aun así recibe lo suficiente para tener 50. Lo que decide es $\mathbf{q}$, que pesa a la vez lo que se
+queda y lo que llega.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Incorrecto:** tomar como $\mathbf{q}$ la columna que da `np.linalg.eig` para el valor propio 1.
+
+`eig` devuelve vectores propios de norma 1, no de suma 1. Para la cadena $M = \begin{pmatrix} 0.8 & 0.4 \\ 0.2 & 0.6 \end{pmatrix}$ de
+la sección 1 de la página de conceptos, esa columna es $\pm(2, 1)/\sqrt{5}$, y sus entradas suman $\pm 3/\sqrt{5} \approx \pm 1.3416$.
+Hay que dividirla entre su suma: $\mathbf{q} = (2/3, 1/3)$ (sección 4 de la página de conceptos). Esa división da **el** vector
+estacionario solo si 1 es un valor propio simple: con $M = I$, como en el [Paso 1 del laboratorio](l24_lab_markov_pagerank.md),
+`eig` da dos columnas para el valor propio 1, y cada una, dividida entre su suma, es un vector estacionario distinto.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "En la cadena que alterna, $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, el método de la potencia da $\mu_k = 1$ en
+cada paso, así que convergió".
+
+Desde $(1, 0)$, $\mu_k = 1$ en cada paso, pero $\mathbf{x}_k$ alterna entre $(0, 1)$ y $(1, 0)$. Los valores propios $1$ y $-1$ tienen
+el mismo valor absoluto: no hay dominante, y el método falla aunque $\mu_k$ no cambie. Lo que converge, o no, es $\mathbf{x}_k$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "Una página sin enlaces que salen tiene la columna $j$ de $M$ igual a cero, y $M$ sigue siendo estocástica".
+
+Esa columna suma 0, no 1: $M$ no es estocástica, y $M\mathbf{x}$ pierde el peso que está en esa página. Hay que decidir qué hace
+quien llega a ella. NetworkX, según su documentación, la trata como si enlazara a todas las páginas por igual: cambia esa columna por
+$\frac{1}{n}\mathbf{1}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "En una caminata, el vector estacionario es $\mathbf{d}/(d_0 + \cdots + d_{n-1})$, y es el único", para la red de
+dos parejas sin unir, 0-1 y 2-3.
+
+Con $\mathbf{d} = (1, 1, 1, 1)$, $(1/4, 1/4, 1/4, 1/4)$ sí es estacionario, pero también lo son $(1/2, 1/2, 0, 0)$ y
+$(0, 0, 1/2, 1/2)$: una caminata que empieza en una pareja se queda en ella. La unicidad pide una red conexa, y esta no lo es.
+:::
