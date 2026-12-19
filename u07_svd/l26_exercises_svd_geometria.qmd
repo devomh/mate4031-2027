@@ -1,0 +1,944 @@
+---
+title: "La descomposición en valores singulares: ejercicios"
+unit: "VII"
+lesson: 26
+type: exercises
+tags: [valores singulares, vectores singulares, descomposición en valores singulares, SVD, geometría de una matriz, número de condición, demostraciones, punto flotante]
+difficulty: intermediate
+---
+
+# La descomposición en valores singulares: ejercicios
+
+> **Página de conceptos:** [La descomposición en valores singulares: girar, estirar, girar](l26_concept_svd_geometria.qmd). Léela primero.
+
+En toda la página, la descomposición en valores singulares (SVD, por sus siglas en inglés) de una matriz $A$ de $m \times n$ se
+escribe $A = U\Sigma V^T$, con $U$ de $m \times m$ y $V$ de $n \times n$ ortogonales y $\Sigma$ de $m \times n$. Los valores
+singulares van del mayor al menor, $\sigma_1 \ge \sigma_2 \ge \cdots$, y hay tantos como columnas tiene $A$; $\mathbf{v}_i$ y
+$\mathbf{u}_i$ son los vectores singulares derechos e izquierdos, las columnas de $V$ y de $U$. Los signos: cuando $V$ es de
+$2 \times 2$, $\mathbf{v}_1$ tiene su primera componente no nula positiva y $\mathbf{v}_2$ es el que hace de $V$ una rotación
+($\det V = 1$); en los demás casos, cada $\mathbf{v}_i$, y cada $\mathbf{u}_i$ que completa $U$, tiene su primera componente no
+nula positiva. Intenta cada ejercicio antes de abrir la solución.
+
+## La descomposición a mano
+
+#### Ejercicio 1 (Básico)
+
+Sea $A = \begin{pmatrix} 2 & -1 \\ 2 & 2 \end{pmatrix}$.
+
+**(a)** Calcula $A^TA$ y sus valores propios, y con ellos $\sigma_1$ y $\sigma_2$.
+
+**(b)** Halla $\mathbf{v}_1$ y $\mathbf{v}_2$, con los signos de esta página, y luego $\mathbf{u}_1$ y $\mathbf{u}_2$.
+
+**(c)** Escribe $U$, $\Sigma$ y $V$, y comprueba que $AV = U\Sigma$.
+
+**(d)** ¿Tiene $A$ valores propios reales?
+
+::: {.solucion}
+**Respuesta:** (a) $A^TA = \begin{pmatrix} 8 & 2 \\ 2 & 5 \end{pmatrix}$, con polinomio característico $(\lambda - 9)(\lambda - 4)$;
+$\sigma_1 = 3$ y $\sigma_2 = 2$. (b) $\mathbf{v}_1 = (2, 1)/\sqrt{5}$, $\mathbf{v}_2 = (-1, 2)/\sqrt{5}$, $\mathbf{u}_1 = (1, 2)/\sqrt{5}$
+y $\mathbf{u}_2 = (-2, 1)/\sqrt{5}$. (c) $U = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & -2 \\ 2 & 1 \end{pmatrix}$,
+$\Sigma = \begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix}$ y $V = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}$. (d) No: su polinomio característico es $\lambda^2 - 4\lambda + 6$, de discriminante $-8$. La SVD existe de todos modos.
+
+**(a)** Las entradas de $A^TA$ son los productos punto de las columnas de $A$, $(2, 2)$ y $(-1, 2)$:
+
+$$
+A^TA = \begin{pmatrix} 2 & 2 \\ -1 & 2 \end{pmatrix}\begin{pmatrix} 2 & -1 \\ 2 & 2 \end{pmatrix} = \begin{pmatrix} 8 & 2 \\ 2 & 5 \end{pmatrix}
+$$
+
+Su polinomio característico:
+
+$$
+\begin{aligned}
+\det(A^TA - \lambda I) &= (8 - \lambda)(5 - \lambda) - 2 \cdot 2 \\
+&= \lambda^{2} - 13\lambda + 36 \\
+&= (\lambda - 9)(\lambda - 4)
+\end{aligned}
+$$
+
+Los valores propios son 9 y 4, y los valores singulares son sus raíces: $\sigma_1 = \sqrt{9} = 3$ y $\sigma_2 = \sqrt{4} = 2$.
+
+**(b)** Para 9, $A^TA - 9I = \begin{pmatrix} -1 & 2 \\ 2 & -4 \end{pmatrix}$: la segunda fila es $-2$ veces la primera, y queda
+una ecuación:
+
+$$
+\begin{aligned}
+-x_1 + 2x_2 &= 0 \\
+x_1 &= 2x_2
+\end{aligned}
+$$
+
+Con $x_2 = 1$ sale $(2, 1)$, de longitud $\sqrt{5}$, y $\mathbf{v}_1 = (2, 1)/\sqrt{5}$. El otro vector unitario perpendicular
+que hace de $V$ una rotación es $\mathbf{v}_2 = (-1, 2)/\sqrt{5}$: $\det V = (2 \cdot 2 - (-1) \cdot 1)/5 = 1$. Es vector propio
+de 4, porque $A^TA - 4I = \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}$ manda $(-1, 2)$ a $(0, 0)$.
+
+Ahora $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$. Basta multiplicar $A$ por $(2, 1)$ y por $(-1, 2)$ y dividir después:
+
+$$
+\begin{aligned}
+\sqrt{5}\,A\mathbf{v}_1 &= (2 \cdot 2 + (-1) \cdot 1, 2 \cdot 2 + 2 \cdot 1) \\
+&= (3, 6) \\
+&= 3(1, 2) \\[6pt]
+\sqrt{5}\,A\mathbf{v}_2 &= (2 \cdot (-1) + (-1) \cdot 2, 2 \cdot (-1) + 2 \cdot 2) \\
+&= (-4, 2) \\
+&= 2(-2, 1)
+\end{aligned}
+$$
+
+Al dividir entre $\sigma_1 = 3$ y $\sigma_2 = 2$: $\mathbf{u}_1 = (1, 2)/\sqrt{5}$ y $\mathbf{u}_2 = (-2, 1)/\sqrt{5}$. Son unitarios
+y perpendiculares, como asegura la [sección 1 de la página de conceptos](l26_concept_svd_geometria.qmd).
+
+**(c)** Las columnas de $U$ son $\mathbf{u}_1$, $\mathbf{u}_2$, las de $V$ son $\mathbf{v}_1$, $\mathbf{v}_2$, y $\Sigma$ lleva los
+valores singulares en ese orden:
+
+$$
+U = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & -2 \\ 2 & 1 \end{pmatrix}, \qquad
+\Sigma = \begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix}, \qquad
+V = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}
+$$
+
+La comprobación, con el factor $1/\sqrt{5}$ fuera de los dos lados:
+
+$$
+AV = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & -1 \\ 2 & 2 \end{pmatrix}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}
+= \frac{1}{\sqrt{5}}\begin{pmatrix} 3 & -4 \\ 6 & 2 \end{pmatrix}
+= \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & -2 \\ 2 & 1 \end{pmatrix}\begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix} = U\Sigma
+$$
+
+Como $V$ es ortogonal, multiplicar por $V^T$ a la derecha da $A = U\Sigma V^T$.
+
+**(d)** Los valores propios de $A$ son las raíces de
+
+$$
+\begin{aligned}
+\det(A - \lambda I) &= (2 - \lambda)(2 - \lambda) - (-1) \cdot 2 \\
+&= \lambda^{2} - 4\lambda + 6
+\end{aligned}
+$$
+
+cuyo discriminante es $(-4)^2 - 4 \cdot 6 = -8 < 0$: no hay valores propios reales. Ningún vector se queda en su recta, pero
+$A$ tiene su SVD igual que cualquier otra matriz.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "los valores singulares son 9 y 4".
+
+Esos son los valores propios de $A^TA$, que miden cuánto estira $A^TA$ a lo largo de los $\mathbf{v}_i$: el estiramiento de
+$A$, al cuadrado ($A^TA$ no es $A^2$). Los valores singulares son sus raíces, 3 y 2: con 9 y 4, $\mathbf{u}_1 = A\mathbf{v}_1/9$ mediría $1/3$, no 1.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\mathbf{u}_1 = A\mathbf{v}_1 = (3, 6)/\sqrt{5}$.
+
+Ese vector mide $\sqrt{45/5} = 3 = \sigma_1$: es $\sigma_1\mathbf{u}_1$. Las columnas de $U$ son unitarias, así que hay que
+dividir entre $\sigma_1$: $\mathbf{u}_1 = (1, 2)/\sqrt{5}$.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Sea $A = \begin{pmatrix} 3 & 2 & 2 \\ 2 & 3 & -2 \end{pmatrix}$.
+
+**(a)** Calcula $AA^T$ y sus valores propios. ¿Por qué aquí conviene $AA^T$ y no $A^TA$?
+
+**(b)** ¿Cuáles son los valores singulares? ¿Cuántos tiene $A$?
+
+**(c)** Halla $\mathbf{u}_1$ y $\mathbf{u}_2$, y luego $\mathbf{v}_i = A^T\mathbf{u}_i/\sigma_i$.
+
+**(d)** Halla $\mathbf{v}_3$ a partir de $\operatorname{Nul} A$.
+
+**(e)** Escribe $U$, $\Sigma$ (de $2 \times 3$) y $V$.
+
+::: {.solucion}
+**Respuesta:** (a) $AA^T = \begin{pmatrix} 17 & 8 \\ 8 & 17 \end{pmatrix}$, con valores propios 25 y 9; es de $2 \times 2$, y $A^TA$
+es de $3 \times 3$. (b) Tres: $\sigma_1 = 5$, $\sigma_2 = 3$ y $\sigma_3 = 0$. (c) $\mathbf{u}_1 = (1, 1)/\sqrt{2}$,
+$\mathbf{u}_2 = (1, -1)/\sqrt{2}$, $\mathbf{v}_1 = (1, 1, 0)/\sqrt{2}$ y $\mathbf{v}_2 = (1, -1, 4)/(3\sqrt{2})$. (d) $\mathbf{v}_3 = (2, -2, -1)/3$. (e)
+
+$$
+U = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad
+\Sigma = \begin{pmatrix} 5 & 0 & 0 \\ 0 & 3 & 0 \end{pmatrix}, \qquad
+V = \frac{1}{3\sqrt{2}}\begin{pmatrix} 3 & 1 & 2\sqrt{2} \\ 3 & -1 & -2\sqrt{2} \\ 0 & 4 & -\sqrt{2} \end{pmatrix}
+$$
+
+**(a)** Las entradas de $AA^T$ son los productos punto de las filas, $(3, 2, 2)$ y $(2, 3, -2)$: $9 + 4 + 4 = 17$,
+$6 + 6 - 4 = 8$ y $4 + 9 + 4 = 17$. Entonces
+
+$$
+\begin{aligned}
+\det(AA^T - \lambda I) &= (17 - \lambda)^{2} - 8 \cdot 8 \\
+&= (\lambda - 25)(\lambda - 9)
+\end{aligned}
+$$
+
+$AA^T$ es de $2 \times 2$ y da una cuadrática; $A^TA$ es de $3 \times 3$ y daría una cúbica. Tienen los mismos valores propios
+positivos ([Ejercicio 9](#ejercicio-9-intermedio) (a)); $A^TA$ añade un 0.
+
+**(b)** $A$ tiene tres columnas, así que tiene tres valores singulares: $\sqrt{25} = 5$, $\sqrt{9} = 3$ y, del valor propio 0 de
+$A^TA$, $\sigma_3 = 0$.
+
+**(c)** $AA^T - 25I = \begin{pmatrix} -8 & 8 \\ 8 & -8 \end{pmatrix}$ da $x_1 = x_2$, y $AA^T - 9I = \begin{pmatrix} 8 & 8 \\ 8 & 8
+\end{pmatrix}$ da $x_2 = -x_1$: $\mathbf{u}_1 = (1, 1)/\sqrt{2}$ y $\mathbf{u}_2 = (1, -1)/\sqrt{2}$. Como $A^T = V\Sigma^TU^T$,
+$A^T\mathbf{u}_i = \sigma_i\mathbf{v}_i$:
+
+$$
+\begin{aligned}
+\sqrt{2}\,A^T\mathbf{u}_1 &= (3 + 2, 2 + 3, 2 - 2) \\
+&= (5, 5, 0) \\[6pt]
+\sqrt{2}\,A^T\mathbf{u}_2 &= (3 - 2, 2 - 3, 2 + 2) \\
+&= (1, -1, 4)
+\end{aligned}
+$$
+
+Al dividir entre $\sigma_1 = 5$ y $\sigma_2 = 3$: $\mathbf{v}_1 = (1, 1, 0)/\sqrt{2}$ y $\mathbf{v}_2 = (1, -1, 4)/(3\sqrt{2})$;
+la longitud de $(1, -1, 4)$ es $\sqrt{18} = 3\sqrt{2}$.
+
+No es el [error común 3 de la página de conceptos](l26_concept_svd_geometria.qmd#errores-comunes), que halla los $\mathbf{u}_i$
+y los $\mathbf{v}_i$ por separado: aquí cada $\mathbf{v}_i$ sale de su $\mathbf{u}_i$, por $A^T\mathbf{u}_i = \sigma_i\mathbf{v}_i$,
+así que los signos corresponden. Los $\mathbf{u}_i$, que se hallan primero, se toman con la primera componente positiva.
+
+**(d)** $\mathbf{v}_3$ va con $\sigma_3 = 0$: $A\mathbf{v}_3 = \mathbf{0}$. Se reduce $A$:
+
+$$
+\begin{pmatrix} 3 & 2 & 2 \\ 2 & 3 & -2 \end{pmatrix}
+\xrightarrow{F_1 \to F_1 - F_2,\ F_2 \to F_2 - 2F_1}
+\begin{pmatrix} 1 & -1 & 4 \\ 0 & 5 & -10 \end{pmatrix}
+\xrightarrow{F_2 \to \frac{1}{5}F_2,\ F_1 \to F_1 + F_2}
+\begin{pmatrix} 1 & 0 & 2 \\ 0 & 1 & -2 \end{pmatrix}
+$$
+
+Entonces $x_1 = -2x_3$ y $x_2 = 2x_3$; con $x_3 = -1$ sale $(2, -2, -1)$, de longitud 3, y $\mathbf{v}_3 = (2, -2, -1)/3$. Es
+perpendicular a $\mathbf{v}_1$ y a $\mathbf{v}_2$, como debe: $\operatorname{Nul} A$ es el complemento ortogonal de
+$\operatorname{Fil} A$.
+
+**(e)** $\Sigma$ tiene la forma de $A$, $2 \times 3$, con $\sigma_1$, $\sigma_2$ en la diagonal y una columna de ceros, la de
+$\sigma_3 = 0$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\Sigma = \begin{pmatrix} 5 & 0 \\ 0 & 3 \end{pmatrix}$, o $\Sigma$ de $3 \times 3$ con $0$ en la última entrada.
+
+En $U\Sigma V^T$, $U$ es de $2 \times 2$ y $V^T$ de $3 \times 3$, así que $\Sigma$ tiene que ser de $2 \times 3$, la forma de
+$A$. Con una $\Sigma$ de $2 \times 2$ o de $3 \times 3$, el producto no está definido.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $V = [\,\mathbf{v}_1 \ \mathbf{v}_2\,]$, de $3 \times 2$.
+
+$V$ es de $3 \times 3$ y ortogonal: le falta una columna. Los dos vectores de (c) solo cubren $\operatorname{Fil} A$; el tercero
+sale de $\operatorname{Nul} A$, como en (d).
+:::
+
+#### Ejercicio 3 (Avanzado)
+
+Sea $A = \begin{pmatrix} 1 & 1 \\ 2 & 2 \\ 2 & 2 \end{pmatrix}$.
+
+**(a)** Halla los valores singulares y $\mathbf{v}_1$, $\mathbf{v}_2$.
+
+**(b)** Halla $\mathbf{u}_1$. ¿Por qué $\mathbf{u}_2$ no puede ser $A\mathbf{v}_2/\sigma_2$?
+
+**(c)** Halla $\mathbf{u}_2$ y $\mathbf{u}_3$ como una base ortonormal de $\operatorname{Nul} A^T$: Gram-Schmidt sobre su base
+paramétrica, con los signos de esta página.
+
+**(d)** Describe la imagen de la circunferencia unitaria. ¿Cuánto vale $\kappa(A)$?
+
+**(e)** Da una base ortonormal de cada uno de los cuatro subespacios fundamentales de $A$.
+
+::: {.solucion}
+**Respuesta:** (a) $\sigma_1 = 3\sqrt{2}$ y $\sigma_2 = 0$; $\mathbf{v}_1 = (1, 1)/\sqrt{2}$ y $\mathbf{v}_2 = (-1, 1)/\sqrt{2}$. (b) $\mathbf{u}_1 = (1, 2, 2)/3$; $\sigma_2 = 0$. (c) $\{\mathbf{u}_2, \mathbf{u}_3\} = \{(2, -1, 0)/\sqrt{5}, (2, 4, -5)/(3\sqrt{5})\}$,
+con coeficiente $4/5$ en Gram-Schmidt; cualquier base ortonormal de ese plano sirve. (d) Un segmento de semilongitud
+$\sigma_1 = 3\sqrt{2}$ sobre la recta de $\mathbf{u}_1$; $\kappa(A) = \infty$. (e) $\operatorname{Fil} A = \operatorname{Gen}\{\mathbf{v}_1\}$,
+$\operatorname{Nul} A = \operatorname{Gen}\{\mathbf{v}_2\}$, $\operatorname{Col} A = \operatorname{Gen}\{\mathbf{u}_1\}$ y
+$\operatorname{Nul} A^T = \operatorname{Gen}\{\mathbf{u}_2, \mathbf{u}_3\}$.
+
+**(a)** $A^TA = \begin{pmatrix} 9 & 9 \\ 9 & 9 \end{pmatrix}$, con traza 18 y determinante 0: sus valores propios son 18 y 0. Así
+$\sigma_1 = \sqrt{18} = 3\sqrt{2}$ y $\sigma_2 = 0$. $A^TA - 18I$ da $x_1 = x_2$, y $\mathbf{v}_1 = (1, 1)/\sqrt{2}$;
+$\mathbf{v}_2 = (-1, 1)/\sqrt{2}$ hace de $V$ una rotación.
+
+**(b)**
+
+$$
+\begin{aligned}
+\sqrt{2}\,A\mathbf{v}_1 &= (1 + 1, 2 + 2, 2 + 2) \\
+&= (2, 4, 4)
+\end{aligned}
+$$
+
+Al dividir entre $\sigma_1 = 3\sqrt{2}$: $\mathbf{u}_1 = (2, 4, 4)/6 = (1, 2, 2)/3$. Para $\mathbf{u}_2$ habría que dividir entre
+$\sigma_2 = 0$, y además $A\mathbf{v}_2 = \mathbf{0}$: la fórmula no da nada. Las columnas que faltan en $U$ se buscan en otro lado.
+
+**(c)** $U$ es de $3 \times 3$ y le faltan dos columnas ortonormales y perpendiculares a $\mathbf{u}_1$, que genera
+$\operatorname{Col} A$: una base ortonormal de su complemento, $\operatorname{Nul} A^T$. Las dos filas de $A^T$ son
+$(1, 2, 2)$, así que $\operatorname{Nul} A^T$ es el plano $x_1 + 2x_2 + 2x_3 = 0$, con $x_1 = -2x_2 - 2x_3$. Su base
+paramétrica, con la primera componente no nula positiva, es $(2, -1, 0)$, $(2, 0, -1)$. Gram-Schmidt:
+
+$$
+\begin{aligned}
+\frac{(2, 0, -1) \cdot (2, -1, 0)}{(2, -1, 0) \cdot (2, -1, 0)} &= \frac{4}{5} \\[6pt]
+(2, 0, -1) - \frac{4}{5}(2, -1, 0) &= \left(\frac{2}{5}, \frac{4}{5}, -1\right)
+\end{aligned}
+$$
+
+Ese vector es $\frac{1}{5}(2, 4, -5)$, y $(2, 4, -5)$ mide $\sqrt{45} = 3\sqrt{5}$. Entonces $\mathbf{u}_2 = (2, -1, 0)/\sqrt{5}$
+y $\mathbf{u}_3 = (2, 4, -5)/(3\sqrt{5})$. Los dos son perpendiculares a $\mathbf{u}_1$: $2 - 2 + 0 = 0$ y $2 + 8 - 10 = 0$.
+Cualquier otra base ortonormal del plano sirve igual: en $U\Sigma$, la segunda y la tercera columna de $U$ se multiplican por las
+filas de ceros de $\Sigma$.
+
+**(d)** Con $\sigma_2 = 0$, $A\mathbf{x} = \sigma_1(\mathbf{v}_1 \cdot \mathbf{x})\,\mathbf{u}_1$ para todo $\mathbf{x}$. Sobre la
+circunferencia unitaria, $\mathbf{v}_1 \cdot \mathbf{x}$ recorre $[-1, 1]$: la imagen es el segmento de $-3\sqrt{2}\,\mathbf{u}_1$ a
+$3\sqrt{2}\,\mathbf{u}_1$, una elipse aplastada. Lo menos que estira $A$ un vector unitario es 0, y las columnas son
+dependientes: como en la lección 21, $\kappa(A) = \infty$.
+
+**(e)** Lo lee [Para leer después, en la página de conceptos](l26_concept_svd_geometria.qmd#leer-despues): con $r = 1$ valor singular positivo,
+$\operatorname{Fil} A$ lo genera $\mathbf{v}_1$ y $\operatorname{Nul} A$ el resto de $V$, $\mathbf{v}_2$; $\operatorname{Col} A$ lo
+genera $\mathbf{u}_1$ y $\operatorname{Nul} A^T$ el resto de $U$, $\mathbf{u}_2$ y $\mathbf{u}_3$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\mathbf{u}_2 = A\mathbf{v}_2/\sigma_2$.
+
+$\sigma_2 = 0$ y $A\mathbf{v}_2 = \mathbf{0}$: es $0/0$. La fórmula $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$ solo sirve con
+$\sigma_i > 0$; el resto de $U$ es una base ortonormal de $\operatorname{Nul} A^T$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\mathbf{u}_2 = (2, -1, 0)/\sqrt{5}$ y $\mathbf{u}_3 = (2, 0, -1)/\sqrt{5}$, la base paramétrica normalizada.
+
+Los dos están en el plano, pero $(2, -1, 0) \cdot (2, 0, -1) = 4$: no son perpendiculares, y con ellos $U^TU \neq I$. Hace falta
+el paso de Gram-Schmidt de (c).
+:::
+
+## Geometría
+
+#### Ejercicio 4 (Básico)
+
+Sea $A = U\Sigma V^T$ con
+
+$$
+U = \frac{1}{5}\begin{pmatrix} 3 & -4 \\ 4 & 3 \end{pmatrix}, \qquad
+\Sigma = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}, \qquad
+V = \frac{1}{5}\begin{pmatrix} 4 & -3 \\ 3 & 4 \end{pmatrix}
+$$
+
+**(a)** ¿Qué hace cada uno de $V^T$, $\Sigma$ y $U$? Da los ángulos en grados.
+
+**(b)** ¿Qué vector unitario estira más $A$, y cuál es su imagen?
+
+**(c)** Describe la imagen de la circunferencia unitaria: sus semiejes y sus rectas. ¿Cuál es su área? ¿Cuánto vale $\kappa(A)$?
+
+**(d)** Calcula $A$.
+
+::: {.solucion}
+**Respuesta:** (a) $V^T$ gira menos $\theta_V \approx 36.87^\circ$, $\Sigma$ estira por 2 en horizontal y por 1 en vertical, y
+$U$ gira $\theta_U \approx 53.13^\circ$. (b) $\mathbf{v}_1 = (4, 3)/5$, que va a $2\mathbf{u}_1 = (6, 8)/5$. (c) Una elipse de semiejes 2, sobre
+la recta de $\mathbf{u}_1 = (3, 4)/5$, y 1, sobre la de $\mathbf{u}_2 = (-4, 3)/5$; su área es $2\pi$ y $\kappa(A) = 2$. (d) $A = \frac{1}{25}\begin{pmatrix} 36 & 2 \\ 23 & 36 \end{pmatrix}$.
+
+**(a)** Una matriz $\begin{pmatrix} \cos\theta & -\operatorname{sen}\theta \\ \operatorname{sen}\theta & \cos\theta \end{pmatrix}$ gira el plano un ángulo
+$\theta$. $V$ tiene esa forma con $\cos\theta_V = 4/5$ y $\operatorname{sen}\theta_V = 3/5$, y $U$ con $\cos\theta_U = 3/5$ y
+$\operatorname{sen}\theta_U = 4/5$; los dos senos son positivos, así que los ángulos están entre $0^\circ$ y $90^\circ$:
+
+$$
+\begin{aligned}
+\theta_V &= \arccos\frac{4}{5} \\[6pt]
+&\approx 36.87^\circ \\[6pt]
+\theta_U &= \arccos\frac{3}{5} \\[6pt]
+&\approx 53.13^\circ
+\end{aligned}
+$$
+
+$V^T$ es la inversa de $V$: gira $-36.87^\circ$. Luego $\Sigma$ estira por $\sigma_1 = 2$ a lo largo del eje horizontal y deja el
+vertical igual ($\sigma_2 = 1$). Por último $U$ gira $53.13^\circ$. Las tres son, en orden, girar, estirar, girar.
+
+**(b)** Lo más que estira $A$ un vector unitario es $\sigma_1 = 2$, y lo estira tanto $\mathbf{v}_1$, la primera columna de $V$:
+$\mathbf{v}_1 = (4, 3)/5$. Su imagen es $A\mathbf{v}_1 = \sigma_1\mathbf{u}_1$:
+
+$$
+\begin{aligned}
+\sigma_1\mathbf{u}_1 &= 2\left(\frac{3}{5}, \frac{4}{5}\right) \\[6pt]
+&= \left(\frac{6}{5}, \frac{8}{5}\right)
+\end{aligned}
+$$
+
+**(c)** $V^T$ deja la circunferencia unitaria en sí misma, $\Sigma$ la vuelve una elipse de semiejes 2 y 1 sobre los ejes, y $U$ la
+gira: los semiejes quedan sobre las rectas de $\mathbf{u}_1 = (3, 4)/5$ y $\mathbf{u}_2 = (-4, 3)/5$, las columnas de $U$. Una
+elipse de semiejes $a$ y $b$ tiene área $\pi ab$:
+
+$$
+\begin{aligned}
+\pi\sigma_1\sigma_2 &= \pi \cdot 2 \cdot 1 \\
+&= 2\pi
+\end{aligned}
+$$
+
+El círculo tenía área $\pi$: $A$ multiplica las áreas por $\sigma_1\sigma_2 = 2$. Y $\kappa(A) = \sigma_1/\sigma_2 = 2/1 = 2$.
+
+**(d)** Primero $U\Sigma$, que multiplica cada columna de $U$ por su $\sigma_i$; luego por $V^T$, la transpuesta de $V$:
+
+$$
+U\Sigma = \frac{1}{5}\begin{pmatrix} 6 & -4 \\ 8 & 3 \end{pmatrix}, \qquad
+A = \frac{1}{5}\begin{pmatrix} 6 & -4 \\ 8 & 3 \end{pmatrix} \cdot \frac{1}{5}\begin{pmatrix} 4 & 3 \\ -3 & 4 \end{pmatrix}
+= \frac{1}{25}\begin{pmatrix} 36 & 2 \\ 23 & 36 \end{pmatrix}
+$$
+
+Las entradas, fila por columna: $6 \cdot 4 + (-4)(-3) = 36$, $6 \cdot 3 + (-4) \cdot 4 = 2$, $8 \cdot 4 + 3 \cdot (-3) = 23$ y
+$8 \cdot 3 + 3 \cdot 4 = 36$. Dos comprobaciones: el determinante es el factor de área de (c),
+
+$$
+\begin{aligned}
+\det A &= \frac{36 \cdot 36 - 2 \cdot 23}{625} \\[6pt]
+&= 2
+\end{aligned}
+$$
+
+y $A$ manda $(4, 3)$ a $\frac{1}{25}(36 \cdot 4 + 2 \cdot 3, 23 \cdot 4 + 36 \cdot 3) = (6, 8)$, que es (b) multiplicado por 5.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$V^T$ gira $36.87^\circ$", el ángulo de $V$.
+
+$V^T = V^{-1}$ deshace el giro de $V$: gira $-36.87^\circ$. Con el signo cambiado, $\Sigma$ no estiraría la dirección de
+$\mathbf{v}_1$, sino otra.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "el área de la elipse es $\pi \cdot 2^2 = 4\pi$".
+
+Esa es el área de un círculo de radio 2. La elipse tiene un semieje de 2 y otro de 1: su área es $\pi \cdot 2 \cdot 1 = 2\pi$, y
+el factor de área es $\sigma_1\sigma_2 = |\det A|$.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+Se busca una matriz que lleve la circunferencia unitaria a la elipse con un semieje de longitud 3 sobre la recta de $(1, 1)$ y el otro de
+longitud 1 sobre la recta de $(-1, 1)$.
+
+**(a)** Halla una que lo haga con $V = I$.
+
+**(b)** Halla la que es simétrica y definida positiva (lección 25).
+
+**(c)** ¿Cuántas matrices lo hacen? ¿Qué tienen todas en común?
+
+::: {.solucion}
+**Respuesta:** (a) $\frac{1}{\sqrt{2}}\begin{pmatrix} 3 & -1 \\ 3 & 1 \end{pmatrix}$. (b) $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$. (c) Infinitas: $U\Sigma Q^T$, una por cada matriz ortogonal $Q$. Todas tienen valores singulares 3 y 1, $\kappa = 3$ y
+$|\det| = 3$.
+
+**(a)** La [sección 2 de la página de conceptos](l26_concept_svd_geometria.qmd) lee $A = U\Sigma V^T$ en un sentido: los semiejes
+de la imagen de la circunferencia son los $\sigma_i$, sobre las rectas de los $\mathbf{u}_i$. Leída al revés, la elipse da $U$ y $\Sigma$:
+
+$$
+U = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}, \qquad \Sigma = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}
+$$
+
+Con $V = I$, $A = U\Sigma$, que multiplica la primera columna de $U$ por 3. Comprobación: $A\mathbf{e}_1 = (3, 3)/\sqrt{2}$, de
+longitud 3 sobre la recta de $(1, 1)$.
+
+**(b)** La que se escribe $Q D Q^T$ con valores propios positivos es $U\Sigma U^T$, es decir, $V = U$:
+
+$$
+U\Sigma U^T = \frac{1}{2}\begin{pmatrix} 3 & -1 \\ 3 & 1 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}
+= \frac{1}{2}\begin{pmatrix} 4 & 2 \\ 2 & 4 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}
+$$
+
+Es simétrica, con valores propios 3 y 1, positivos.
+
+**(c)** La misma lectura con cualquier $V$: $V^T$ lleva la circunferencia unitaria en sí misma, porque una matriz ortogonal conserva las
+longitudes y tiene inversa ortogonal. Así que $U\Sigma Q^T$ sirve para cada $Q$ ortogonal, y matrices $Q$ distintas dan matrices
+distintas, porque $U\Sigma$ es invertible. Todas comparten la elipse, y con ella los semiejes: valores singulares 3 y 1,
+$\kappa = 3/1 = 3$ y $|\det| = 3 \cdot 1 = 3$. El signo del determinante sí cambia: es $-3$ cuando $Q$ es una reflexión.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $A = \Sigma U^T = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}$,
+con los papeles de $U$ y $V$ cambiados.
+
+Esa matriz gira primero y estira después a lo largo de los ejes: su elipse tiene los semiejes sobre $\mathbf{e}_1$ y
+$\mathbf{e}_2$, no sobre las rectas de $(1, 1)$ y $(-1, 1)$. Las rectas de los semiejes las da la matriz de la izquierda, $U$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la única matriz que lo hace es la simétrica, $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$".
+
+La de (a) no es simétrica y lo hace también. La elipse fija $U$ y $\Sigma$, pero no $V$: cualquier giro o reflexión previo de la
+circunferencia la deja igual.
+:::
+
+#### Ejercicio 6 (Avanzado)
+
+Sea $A = \begin{pmatrix} 0 & 4 \\ 3 & 0 \end{pmatrix}$.
+
+**(a)** Halla sus valores singulares. ¿Qué vector $\mathbf{v}$ va con $\sigma_1$?
+
+**(b)** Demuestra que si $\det A < 0$, $U$ y $V$ no pueden ser las dos rotaciones.
+
+**(c)** Da una SVD con $V$ rotación y léela como girar, estirar, reflejar.
+
+::: {.solucion}
+**Respuesta:** (a) $\sigma_1 = 4$ y $\sigma_2 = 3$; con $\sigma_1$ va $\mathbf{v}_1 = \mathbf{e}_2$. (b) $\det A = \det U \cdot
+\sigma_1\sigma_2 \cdot \det V$, con $\det U, \det V = \pm 1$. (c) $\mathbf{v}_1 = \mathbf{e}_2$, $\mathbf{v}_2 = -\mathbf{e}_1$,
+$\mathbf{u}_1 = \mathbf{e}_1$ y $\mathbf{u}_2 = -\mathbf{e}_2$:
+
+$$
+U = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad \Sigma = \begin{pmatrix} 4 & 0 \\ 0 & 3 \end{pmatrix}, \qquad
+V = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+$$
+
+**(a)** $A^TA = \begin{pmatrix} 9 & 0 \\ 0 & 16 \end{pmatrix}$, diagonal: sus valores propios son 16, de $\mathbf{e}_2$, y 9, de
+$\mathbf{e}_1$. Así $\sigma_1 = 4$ con $\mathbf{v}_1 = \mathbf{e}_2$, y $\sigma_2 = 3$. Se ve en $A$: manda $\mathbf{e}_2$ a
+$(4, 0)$ y $\mathbf{e}_1$ a $(0, 3)$.
+
+**(b)** Sea $A$ de $n \times n$, con $A = U\Sigma V^T$. Por la regla del producto, y porque $\det V^T = \det V$,
+$\det A = \det U \cdot \det\Sigma \cdot \det V$. Si $Q$ es ortogonal, $Q^TQ = I$ da $(\det Q)^2 = 1$, es decir, $\det Q = \pm 1$.
+Y $\det\Sigma = \sigma_1 \cdots \sigma_n \ge 0$. Si $\det A < 0$, entonces $\det\Sigma > 0$ y $\det U \cdot \det V = -1$: uno de los
+dos determinantes es $-1$, y esa matriz no es una rotación. Aquí $\det A = 0 \cdot 0 - 4 \cdot 3 = -12$.
+
+**(c)** $V$ rotación con $\mathbf{v}_1 = \mathbf{e}_2 = (0, 1)$ pide $\mathbf{v}_2 = (-1, 0)$: $\det V = 0 \cdot 0 - (-1) \cdot 1 = 1$.
+Entonces
+
+$$
+\begin{aligned}
+\mathbf{u}_1 &= \frac{1}{4}A\mathbf{v}_1 \\[6pt]
+&= \frac{1}{4}(4, 0) \\[6pt]
+&= (1, 0) \\[6pt]
+\mathbf{u}_2 &= \frac{1}{3}A\mathbf{v}_2 \\[6pt]
+&= \frac{1}{3}(0, -3) \\[6pt]
+&= (0, -1)
+\end{aligned}
+$$
+
+$\det U = -1$, como pide (b). La lectura: $V^T$ gira $-90^\circ$, $\Sigma$ estira por 4 en horizontal y por 3 en vertical, y $U$
+refleja en el eje horizontal. Comprobación: $U\Sigma = \begin{pmatrix} 4 & 0 \\ 0 & -3 \end{pmatrix}$ y
+$U\Sigma V^T = \begin{pmatrix} 4 & 0 \\ 0 & -3 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 4 \\ 3 & 0 \end{pmatrix}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\mathbf{v}_1 = \mathbf{e}_1$, porque es el primero.
+
+$\mathbf{v}_1$ es el vector propio de $A^TA$ del valor propio mayor, 16, y ese es $\mathbf{e}_2$. Con $\mathbf{e}_1$,
+$A\mathbf{e}_1/\sigma_1 = (0, 3)/4$ mide $3/4$: no es unitario.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\det A = \sigma_1\sigma_2 = 12$.
+
+El producto de los valores singulares es $|\det A|$, nunca negativo. Aquí $\det A = -12$: el signo lo ponen $\det U$ y $\det V$.
+:::
+
+## El número de condición
+
+#### Ejercicio 7 (Básico)
+
+Para cada matriz, llamada $A$ en su parte, halla $\sigma_1$, $\sigma_2$, $\kappa(A)$ y el cociente de sus valores propios en valor
+absoluto, el mayor entre el menor.
+
+**(a)** $A = \begin{pmatrix} 5 & 0 \\ 0 & -1 \end{pmatrix}$
+
+**(b)** $A = \begin{pmatrix} 1 & 4 \\ 0 & 1 \end{pmatrix}$
+
+::: {.solucion}
+**Respuesta:** (a) $\sigma_1 = 5$, $\sigma_2 = 1$, $\kappa(A) = 5$; el cociente de los valores propios es 5, igual a $\kappa$
+porque $A$ es simétrica. (b) Los valores propios de $A^TA$ son $9 \pm 4\sqrt{5}$; $\sigma_1 = \sqrt{5} + 2$,
+$\sigma_2 = \sqrt{5} - 2$ y $\kappa(A) = 9 + 4\sqrt{5}$; el cociente de los valores propios es 1.
+
+**(a)** $A^TA = \begin{pmatrix} 25 & 0 \\ 0 & 1 \end{pmatrix}$, con valores propios 25 y 1:
+
+$$
+\begin{aligned}
+\sigma_1 &= \sqrt{25} \\
+&= 5 \\[6pt]
+\sigma_2 &= \sqrt{1} \\
+&= 1 \\[6pt]
+\kappa(A) &= \frac{5}{1} \\[6pt]
+&= 5
+\end{aligned}
+$$
+
+$A$ es diagonal, y sus valores propios son 5 y $-1$: el cociente es $\lvert 5\rvert/\lvert -1\rvert = 5$. Coincide con $\kappa$ porque $A$ es simétrica,
+y entonces $\sigma_i = |\lambda_i|$ ([sección 3 de la página de conceptos](l26_concept_svd_geometria.qmd)).
+
+**(b)** Las columnas de $A$ son $(1, 0)$ y $(4, 1)$, y sus productos punto dan
+
+$$
+A^TA = \begin{pmatrix} 1 & 4 \\ 4 & 17 \end{pmatrix}
+$$
+
+Su polinomio característico y sus raíces:
+
+$$
+\begin{aligned}
+\det(A^TA - \lambda I) &= (1 - \lambda)(17 - \lambda) - 4 \cdot 4 \\
+&= \lambda^{2} - 18\lambda + 1
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\lambda^{2} - 18\lambda + 1 &= 0 \\
+\lambda = 9 + 4\sqrt{5} \quad &\text{o} \quad \lambda = 9 - 4\sqrt{5}
+\end{aligned}
+$$
+
+Las raíces de esos valores propios se simplifican, porque $(\sqrt{5} + 2)^2 = 5 + 4\sqrt{5} + 4 = 9 + 4\sqrt{5}$ y
+$(\sqrt{5} - 2)^2 = 9 - 4\sqrt{5}$:
+
+$$
+\begin{aligned}
+\sigma_1 &= \sqrt{9 + 4\sqrt{5}} \\
+&= \sqrt{5} + 2 \\[6pt]
+\sigma_2 &= \sqrt{9 - 4\sqrt{5}} \\
+&= \sqrt{5} - 2 \\[6pt]
+\kappa(A) &= \frac{\sqrt{5} + 2}{\sqrt{5} - 2} \\[12pt]
+&= \frac{(\sqrt{5} + 2)^{2}}{5 - 4} \\[12pt]
+&= 9 + 4\sqrt{5}
+\end{aligned}
+$$
+
+Comprobación: $\sigma_1\sigma_2 = 5 - 4 = 1 = |\det A|$. $A$ es triangular, y sus valores propios son los de la diagonal, 1 y 1: su
+cociente es 1, muy lejos de $\kappa(A)$. Para una matriz que no es simétrica, los valores propios no dicen cuánto estira.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "los valores propios de $A$ son 1 y 1, así que $\kappa(A) = 1$".
+
+$\kappa$ es el cociente de lo más y lo menos que $A$ estira un vector unitario, y eso lo dan los valores singulares. $A$ deja
+$\mathbf{e}_1$ igual y manda $(0, 1)$ a $(4, 1)$, de longitud $\sqrt{17}$: ya esos dos se estiran distinto, y $\kappa(A) \ge \sqrt{17}$.
+El valor exacto es $\kappa(A) = 9 + 4\sqrt{5}$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+**(a)** Sea $A$ la matriz del [Ejercicio 1](#ejercicio-1-básico). Halla $\kappa$ de $A$, $A^TA$, $A^{-1}$, $5A$ y $AA^T$, cada uno
+a partir de sus valores singulares. Para $A^{-1}$, usa $A^{-1} = V\Sigma^{-1}U^T$.
+
+**(b)** Una matriz cuadrada $A$ tiene $\kappa(A) = 10^6$. Por la regla práctica de la lección 21, ¿unas cuántas de las 16 cifras
+puede perder `solve`? ¿Y las ecuaciones normales?
+
+::: {.solucion}
+**Respuesta:** (a) $\kappa(A) = 3/2$, $\kappa(A^TA) = 9/4$, $\kappa(A^{-1}) = 3/2$, $\kappa(5A) = 3/2$ y $\kappa(AA^T) = 9/4$. (b) Hasta unas 6 con `solve` y unas 12 con las ecuaciones normales.
+
+**(a)** Los valores singulares de $A$ son 3 y 2. Las otras cuatro salen de $A = U\Sigma V^T$:
+
+- $A^TA = V\Sigma^T\Sigma V^T = V\Sigma^2V^T$, con valores singulares 9 y 4: $\kappa(A^TA) = 9/4 = \kappa(A)^2$.
+
+- $A^{-1} = V\Sigma^{-1}U^T$ estira por $1/3$ y $1/2$; el mayor es $1/2$: $\kappa(A^{-1}) = \frac{1/2}{1/3} = 3/2$.
+
+- $5A = U(5\Sigma)V^T$, con valores singulares 15 y 10: $\kappa(5A) = 15/10 = 3/2$.
+
+- $AA^T = U\Sigma V^TV\Sigma^TU^T = U\Sigma^2U^T$, con valores singulares 9 y 4: $\kappa(AA^T) = 9/4$.
+
+**(b)** La regla de la lección 21: un buen método puede perder hasta unas $\log_{10}\kappa$ de las 16 cifras. Con `solve`,
+$\log_{10}10^6 = 6$. Las ecuaciones normales resuelven con $A^TA$, y $\kappa(A^TA) = \kappa(A)^2 = 10^{12}$: hasta unas 12, y
+quedan unas 4.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\kappa(A^{-1}) = 1/\kappa(A) = 2/3$.
+
+$\kappa$ nunca es menor que 1: es lo más que estira la matriz entre lo menos. $A^{-1}$ estira más donde $A$ estira menos, así que
+su cociente es el mismo, $3/2$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\kappa(5A) = 5\kappa(A) = 15/2$.
+
+Multiplicar por 5 multiplica por 5 los dos valores singulares, y el cociente no cambia: $\kappa(5A) = 3/2$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 9 (Intermedio)
+
+Demuestra:
+
+**(a)** $A$ y $A^T$ tienen los mismos valores singulares positivos.
+
+**(b)** Si $A$ es cuadrada, todo valor propio real $\lambda$ de $A$ cumple $|\lambda| \le \sigma_1$.
+
+**(c)** Si $A$ es de $n \times n$, $A$ es invertible exactamente cuando $\sigma_n > 0$. Usa $|\det A| = \sigma_1 \cdots \sigma_n$,
+que demuestra la sección 2 de la página de conceptos.
+
+::: {.solucion}
+**Respuesta:** (a) Si $A^TA\mathbf{v} = \lambda\mathbf{v}$ con $\lambda > 0$, entonces $AA^T(A\mathbf{v}) = \lambda A\mathbf{v}$ con
+$A\mathbf{v} \neq \mathbf{0}$, y al revés. (b) $|\lambda|\,\|\mathbf{w}\| = \|A\mathbf{w}\| \le \sigma_1\|\mathbf{w}\|$. (c) El
+producto $\sigma_1 \cdots \sigma_n$ es 0 exactamente cuando lo es su factor menor, $\sigma_n$; luego, el criterio de invertibilidad
+de la lección 15.
+
+**(a)** Los valores singulares positivos de $A$ son las raíces de los valores propios positivos de $A^TA$, y los de $A^T$ son las
+raíces de los valores propios positivos de $(A^T)^TA^T = AA^T$. Basta ver que $A^TA$ y $AA^T$ tienen los mismos valores propios
+positivos, con la misma multiplicidad.
+
+Sea $\lambda > 0$ y $\mathbf{v} \neq \mathbf{0}$ con $A^TA\mathbf{v} = \lambda\mathbf{v}$. Entonces $A\mathbf{v} \neq \mathbf{0}$:
+si fuera $\mathbf{0}$, $\lambda\mathbf{v} = A^T\mathbf{0} = \mathbf{0}$, imposible con $\lambda \neq 0$. Al multiplicar
+$A^TA\mathbf{v} = \lambda\mathbf{v}$ por $A$ a la izquierda queda $AA^T(A\mathbf{v}) = \lambda(A\mathbf{v})$, así que $\lambda$
+es valor propio de $AA^T$, con vector propio $A\mathbf{v}$. La función $\mathbf{v} \mapsto A\mathbf{v}$ es lineal
+y, por lo anterior, solo manda $\mathbf{0}$ a $\mathbf{0}$ dentro del espacio propio de $\lambda$; manda una base de ese espacio a
+vectores independientes del espacio propio de $\lambda$ de $AA^T$, que tiene por lo menos la misma dimensión. El mismo argumento
+con $A^T$ en lugar de $A$ da la otra desigualdad.
+
+**(b)** Sea $A\mathbf{w} = \lambda\mathbf{w}$ con $\lambda$ real y $\mathbf{w} \neq \mathbf{0}$ real (para un valor propio real,
+$A - \lambda I$ es real y singular, y tiene un vector real en su núcleo). Por la sección 1 de la página de conceptos, $\sigma_1$ es
+lo más que $A$ estira un vector unitario; aplicado a $\mathbf{w}/\|\mathbf{w}\|$, $\|A\mathbf{w}\| \le \sigma_1\|\mathbf{w}\|$. Entonces
+
+$$
+|\lambda|\,\|\mathbf{w}\| = \|\lambda\mathbf{w}\| = \|A\mathbf{w}\| \le \sigma_1\|\mathbf{w}\|
+$$
+
+y al dividir entre $\|\mathbf{w}\| > 0$, $|\lambda| \le \sigma_1$. La hipótesis de que $A$ es cuadrada solo hace falta para que
+$A\mathbf{w}$ y $\lambda\mathbf{w}$ vivan en el mismo espacio.
+
+**(c)** Por el criterio de la lección 15, $A$ es invertible exactamente cuando $\det A \neq 0$, es decir, cuando
+$\sigma_1 \cdots \sigma_n \neq 0$. Un producto de números es 0 exactamente cuando alguno de sus factores lo es. Como
+$\sigma_1 \ge \cdots \ge \sigma_n \ge 0$, algún $\sigma_i$ es 0 exactamente cuando el menor, $\sigma_n$, es 0. Así, $A$ es invertible
+exactamente cuando $\sigma_n > 0$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "como $A^TA = AA^T$, tienen los mismos valores propios".
+
+En general no son iguales; ni siquiera tienen el mismo tamaño si $A$ no es cuadrada. Con la $A$ del
+[Ejercicio 1](#ejercicio-1-básico), $A^TA = \begin{pmatrix} 8 & 2 \\ 2 & 5 \end{pmatrix}$ y
+$AA^T = \begin{pmatrix} 5 & 2 \\ 2 & 8 \end{pmatrix}$. Lo que comparten son los valores propios positivos, y eso es lo que prueba
+(a).
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+Demuestra:
+
+**(a)** Si $A$ es invertible, los valores singulares de $A^{-1}$ son los $1/\sigma_i$, y $\kappa(A^{-1}) = \kappa(A)$.
+
+**(b)** Si $Q$ es ortogonal, $QA$ tiene los mismos valores singulares que $A$. (Es otra vez el $\kappa(QB) = \kappa(B)$ de la
+lección 21.)
+
+**(c)** Una matriz cuadrada $A$ tiene $\kappa(A) = 1$ exactamente cuando es un múltiplo no nulo de una matriz ortogonal.
+
+::: {.solucion}
+**Respuesta:** (a) $A^{-1}$ se escribe $V\Sigma^{-1}U^T$, con el orden invertido. (b) $(QA)^T(QA)$ es $A^TA$. (c) Si los
+valores singulares son todos iguales a $c$, $\Sigma$ es $cI$ y $A$ es $c$ por la ortogonal $UV^T$; al revés, $(cQ)^T(cQ)$ es
+$c^2I$.
+
+**(a)** Sea $A$ de $n \times n$ invertible, con $A = U\Sigma V^T$. Por el [Ejercicio 9](#ejercicio-9-intermedio) (c), todos los
+$\sigma_i$ son positivos y $\Sigma^{-1} = \operatorname{diag}(1/\sigma_1, \ldots, 1/\sigma_n)$. La inversa de un producto es el
+producto de las inversas en orden contrario, y $U^{-1} = U^T$, $(V^T)^{-1} = V$: $A^{-1}$ es $(V^T)^{-1}\Sigma^{-1}U^{-1}$, es
+decir, $V\Sigma^{-1}U^T$.
+
+Es casi una SVD: $V$ y $U$ son ortogonales, pero la diagonal $1/\sigma_1 \le \cdots \le 1/\sigma_n$ va de menor a mayor. Sea $P$
+la matriz que invierte el orden de las coordenadas: es ortogonal, $P^T = P$ y $P^2 = I$, y $P\Sigma^{-1}P =
+\operatorname{diag}(1/\sigma_n, \ldots, 1/\sigma_1)$. Entonces
+
+$$
+A^{-1} = (VP)(P\Sigma^{-1}P)(UP)^T
+$$
+
+con $VP$ y $UP$ ortogonales y la diagonal de mayor a menor. Que de ahí se lean los valores singulares lo asegura su definición:
+$(A^{-1})^TA^{-1} = U\Sigma^{-1}V^TV\Sigma^{-1}U^T = U\Sigma^{-2}U^T$ es una diagonalización ortogonal, con valores propios
+$1/\sigma_i^2$, y sus raíces son los $1/\sigma_i$. Así, los valores singulares de $A^{-1}$, de mayor a menor, son
+$1/\sigma_n \ge \cdots \ge 1/\sigma_1$. Por tanto $\kappa(A^{-1}) = \frac{1/\sigma_n}{1/\sigma_1} = \frac{\sigma_1}{\sigma_n} = \kappa(A)$.
+
+**(b)** Si $Q^TQ = I$, el producto $(QA)^T(QA)$ es $A^TQ^TQA$, y como $Q^TQ = I$, es $A^TA$. Es la misma matriz, con los mismos valores propios, y los valores singulares son sus raíces. Con los mismos $\sigma_1$ y
+$\sigma_n$, $\kappa(QA) = \kappa(A)$.
+
+**(c)** $\kappa(A)$ supone las columnas de $A$ independientes, así que $\sigma_n > 0$.
+
+Si $\kappa(A) = 1$, $\sigma_1 = \sigma_n$; como $\sigma_1 \ge \sigma_i \ge \sigma_n$, todos valen lo mismo, $c > 0$, y $\Sigma = cI$.
+Entonces $A = U(cI)V^T = c\,UV^T$, y $UV^T$ es ortogonal: $(UV^T)^T(UV^T) = VU^TUV^T = VV^T = I$.
+
+Al revés, si $A = cQ$ con $c \neq 0$ y $Q$ ortogonal, $A^TA = c^2Q^TQ = c^2I$: todos sus valores propios valen $c^2$, todos los
+valores singulares valen $|c|$, y $\kappa(A) = |c|/|c| = 1$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "los valores singulares de $A^{-1}$ son $1/\sigma_1 \ge \cdots \ge 1/\sigma_n$", en el orden de $\Sigma$.
+
+Si $\sigma_1 > \sigma_n$, entonces $1/\sigma_1 < 1/\sigma_n$: la lista no va de mayor a menor. El mayor valor singular de $A^{-1}$
+es $1/\sigma_n$, y por eso $\kappa(A^{-1})$ es $\sigma_1/\sigma_n$ y no su inverso.
+:::
+
+## Juicio
+
+#### Ejercicio 11 (Intermedio)
+
+¿Cierto o falso? Da la razón o un contraejemplo.
+
+1. "Toda matriz tiene una descomposición en valores singulares."
+2. "Una matriz cuadrada sin valores propios reales no tiene valores singulares."
+3. "Si $A$ es simétrica, sus valores singulares son sus valores propios."
+4. "Si $A$ es cuadrada, los valores singulares de $A$ son las raíces de los valores propios de $AA^T$."
+5. "$U$ y $V$ quedan determinadas por $A$."
+6. "$\sigma_1$ es la longitud de la columna más larga de $A$."
+7. "Si $\kappa(A) = 1$, $A$ es ortogonal."
+
+::: {.solucion}
+**Respuesta:** (1) Cierto. (2) Falso. (3) Falso. (4) Cierto. (5) Falso. (6) Falso. (7) Falso.
+
+1. **Cierto.** Es el teorema de la [sección 2 de la página de conceptos](l26_concept_svd_geometria.qmd): toda matriz, de
+cualquier forma y rango, tiene una.
+
+2. **Falso.** La $A$ del [Ejercicio 1](#ejercicio-1-básico) no tiene valores propios reales y tiene valores singulares 3 y 2.
+Los valores singulares salen de $A^TA$, que siempre es simétrica y siempre tiene valores propios reales.
+
+3. **Falso.** $A = \begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}$ es simétrica, con valores propios 2 y $-1$, y sus valores
+singulares son 2 y 1. Lo cierto: si $A$ es simétrica, sus valores singulares son los $|\lambda_i|$.
+
+4. **Cierto.** Por el [Ejercicio 9](#ejercicio-9-intermedio) (a), $A^TA$ y $AA^T$ tienen los mismos valores propios positivos,
+con la misma multiplicidad. Si $A$ es de $n \times n$, las dos son de $n \times n$, así que también tienen el valor propio 0 las
+mismas veces.
+
+5. **Falso.** Cambiar el signo de $\mathbf{u}_1$ y de $\mathbf{v}_1$ a la vez da otra SVD: con $D = \operatorname{diag}(-1, 1)$,
+$(UD)\Sigma(VD)^T = U(D\Sigma D)V^T = U\Sigma V^T$, porque $D\Sigma D = \Sigma$. Lo que sí queda determinado es $\Sigma$.
+
+6. **Falso.** La matriz $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$ de la página de conceptos tiene dos columnas de
+longitud 5, y $\sigma_1 = 3\sqrt{5} = \sqrt{45} > \sqrt{25} = 5$. Lo cierto: $\sigma_1$ es por lo menos la longitud de cada
+columna, porque la columna $j$ es $A\mathbf{e}_j$ y $\mathbf{e}_j$ es unitario.
+
+7. **Falso.** $2I$ tiene $\kappa = 2/2 = 1$, pero $(2I)^T(2I) = 4I \neq I$. Lo cierto, por el
+[Ejercicio 10](#ejercicio-10-avanzado) (c): $\kappa(A) = 1$ exactamente cuando $A$ es un múltiplo no nulo de una ortogonal.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "las columnas son lo que $A$ hace con $\mathbf{e}_1$ y $\mathbf{e}_2$, así que la más larga es lo más que estira".
+
+$\mathbf{e}_1$ y $\mathbf{e}_2$ son solo dos de los vectores unitarios. Con $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$, las
+dos columnas miden 5, pero $\mathbf{v}_1 = (1, 1)/\sqrt{2}$, a medio camino, va a $(3, 9)/\sqrt{2}$, de longitud
+$\sqrt{90/2} = 3\sqrt{5}$.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+Un compañero define `M = np.array([[1, 1], [1, 1 + 1e-9]])` y corre `np.linalg.svd(M, compute_uv=False)` y
+`np.linalg.eigvalsh(M.T @ M)`. En esta corrida, la primera da $2.0000$ y $5.00 \times 10^{-10}$, y la segunda da $0.0$ y $4.0000$.
+Concluye: "la raíz del menor valor propio de $M^TM$ es 0: $M$ es singular y sus columnas son dependientes".
+
+**(a)** Calcula $\det M$ exactamente, con las entradas como están escritas.
+
+**(b)** Calcula $\sigma_2$ a partir de $|\det M| = \sigma_1\sigma_2$ y del $\sigma_1$ impreso. ¿Coincide con `svd`?
+
+**(c)** Calcula $\kappa(M)$. ¿Es cierta la conclusión?
+
+::: {.solucion}
+**Respuesta:** (a) $\det M = 10^{-9}$. (b) $\sigma_2 \approx 5 \times 10^{-10}$, lo que da `svd`. (c) $\kappa(M) \approx 4 \times 10^{9}$.
+La conclusión es falsa: $M$ es invertible y está mal condicionada; $M^TM$ perdió lo que `svd` conservó.
+
+**(a)** $\det M = 1 \cdot (1 + 10^{-9}) - 1 \cdot 1 = 10^{-9}$. No es 0: $M$ es invertible y sus columnas son independientes.
+
+**(b)** $\sigma_2 = |\det M|/\sigma_1 \approx 10^{-9}/2 = 5 \times 10^{-10}$, lo mismo que imprimió `svd`.
+
+**(c)** $\kappa(M) = \sigma_1/\sigma_2 \approx 2/(5 \times 10^{-10}) = 4 \times 10^{9}$.
+
+Lo que pasó con $M^TM$: su menor valor propio exacto es $\sigma_2^2 \approx 2.5 \times 10^{-19}$, mientras que las entradas de
+$M^TM$, de tamaño 2, se guardan con errores de redondeo del orden de $10^{-16}$. Ese valor propio quedó por debajo del ruido, y
+`eigvalsh` devolvió un 0 calculado, no un 0 exacto. `svd` trabaja con $M$, sin elevar al cuadrado, y conserva $\sigma_2$. Es lo de
+la [sección 4 de la página de conceptos](l26_concept_svd_geometria.qmd) y del
+[Paso 4 del laboratorio](l26_lab_svd_geometria.md).
+:::
+
+::: {.error-comun}
+**Incorrecto:** "`eigvalsh` imprimió $0.0$, así que el valor propio es 0".
+
+Es un número calculado, como el valor propio casi nulo de la lección 25: lleva el error de redondeo de $M^TM$. Un 0 calculado solo
+dice que el valor exacto es menor que ese error; si es exactamente 0 lo decide un cálculo exacto, aquí $\det M = 10^{-9} \neq 0$.
+:::
+
+## Transferencia
+
+#### Ejercicio 13 (Avanzado)
+
+Una lámina de goma se deforma: el punto $\mathbf{x}$ va a $F\mathbf{x}$, con $F = \begin{pmatrix} 1 & 3/2 \\ 0 & 1 \end{pmatrix}$
+(un ejemplo inventado: cada fila de la lámina se desliza en proporción a su altura). Una *fibra* es un segmento unitario que sale
+del origen.
+
+**(a)** ¿Qué fibra se estira más y cuál se encoge más? Da cada una antes y después, y por cuánto.
+
+**(b)** ¿Por cuánto se multiplican las áreas?
+
+**(c)** Alguien afirma: "la fibra horizontal no cambia de dirección (es vector propio de $F$), así que ahí está la deformación
+principal: es la que más se estira". Juzga la afirmación.
+
+**(d)** ¿Qué fibras conservan su longitud? ¿Conservan también su dirección?
+
+::: {.solucion}
+**Respuesta:** (a) Se estira más $(1, 2)/\sqrt{5}$, que va a $(4, 2)/\sqrt{5} = 2 \cdot (2, 1)/\sqrt{5}$: por $\sigma_1 = 2$. Se
+encoge más $(-2, 1)/\sqrt{5}$, que va a $(-1/2, 1)/\sqrt{5} = \frac{1}{2} \cdot (-1, 2)/\sqrt{5}$: por $\sigma_2 = 1/2$. (b) Por 1. (c) Falsa: $\mathbf{e}_1$ conserva dirección y longitud, con valor propio 1; la que más se estira es $\mathbf{v}_1$. (d) $(1, 0)$ y
+$(3, -4)/5$, con sus opuestos, y ninguna otra; $(1, 0)$ conserva su dirección, y $(3, -4)/5$ va a $(-3, -4)/5$: gira.
+
+**(a)** Lo más y lo menos que estira $F$ una fibra son $\sigma_1$ y $\sigma_2$, y las fibras son $\mathbf{v}_1$ y $\mathbf{v}_2$.
+$F^TF = \begin{pmatrix} 1 & 3/2 \\ 3/2 & 13/4 \end{pmatrix}$, con traza $17/4$ y determinante 1:
+
+$$
+\begin{aligned}
+\lambda^{2} - \frac{17}{4}\lambda + 1 &= 0 \\
+\lambda = 4 \quad &\text{o} \quad \lambda = \frac{1}{4}
+\end{aligned}
+$$
+
+Entonces $\sigma_1 = 2$ y $\sigma_2 = 1/2$. $F^TF - 4I$ tiene primera fila $(-3, 3/2)$, que da $x_2 = 2x_1$: $\mathbf{v}_1 = (1, 2)/\sqrt{5}$,
+y $\mathbf{v}_2 = (-2, 1)/\sqrt{5}$ hace de $V$ una rotación. Sus imágenes:
+
+$$
+\begin{aligned}
+\sqrt{5}\,F\mathbf{v}_1 &= \left(1 + \frac{3}{2} \cdot 2, 2\right) \\[6pt]
+&= (4, 2) \\[6pt]
+\sqrt{5}\,F\mathbf{v}_2 &= \left(-2 + \frac{3}{2} \cdot 1, 1\right) \\[6pt]
+&= \left(-\frac{1}{2}, 1\right)
+\end{aligned}
+$$
+
+$(4, 2)/\sqrt{5}$ mide $\sqrt{20/5} = 2$, y $(-1/2, 1)/\sqrt{5}$ mide $\sqrt{(5/4)/5} = 1/2$.
+
+**(b)** $\det F = 1 \cdot 1 - \frac{3}{2} \cdot 0 = 1$, y $\sigma_1\sigma_2 = 2 \cdot \frac{1}{2} = 1$: las áreas no cambian, aunque
+una fibra se duplica y otra se reduce a la mitad.
+
+**(c)** Falsa. $F\mathbf{e}_1 = (1, 0)$: la fibra horizontal conserva su dirección, pero también su longitud (valor propio 1); no se
+estira nada. La que más se estira es $\mathbf{v}_1 = (1, 2)/\sqrt{5}$, por 2. Un vector propio dice qué dirección se conserva, no
+cuánto se estira.
+
+**(d)** Una fibra $\mathbf{x} = (c, s)$, con $c^2 + s^2 = 1$, conserva su longitud cuando $\|F\mathbf{x}\|^2 = 1$:
+
+$$
+\begin{aligned}
+\left(c + \frac{3}{2}s\right)^{2} + s^{2} &= c^{2} + s^{2} \\[6pt]
+3cs + \frac{9}{4}s^{2} &= 0 \\[6pt]
+s\left(3c + \frac{9}{4}s\right) &= 0
+\end{aligned}
+$$
+
+Con $s = 0$ salen $\pm(1, 0)$. Con $c = -\frac{3}{4}s$ y $c^2 + s^2 = 1$, $\frac{25}{16}s^2 = 1$, $s = \pm\frac{4}{5}$: salen
+$\pm(3, -4)/5$. No hay otras. $(1, 0)$ va a sí misma. $F(3, -4)/5 = (3 - 6, -4)/5 = (-3, -4)/5$: misma longitud, otra dirección.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la fibra horizontal conserva su dirección, así que es la que más se estira".
+
+Conservar la dirección y estirar más son cosas distintas: $\mathbf{e}_1$ no se estira nada. La mayor deformación la marcan
+$\sigma_1$ y $\mathbf{v}_1$, que salen de $F^TF$, no de los vectores propios de $F$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "el área no cambia, así que ninguna fibra se estira".
+
+El factor de área es $\sigma_1\sigma_2 = 1$: un estiramiento por 2 compensado por un encogimiento por $1/2$. La lámina se deforma,
+y mucho, sin cambiar su área.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Incorrecto:** "la matriz cero no tiene SVD: no hay entre qué dividir".
+
+La fórmula $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$ no se usa con ningún $\sigma_i$, pero la SVD existe. La matriz cero de
+$2 \times 2$ tiene valores singulares 0 y 0, y una SVD es $U = I$, $\Sigma = 0$, $V = I$: $I \cdot 0 \cdot I^T = 0$. Sirven todas
+las $U$ y $V$ ortogonales, porque $\Sigma = 0$ anula el producto. La circunferencia unitaria va a un punto, el origen.
+:::
+
+::: {.error-comun}
+**Incorrecto:** con la $A$ de $3 \times 2$ del [Ejercicio 3](#ejercicio-3-avanzado), $\Sigma = \begin{pmatrix} 3\sqrt{2} & 0 \\ 0 & 0 \end{pmatrix}$.
+
+$U$ es de $3 \times 3$ y $V^T$ de $2 \times 2$: $U\Sigma V^T$ solo está definido si $\Sigma$ es de $3 \times 2$, la forma de $A$
+([sección 2 de la página de conceptos](l26_concept_svd_geometria.qmd)). Lo correcto es
+$\Sigma = \begin{pmatrix} 3\sqrt{2} & 0 \\ 0 & 0 \\ 0 & 0 \end{pmatrix}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** `U @ s @ Vt` para reconstruir la matriz desde `U, s, Vt = np.linalg.svd(A)`.
+
+`s` es un vector con los valores singulares, no la matriz $\Sigma$. Con la matriz $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$
+de la página de conceptos, `U @ s @ Vt` corre y devuelve un vector, de forma `(2,)`, no una matriz. Con la $B$ de $3 \times 2$ de
+la página de conceptos, `U` es de $3 \times 3$ y `U @ s` da `ValueError`. Lo que reconstruye una matriz cuadrada es
+`U @ np.diag(s) @ Vt`.
+:::

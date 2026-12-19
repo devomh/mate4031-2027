@@ -1,0 +1,484 @@
+---
+title: "La descomposición en valores singulares: girar, estirar, girar"
+unit: "VII"
+lesson: 26
+type: concept
+tags: [valores singulares, vectores singulares, descomposición en valores singulares, SVD, elipse, semiejes, determinante, número de condición, matrices simétricas, punto flotante, numpy]
+difficulty: intermediate
+duration: "75 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** a mano una descomposición en valores singulares (SVD, por sus siglas en inglés): (a) de una matriz de $2 \times 2$, con sus valores singulares y los $\mathbf{v}_i$ a partir de $A^TA$, los $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$ y luego $U$, $\Sigma$ y $V$, comprobadas; (b) de una matriz rectangular, o de una con un valor singular $0$, completando $U$ con una base ortonormal de $\operatorname{Nul} A^T$. *(Aplicar)*
+- **Usar** la descomposición para describir lo que hace una matriz: (a) leer $A = U\Sigma V^T$ como girar o reflejar, estirar, y girar o reflejar, con la imagen de la circunferencia unitaria, sus semiejes y sus rectas, y el factor de área; (b) construir una matriz a partir de una elipse dada. *(Aplicar)*
+- **Calcular** con valores singulares: (a) a mano, $\kappa(A) = \sigma_1/\sigma_n$ y $\kappa(A^TA) = \kappa(A)^2$, también para una matriz simétrica; (b) con `np.linalg.svd`, una descomposición comprobada, $\kappa$, y los valores singulares de los pingüinos frente a los valores propios de la L25. *(Aplicar)*
+- **Demostrar** propiedades de los valores singulares: (a) su relación con los valores propios, con la transpuesta y con el determinante; (b) con la inversa, con un factor ortogonal y con $\kappa$. *(Analizar)*
+- **Juzgar** (a) afirmaciones que mezclan valores singulares con valores propios; (b) un resultado calculado: los valores singulares sacados de $A^TA$ en punto flotante; (c) una conclusión sobre una deformación, en un contexto nuevo para el curso. *(Evaluar)*
+
+> **Dónde encaja:** La L25 diagonalizó ortogonalmente las matrices simétricas y acotó $\mathbf{x}^TM\mathbf{x}$, en los vectores unitarios, entre el valor propio menor y el mayor de $M$.
+> Esta lección aplica esas cotas a $A^TA$, que es simétrica para toda matriz $A$, y de ahí saca una factorización que tiene toda matriz.
+
+> **Práctica:** [Lab — La SVD: girar, estirar, girar](l26_lab_svd_geometria.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u07_svd/l26_lab_svd_geometria.ipynb) ·
+> [Ejercicios resueltos](l26_exercises_svd_geometria.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4. Lo
+> marcado **Para leer después** (por qué toda matriz tiene una SVD, y los cuatro subespacios
+> leídos en ella) amplía la lección; léelo antes del laboratorio. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Dónde están los ejes de la elipse?** La figura 1 de la L25 dibujó la imagen de la circunferencia unitaria por la matriz de la L22,
+
+$$
+N = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}:
+$$
+
+una elipse. Su eje largo forma un ángulo de $39.85^\circ$ con el eje $x$, y no está sobre ninguna de las dos rectas de vectores propios de $N$, que forman ángulos de $45^\circ$ y $116.57^\circ$. Sus semiejes miden $5.12$ y $1.95$. La L21 ya había usado una elipse así: el número de condición $\kappa$ es lo más que la matriz estira un vector unitario dividido entre lo menos, es decir, el cociente de los semiejes, y allí se calculó con `np.linalg.cond`.
+
+¿Sobre qué rectas están los semiejes, y cuánto miden? Los vectores propios de $N$ no lo dicen: dan las rectas que $N$ conserva, y sus valores propios, cuánto estira a lo largo de ellas, pero no los ejes de la elipse. La respuesta es una factorización que tiene toda matriz, también una rectangular. La sección 3 vuelve a $N$ con ella.
+
+## 1. Los valores singulares
+
+[]{#c1-estirar}**Lo más y lo menos que estira $A$.** ¿Cuánto alarga una matriz $A$ de $m \times n$ un vector unitario $\mathbf{x}$? El cuadrado de la longitud de $A\mathbf{x}$ es
+
+$$
+\|A\mathbf{x}\|^2 = (A\mathbf{x}) \cdot (A\mathbf{x}) = \mathbf{x}^TA^TA\mathbf{x},
+$$
+
+una forma cuadrática de la matriz $A^TA$, que es simétrica y semidefinida positiva (L25). Por las cotas de la L25, en los vectores unitarios esa forma queda entre el valor propio menor y el mayor de $A^TA$, y los alcanza en sus vectores propios unitarios. Así, $\|A\mathbf{x}\|$ es lo más grande en un vector propio unitario del valor propio mayor de $A^TA$, y lo más pequeño en uno del menor. Las raíces de esos valores propios reciben nombre.
+
+Los **valores singulares** de una matriz $A$ de $m \times n$ son las raíces cuadradas de los $n$ valores propios $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_n$ de $A^TA$, de mayor a menor:
+
+$$
+\sigma_i = \sqrt{\lambda_i}, \qquad \sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_n \ge 0.
+$$
+
+Hay uno por columna de $A$, y las raíces son reales porque $A^TA$ es semidefinida positiva: sus valores propios no son negativos. Los tiene toda matriz, también una rectangular o una sin valores propios reales, porque $A^TA$ siempre es simétrica.
+
+**Los extremos del estiramiento.** Para todo vector unitario $\mathbf{x}$,
+
+$$
+\sigma_n \le \|A\mathbf{x}\| \le \sigma_1,
+$$
+
+con $\|A\mathbf{x}\| = \sigma_1$ en un vector propio unitario de $A^TA$ del valor propio $\lambda_1$ y $\|A\mathbf{x}\| = \sigma_n$ en uno de $\lambda_n$.
+
+*Demostración.* Para $\mathbf{x}$ unitario, $\|A\mathbf{x}\|^2 = \mathbf{x}^T(A^TA)\mathbf{x}$, y por las cotas de la L25 aplicadas a la matriz simétrica $A^TA$, $\lambda_n \le \mathbf{x}^T(A^TA)\mathbf{x} \le \lambda_1$. Las tres cantidades no son negativas, y la raíz cuadrada conserva el orden entre números no negativos: $\sigma_n \le \|A\mathbf{x}\| \le \sigma_1$. Si $\mathbf{v}$ es un vector propio unitario de $A^TA$ del valor propio $\lambda$, entonces $\|A\mathbf{v}\|^2 = \mathbf{v}^T(\lambda\mathbf{v}) = \lambda(\mathbf{v} \cdot \mathbf{v}) = \lambda$, y $\|A\mathbf{v}\| = \sqrt{\lambda}$. $\square$
+
+**El ejemplo.** Sea
+
+$$
+A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}, \qquad
+A^TA = \begin{pmatrix} 3 & 4 \\ 0 & 5 \end{pmatrix}\begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix} = \begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}.
+$$
+
+Su polinomio característico es
+
+$$
+\begin{aligned}
+\det(A^TA - \lambda I) &= (25 - \lambda)^2 - 20^2 \\
+&= \lambda^2 - 50\lambda + 225 \\
+&= (\lambda - 45)(\lambda - 5),
+\end{aligned}
+$$
+
+así que $\lambda_1 = 45$, $\lambda_2 = 5$, y los valores singulares de $A$ son
+
+$$
+\sigma_1 = \sqrt{45} = 3\sqrt{5} \approx 6.71, \qquad \sigma_2 = \sqrt{5} \approx 2.24.
+$$
+
+Los vectores propios de $A^TA$ salen del espacio nulo de $A^TA - \lambda I$ (L22). Para $\lambda_1 = 45$, la matriz $A^TA - 45I$ tiene las filas $(-20, 20)$ y $(20, -20)$, y su espacio nulo es la recta $x = y$; para $\lambda_2 = 5$, $A^TA - 5I$ tiene las filas $(20, 20)$ dos veces, y su espacio nulo es la recta $x = -y$. Unitarios:
+
+$$
+\mathbf{v}_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad \mathbf{v}_2 = \frac{1}{\sqrt{2}}\begin{pmatrix} -1 \\ 1 \end{pmatrix}.
+$$
+
+$A$ los alarga exactamente por $\sigma_1$ y $\sigma_2$. Sin el factor $1/\sqrt{2}$,
+
+$$
+A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 3 \\ 9 \end{pmatrix}, \qquad
+A\begin{pmatrix} -1 \\ 1 \end{pmatrix} = \begin{pmatrix} -3 \\ 1 \end{pmatrix},
+$$
+
+de longitudes $\sqrt{90} = 3\sqrt{5}\,\sqrt{2}$ y $\sqrt{10} = \sqrt{5}\,\sqrt{2}$; al dividir entre $\sqrt{2}$, $\|A\mathbf{v}_1\| = 3\sqrt{5} = \sigma_1$ y $\|A\mathbf{v}_2\| = \sqrt{5} = \sigma_2$. Ningún vector unitario se alarga más de $3\sqrt{5}$ veces ni menos de $\sqrt{5}$.
+
+::: {.callout-important title="Los valores singulares no son los valores propios"}
+$A$ es triangular: sus valores propios son $3$ y $5$, con vectores propios $\mathbf{w}_1 = (1, -2)$ y $\mathbf{w}_2 = (0, 1)$. A lo largo de $\mathbf{w}_1$, $A$ estira por $3$; a lo largo de $\mathbf{w}_2$, por $5$. Ninguno es lo más que $A$ estira ($3\sqrt{5} \approx 6.71$) ni lo menos ($\sqrt{5} \approx 2.24$), y las rectas de $\mathbf{w}_1$ y $\mathbf{w}_2$ no son las de $\mathbf{v}_1$ y $\mathbf{v}_2$. Solo los productos coinciden: $3 \cdot 5 = 15 = 3\sqrt{5} \cdot \sqrt{5}$. La sección 2 dice por qué.
+:::
+
+[]{#c1-izquierdos}**Los vectores singulares.** Los vectores propios unitarios $\mathbf{v}_1, \ldots, \mathbf{v}_n$ de $A^TA$, con $\mathbf{v}_i$ del valor propio $\sigma_i^2$, forman una base ortonormal de $\mathbb{R}^n$ (teorema espectral, L25): son los **vectores singulares derechos** de $A$. ¿A dónde los lleva $A$? $A\mathbf{v}_i$ tiene longitud $\sigma_i$; si $\sigma_i > 0$, al dividir entre esa longitud queda un vector unitario, el **vector singular izquierdo**
+
+$$
+\mathbf{u}_i = \frac{A\mathbf{v}_i}{\sigma_i} \qquad (\sigma_i > 0).
+$$
+
+**Los $\mathbf{u}_i$ son ortonormales.** Para $\sigma_i, \sigma_j > 0$,
+
+$$
+(A\mathbf{v}_i) \cdot (A\mathbf{v}_j) = \mathbf{v}_i^TA^TA\mathbf{v}_j = \mathbf{v}_i^T(\sigma_j^2\mathbf{v}_j) = \sigma_j^2\,(\mathbf{v}_i \cdot \mathbf{v}_j).
+$$
+
+*Demostración.* La primera igualdad es el producto punto escrito como producto de matrices, $(A\mathbf{v}_i)^T(A\mathbf{v}_j)$; la segunda usa que $\mathbf{v}_j$ es vector propio de $A^TA$ del valor propio $\sigma_j^2$. Como los $\mathbf{v}_i$ son ortonormales, el resultado es $0$ si $i \ne j$ y $\sigma_i^2$ si $i = j$. Al dividir entre $\sigma_i\sigma_j$: $\mathbf{u}_i \cdot \mathbf{u}_j = 0$ si $i \ne j$, y $\mathbf{u}_i \cdot \mathbf{u}_i = \sigma_i^2/\sigma_i^2 = 1$. $\square$
+
+Hay dos relaciones más. Multiplicando $\mathbf{u}_i$ por $A^T$,
+
+$$
+A^T\mathbf{u}_i = \frac{A^TA\mathbf{v}_i}{\sigma_i} = \frac{\sigma_i^2\mathbf{v}_i}{\sigma_i} = \sigma_i\mathbf{v}_i,
+$$
+
+y multiplicando esa igualdad por $A$, $AA^T\mathbf{u}_i = \sigma_iA\mathbf{v}_i = \sigma_i^2\mathbf{u}_i$: los $\mathbf{u}_i$ son vectores propios de $AA^T$, con los mismos valores propios $\sigma_i^2$. Aun así, los $\mathbf{u}_i$ se calculan a partir de los $\mathbf{v}_i$, no aparte como vectores propios de $AA^T$: el error común 3 muestra por qué.
+
+En el ejemplo, $A\mathbf{v}_1 = (3, 9)/\sqrt{2}$ y $A\mathbf{v}_2 = (-3, 1)/\sqrt{2}$, y $\sigma_1\sqrt{2} = 3\sqrt{10}$, $\sigma_2\sqrt{2} = \sqrt{10}$:
+
+$$
+\mathbf{u}_1 = \frac{1}{3\sqrt{10}}\begin{pmatrix} 3 \\ 9 \end{pmatrix} = \frac{1}{\sqrt{10}}\begin{pmatrix} 1 \\ 3 \end{pmatrix}, \qquad
+\mathbf{u}_2 = \frac{1}{\sqrt{10}}\begin{pmatrix} -3 \\ 1 \end{pmatrix}.
+$$
+
+Son perpendiculares, como dice la demostración: $(3, 9) \cdot (-3, 1) = -9 + 9 = 0$. Y
+
+$$
+AA^T = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}\begin{pmatrix} 3 & 4 \\ 0 & 5 \end{pmatrix} = \begin{pmatrix} 9 & 12 \\ 12 & 41 \end{pmatrix}
+$$
+
+tiene traza $50$ y determinante $9 \cdot 41 - 12^2 = 225$: el mismo polinomio $\lambda^2 - 50\lambda + 225$ que $A^TA$, con los valores propios $45$ y $5$.
+
+## 2. La descomposición $A = U\Sigma V^T$
+
+[]{#c2-svd}**Las dos ecuaciones en una.** Las igualdades $A\mathbf{v}_1 = \sigma_1\mathbf{u}_1$ y $A\mathbf{v}_2 = \sigma_2\mathbf{u}_2$, puestas como columnas, son una sola ecuación de matrices:
+
+$$
+A\begin{pmatrix} \mathbf{v}_1 & \mathbf{v}_2 \end{pmatrix} = \begin{pmatrix} \sigma_1\mathbf{u}_1 & \sigma_2\mathbf{u}_2 \end{pmatrix} = \begin{pmatrix} \mathbf{u}_1 & \mathbf{u}_2 \end{pmatrix}\begin{pmatrix} \sigma_1 & 0 \\ 0 & \sigma_2 \end{pmatrix},
+$$
+
+es decir, $AV = U\Sigma$. Las columnas de $V$ son ortonormales, así que $V^{-1} = V^T$ (L17), y al multiplicar por $V^T$ a la derecha,
+
+$$
+A = U\Sigma V^T.
+$$
+
+**La descomposición en valores singulares.** Toda matriz $A$ de $m \times n$ se escribe
+
+$$
+A = U\Sigma V^T,
+$$
+
+con $U$ de $m \times m$ y $V$ de $n \times n$ ortogonales, los vectores singulares izquierdos en las columnas de $U$ y los derechos en las de $V$, y $\Sigma$ de $m \times n$ con $\sigma_1, \sigma_2, \ldots$ en su diagonal y ceros en el resto. Columna a columna, es $AV = U\Sigma$: $A\mathbf{v}_i = \sigma_i\mathbf{u}_i$ para $i \le \min(m, n)$, y $A\mathbf{v}_i = \mathbf{0}$ para los demás. Sea $r$ el número de valores singulares positivos. Cuando $r < m$, faltan columnas de $U$ que la fórmula $A\mathbf{v}_i/\sigma_i$ no da: se completan con una base ortonormal de $\operatorname{Nul} A^T$, hasta una base ortonormal de $\mathbb{R}^m$, como en los dos apartados siguientes. La demostración de que siempre se puede está en Para leer después.
+
+La SVD no es única. Si se cambian de signo $\mathbf{u}_i$ y $\mathbf{v}_i$ a la vez, $A\mathbf{v}_i = \sigma_i\mathbf{u}_i$ se sigue cumpliendo, porque $A(-\mathbf{v}_i) = \sigma_i(-\mathbf{u}_i)$; cambiar uno solo la rompe.
+
+En el ejemplo,
+
+$$
+U = \frac{1}{\sqrt{10}}\begin{pmatrix} 1 & -3 \\ 3 & 1 \end{pmatrix}, \qquad
+\Sigma = \begin{pmatrix} 3\sqrt{5} & 0 \\ 0 & \sqrt{5} \end{pmatrix}, \qquad
+V = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}.
+$$
+
+Las dos columnas de $U$ son unitarias y perpendiculares, y también las de $V$: $U^TU = V^TV = I$. Multiplicando primero $U\Sigma$,
+
+$$
+U\Sigma = \frac{1}{\sqrt{10}}\begin{pmatrix} 3\sqrt{5} & -3\sqrt{5} \\ 9\sqrt{5} & \sqrt{5} \end{pmatrix} = \frac{1}{\sqrt{2}}\begin{pmatrix} 3 & -3 \\ 9 & 1 \end{pmatrix},
+$$
+
+y luego
+
+$$
+U\Sigma V^T = \frac{1}{\sqrt{2}}\begin{pmatrix} 3 & -3 \\ 9 & 1 \end{pmatrix}\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix} = \frac{1}{2}\begin{pmatrix} 6 & 0 \\ 8 & 10 \end{pmatrix} = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix} = A.
+$$
+
+[]{#c2-geometria}**Girar, estirar, girar.** Leída de derecha a izquierda, $A\mathbf{x} = U(\Sigma(V^T\mathbf{x}))$ hace tres cosas:
+
+1. $V^T\mathbf{x}$ da las coordenadas de $\mathbf{x}$ en la base ortonormal $\mathbf{v}_1, \mathbf{v}_2$ (L17): lleva $\mathbf{v}_i$ a $\mathbf{e}_i$.
+2. $\Sigma$ estira el eje $i$ por $\sigma_i$.
+3. $U$ lleva $\mathbf{e}_i$ a $\mathbf{u}_i$.
+
+Una matriz ortogonal de $2 \times 2$ es una rotación o una reflexión, y conserva normas (L17). Así, $V^T$ gira o refleja la circunferencia unitaria sobre sí misma, $\Sigma$ la convierte en una elipse de semiejes $\sigma_1$ y $\sigma_2$ sobre los ejes de coordenadas, y $U$ gira o refleja esa elipse. Si $A$ es invertible, la circunferencia unitaria va a una elipse de semiejes $\sigma_1$ y $\sigma_2$ sobre las rectas de $\mathbf{u}_1$ y $\mathbf{u}_2$. Si $\sigma_2 = 0 < \sigma_1$, $\Sigma$ aplasta la circunferencia sobre el primer eje y la imagen es un segmento (lo muestra el apartado de la matriz singular $G$, más abajo).
+
+En el ejemplo, $V$ es la matriz de la base $\mathcal{U}$ de la L14, la rotación de $45^\circ$: $V^T$ gira por $-45^\circ$. $U$ tiene las columnas $(1, 3)/\sqrt{10}$ y $(-3, 1)/\sqrt{10}$, con determinante $(1 + 9)/10 = 1$: es la rotación de ángulo $71.57^\circ$, el ángulo de $(1, 3)$. $A$ gira por $-45^\circ$, estira por $6.71$ y $2.24$, y gira por $71.57^\circ$.
+
+![Los tres pasos de $A = U\Sigma V^T$ con el cuadrado y la circunferencia unitarios (gris) y sus imágenes (naranja), y las columnas de cada matriz como flechas azul y roja. En cada panel la primera flecha gruesa es verde y la segunda morada: $\mathbf{v}_1$, $\mathbf{v}_2$; sus imágenes por $V^T$, $\mathbf{e}_1$, $\mathbf{e}_2$; por $\Sigma V^T$, $\sigma_1\mathbf{e}_1$, $\sigma_2\mathbf{e}_2$; y por $A$, $\sigma_1\mathbf{u}_1$, $\sigma_2\mathbf{u}_2$. Los semiejes miden $6.71$ y $2.24$; todos los paneles van de $-7$ a $7$, y en los dos últimos la imagen del cuadrado se sale del marco, mientras que la elipse y las flechas quedan dentro.](assets/l26_girar_estirar_girar.svg){#fig-girar width="100%" fig-alt="Cuatro paneles. Primero, el cuadrado y la circunferencia unitarios con los vectores v1 y v2 a 45 y 135 grados. Segundo, girados por menos 45 grados, con v1 y v2 llevados a e1 y e2. Tercero, la circunferencia estirada en una elipse horizontal de semiejes 6.71 y 2.24. Cuarto, esa elipse girada 71.57 grados: la imagen de A, con sigma1 u1 sobre el eje largo y sigma2 u2 sobre el corto."}
+
+En la @fig-girar, la flecha verde no cambia de dirección en el tercer paso, porque $\Sigma$ solo estira los ejes; en el cuarto, $U$ gira la elipse ya estirada hasta que su eje largo queda sobre la recta de $\mathbf{u}_1$. La forma de la elipse la deciden $\sigma_1$ y $\sigma_2$; su posición, $U$.
+
+**El factor de área.** Si $A$ es de $n \times n$,
+
+$$
+|\det A| = \sigma_1\sigma_2 \cdots \sigma_n.
+$$
+
+*Demostración.* Por la regla del producto (L15), $\det A = \det U \, \det \Sigma \, \det V^T$. Si $Q$ es ortogonal, $Q^TQ = I$ y, otra vez por la regla del producto, $(\det Q)^2 = \det Q^T \det Q = \det I = 1$, así que $\det Q = \pm 1$; eso vale para $U$ y para $V^T$. $\Sigma$ es diagonal, y su determinante es el producto de su diagonal, $\sigma_1 \cdots \sigma_n$, que no es negativo. Tomando valor absoluto, $|\det A| = \sigma_1 \cdots \sigma_n$. $\square$
+
+$|\det A|$ es el factor por el que $A$ multiplica las áreas (L15), y la demostración lo reparte: $V^T$ y $U$ no cambian el área, y $\Sigma$ la multiplica por $\sigma_1\sigma_2$. En el ejemplo, $\det A = 3 \cdot 5 - 0 \cdot 4 = 15 = 3\sqrt{5} \cdot \sqrt{5}$, y la elipse tiene área $\pi\sigma_1\sigma_2 = 15\pi$, quince veces la del círculo unitario. Por eso coincidían los productos del recuadro de la sección 1: $A$ es triangular, así que $\det A$ es el producto de su diagonal, $3 \cdot 5$, que son sus valores propios.
+
+**Al revés: una matriz para una elipse.** Si se conocen los semiejes $\sigma_1, \sigma_2$ y sus rectas $\mathbf{u}_1, \mathbf{u}_2$, la matriz $U\Sigma Q^T$ da esa elipse para cualquier $Q$ ortogonal, porque $Q^T$ lleva la circunferencia unitaria a sí misma. Con $Q = I$,
+
+$$
+U\Sigma = \frac{1}{\sqrt{2}}\begin{pmatrix} 3 & -3 \\ 9 & 1 \end{pmatrix},
+$$
+
+otra matriz que $A$, con la misma elipse. La imagen de la circunferencia no basta para decidir la matriz: falta saber a dónde va cada punto.
+
+### Una matriz rectangular {#c2-rectangular}
+
+Sea
+
+$$
+B = \begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+B^TB = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+$$
+
+de $3 \times 2$. Los mismos pasos funcionan. $B^TB$ tiene el polinomio $(2 - \lambda)^2 - 1 = (\lambda - 3)(\lambda - 1)$, así que $\sigma_1 = \sqrt{3}$ y $\sigma_2 = 1$, y sus vectores propios son los del ejemplo: $\mathbf{v}_1 = (1, 1)/\sqrt{2}$ y $\mathbf{v}_2 = (-1, 1)/\sqrt{2}$. Sin el factor $1/\sqrt{2}$, $B(1, 1) = (2, 1, 1)$ y $B(-1, 1) = (0, 1, -1)$, y
+
+$$
+\mathbf{u}_1 = \frac{B\mathbf{v}_1}{\sqrt{3}} = \frac{1}{\sqrt{6}}\begin{pmatrix} 2 \\ 1 \\ 1 \end{pmatrix}, \qquad
+\mathbf{u}_2 = \frac{B\mathbf{v}_2}{1} = \frac{1}{\sqrt{2}}\begin{pmatrix} 0 \\ 1 \\ -1 \end{pmatrix}.
+$$
+
+$U$ es de $3 \times 3$ y necesita un tercer vector, unitario y ortogonal a $\mathbf{u}_1$ y $\mathbf{u}_2$. Los dos están en $\operatorname{Col} B$, porque cada $\mathbf{u}_i = B\mathbf{v}_i/\sigma_i$; son ortonormales, y $\operatorname{rango} B = 2$: generan $\operatorname{Col} B$. Así, ese vector está en $(\operatorname{Col} B)^\perp = \operatorname{Nul} B^T$ (L16). Las ecuaciones de $B^T\mathbf{x} = \mathbf{0}$ son $x + z = 0$ y $x + y = 0$; con $x = 1$, $(1, -1, -1)$, y unitario,
+
+$$
+\mathbf{u}_3 = \frac{1}{\sqrt{3}}\begin{pmatrix} 1 \\ -1 \\ -1 \end{pmatrix}, \qquad
+\Sigma = \begin{pmatrix} \sqrt{3} & 0 \\ 0 & 1 \\ 0 & 0 \end{pmatrix}.
+$$
+
+Se comprueba: $(2, 1, 1) \cdot (1, -1, -1) = 0$ y $(0, 1, -1) \cdot (1, -1, -1) = 0$. $\Sigma$ es de $3 \times 2$, como $B$, y su tercera fila es de ceros, así que $\mathbf{u}_3$ no aporta nada al producto $U\Sigma V^T$: está para que $U$ sea cuadrada y ortogonal.
+
+$B$ tiene dos valores singulares positivos y $\operatorname{rango} B = 2$. No es casualidad: el número de valores singulares positivos es el rango (se demuestra en Para leer después). La circunferencia unitaria de $\mathbb{R}^2$ va a una elipse de semiejes $\sqrt{3}$ y $1$, sobre las rectas de $\mathbf{u}_1$ y $\mathbf{u}_2$, dentro del plano $\operatorname{Col} B$ de $\mathbb{R}^3$.
+
+En general, si $A$ es de $m \times n$ con columnas independientes ($r = n$), la esfera unitaria de $\mathbb{R}^n$, la de todos los vectores unitarios, va a un **elipsoide** de $\operatorname{Col} A$, de semiejes $\sigma_1, \ldots, \sigma_n$ sobre las rectas de $\mathbf{u}_1, \ldots, \mathbf{u}_n$; con $n = 2$ es una elipse, como la de $B$. Si $0 < r < n$, va a ese elipsoide, ahora de semiejes $\sigma_1, \ldots, \sigma_r$, y a todo su interior: la matriz singular $G$, que sigue, es el caso $r = 1 < n = 2$, y su imagen es un segmento.
+
+**Una matriz singular.** Sea $G = \begin{pmatrix} 2 & 1 \\ 4 & 2 \end{pmatrix}$, de determinante $0$. Entonces $G^TG = \begin{pmatrix} 20 & 10 \\ 10 & 5 \end{pmatrix}$, con traza $25$ y determinante $0$: sus valores propios son $25$ y $0$, y $\sigma_1 = 5$, $\sigma_2 = 0$. Sus vectores propios unitarios son $\mathbf{v}_1 = (2, 1)/\sqrt{5}$ y $\mathbf{v}_2 = (-1, 2)/\sqrt{5}$. Como $G(2, 1) = (5, 10)$, $G\mathbf{v}_1 = (5, 10)/\sqrt{5}$ y
+
+$$
+\mathbf{u}_1 = \frac{G\mathbf{v}_1}{5} = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+$$
+
+Para $\mathbf{u}_2$ no hay $G\mathbf{v}_2/\sigma_2$: $\sigma_2 = 0$ y $G\mathbf{v}_2 = \mathbf{0}$. Las dos columnas de $G$ son múltiplos de $(1, 2)$, así que $\operatorname{Col} G$ es la recta de $\mathbf{u}_1$, y se completa igual que con $B$, con un vector unitario de $(\operatorname{Col} G)^\perp = \operatorname{Nul} G^T$: $G^T\mathbf{x} = \mathbf{0}$ es $2x + 4y = 0$, y $\mathbf{u}_2 = (2, -1)/\sqrt{5}$. Como $G\mathbf{v}_2 = \mathbf{0}$, la circunferencia unitaria va al segmento de $-5\mathbf{u}_1$ a $5\mathbf{u}_1$.
+
+## 3. El número de condición y las matrices simétricas
+
+[]{#c3-kappa}**El número de condición, por fin.** La L21 definió el número de condición de una matriz $A$ de columnas independientes como lo más que estira un vector unitario dividido entre lo menos. Por la sección 1, eso es
+
+$$
+\kappa(A) = \frac{\sigma_1}{\sigma_n}.
+$$
+
+*Demostración.* Por la sección 1, el máximo de $\|A\mathbf{x}\|$ en los vectores unitarios es $\sigma_1$ y el mínimo es $\sigma_n$. El cociente tiene sentido porque $\sigma_n > 0$: con columnas independientes, $\operatorname{Nul} A^TA = \operatorname{Nul} A = \{\mathbf{0}\}$ (L20), así que $0$ no es valor propio de $A^TA$, y $\lambda_n > 0$. $\square$
+
+**$\kappa(A^TA) = \kappa(A)^2$.** La L21 lo anunció y lo dejó para esta unidad. Con $A = U\Sigma V^T$, la transpuesta es $A^T = V\Sigma^TU^T$, y como $U^TU = I$, en el producto $V\Sigma^TU^TU\Sigma V^T$ el factor central desaparece:
+
+$$
+A^TA = V\,\Sigma^T\Sigma\,V^T,
+$$
+
+donde $\Sigma^T\Sigma$ es la matriz diagonal de $n \times n$ con $\sigma_1^2, \ldots, \sigma_n^2$.
+
+*Demostración.* Los valores singulares de $M = A^TA$ son las raíces de los valores propios de $M^TM = (A^TA)^2 = V(\Sigma^T\Sigma)^2V^T$, una diagonalización ortogonal con los valores propios $\sigma_1^4, \ldots, \sigma_n^4$. Sus raíces son $\sigma_1^2, \ldots, \sigma_n^2$: esos son los valores singulares de $A^TA$, en el mismo orden. Las columnas de $A^TA$ son independientes porque $\operatorname{Nul} A^TA = \operatorname{Nul} A = \{\mathbf{0}\}$, y $\kappa(A^TA) = \sigma_1^2/\sigma_n^2 = \kappa(A)^2$. $\square$
+
+En el ejemplo, $\kappa(A) = 3\sqrt{5}/\sqrt{5} = 3$ y $\kappa(A^TA) = 45/5 = 9 = 3^2$.
+
+El ejemplo central de la L21 era la matriz simétrica
+
+$$
+\begin{pmatrix} 101/100 & 1 \\ 1 & 101/100 \end{pmatrix},
+$$
+
+con valores propios $2.01$ y $0.01$, los dos positivos. Como se demuestra en el apartado siguiente, sus valores singulares son esos mismos valores propios, y $\kappa = 2.01/0.01 = 201$, el número que encontró la L21.
+
+### Matrices simétricas, y las que no lo son {#c3-simetricas}
+
+**Si $A$ es simétrica, $\sigma_i = |\lambda_i|$.** Con valores propios $\lambda_1, \ldots, \lambda_n$, sus valores singulares son $|\lambda_1|, \ldots, |\lambda_n|$, ordenados de mayor a menor.
+
+*Demostración.* Por el teorema espectral (L25), $A = QDQ^T$ con $Q$ ortogonal y $D$ diagonal con los $\lambda_i$. Como $A^T = A$, $A^TA$ es $A^2 = QDQ^TQDQ^T$, y como $Q^TQ = I$,
+
+$$
+A^TA = QD^2Q^T,
+$$
+
+una diagonalización ortogonal de $A^TA$: sus valores propios son los $\lambda_i^2$, y los valores singulares de $A$ son $\sqrt{\lambda_i^2} = |\lambda_i|$. $\square$
+
+Si además $A$ es semidefinida positiva, ningún $\lambda_i$ es negativo, y $A = QDQ^T$, con las columnas de $Q$ ordenadas de valor propio mayor a menor, es ya una SVD: $U = V = Q$ y $\Sigma = D$. Con un $\lambda_i$ negativo, $A\mathbf{v}_i = \lambda_i\mathbf{v}_i = -|\lambda_i|\mathbf{v}_i$, así que $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i = -\mathbf{v}_i$.
+
+Las dos matrices simétricas de la L25 lo muestran. La definida positiva $\begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}$ tiene valores propios $7$ y $2$, y esos son sus valores singulares, con $U = V = Q$. La indefinida $\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ tiene valores propios $3$ y $-1$, y valores singulares $3$ y $1$. Con $\mathbf{v}_1 = (1, 1)/\sqrt{2}$, la matriz da $(3, 3)/\sqrt{2} = 3\mathbf{v}_1$, y $\mathbf{u}_1 = \mathbf{v}_1$; con $\mathbf{v}_2 = (-1, 1)/\sqrt{2}$, da $(1, -1)/\sqrt{2} = -\mathbf{v}_2$, y $\mathbf{u}_2 = (1, -1)/\sqrt{2} = -\mathbf{v}_2$.
+
+**Una que no es simétrica: $N$.** Para la matriz de Por qué importa,
+
+$$
+N^TN = \begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix}\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix} = \begin{pmatrix} 20 & 10 \\ 10 & 10 \end{pmatrix},
+$$
+
+con traza $30$ y determinante $100$: su polinomio es $\lambda^2 - 30\lambda + 100$, y sus valores propios, $15 \pm \sqrt{225 - 100} = 15 \pm 5\sqrt{5}$. Los valores singulares de $N$ son
+
+$$
+\sigma_1 = \sqrt{15 + 5\sqrt{5}} \approx 5.12, \qquad \sigma_2 = \sqrt{15 - 5\sqrt{5}} \approx 1.95,
+$$
+
+los semiejes de la elipse de Por qué importa. Su número de condición es
+
+$$
+\begin{aligned}
+\kappa(N)^2 &= \frac{15 + 5\sqrt{5}}{15 - 5\sqrt{5}} = \frac{3 + \sqrt{5}}{3 - \sqrt{5}} = \frac{(3 + \sqrt{5})^2}{9 - 5}, \\[12pt]
+\kappa(N) &= \frac{3 + \sqrt{5}}{2} \approx 2.62.
+\end{aligned}
+$$
+
+Los valores propios de $N$ son $5$ y $2$ (L22), y su cociente, $5/2$, no es $\kappa(N)$. Para una matriz que no es simétrica, el cociente de los valores propios no es, en general, el número de condición, y las rectas de vectores propios no son, en general, los ejes de la elipse.
+
+![La imagen de la circunferencia unitaria por $N$ (naranja), con $N\mathbf{e}_1$ en azul y $N\mathbf{e}_2$ en rojo. La flecha verde es $\sigma_1\mathbf{u}_1$ y la morada $\sigma_2\mathbf{u}_2$: los semiejes, de $5.12$ y $1.95$. Las rectas discontinuas negras son las de los vectores propios $(1, 1)$ y $(1, -2)$ de $N$, a $45^\circ$ y $116.57^\circ$; el eje largo está a $39.85^\circ$.](assets/l26_ejes_elipse.svg){#fig-ejes width="75%" fig-alt="La elipse imagen de la circunferencia unitaria por N, con una flecha verde de longitud 5.12 sobre su eje largo, a 39.85 grados, y una morada de longitud 1.95 sobre su eje corto. Dos rectas discontinuas negras, a 45 y 116.57 grados, pasan por el origen sin coincidir con los ejes."}
+
+La @fig-ejes responde la pregunta de Por qué importa: los semiejes de la elipse están sobre las rectas de los vectores singulares izquierdos $\mathbf{u}_1$ y $\mathbf{u}_2$ y miden $\sigma_1$ y $\sigma_2$. La recta del vector propio $(1, 1)$ queda a $45^\circ - 39.85^\circ = 5.15^\circ$ del eje largo: cerca, pero no encima. $N$ conserva esa recta y estira por $5$ a lo largo de ella, menos que $\sigma_1 \approx 5.12$.
+
+## 4. Con NumPy
+
+[]{#c4-numpy}**La SVD en NumPy.** `np.linalg.svd(A)` devuelve tres arreglos, `U`, `s` y `Vt`: `s` es un vector con los $\min(m, n)$ primeros valores singulares, de mayor a menor, y `Vt` es $V^T$, así que sus **filas** son los $\mathbf{v}_i$. El [Paso 1 del laboratorio](l26_lab_svd_geometria.md) descompone así $A$ y $B$; esta es su salida en esta corrida:
+
+~~~text
+s: [6.7082 2.2361]   s**2: [45.  5.]
+U:
+[[-0.3162 -0.9487]
+ [-0.9487  0.3162]]
+Vt:
+[[-0.7071 -0.7071]
+ [-0.7071  0.7071]]
+det(Vt): -1.0
+U diag(s) Vt == A: True
+valores propios de A^T A: [45.  5.]
+B: s [1.7321 1.    ]   U (3, 3)   Vt (2, 2)   U Sigma Vt == B: True
+Vt_B leida como V, U_B Sigma_B Vt_B^T:
+[[ 1. -1.]
+ [ 1.  0.]
+ [ 0. -1.]]
+con full_matrices=False: U (3, 2)   U diag(s) Vt == B: True
+B^T u3: [0. 0.]
+~~~
+
+Línea por línea:
+
+- `s` es $(3\sqrt{5}, \sqrt{5}) \approx (6.7082, 2.2361)$, y sus cuadrados, $45$ y $5$, son los valores propios de $A^TA$, que la línea `valores propios de A^T A` imprime aparte.
+- La primera columna de `U`, $(-0.3162, -0.9487)$, es $-\mathbf{u}_1 = -(1, 3)/\sqrt{10}$, y la primera fila de `Vt`, $(-0.7071, -0.7071)$, es $-\mathbf{v}_1$. La segunda columna de `U` y la segunda fila de `Vt` son $\mathbf{u}_2$ y $\mathbf{v}_2$ de la página. En esta corrida NumPy cambió el signo del primer par, y solo de ese: $-1$ y $1$. Como cambió los dos vectores del par, $A\mathbf{v}_1 = \sigma_1\mathbf{u}_1$ se sigue cumpliendo (sección 2), y `U diag(s) Vt == A` da `True`.
+- Por ese cambio de signo, la $V$ de NumPy es una reflexión: `det(Vt)` da $-1$, cuando la $V$ de la página es una rotación.
+- Para $B$, `s` tiene dos valores, $\sqrt{3} \approx 1.7321$ y $1$; `U` es de $3 \times 3$ y `Vt` de $2 \times 2$. `np.diag(s_B)` sería de $2 \times 2$, así que la celda construye `Sigma_B` de $3 \times 2$, y con ella el producto da $B$.
+- Con `full_matrices=False`, `U` es de $3 \times 2$: solo $\mathbf{u}_1$ y $\mathbf{u}_2$, y con `np.diag(s)` de $2 \times 2$ el producto también da $B$. El $\mathbf{u}_3$ que falta multiplicaba una fila de ceros de $\Sigma$.
+- La última línea comprueba que el tercer vector de `U_B` está en $\operatorname{Nul} B^T$.
+
+La línea `Vt_B leida como V` es el error común 4: usar `Vt` como si fuera $V$ da una matriz que no es $B$.
+
+[]{#c4-flotante}**No por $A^TA$.** A mano, el camino es $A^TA$: sus valores propios, sus raíces. En punto flotante ese camino eleva $\kappa$ al cuadrado (sección 3), y la L21 mostró lo que cuesta. Su matriz
+
+$$
+A_\delta = \begin{pmatrix} 1 & 1 \\ \delta & 0 \\ 0 & \delta \end{pmatrix}, \qquad
+A_\delta^TA_\delta = \begin{pmatrix} 1 + \delta^2 & 1 \\ 1 & 1 + \delta^2 \end{pmatrix},
+$$
+
+tiene, a mano, $A_\delta^TA_\delta$ con valores propios $2 + \delta^2$ (vector $(1, 1)$) y $\delta^2$ (vector $(-1, 1)$), y valores singulares $\sqrt{2 + \delta^2}$ y $\delta$. Con $\delta = 10^{-8}$, $\delta^2 = 10^{-16}$, y $1 + \delta^2$ se guarda como $1$ (L21): la matriz guardada tiene las cuatro entradas iguales a $1$, y su valor propio $\delta^2$ desapareció. `np.linalg.svd` no pasa por esa matriz: trabaja con $A_\delta$. El [Paso 4 del laboratorio](l26_lab_svd_geometria.md) compara los dos caminos con $A_\delta$ y con la cúbica del año de construcción de las casas de Ames de la L21, $X = [\,\mathbf{1}\ \text{año}\ \text{año}^2\ \text{año}^3\,]$, que la L21 encontró muy mal condicionada. Esta es su salida en esta corrida:
+
+~~~text
+A_delta: s = [1.41421356e+00 1.00000000e-08]
+  valores propios de A^T A: [0. 2.]
+s**2 de svd:      [1.16468929e+23 6.66294337e+12 4.72439975e+02 3.59558736e-08]
+eigvalsh(X^T X):  [1.16468929e+23 6.66294337e+12 1.18955453e+06 1.11372538e-03]
+||X v4||^2 con el v4 de svd: 3.595589617569413e-08
+~~~
+
+- Para $A_\delta$, `svd` da $\sigma_2 = 10^{-8} = \delta$, mientras que el valor propio menor de la $A^TA$ guardada sale $0$: su raíz no es $\delta$.
+- Para la cúbica, los dos valores mayores coinciden por los dos caminos ($1.16 \times 10^{23}$ y $6.66 \times 10^{12}$), y los dos menores no: $4.72 \times 10^{2}$ frente a $1.19 \times 10^{6}$, y $3.60 \times 10^{-8}$ frente a $1.11 \times 10^{-3}$.
+- ¿Cuál está mal? Por la sección 1, el valor propio menor de $X^TX$ es el mínimo de $\|X\mathbf{v}\|^2$ en los vectores unitarios. Para el vector unitario $\mathbf{v}_4$ de `svd`, $\|X\mathbf{v}_4\|^2 = 3.60 \times 10^{-8}$, por debajo del $1.11 \times 10^{-3}$ del camino por $X^TX$. Ese valor no puede ser el mínimo: está mal.
+
+En otra máquina las últimas cifras del camino por $X^TX$ pueden ser otras. [Tu turno 1 del laboratorio](l26_lab_svd_geometria.md) mide cuándo importa: con las dos parábolas de la L21.
+
+## Para leer después {#leer-despues}
+
+**Toda matriz tiene una SVD.** Sea $A$ de $m \times n$.
+
+1. $A^TA$ es simétrica de $n \times n$; por el teorema espectral (L25) tiene una base ortonormal de vectores propios $\mathbf{v}_1, \ldots, \mathbf{v}_n$, con valores propios $\lambda_1 \ge \cdots \ge \lambda_n \ge 0$. Sea $\sigma_i = \sqrt{\lambda_i}$, y sea $r$ el número de $\sigma_i$ positivos.
+2. Para $i \le r$, $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$. Por la sección 1, $\mathbf{u}_1, \ldots, \mathbf{u}_r$ son ortonormales en $\mathbb{R}^m$, así que $r \le m$.
+3. Para $i > r$, $\|A\mathbf{v}_i\|^2 = \mathbf{v}_i^TA^TA\mathbf{v}_i = \sigma_i^2 = 0$, así que $A\mathbf{v}_i = \mathbf{0}$.
+4. $\mathbf{u}_1, \ldots, \mathbf{u}_r$ se completan hasta una base ortonormal $\mathbf{u}_1, \ldots, \mathbf{u}_m$ de $\mathbb{R}^m$: por ejemplo, con Gram-Schmidt (L19) aplicado a $\mathbf{u}_1, \ldots, \mathbf{u}_r, \mathbf{e}_1, \ldots, \mathbf{e}_m$, conservando $\mathbf{u}_1, \ldots, \mathbf{u}_r$, descartando los vectores nulos y normalizando los nuevos.
+5. Columna a columna, $AV = U\Sigma$: la columna $i$ de $AV$ es $A\mathbf{v}_i$, y la de $U\Sigma$ es $\sigma_i\mathbf{u}_i$ (o $\mathbf{0}$ si $i > m$). Para $i \le r$ son iguales por la definición de $\mathbf{u}_i$; para $i > r$, las dos son $\mathbf{0}$ por el paso 3. Como $V$ es ortogonal, $A = U\Sigma V^T$. $\square$
+
+**El rango y los cuatro subespacios.** Con esa SVD, para todo $\mathbf{x}$,
+
+$$
+A\mathbf{x} = U\Sigma V^T\mathbf{x} = \sigma_1(\mathbf{v}_1 \cdot \mathbf{x})\,\mathbf{u}_1 + \cdots + \sigma_r(\mathbf{v}_r \cdot \mathbf{x})\,\mathbf{u}_r,
+$$
+
+porque $V^T\mathbf{x}$ tiene las coordenadas $\mathbf{v}_i \cdot \mathbf{x}$ y los $\sigma_i$ con $i > r$ son $0$.
+
+- $\operatorname{Col} A$ está dentro de $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_r\}$, y cada $\mathbf{u}_i = A(\mathbf{v}_i/\sigma_i)$ está en $\operatorname{Col} A$: $\mathbf{u}_1, \ldots, \mathbf{u}_r$ son una base ortonormal de $\operatorname{Col} A$, y $r = \dim \operatorname{Col} A = \operatorname{rango} A$.
+- $A\mathbf{x} = \mathbf{0}$ exactamente cuando $\mathbf{v}_i \cdot \mathbf{x} = 0$ para $i \le r$, porque los $\mathbf{u}_i$ son independientes y los $\sigma_i$ positivos; es decir, cuando $\mathbf{x}$ está en $\operatorname{Gen}\{\mathbf{v}_{r+1}, \ldots, \mathbf{v}_n\}$. Esos $\mathbf{v}_i$ son una base de $\operatorname{Nul} A$.
+- $\operatorname{Fil} A = (\operatorname{Nul} A)^\perp$ (L16) tiene la base $\mathbf{v}_1, \ldots, \mathbf{v}_r$, y $\operatorname{Nul} A^T = (\operatorname{Col} A)^\perp$ tiene la base $\mathbf{u}_{r+1}, \ldots, \mathbf{u}_m$.
+
+La SVD da a la vez bases ortonormales de los cuatro subespacios fundamentales (L11, L16). Para la $B$ de la sección 2, $r = 2$:
+
+$$
+\operatorname{Fil} B = \mathbb{R}^2, \qquad \operatorname{Nul} B = \{\mathbf{0}\}, \qquad \operatorname{Col} B = \operatorname{Gen}\{\mathbf{u}_1, \mathbf{u}_2\}, \qquad \operatorname{Nul} B^T = \operatorname{Gen}\{\mathbf{u}_3\}.
+$$
+
+## Errores comunes {#errores-comunes}
+
+1. **Tomar los valores propios de $A$ como sus valores singulares.** Para $A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$, los valores propios son $3$ y $5$; los valores singulares son $3\sqrt{5}$ y $\sqrt{5}$. *Corrección:* los valores singulares salen de $A^TA$, no de $A$.
+
+2. **Olvidar la raíz.** Las raíces de $\lambda^2 - 50\lambda + 225 = (\lambda - 45)(\lambda - 5)$, $45$ y $5$, son los valores propios de $A^TA$, es decir, los $\sigma_i^2$. *Corrección:* $\sigma_1 = \sqrt{45} = 3\sqrt{5}$ y $\sigma_2 = \sqrt{5}$.
+
+3. **Hallar los $\mathbf{u}_i$ aparte, como vectores propios de $AA^T$.** Cada vector propio sale con un signo arbitrario, y los signos de $\mathbf{u}_i$ y $\mathbf{v}_i$ pueden no corresponder. Con la $U$ y la $\Sigma$ del ejemplo, pero $-\mathbf{v}_2$ en lugar de $\mathbf{v}_2$ en $V$, el producto es
+
+    $$
+    \begin{pmatrix} 0 & 3 \\ 5 & 4 \end{pmatrix},
+    $$
+
+    que no es $A$. *Corrección:* calcula $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$ a partir de los $\mathbf{v}_i$, y comprueba $U\Sigma V^T = A$.
+
+4. **Leer `Vt` como $V$.** Las filas de `Vt` son los $\mathbf{v}_i$; sus columnas, en general, no. La celda de la sección 4 imprime `U_B @ Sigma_B @ Vt_B.T`, que da $\begin{pmatrix} 1 & -1 \\ 1 & 0 \\ 0 & -1 \end{pmatrix}$, no $B$. Con la matriz $A$ el error no se ve: su `Vt` tiene, en esta corrida, determinante $-1$, y toda matriz ortogonal de $2 \times 2$ con determinante $-1$ es una reflexión, que es simétrica. Ahí `Vt` y su transpuesta coinciden y la comprobación pasa por casualidad. *Corrección:* $V$ es `Vt.T`; comprueba con una matriz rectangular.
+
+5. **Calcular $\kappa$ como el cociente de los valores propios.** Para $N = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, el cociente de los valores propios es $5/2$, y $\kappa(N) = (3 + \sqrt{5})/2 \approx 2.62$. *Corrección:* $\kappa(A) = \sigma_1/\sigma_n$; el cociente de los valores propios en valor absoluto sirve cuando $A$ es simétrica (sección 3), no en general.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**¿SVD o diagonalización?** La diagonalización $A = PDP^{-1}$ (L23) usa una sola base, de vectores propios, que no siempre es ortonormal, y no toda matriz cuadrada la tiene: la cizalla de la L23 no se diagonaliza (lo retoma el [Paso 2 del laboratorio](l26_lab_svd_geometria.md)). La SVD usa dos bases ortonormales, una en $\mathbb{R}^n$ (las columnas de $V$) y otra en $\mathbb{R}^m$ (las de $U$), y la tiene toda matriz, cuadrada o no. Coinciden para una matriz simétrica semidefinida positiva (sección 3). Cada una responde su propia pregunta: la diagonalización, las potencias $A^k$ (L23, L24); la SVD, cuánto estira $A$ y el número de condición (esta lección) y las aproximaciones de bajo rango (la lección 28).
+
+## Ejercicios
+
+- En el [laboratorio](l26_lab_svd_geometria.md) calculas la SVD con `np.linalg.svd` y la compruebas (Paso 1), hallas los ejes de la elipse de una cizalla (Paso 2), comparas los valores singulares de los pingüinos con los valores propios de la L25 (Paso 3) y ves qué se pierde por $A^TA$ (Paso 4). En tu turno decides si da igual pasar por $A^TA$ (Tu turno 1) y juzgas tres afirmaciones (Tu turno 2).
+- En los [ejercicios resueltos](l26_exercises_svd_geometria.qmd):
+    - *La descomposición a mano* (Ejercicios 1 a 3): una de $2 \times 2$, completa; más columnas que filas; y una de rango 1.
+    - *Geometría* (Ejercicios 4 a 6): leer la geometría; una matriz para una elipse; y con determinante negativo.
+    - *El número de condición* (Ejercicios 7 y 8): $\kappa$ por los valores singulares; y $\kappa$ de matrices emparentadas.
+    - *Demostraciones* (Ejercicios 9 y 10): valores singulares y valores propios; y el número de condición.
+    - *Juicio* (Ejercicios 11 y 12): siete afirmaciones; y ¿singular?
+    - *Transferencia* (Ejercicio 13): una lámina estirada.
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\sigma_i = \sqrt{\lambda_i(A^TA)}}$ | los valores singulares, de mayor a menor, uno por columna; los tiene toda matriz | `np.linalg.svd(A)`; `s` trae los $\min(m, n)$ primeros |
+| ${\sigma_n \le \lVert A\mathbf{x}\rVert \le \sigma_1}$ | en los vectores unitarios: lo menos y lo más que $A$ estira, en $\mathbf{v}_n$ y $\mathbf{v}_1$ | |
+| ${\mathbf{u}_i = A\mathbf{v}_i/\sigma_i}$ | los vectores singulares izquierdos, ortonormales, a partir de los derechos ($\sigma_i > 0$) | |
+| ${AV = U\Sigma}$ | columna a columna, ${A\mathbf{v}_i = \sigma_i\mathbf{u}_i}$ para $i \le \min(m, n)$, y ${A\mathbf{v}_i = \mathbf{0}}$ para los demás | |
+| ${A = U\Sigma V^T}$ | la SVD: girar o reflejar, estirar, girar o reflejar; la circunferencia unitaria va a una elipse de semiejes $\sigma_i$ sobre las rectas de los $\mathbf{u}_i$ | `U @ np.diag(s) @ Vt`, si $A$ es cuadrada |
+| ${\lvert\det A\rvert = \sigma_1 \cdots \sigma_n}$ | el factor de área de una matriz cuadrada | |
+| ${\kappa(A) = \sigma_1/\sigma_n}$ | el número de condición, con columnas independientes: el cociente de los semiejes | `s[0] / s[-1]` |
+| ${\kappa(A^TA) = \kappa(A)^2}$ | pasar por $A^TA$ eleva $\kappa$ al cuadrado; `svd` trabaja con $A$ | |
+| ${\sigma_i = \lvert\lambda_i\rvert}$ | si $A$ es simétrica; si además es semidefinida positiva, $U = V = Q$ | |
+
+## Ideas clave
+
+- Los valores singulares de una matriz $A$ son las raíces cuadradas de los valores propios de $A^TA$, de mayor a menor. Con una base ortonormal $\mathbf{v}_1, \mathbf{v}_2, \ldots$ de vectores propios de $A^TA$ y $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$ para cada $\sigma_i > 0$ (completados, si faltan, con una base ortonormal de $\operatorname{Nul} A^T$), toda matriz se escribe $A = U\Sigma V^T$, con $U$ y $V$ ortogonales: la descomposición en valores singulares.
+- Una matriz de $2 \times 2$ gira (o refleja) con $V^T$, estira por $\sigma_1$ y $\sigma_2$ con $\Sigma$ y vuelve a girar (o reflejar) con $U$: si es invertible, la circunferencia unitaria va a una elipse de semiejes $\sigma_1$ y $\sigma_2$ sobre las rectas de $\mathbf{u}_1$ y $\mathbf{u}_2$. Con columnas independientes, $\kappa(A) = \sigma_1/\sigma_n$, el cociente de los semiejes de la elipse (del mayor y el menor del elipsoide), y $\kappa(A^TA) = \kappa(A)^2$.
+- Los valores singulares de una matriz que no es simétrica no son, en general, sus valores propios en valor absoluto: los vectores propios dicen qué rectas se conservan (y los valores propios, cuánto se estira a lo largo de ellas); $\sigma_1$ y $\sigma_n$, lo más y lo menos que se estira un vector unitario. En punto flotante, sacarlos de $A^TA$ puede borrar los pequeños; `np.linalg.svd` trabaja con $A$.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 7.4 (la descomposición en valores singulares).
+- **Strang, G.**, *Introduction to Linear Algebra*, capítulo 7 (la SVD), en especial la sección sobre su geometría.
+- **Documentación:** NumPy, `numpy.linalg.svd` y `numpy.linalg.cond`.
+
+Lo que sigue: la lección 27 usa la SVD para el rango numérico y la seudoinversa, la lección 28 la escribe como suma de piezas de rango 1 para las aproximaciones de bajo rango, y la lección 29 la aplica a los datos (PCA).
