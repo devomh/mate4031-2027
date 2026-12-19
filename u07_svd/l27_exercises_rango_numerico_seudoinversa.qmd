@@ -1,0 +1,807 @@
+---
+title: "Rango numérico y seudoinversa: ejercicios"
+unit: "VII"
+lesson: 27
+type: exercises
+tags: [rango numérico, tolerancia, seudoinversa, mínimos cuadrados, norma mínima, descomposición en valores singulares, SVD, demostraciones, punto flotante]
+difficulty: intermediate
+---
+
+# Rango numérico y seudoinversa: ejercicios
+
+> **Página de conceptos:** [Rango numérico y seudoinversa: la solución más corta](l27_concept_rango_numerico_seudoinversa.qmd). Léela primero.
+
+En toda la página, $A$ es de $m \times n$, con descomposición en valores singulares (la SVD) $A = U\Sigma V^T$ y valores singulares
+del mayor al menor, $\sigma_1 \ge \sigma_2 \ge \cdots$. Si $r$ es el rango, $U_r$ y $V_r$ son las primeras $r$ columnas de $U$ y de
+$V$, y $\Sigma_r = \operatorname{diag}(\sigma_1, \ldots, \sigma_r)$. La seudoinversa es $A^+ = V\Sigma^+U^T = V_r\Sigma_r^{-1}U_r^T$,
+con $\Sigma^+$ de $n \times m$, y $\mathbf{x}^+ = A^+\mathbf{b}$. A mano, cada $\mathbf{v}_i$ tiene su primera componente no nula
+positiva y $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$. La tolerancia de NumPy es $\tau = \sigma_1\max(m, n)\,\varepsilon$, con
+$\varepsilon \approx 2.22 \times 10^{-16}$ (lección 21), y el rango numérico cuenta los valores singulares mayores que $\tau$.
+Intenta cada ejercicio antes de abrir la solución.
+
+## El rango numérico
+
+#### Ejercicio 1 (Básico)
+
+**(a)** Una matriz de $100 \times 3$ tiene valores singulares $12$, $0.8$ y $3 \times 10^{-14}$. Calcula la tolerancia de NumPy y
+el rango numérico.
+
+**(b)** Lo mismo para una matriz de $6 \times 4$ con valores singulares $5$, $1$, $10^{-3}$ y $10^{-15}$.
+
+**(c)** Las entradas de la matriz de (b) se conocen con un error $E$ tal que $\sigma_1(E) \le 10^{-2}$. ¿Qué rango hay que
+informar?
+
+::: {.solucion}
+**Respuesta:** (a) $\tau \approx 2.7 \times 10^{-13}$ y el rango numérico es 2. (b) $\tau \approx 6.7 \times 10^{-15}$ y el rango
+numérico es 3. (c) Rango 2.
+
+**(a)** Aquí $m = 100$, $n = 3$ y $\sigma_1 = 12$, así que $\max(m, n) = 100$:
+
+$$
+\begin{aligned}
+\tau &= 12 \cdot 100 \cdot (2.22 \times 10^{-16}) \\
+&\approx 2.7 \times 10^{-13}
+\end{aligned}
+$$
+
+Los valores $12$ y $0.8$ quedan muy por encima de $\tau$, y $3 \times 10^{-14}$ queda por debajo.
+NumPy cuenta solo los valores mayores que $\tau$, así que el rango numérico es 2. Ese tercer valor es del tamaño de los errores de
+redondeo de una matriz cuyas entradas son del orden de $\sigma_1$: no se distingue de 0.
+
+**(b)** Ahora $\max(m, n) = 6$ y $\sigma_1 = 5$:
+
+$$
+\begin{aligned}
+\tau &= 5 \cdot 6 \cdot (2.22 \times 10^{-16}) \\
+&\approx 6.7 \times 10^{-15}
+\end{aligned}
+$$
+
+Los valores $5$, $1$ y $10^{-3}$ son mayores que $\tau$; $10^{-15}$ es menor. El rango numérico es 3.
+
+**(c)** Sumar $E$ a la matriz mueve cada valor singular a lo sumo $\sigma_1(E)$ ([sección 1 de la página de
+conceptos](l27_concept_rango_numerico_seudoinversa.qmd#el-rango-numérico)). Un valor singular menor que $\sigma_1(E)$ cabe dentro de ese error: los
+datos no lo distinguen de 0. La tolerancia la fijan los datos, $\tau = 10^{-2}$, y solo $5$ y $1$ quedan por encima: hay que
+informar rango 2. El valor $10^{-3}$, que la tolerancia de NumPy sí distingue de 0, es más pequeño que el error de las entradas.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\tau = 12 \cdot 3 \cdot (2.22 \times 10^{-16}) \approx 8.0 \times 10^{-15}$ en (a), con $\min(m, n)$, y rango 3.
+
+La tolerancia de NumPy lleva $\max(m, n)$, el número mayor de los dos. Con $\min(m, n)$ sale más de 30 veces menor, y el valor
+$3 \times 10^{-14}$ quedaría contado.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\tau = \max(m, n)\,\varepsilon$, sin $\sigma_1$, o "todo valor singular positivo cuenta".
+
+La tolerancia es relativa: $\sigma_1$ da la escala de la matriz. Si se multiplica la matriz por $1000$, sus valores singulares y su
+$\tau$ se multiplican por $1000$ y el rango no cambia. Y contar todo valor positivo da en (b) rango 4, aunque $10^{-15}$ sea puro
+redondeo.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Sea $D_\delta = \operatorname{diag}(1, \delta)$ y $\mathbf{b} = (1, 1)$.
+
+**(a)** Para $0 < \delta < 1$ (así que $\sigma_1 = 1$): ¿para qué valores de $\delta$ cuenta `np.linalg.matrix_rank` rango 1, y
+para cuáles deja fuera a $\delta$ la seudoinversa de `np.linalg.pinv`, con sus valores por defecto?
+
+**(b)** Con $\delta = 8 \times 10^{-16}$: ¿qué dan `np.linalg.matrix_rank(D)`, `np.linalg.pinv(D) @ b` y
+`np.linalg.lstsq(D, b, rcond=None)` (su $\mathbf{x}$ y su rango)?
+
+**(c)** Las entradas de $D_\delta$ se conocen con un error de $10^{-6}$. ¿Qué respuesta hay que dar, y por qué?
+
+::: {.solucion}
+**Respuesta:** (a) `matrix_rank` cuenta 1 si $\delta \le 2\varepsilon \approx 4.4 \times 10^{-16}$; `pinv` deja fuera a $\delta$ si
+$\delta \le 10^{-15}$. (b) `matrix_rank` da 2, `pinv(D) @ b` da $(1, 0)$, y `lstsq` da $\mathbf{x} = (1, 1.25 \times 10^{15})$ con
+rango 2. (c) $(1, 0)$: $\sigma_2 = \delta$ está por debajo del error de los datos, y el rango es 1.
+
+**(a)** `matrix_rank` usa $\tau = \sigma_1\max(m, n)\,\varepsilon = 1 \cdot 2 \cdot \varepsilon \approx 4.4 \times 10^{-16}$ y cuenta
+los valores mayores que $\tau$: cuenta 1 cuando $\delta \le 4.4 \times 10^{-16}$. `pinv`, por defecto, deja fuera los valores hasta
+$10^{-15}\sigma_1 = 10^{-15}$ ([sección 4 de la página de conceptos](l27_concept_rango_numerico_seudoinversa.qmd#con-numpy)). Los dos cortes
+son distintos: entre $4.4 \times 10^{-16}$ y $10^{-15}$, `matrix_rank` cuenta $\delta$ y `pinv` no.
+
+**(b)** $\delta = 8 \times 10^{-16}$ cae justo entre los dos cortes de (a). `matrix_rank` da 2. `pinv` pone $\delta$ en 0 y devuelve
+la $A^+\mathbf{b}$ de $D_0$:
+
+$$
+\begin{aligned}
+D_0^+\mathbf{b} &= (1 \cdot 1, 0 \cdot 1) \\
+&= (1, 0)
+\end{aligned}
+$$
+
+`lstsq` con `rcond=None` corta en $\max(m, n)\,\varepsilon\,\sigma_1 \approx 4.4 \times 10^{-16}$, como `matrix_rank`: conserva
+$\delta$, informa rango 2 y devuelve la solución exacta $D_\delta^+\mathbf{b} = (1, 1/\delta)$, con
+$1/(8 \times 10^{-16}) = 1.25 \times 10^{15}$. Las dos funciones no se contradicen: cada respuesta es la correcta para su propio
+corte.
+
+**(c)** Un error de $10^{-6}$ en las entradas permite cambiar $\delta$ hasta en $10^{-6}$, y $\delta = 8 \times 10^{-16}$ es mucho
+menor: los datos no distinguen $D_\delta$ de $D_0$. El rango que se informa es 1 y la respuesta, $(1, 0)$. El
+$1.25 \times 10^{15}$ de `lstsq` sale de dividir entre un número que los datos no conocen.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "`pinv` y `lstsq` son dos funciones de NumPy para lo mismo, así que siempre dan lo mismo".
+
+Cada una corta los valores singulares en su propio lugar: `pinv` en $10^{-15}\sigma_1$ y `lstsq`, con `rcond=None`, en
+$\max(m, n)\,\varepsilon\,\sigma_1$. Cuando un valor singular cae entre los dos cortes, como $\delta$ en (b), una lo usa y la otra
+no, y las respuestas difieren en $10^{15}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (c), "$(1, 1.25 \times 10^{15})$ es más exacta, porque usa todos los valores singulares".
+
+Es la solución exacta de unos datos que solo se conocen hasta $10^{-6}$. Con $\delta$ cambiado dentro de ese error, la segunda
+componente, $1/\delta$, puede ser cualquier número de valor absoluto mayor que unos $10^{6}$, positivo o negativo: no dice nada de
+los datos. La respuesta que los datos
+sostienen es la de rango 1.
+:::
+
+## La seudoinversa a mano
+
+#### Ejercicio 3 (Básico)
+
+Sean $A = \begin{pmatrix} 1 & -1 \\ 2 & -2 \end{pmatrix}$ y $\mathbf{b} = (3, 1)$.
+
+**(a)** Calcula $A^TA$, sus valores propios, $\sigma_1$, $\mathbf{v}_1$ y $\mathbf{u}_1$.
+
+**(b)** Escribe $\Sigma^+$ y calcula $A^+$.
+
+**(c)** Calcula $\mathbf{x}^+$ y $A\mathbf{x}^+$.
+
+**(d)** Halla todas las soluciones por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$. Compara la longitud de $\mathbf{x}^+$ con la
+de la solución $(0, -1)$.
+
+::: {.solucion}
+**Respuesta:** (a) $A^TA = \begin{pmatrix} 5 & -5 \\ -5 & 5 \end{pmatrix}$, con valores propios 10 y 0; $\sigma_1 = \sqrt{10}$,
+$\mathbf{v}_1 = (1, -1)/\sqrt{2}$ y $\mathbf{u}_1 = (1, 2)/\sqrt{5}$. (b) $\Sigma^+ = \begin{pmatrix} 1/\sqrt{10} & 0 \\ 0 & 0 \end{pmatrix}$
+y $A^+ = \frac{1}{10}\begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}$. (c) $\mathbf{x}^+ = (1/2, -1/2)$ y
+$A\mathbf{x}^+ = (1, 2)$. (d) Las $\mathbf{x}$ con $x_1 - x_2 = 1$, es decir, $\mathbf{x}^+$ más un múltiplo de $(1, 1)$;
+$\|\mathbf{x}^+\| \approx 0.7071$ y $\|(0, -1)\| = 1$.
+
+**(a)** Las entradas de $A^TA$ son los productos punto de las columnas de $A$, $(1, 2)$ y $(-1, -2)$:
+
+$$
+A^TA = \begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}\begin{pmatrix} 1 & -1 \\ 2 & -2 \end{pmatrix} = \begin{pmatrix} 5 & -5 \\ -5 & 5 \end{pmatrix}
+$$
+
+Su polinomio característico:
+
+$$
+\begin{aligned}
+\det(A^TA - \lambda I) &= (5 - \lambda)(5 - \lambda) - (-5)(-5) \\
+&= \lambda^{2} - 10\lambda \\
+&= \lambda(\lambda - 10)
+\end{aligned}
+$$
+
+Los valores propios son 10 y 0, así que $\sigma_1 = \sqrt{10}$ y $\sigma_2 = 0$: $A$ tiene rango 1. Para 10,
+$A^TA - 10I = \begin{pmatrix} -5 & -5 \\ -5 & -5 \end{pmatrix}$ deja una ecuación, $x_1 + x_2 = 0$. Con $x_1 = 1$ sale $(1, -1)$, de
+longitud $\sqrt{2}$, y $\mathbf{v}_1 = (1, -1)/\sqrt{2}$. Luego $\mathbf{u}_1 = A\mathbf{v}_1/\sigma_1$:
+
+$$
+\begin{aligned}
+\sqrt{2}\,A\mathbf{v}_1 &= (1 \cdot 1 + (-1)(-1), 2 \cdot 1 + (-2)(-1)) \\
+&= (2, 4) \\
+&= 2(1, 2)
+\end{aligned}
+$$
+
+Así $A\mathbf{v}_1 = 2(1, 2)/\sqrt{2}$, y al dividir entre $\sigma_1 = \sqrt{10}$ queda $2(1, 2)/\sqrt{20} = (1, 2)/\sqrt{5}$.
+
+**(b)** $\Sigma$ es de $2 \times 2$ con $\sqrt{10}$ y $0$ en la diagonal; $\Sigma^+$ invierte el valor no nulo y deja el 0:
+
+$$
+\Sigma^+ = \begin{pmatrix} 1/\sqrt{10} & 0 \\ 0 & 0 \end{pmatrix}
+$$
+
+En $A^+ = V\Sigma^+U^T$, las columnas $\mathbf{v}_2$ y $\mathbf{u}_2$ van multiplicadas por ese 0, así que no hace falta hallarlas:
+$A^+ = \mathbf{v}_1\mathbf{u}_1^T/\sigma_1$. Como $\sqrt{2}\sqrt{5}\sqrt{10} = 10$,
+
+$$
+A^+ = \frac{1}{\sqrt{10}} \cdot \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ -1 \end{pmatrix} \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & 2 \end{pmatrix}
+= \frac{1}{10}\begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}
+$$
+
+Aquí $A^+ = A^T/10$.
+
+**(c)** Con $\mathbf{x}^+ = A^+\mathbf{b}$:
+
+$$
+\begin{aligned}
+\mathbf{x}^+ &= \frac{1}{10}(1 \cdot 3 + 2 \cdot 1, -1 \cdot 3 - 2 \cdot 1) \\
+&= (1/2, -1/2)
+\end{aligned}
+$$
+
+y $A\mathbf{x}^+ = (1/2 + 1/2, 1 + 1) = (1, 2)$, que no es $\mathbf{b}$: $\mathbf{b}$ no está en $\operatorname{Col} A$, la recta de
+$(1, 2)$, y $A\mathbf{x} = \mathbf{b}$ no tiene solución exacta.
+
+**(d)** Como $A\mathbf{x} = (x_1 - x_2)(1, 2)$, las soluciones por mínimos cuadrados son las $\mathbf{x}$ con
+$A\mathbf{x} = (1, 2)$, la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$ (lección 20): $x_1 - x_2 = 1$. Son
+$\mathbf{x}^+$ más un vector de $\operatorname{Nul} A$, que tiene base $\{(1, 1)\}$. La solución $(0, -1)$ cumple
+$0 - (-1) = 1$. Las longitudes:
+
+$$
+\begin{aligned}
+\|\mathbf{x}^+\| &= \sqrt{1/4 + 1/4} \\
+&\approx 0.7071 \\[12pt]
+\|(0, -1)\| &= 1
+\end{aligned}
+$$
+
+$\mathbf{x}^+$ es más corta, como asegura la [sección 3 de la página de
+conceptos](l27_concept_rango_numerico_seudoinversa.qmd#la-solución-más-corta): es perpendicular a $(1, 1)$, porque $1/2 - 1/2 = 0$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\Sigma^+ = \begin{pmatrix} \sqrt{10} & 0 \\ 0 & 0 \end{pmatrix}$.
+
+$\Sigma^+$ lleva los recíprocos $1/\sigma_i$ de los valores no nulos. Con $\sigma_1$ en su lugar sale
+$\begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}$, diez veces la $A^+$ correcta.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $A^+ = \mathbf{u}_1\mathbf{v}_1^T/\sigma_1$.
+
+Como $A$ es cuadrada, el producto tiene la forma correcta y el error no salta a la vista, pero da
+$\frac{1}{10}\begin{pmatrix} 1 & -1 \\ 2 & -2 \end{pmatrix} = A/10$. En $A^+ = V\Sigma^+U^T$ los papeles se cambian: $\mathbf{v}_1$
+a la izquierda y $\mathbf{u}_1^T$ a la derecha, y sale $A^T/10$.
+:::
+
+#### Ejercicio 4 (Intermedio)
+
+Sean $A = \begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{pmatrix}$ y $\mathbf{b} = (1, 2, 4)$: la recta que mejor pasa por los puntos
+de abscisas $t = 0, 1, 2$.
+
+**(a)** Calcula $A^+$ con $(A^TA)^{-1}A^T$.
+
+**(b)** Comprueba que $A^+A = I$. Calcula $AA^+$ y demuestra que es una matriz de proyección ($P^2 = P = P^T$, lección 18). ¿Sobre
+qué proyecta?
+
+**(c)** Calcula $\mathbf{x}^+$. ¿Por qué es la $\hat{\mathbf{x}}$ de la lección 20?
+
+::: {.solucion}
+**Respuesta:** (a) $A^TA = \begin{pmatrix} 3 & 3 \\ 3 & 5 \end{pmatrix}$,
+$(A^TA)^{-1} = \frac{1}{6}\begin{pmatrix} 5 & -3 \\ -3 & 3 \end{pmatrix}$ y
+$A^+ = \frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ -3 & 0 & 3 \end{pmatrix}$. (b)
+$AA^+ = \frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{pmatrix}$, la proyección sobre
+$\operatorname{Col} A$. (c) $\mathbf{x}^+ = (5/6, 3/2)$: las columnas de $A$ son independientes, así que la solución por mínimos
+cuadrados es única.
+
+**(a)** Las columnas de $A$ son independientes, y $A^+ = (A^TA)^{-1}A^T$
+([sección 2 de la página de conceptos](l27_concept_rango_numerico_seudoinversa.qmd#la-seudoinversa)). Con
+$\det(A^TA) = 3 \cdot 5 - 3 \cdot 3 = 6$:
+
+$$
+A^+ = \frac{1}{6}\begin{pmatrix} 5 & -3 \\ -3 & 3 \end{pmatrix}\begin{pmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{pmatrix}
+= \frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ -3 & 0 & 3 \end{pmatrix}
+$$
+
+**(b)** El producto $A^+A$:
+
+$$
+A^+A = \frac{1}{6}\begin{pmatrix} 5 + 2 - 1 & 2 - 2 \\ -3 + 3 & 6 \end{pmatrix} = I
+$$
+
+Y $AA^+$, fila por fila ($(1, 0)$, $(1, 1)$ y $(1, 2)$ por $A^+$):
+
+$$
+AA^+ = \frac{1}{6}\begin{pmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{pmatrix}
+$$
+
+Es simétrica, y con $A^+A = I$:
+
+$$
+(AA^+)(AA^+) = A(A^+A)A^+ = AA^+
+$$
+
+Así $P = AA^+$ cumple $P^2 = P = P^T$: es una matriz de proyección. Proyecta sobre $\operatorname{Col} A$: sus columnas son $A$ por
+las columnas de $A^+$, así que están en $\operatorname{Col} A$, y $PA = A(A^+A) = A$ deja fijas las columnas de $A$. Es la
+$A(A^TA)^{-1}A^T$ de la lección 20.
+
+**(c)** Con $\mathbf{x}^+ = A^+\mathbf{b}$:
+
+$$
+\begin{aligned}
+\mathbf{x}^+ &= \frac{1}{6}(5 \cdot 1 + 2 \cdot 2 - 1 \cdot 4, -3 \cdot 1 + 0 \cdot 2 + 3 \cdot 4) \\
+&= (5/6, 3/2)
+\end{aligned}
+$$
+
+La recta es $y = 5/6 + (3/2)t$. Como las columnas son independientes, $A^TA$ es invertible y las ecuaciones normales tienen una sola
+solución, $\hat{\mathbf{x}} = (A^TA)^{-1}A^T\mathbf{b}$ (lección 20), que es $A^+\mathbf{b}$. Si hay una sola solución por mínimos
+cuadrados, ella es también la más corta.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $A^+ = A^T(A^TA)^{-1}$.
+
+$A^T$ es de $2 \times 3$ y $(A^TA)^{-1}$ de $2 \times 2$: el producto ni siquiera está definido. El factor $(A^TA)^{-1}$ va a la
+izquierda, como al despejar $\hat{\mathbf{x}}$ en $A^TA\hat{\mathbf{x}} = A^T\mathbf{b}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "como $A^+A = I$, también $AA^+ = I$".
+
+$AA^+$ es de $3 \times 3$ y proyecta sobre $\operatorname{Col} A$, un plano de $\mathbb{R}^3$: su rango es 2, no 3. Solo sería $I$ si
+$\operatorname{Col} A$ fuera todo $\mathbb{R}^3$.
+:::
+
+#### Ejercicio 5 (Avanzado)
+
+La matriz $A = \begin{pmatrix} 3 & 2 & 2 \\ 2 & 3 & -2 \end{pmatrix}$ del Ejercicio 2 de la lección 26 tiene $\sigma_1 = 5$,
+$\sigma_2 = 3$, $\mathbf{u}_1 = (1, 1)/\sqrt{2}$, $\mathbf{u}_2 = (1, -1)/\sqrt{2}$, $\mathbf{v}_1 = (1, 1, 0)/\sqrt{2}$,
+$\mathbf{v}_2 = (1, -1, 4)/(3\sqrt{2})$ y $\mathbf{v}_3 = (2, -2, -1)/3$. Sea $\mathbf{b} = (5, 5)$.
+
+**(a)** Calcula $A^+$ con la descomposición. Compárala con $A^T(AA^T)^{-1}$.
+
+**(b)** Halla todas las soluciones de $A\mathbf{x} = \mathbf{b}$ (son exactas, y hay infinitas). Calcula $\mathbf{x}^+$ y explica
+por qué es la más corta.
+
+**(c)** Calcula $AA^+$ y $A^+A$. ¿Cuál es $I$, y qué es la otra?
+
+::: {.solucion}
+**Respuesta:** (a) $A^+ = \frac{1}{45}\begin{pmatrix} 7 & 2 \\ 2 & 7 \\ 10 & -10 \end{pmatrix}$, igual a $A^T(AA^T)^{-1}$. (b)
+$\mathbf{x}^+ = (1, 1, 0)$; las soluciones son $\mathbf{x}^+$ más los múltiplos de $(2, -2, -1)$, base de $\operatorname{Nul} A$, y
+$\mathbf{x}^+$ es la más corta porque es perpendicular a $\mathbf{v}_3$. (c) $AA^+ = I$ y
+$A^+A = \frac{1}{9}\begin{pmatrix} 5 & 4 & 2 \\ 4 & 5 & -2 \\ 2 & -2 & 8 \end{pmatrix} = I - \mathbf{v}_3\mathbf{v}_3^T$, la
+proyección sobre $\operatorname{Fil} A$.
+
+**(a)** $\Sigma^+$ es de $3 \times 2$, con $1/5$ y $1/3$ en la diagonal, y $A^+$ tiene dos términos:
+$A^+ = \mathbf{v}_1\mathbf{u}_1^T/5 + \mathbf{v}_2\mathbf{u}_2^T/3$. Las raíces se cancelan ($\sqrt{2}\sqrt{2} = 2$ y
+$3\sqrt{2}\sqrt{2} = 6$):
+
+$$
+A^+ = \frac{1}{10}\begin{pmatrix} 1 & 1 \\ 1 & 1 \\ 0 & 0 \end{pmatrix} + \frac{1}{18}\begin{pmatrix} 1 & -1 \\ -1 & 1 \\ 4 & -4 \end{pmatrix}
+= \frac{1}{90}\begin{pmatrix} 14 & 4 \\ 4 & 14 \\ 20 & -20 \end{pmatrix}
+= \frac{1}{45}\begin{pmatrix} 7 & 2 \\ 2 & 7 \\ 10 & -10 \end{pmatrix}
+$$
+
+Por la fórmula de las filas independientes (Ejercicio 7 (a)): $AA^T = \begin{pmatrix} 17 & 8 \\ 8 & 17 \end{pmatrix}$, de determinante
+$17^2 - 8^2 = 225$, y
+
+$$
+A^T(AA^T)^{-1} = \frac{1}{225}\begin{pmatrix} 3 & 2 \\ 2 & 3 \\ 2 & -2 \end{pmatrix}\begin{pmatrix} 17 & -8 \\ -8 & 17 \end{pmatrix}
+= \frac{1}{225}\begin{pmatrix} 35 & 10 \\ 10 & 35 \\ 50 & -50 \end{pmatrix}
+$$
+
+que es la misma matriz.
+
+**(b)** $\mathbf{x}^+ = A^+\mathbf{b} = \frac{1}{45}(35 + 10, 10 + 35, 50 - 50) = (1, 1, 0)$, y $A\mathbf{x}^+ = (3 + 2, 2 + 3) = (5, 5)$:
+es una solución exacta. $A$ tiene rango 2 y $A\mathbf{v}_3 = \mathbf{0}$, así que $\operatorname{Nul} A$ es la recta de
+$(2, -2, -1)$ y las soluciones son $(1, 1, 0) + t(2, -2, -1)$. Como $(1, 1, 0) \cdot (2, -2, -1) = 0$, por Pitágoras
+
+$$
+\|(1, 1, 0) + t(2, -2, -1)\|^2 = 2 + 9t^2
+$$
+
+que es mínimo en $t = 0$: la más corta es $\mathbf{x}^+$. Que $\mathbf{x}^+$ no tenga componente en la dirección de $\mathbf{v}_3$ no
+es casualidad: $A^+ = V\Sigma^+U^T$ solo produce combinaciones de $\mathbf{v}_1$ y $\mathbf{v}_2$.
+
+**(c)** Multiplicando:
+
+$$
+AA^+ = \frac{1}{45}\begin{pmatrix} 45 & 0 \\ 0 & 45 \end{pmatrix} = I, \qquad
+A^+A = \frac{1}{45}\begin{pmatrix} 25 & 20 & 10 \\ 20 & 25 & -10 \\ 10 & -10 & 40 \end{pmatrix}
+= \frac{1}{9}\begin{pmatrix} 5 & 4 & 2 \\ 4 & 5 & -2 \\ 2 & -2 & 8 \end{pmatrix}
+$$
+
+$AA^+ = U_rU_r^T$ con $r = m = 2$, es decir $UU^T = I$. En cambio $A^+A = V_rV_r^T = I - \mathbf{v}_3\mathbf{v}_3^T$, porque
+$\mathbf{v}_1\mathbf{v}_1^T + \mathbf{v}_2\mathbf{v}_2^T + \mathbf{v}_3\mathbf{v}_3^T = VV^T = I$; y
+$\mathbf{v}_3\mathbf{v}_3^T = \frac{1}{9}\begin{pmatrix} 4 & -4 & -2 \\ -4 & 4 & 2 \\ -2 & 2 & 1 \end{pmatrix}$. Es la proyección sobre
+$\operatorname{Fil} A$, el plano perpendicular a $\mathbf{v}_3$ (Ejercicio 6).
+:::
+
+::: {.error-comun}
+**Incorrecto:** $A^+ = \mathbf{v}_1\mathbf{u}_1^T/5 + \mathbf{v}_2\mathbf{u}_2^T/3 + \mathbf{v}_3\mathbf{u}_3^T/\sigma_3$.
+
+$\mathbf{v}_3$ corresponde al valor singular 0: $\Sigma^+$ deja un 0 en ese lugar, no un $1/0$. Además $U$ es de $2 \times 2$ y no hay
+$\mathbf{u}_3$. La seudoinversa invierte solo lo que $A$ no aplasta.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "como $AA^+ = I$, también $A^+A = I$".
+
+$A^+A$ es de $3 \times 3$, y su rango es a lo sumo 2, el rango de $A$: no puede ser $I$. Manda $\mathbf{v}_3$ a $\mathbf{0}$.
+:::
+
+## Demostraciones
+
+#### Ejercicio 6 (Intermedio)
+
+Sea $A$ de $m \times n$ y rango $r$, con $A = U_r\Sigma_rV_r^T$ y $A^+ = V_r\Sigma_r^{-1}U_r^T$. Demuestra:
+
+**(a)** $A^+A = V_rV_r^T$ es la matriz de proyección sobre $\operatorname{Fil} A$, e $I - A^+A$ la de proyección sobre
+$\operatorname{Nul} A$.
+
+**(b)** $AA^+A = A$ y $A^+AA^+ = A^+$.
+
+**(c)** Las soluciones por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$ son exactamente los vectores
+$A^+\mathbf{b} + (I - A^+A)\mathbf{z}$, con $\mathbf{z} \in \mathbb{R}^n$.
+
+::: {.solucion}
+**Respuesta:** (a) $A^+A = V_r\Sigma_r^{-1}U_r^TU_r\Sigma_rV_r^T = V_rV_r^T$, la $QQ^T$ de la lección 18 con columnas ortonormales
+que generan $\operatorname{Fil} A$; $I - A^+A$ proyecta sobre el complemento ortogonal, $\operatorname{Nul} A$. (b)
+$AA^+A = U_rU_r^TU_r\Sigma_rV_r^T = A$ y $A^+AA^+ = V_rV_r^TV_r\Sigma_r^{-1}U_r^T = A^+$. (c) $(I - A^+A)\mathbf{z}$ recorre
+exactamente $\operatorname{Nul} A$, y las soluciones son $\mathbf{x}^+$ más un vector de $\operatorname{Nul} A$.
+
+**(a)** Las columnas de $U_r$ son ortonormales, así que $U_r^TU_r = I$ (lección 17). Entonces
+
+$$
+A^+A = V_r\Sigma_r^{-1}(U_r^TU_r)\Sigma_rV_r^T = V_r\Sigma_r^{-1}\Sigma_rV_r^T = V_rV_r^T
+$$
+
+Las columnas de $V_r$ son ortonormales, y por la lección 18, $V_rV_r^T$ es la matriz de proyección sobre el subespacio que generan.
+Ese subespacio es $\operatorname{Fil} A$: $A\mathbf{v}_i = \mathbf{0}$ para $i > r$, así que $\mathbf{v}_{r+1}, \ldots, \mathbf{v}_n$
+(que son $n - r$ vectores independientes) generan $\operatorname{Nul} A$, y $\mathbf{v}_1, \ldots, \mathbf{v}_r$, perpendiculares a
+ellos, generan su complemento ortogonal, que es $\operatorname{Fil} A$ (lección 16). Si $P$ proyecta sobre $W$, $I - P$ proyecta sobre
+$W^\perp$ (lección 18), e $(\operatorname{Fil} A)^\perp = \operatorname{Nul} A$. Si $r = 0$, $V_r$ no tiene columnas y todo se lee con
+$A^+A = 0$: proyecta sobre $\{\mathbf{0}\} = \operatorname{Fil} A$, e $I$ sobre $\mathbb{R}^n = \operatorname{Nul} A$.
+
+**(b)** La [sección 3 de la página de conceptos](l27_concept_rango_numerico_seudoinversa.qmd#la-solución-más-corta) prueba $AA^+ = U_rU_r^T$. Con
+$U_r^TU_r = I$ y $V_r^TV_r = I$:
+
+$$
+AA^+A = U_r(U_r^TU_r)\Sigma_rV_r^T = U_r\Sigma_rV_r^T = A, \qquad A^+AA^+ = V_r(V_r^TV_r)\Sigma_r^{-1}U_r^T = A^+
+$$
+
+**(c)** Por la sección 3 de la página de conceptos, $\mathbf{x}^+$ es una solución por mínimos cuadrados, y las demás son
+$\mathbf{x}^+ + \mathbf{h}$ con $\mathbf{h} \in \operatorname{Nul} A$ (lección 20: dos soluciones de las ecuaciones normales difieren
+en un vector de $\operatorname{Nul} A^TA = \operatorname{Nul} A$). Basta ver que los vectores $(I - A^+A)\mathbf{z}$ son exactamente
+los de $\operatorname{Nul} A$:
+
+- todo $(I - A^+A)\mathbf{z}$ está en $\operatorname{Nul} A$, porque $A(I - A^+A)\mathbf{z} = (A - AA^+A)\mathbf{z} = \mathbf{0}$ por (b);
+
+- todo $\mathbf{h} \in \operatorname{Nul} A$ es de esa forma, con $\mathbf{z} = \mathbf{h}$: $A^+A\mathbf{h} = A^+\mathbf{0} = \mathbf{0}$, así
+  que $(I - A^+A)\mathbf{h} = \mathbf{h}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$A^+A = I$, así que proyecta sobre todo $\mathbb{R}^n$".
+
+Solo cuando las columnas de $A$ son independientes ($r = n$, $\operatorname{Nul} A = \{\mathbf{0}\}$). En general $A^+A = V_rV_r^T$
+borra la parte de $\mathbf{x}$ en $\operatorname{Nul} A$: en el Ejercicio 5, $A^+A\mathbf{v}_3 = \mathbf{0}$.
+:::
+
+#### Ejercicio 7 (Avanzado)
+
+Demuestra:
+
+**(a)** Si las filas de $A$ son independientes, $AA^T$ es invertible, $A^+ = A^T(AA^T)^{-1}$ y $AA^+ = I$.
+
+**(b)** $(A^T)^+ = (A^+)^T$.
+
+**(c)** $(A^+)^+ = A$.
+
+**(d)** Para una columna $\mathbf{a} \ne \mathbf{0}$ de $\mathbb{R}^m$, $\mathbf{a}^+ = \mathbf{a}^T/\|\mathbf{a}\|^2$, y
+$\mathbf{a}^+\mathbf{b}$ es el coeficiente de $\operatorname{proj}_{\mathbf{a}}(\mathbf{b})$ de la lección 17.
+
+::: {.solucion}
+**Respuesta:** (a) Con $r = m$, $AA^T = U\Sigma\Sigma^TU^T$ es invertible,
+$A^T(AA^T)^{-1} = V\Sigma^T(\Sigma\Sigma^T)^{-1}U^T = V\Sigma^+U^T$ y $AA^+ = U\Sigma\Sigma^+U^T = I$. (b) $A^T = V\Sigma^TU^T$ es una
+descomposición de $A^T$, y $(\Sigma^T)^+ = (\Sigma^+)^T$. (c) $V\Sigma^+U^T$ es una descomposición de $A^+$ una vez puestos sus valores
+del mayor al menor, y $(\Sigma^+)^+ = \Sigma$. (d) $\sigma_1 = \|\mathbf{a}\|$, $\mathbf{u}_1 = \mathbf{a}/\|\mathbf{a}\|$ y
+$\mathbf{v}_1 = (1)$.
+
+Se usa que $A^+$ no depende de la descomposición elegida (Para leer después, en la página de conceptos): basta encontrar una.
+
+**(a)** Filas independientes quiere decir $r = m$: $\sigma_1, \ldots, \sigma_m$ son todos positivos. Como $V^TV = I$, el producto
+$AA^T = U\Sigma V^TV\Sigma^TU^T$ se reduce a $U(\Sigma\Sigma^T)U^T$, y $\Sigma\Sigma^T = \operatorname{diag}(\sigma_1^2, \ldots, \sigma_m^2)$ es de $m \times m$ e invertible: $AA^T$ es producto de
+invertibles. Con $U^TU = I$, el producto
+$A^T(AA^T)^{-1} = V\Sigma^TU^T\,U(\Sigma\Sigma^T)^{-1}U^T$ se reduce a $V\Sigma^T(\Sigma\Sigma^T)^{-1}U^T$. El factor
+$\Sigma^T(\Sigma\Sigma^T)^{-1}$ es de $n \times m$ con $\sigma_i/\sigma_i^2 = 1/\sigma_i$ en la diagonal: es $\Sigma^+$, y la matriz es
+$V\Sigma^+U^T = A^+$. Por último, $\Sigma\Sigma^+ = I$ ($m \times m$, porque los $m$ valores son positivos), y
+$AA^+ = U\Sigma V^TV\Sigma^+U^T = U\Sigma\Sigma^+U^T = UU^T = I$.
+
+**(b)** Transponer $A = U\Sigma V^T$ da $A^T = V\Sigma^TU^T$, con $V$ y $U$ ortogonales y $\Sigma^T$ diagonal con los mismos valores en
+el mismo orden: es una descomposición de $A^T$. Por la definición, $(A^T)^+ = U(\Sigma^T)^+V^T$. $(\Sigma^T)^+$ y $(\Sigma^+)^T$ son las
+dos de $m \times n$ con $1/\sigma_1, \ldots, 1/\sigma_r$ en la diagonal, así que
+
+$$
+(A^T)^+ = U(\Sigma^+)^TV^T = (V\Sigma^+U^T)^T = (A^+)^T
+$$
+
+**(c)** Escrita por términos, $A^+ = \mathbf{v}_1\mathbf{u}_1^T/\sigma_1 + \cdots + \mathbf{v}_r\mathbf{u}_r^T/\sigma_r$, y
+$1/\sigma_r \ge \cdots \ge 1/\sigma_1 > 0$. Se ponen los términos en orden inverso: con $\tilde{V}$ de columnas
+$\mathbf{v}_r, \ldots, \mathbf{v}_1, \mathbf{v}_{r+1}, \ldots, \mathbf{v}_n$, $\tilde{U}$ de columnas
+$\mathbf{u}_r, \ldots, \mathbf{u}_1, \mathbf{u}_{r+1}, \ldots, \mathbf{u}_m$ (ambas ortogonales: son $V$ y $U$ con columnas
+reordenadas) y $\tilde{\Sigma}$ de $n \times m$ con $1/\sigma_r, \ldots, 1/\sigma_1$ en la diagonal, $A^+ = \tilde{V}\tilde{\Sigma}\tilde{U}^T$
+es una descomposición de $A^+$, con sus valores del mayor al menor. Entonces $(A^+)^+ = \tilde{U}\tilde{\Sigma}^+\tilde{V}^T$, y
+$\tilde{\Sigma}^+$ lleva $\sigma_r, \ldots, \sigma_1$: término a término,
+$(A^+)^+ = \sigma_r\mathbf{u}_r\mathbf{v}_r^T + \cdots + \sigma_1\mathbf{u}_1\mathbf{v}_1^T = A$. Si $r = 0$, $A = 0$ y $A^+ = 0$, y la
+igualdad también vale.
+
+**(d)** La columna $\mathbf{a}$ es de $m \times 1$, de rango 1. Con $\sigma_1 = \|\mathbf{a}\|$, $\mathbf{u}_1 = \mathbf{a}/\|\mathbf{a}\|$
+(completada hasta una $U$ ortogonal) y $V = (1)$, se tiene $\mathbf{a} = \mathbf{u}_1\sigma_1(1)$: una descomposición con $\Sigma$ de
+$m \times 1$. Entonces
+
+$$
+\mathbf{a}^+ = (1)\frac{1}{\sigma_1}\mathbf{u}_1^T = \frac{1}{\|\mathbf{a}\|} \cdot \frac{\mathbf{a}^T}{\|\mathbf{a}\|} = \frac{\mathbf{a}^T}{\|\mathbf{a}\|^2}
+$$
+
+y $\mathbf{a}^+\mathbf{b} = \mathbf{a} \cdot \mathbf{b}/(\mathbf{a} \cdot \mathbf{a})$, el coeficiente de
+$\operatorname{proj}_{\mathbf{a}}(\mathbf{b}) = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{a} \cdot \mathbf{a}}\,\mathbf{a}$. Es lo
+esperado: con una sola columna, mínimos cuadrados es proyectar sobre su recta.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (c), "$V\Sigma^+U^T$ ya es una descomposición de $A^+$, con valores singulares $1/\sigma_1, 1/\sigma_2, \ldots$".
+
+En ese orden los valores van del menor al mayor, y una descomposición en valores singulares los pide del mayor al menor. Hay que
+reordenar los términos antes de aplicar la definición a $A^+$: el mayor valor singular de $A^+$ es $1/\sigma_r$, no $1/\sigma_1$.
+:::
+
+## Juicio
+
+#### Ejercicio 8 (Intermedio)
+
+Decide si cada afirmación es cierta o falsa. Da la razón o un contraejemplo.
+
+1. "Si $A$ es invertible, $A^+ = A^{-1}$".
+2. "$A^+\mathbf{b}$ siempre resuelve $A\mathbf{x} = \mathbf{b}$".
+3. "Si las columnas de $A$ son dependientes, $A^+$ no existe".
+4. "$(cA)^+ = A^+/c$ para todo $c \ne 0$".
+5. "$A^+$ tiene el mismo rango que $A$".
+6. "$(A^2)^+ = (A^+)^2$ para toda $A$ cuadrada".
+7. "$A^+$ depende de la descomposición en valores singulares que se use".
+
+::: {.solucion}
+**Respuesta:** (1) cierta; (2) falsa; (3) falsa; (4) cierta; (5) cierta; (6) falsa; (7) falsa.
+
+1. **Cierta.** Si $A$ es invertible, todos sus valores singulares son positivos, $\Sigma$ es cuadrada e invertible y
+   $\Sigma^+ = \Sigma^{-1}$; entonces $A^+ = V\Sigma^{-1}U^T = (U\Sigma V^T)^{-1}$
+   ([sección 2 de la página de conceptos](l27_concept_rango_numerico_seudoinversa.qmd#la-seudoinversa)).
+
+2. **Falsa.** $A^+\mathbf{b}$ es una solución por mínimos cuadrados, y solo resuelve el sistema si $\mathbf{b} \in \operatorname{Col} A$.
+   En el Ejercicio 3, $A\mathbf{x}^+ = (1, 2) \ne (3, 1) = \mathbf{b}$.
+
+3. **Falsa.** Toda matriz tiene seudoinversa. La $A$ del Ejercicio 3 tiene columnas dependientes y
+   $A^+ = \frac{1}{10}\begin{pmatrix} 1 & 2 \\ -1 & -2 \end{pmatrix}$.
+
+4. **Cierta.** Si $c > 0$, $cA = U(c\Sigma)V^T$ es una descomposición de $cA$. Si $c < 0$, $cA = (-U)(|c|\Sigma)V^T$, y $-U$ también es
+   ortogonal. En los dos casos $(cA)^+ = \pm V\Sigma^+U^T/|c| = A^+/c$. Con $c = 0$ la fórmula no tiene sentido, y por eso se excluye.
+
+5. **Cierta.** $A^+ = V\Sigma^+U^T$ con $V$ y $U$ invertibles, así que su rango es el de $\Sigma^+$, que tiene exactamente $r$ entradas no
+   nulas en su diagonal.
+
+6. **Falsa.** Sea $A = \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$, que cumple $A^2 = A$. Es de rango 1, con $\sigma_1 = \sqrt{2}$,
+   $\mathbf{v}_1 = (1, 1)/\sqrt{2}$ y $\mathbf{u}_1 = (1, 0)$, así que $A^+ = \mathbf{v}_1\mathbf{u}_1^T/\sigma_1 = \frac{1}{2}\begin{pmatrix} 1 & 0 \\ 1 & 0 \end{pmatrix}$.
+   Entonces $(A^2)^+ = A^+$, pero
+
+   $$
+   (A^+)^2 = \frac{1}{4}\begin{pmatrix} 1 & 0 \\ 1 & 0 \end{pmatrix} \ne A^+
+   $$
+
+7. **Falsa.** $A^+\mathbf{e}_j$ es la solución por mínimos cuadrados más corta de $A\mathbf{x} = \mathbf{e}_j$, y esa solución se
+   define sin ninguna descomposición: cada columna de $A^+$ queda fijada. Es el punto (1) de "Para leer después" en la
+   [página de conceptos](l27_concept_rango_numerico_seudoinversa.qmd#leer-despues).
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (2), "es cierta: $\mathbf{x}^+$ es una solución de $A\mathbf{x} = \mathbf{b}$".
+
+$\mathbf{x}^+$ es una solución por mínimos cuadrados: hace $\|A\mathbf{x} - \mathbf{b}\|$ lo más pequeño posible, no necesariamente 0.
+Resuelve $A\mathbf{x} = \hat{\mathbf{b}}$, con $\hat{\mathbf{b}}$ la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$.
+:::
+
+#### Ejercicio 9 (Avanzado)
+
+Una compañera escribe $A = \begin{pmatrix} 1 & 1 \\ 1 & 1.0001 \end{pmatrix}$ y $\mathbf{b} = (2, 2.0003)$. La entrada $a_{22}$ se
+midió con un error de a lo sumo $10^{-3}$; lo demás es exacto. Su salida:
+
+~~~text
+valores singulares (svd):  2.0001  5.00e-05
+np.linalg.pinv(A) @ b:     (-1, 3)
+np.linalg.matrix_rank(A):  2
+~~~
+
+Concluye, a partir de $\mathbf{x} = (-1, 3)$: "la segunda variable tiene el triple de efecto que la primera, y de signo contrario".
+
+**(a)** Calcula $\det A$ exactamente, y $\sigma_2$ con $|\det A| = \sigma_1\sigma_2$ y el $\sigma_1$ que imprime la salida.
+
+**(b)** ¿Pueden los datos distinguir $\sigma_2$ de 0? (La matriz de errores $E$ tiene una sola entrada no nula.)
+
+**(c)** ¿Cuál es la respuesta de rango 1, y qué queda determinado en ella? Da un veredicto sobre la afirmación.
+
+::: {.solucion}
+**Respuesta:** (a) $\det A = 10^{-4}$ y $\sigma_2 \approx 0.00005$. (b) No: $\sigma_1(E) \le 10^{-3}$, mayor que $\sigma_2$, así
+que el rango que hay que informar es 1. (c) $\mathbf{x} \approx (1, 1)$; con los vectores singulares exactos,
+$(1.0000, 1.0001)$ a cuatro decimales. Solo queda determinado $x_1 + x_2 \approx 2$. La
+afirmación es falsa: $a_{22} = 1$ está dentro del error y hace a $A$ singular.
+
+**(a)** El determinante y el segundo valor singular:
+
+$$
+\begin{aligned}
+\det A &= 1 \cdot 1.0001 - 1 \cdot 1 \\
+&= 10^{-4} \\[6pt]
+\sigma_2 &= 10^{-4}/2.0001 \\
+&\approx 5 \times 10^{-5}
+\end{aligned}
+$$
+
+que es el $5.00 \times 10^{-5}$ de la salida.
+
+**(b)** $E = \begin{pmatrix} 0 & 0 \\ 0 & e \end{pmatrix}$ con $|e| \le 10^{-3}$, y $\sigma_1(E) = |e| \le 10^{-3}$. Sumar $E$ mueve cada
+valor singular a lo sumo $10^{-3}$ ([sección 1 de la página de conceptos](l27_concept_rango_numerico_seudoinversa.qmd#el-rango-numérico)), y
+$\sigma_2 = 5 \times 10^{-5}$ cabe veinte veces en ese margen. De hecho, $a_{22} = 1$ difiere del valor medido en
+$10^{-4} \le 10^{-3}$ y da $\det A = 0$. Los datos no distinguen $\sigma_2$ de 0: hay que informar rango 1. `matrix_rank` dice 2 porque
+su tolerancia mide el redondeo, no el error de la medida.
+
+**(c)** La respuesta de rango 1 se queda con el primer término, $\mathbf{x} = (\mathbf{u}_1 \cdot \mathbf{b}/\sigma_1)\,\mathbf{v}_1$.
+Como $A$ es casi $\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, $\mathbf{u}_1$ y $\mathbf{v}_1$ son casi $(1, 1)/\sqrt{2}$. Con
+esos vectores, $\mathbf{u}_1 \cdot \mathbf{b} \approx (2 + 2.0003)/\sqrt{2}$, y con $\sigma_1 = 2.0001$:
+
+$$
+\begin{aligned}
+\mathbf{x} &\approx \frac{4.0003}{\sqrt{2} \cdot 2.0001} \cdot \frac{(1, 1)}{\sqrt{2}} \\[6pt]
+&= \frac{4.0003}{4.0002}(1, 1) \\
+&\approx (1, 1)
+\end{aligned}
+$$
+
+Con los vectores singulares exactos sale $\mathbf{x} = (1.0000, 1.0001)$, a cuatro decimales. Los datos fijan $A\mathbf{x} \approx (x_1 + x_2)(1, 1)$, es decir, solo
+la suma $x_1 + x_2 \approx 2$, la componente de $\mathbf{x}$ en la dirección de $\mathbf{v}_1$. Tanto $(-1, 3)$ como $(1.0000, 1.0001)$ la
+cumplen: cómo se reparte el 2 entre $x_1$ y $x_2$ lo decide el $1/\sigma_2$, es decir, el error de $a_{22}$.
+
+Veredicto: **falsa**. El "triple de efecto, de signo contrario" sale de dividir entre $\sigma_2$, que los datos no distinguen de 0. Lo
+que los datos sostienen es que $x_1 + x_2 \approx 2$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$(-1, 3)$ es la solución exacta, así que dice exactamente cuánto pesa cada variable".
+
+Es la solución exacta de los números tecleados, no de la realidad. Con $a_{22} = 1.0003$, que también está dentro del error, la
+solución exacta es $(1, 1)$: las dos variables pesan igual. Una solución que cambia tanto con un cambio de $2 \times 10^{-4}$ en un
+dato no informa sobre ese reparto.
+:::
+
+## Transferencia
+
+#### Ejercicio 10 (Avanzado)
+
+Un brazo robótico plano tiene tres eslabones de 1 dm. El ángulo $q_1$ es el del eslabón 1 con el eje $x$, y $q_2$ y $q_3$ son los de
+cada eslabón con el anterior. Si las articulaciones giran con velocidades $\dot{\mathbf{q}}$ (en rad/s), la mano se mueve con velocidad
+$J\dot{\mathbf{q}}$ (en dm/s). En la posición $\mathbf{q} = (\pi/2, -\pi/2, 0)$ (el eslabón 1 hacia arriba, los eslabones 2 y 3 hacia
+la derecha),
+
+$$
+J = \begin{pmatrix} -1 & 0 & 0 \\ 2 & 2 & 1 \end{pmatrix}
+$$
+
+y se pide a la mano la velocidad $\mathbf{v} = (1, 0)$.
+
+**(a)** Calcula $J^+ = J^T(JJ^T)^{-1}$ (las filas de $J$ son independientes: Ejercicio 7 (a)) y $\dot{\mathbf{q}}^+ = J^+\mathbf{v}$.
+
+**(b)** Halla $\operatorname{Nul} J$ y dos velocidades más que den $\mathbf{v}$ con una articulación quieta. Compara las longitudes al
+cuadrado de las tres.
+
+**(c)** Juzga: "la seudoinversa da el movimiento que menos articulaciones mueve".
+
+**(d)** Con el brazo estirado, $\mathbf{q} = (0, 0, 0)$ (los tres eslabones hacia la derecha), la matriz es
+$J_0 = \begin{pmatrix} 0 & 0 & 0 \\ 3 & 2 & 1 \end{pmatrix}$, de rango 1 (sus filas son dependientes), y se pide
+$\mathbf{v} = (1, 1)$. Calcula $J_0^+$ con su descomposición de un término, $J_0^+\mathbf{v}$ y la velocidad de la mano,
+$J_0J_0^+\mathbf{v}$. Juzga: "la seudoinversa siempre logra la velocidad pedida".
+
+::: {.solucion}
+**Respuesta:** (a) $JJ^T = \begin{pmatrix} 1 & -2 \\ -2 & 9 \end{pmatrix}$,
+$J^+ = \begin{pmatrix} -1 & 0 \\ 4/5 & 2/5 \\ 2/5 & 1/5 \end{pmatrix}$ y $\dot{\mathbf{q}}^+ = (-1, 4/5, 2/5)$. (b)
+$\operatorname{Nul} J$ tiene base $\{(0, 1, -2)\}$; $(-1, 1, 0)$ y $(-1, 0, 2)$ también dan $\mathbf{v}$; las longitudes al cuadrado son
+$9/5$, $2$ y $5$. (c) Falsa: $\dot{\mathbf{q}}^+$ mueve las tres articulaciones y las otras dos velocidades mueven dos; la más corta no
+es la que menos mueve. (d) $J_0^+ = \frac{1}{14}\begin{pmatrix} 0 & 3 \\ 0 & 2 \\ 0 & 1 \end{pmatrix}$,
+$J_0^+\mathbf{v} = (3, 2, 1)/14$ y la mano se mueve con $(0, 1)$. Falsa: la mano recibe la proyección de $\mathbf{v}$ sobre
+$\operatorname{Col} J_0$; estirado, el brazo no puede mover la mano a lo largo de sí mismo.
+
+**(a)** $JJ^T = \begin{pmatrix} 1 & -2 \\ -2 & 9 \end{pmatrix}$ tiene determinante $9 - 4 = 5$, así que
+
+$$
+J^+ = \begin{pmatrix} -1 & 2 \\ 0 & 2 \\ 0 & 1 \end{pmatrix} \frac{1}{5}\begin{pmatrix} 9 & 2 \\ 2 & 1 \end{pmatrix}
+= \frac{1}{5}\begin{pmatrix} -5 & 0 \\ 4 & 2 \\ 2 & 1 \end{pmatrix}
+$$
+
+y $\dot{\mathbf{q}}^+ = J^+(1, 0)$ es la primera columna, $(-1, 4/5, 2/5)$. Comprobación, fila
+por fila: $-1 \cdot (-1) = 1$ y $2(-1) + 2(4/5) + 2/5 = 0$, así que $J\dot{\mathbf{q}}^+ = (1, 0)$.
+
+**(b)** $J\dot{\mathbf{q}} = \mathbf{0}$ pide $-\dot{q}_1 = 0$ y $2\dot{q}_2 + \dot{q}_3 = 0$: $\operatorname{Nul} J$ es la recta de
+$(0, 1, -2)$. Las velocidades que dan $\mathbf{v}$ son $(-1, 4/5, 2/5) + t(0, 1, -2)$; $\dot{q}_1 = -1$ en todas, así que la articulación
+1 no puede quedarse quieta. Con $t = 1/5$ se para la 3 y con $t = -4/5$ la 2:
+
+$$
+\begin{aligned}
+(-1, 4/5, 2/5) + \frac{1}{5}(0, 1, -2) &= (-1, 1, 0) \\
+(-1, 4/5, 2/5) - \frac{4}{5}(0, 1, -2) &= (-1, 0, 2)
+\end{aligned}
+$$
+
+Las longitudes al cuadrado:
+
+$$
+\begin{aligned}
+(-1)^{2} + (4/5)^{2} + (2/5)^{2} &= 9/5 \\
+(-1)^{2} + 1^{2} + 0^{2} &= 2 \\
+(-1)^{2} + 0^{2} + 2^{2} &= 5
+\end{aligned}
+$$
+
+$\dot{\mathbf{q}}^+$ es la más corta, como debe: es perpendicular a $(0, 1, -2)$, porque $4/5 - 4/5 = 0$.
+
+**(c)** Falsa. $\dot{\mathbf{q}}^+ = (-1, 4/5, 2/5)$ mueve las tres articulaciones; $(-1, 1, 0)$ y $(-1, 0, 2)$ mueven dos cada una. La
+seudoinversa minimiza la suma de los cuadrados de las velocidades, y aquí eso reparte el giro entre las tres articulaciones en lugar
+de dejar alguna quieta.
+
+**(d)** $J_0^TJ_0$ tiene un solo valor propio no nulo, $3^2 + 2^2 + 1^2 = 14$, con vector propio $(3, 2, 1)$. Así $\sigma_1 = \sqrt{14}$,
+$\mathbf{v}_1 = (3, 2, 1)/\sqrt{14}$ y $\mathbf{u}_1 = J_0\mathbf{v}_1/\sigma_1 = (0, 14)/14 = (0, 1)$. La descomposición de un término
+es $J_0 = \sigma_1\mathbf{u}_1\mathbf{v}_1^T$, y
+
+$$
+J_0^+ = \frac{\mathbf{v}_1\mathbf{u}_1^T}{\sigma_1} = \frac{1}{14}\begin{pmatrix} 3 \\ 2 \\ 1 \end{pmatrix}\begin{pmatrix} 0 & 1 \end{pmatrix}
+= \frac{1}{14}\begin{pmatrix} 0 & 3 \\ 0 & 2 \\ 0 & 1 \end{pmatrix}
+$$
+
+Con $\mathbf{v} = (1, 1)$: $J_0^+\mathbf{v} = (3, 2, 1)/14$, y la mano se mueve con
+
+$$
+\begin{aligned}
+J_0J_0^+\mathbf{v} &= (0, (3 \cdot 3 + 2 \cdot 2 + 1 \cdot 1)/14) \\
+&= (0, 1)
+\end{aligned}
+$$
+
+Falsa. $J_0J_0^+ = \mathbf{u}_1\mathbf{u}_1^T$ proyecta sobre $\operatorname{Col} J_0$, la recta de $(0, 1)$ (sección 3 de la página de
+conceptos): la mano recibe la proyección de $(1, 1)$, que es $(0, 1)$. Con el brazo estirado a lo largo del eje $x$, ninguna velocidad
+de las articulaciones mueve la mano en la dirección $x$: la componente horizontal pedida no se puede lograr, y la seudoinversa da la
+mejor aproximación por mínimos cuadrados. Aquí la fórmula de (a) no sirve: $J_0J_0^T = \begin{pmatrix} 0 & 0 \\ 0 & 14 \end{pmatrix}$
+no es invertible.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la seudoinversa elige la solución más corta, así que mueve el menor número de articulaciones".
+
+"Más corta" mide la suma de los cuadrados, $\|\dot{\mathbf{q}}\|^2$, no cuántas componentes son distintas de 0. En (b), la más corta,
+con longitud al cuadrado $9/5$, mueve las tres; las que dejan una quieta tienen longitudes al cuadrado $2$ y $5$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$J_0^+\mathbf{v}$ es la velocidad de las articulaciones que da $\mathbf{v} = (1, 1)$".
+
+Es una solución por mínimos cuadrados, no exacta: $J_0J_0^+\mathbf{v} = (0, 1) \ne (1, 1)$. Antes de usar $J^+\mathbf{v}$ hay que
+comprobar si $\mathbf{v}$ está en $\operatorname{Col} J$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Incorrecto:** "la matriz cero no tiene seudoinversa: no hay ningún valor singular que invertir".
+
+Su seudoinversa es la matriz cero de $n \times m$. Con $r = 0$, $\Sigma^+$ es toda de ceros y $A^+ = V\Sigma^+U^T = 0$. Todo
+$\mathbf{x}$ es solución por mínimos cuadrados de $0\mathbf{x} = \mathbf{b}$, porque el residuo es siempre $\mathbf{b}$, y la más
+corta es $\mathbf{x}^+ = \mathbf{0}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "si $\mathbf{x}^+ = \mathbf{0}$, entonces $\mathbf{b} = \mathbf{0}$".
+
+$\mathbf{x}^+ = V_r\Sigma_r^{-1}U_r^T\mathbf{b}$, y $V_r\Sigma_r^{-1}$ tiene columnas independientes, así que $\mathbf{x}^+ = \mathbf{0}$
+exactamente cuando $U_r^T\mathbf{b} = \mathbf{0}$, es decir, cuando $\mathbf{b} \perp \operatorname{Col} A$. Con la $A$ del
+Ejercicio 3 y $\mathbf{b} = (2, -1)$, perpendicular a $(1, 2)$, sale
+$\mathbf{x}^+ = A^+\mathbf{b} = \frac{1}{10}(2 - 2, -2 + 2) = (0, 0)$. La proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$ es $\mathbf{0}$, y las soluciones por mínimos cuadrados son las de
+$A\mathbf{x} = \mathbf{0}$, las $\mathbf{x}$ con $x_1 = x_2$: todo $\operatorname{Nul} A$. La más corta es $\mathbf{0}$, aunque
+$\mathbf{b} \ne \mathbf{0}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** calcular $A^+$ dividiendo entre todos los valores que imprime `svd`.
+
+La matriz $C = [\,\mathbf{1}\ t\ 3 - t\,]$, con $t = 0, \ldots, 4$, de la lección 20 (allí se llamaba $B$) tiene rango 2: su tercera
+columna es 3 veces la primera menos la segunda. `svd` imprime un tercer valor $\sigma_3 \approx 4.1 \times 10^{-16}$, como en el
+[Paso 1 del laboratorio](l27_lab_rango_numerico_seudoinversa.md#paso-1-la-seudoinversa-con-la-svd) en su corrida: es 0 en aritmética exacta, y lo que se ve es redondeo.
+El término $\mathbf{v}_3\mathbf{u}_3^T/\sigma_3$ divide entre ese cero calculado. Como $\mathbf{v}_3$ y $\mathbf{u}_3$ son unitarios,
+las entradas de $\mathbf{v}_3\mathbf{u}_3^T$ son a lo sumo 1 en valor absoluto, y las del término son del orden de $10^{15}$, a lo sumo
+$1/\sigma_3 \approx 2.4 \times 10^{15}$, y todas salen del redondeo. La entrada mayor de $C^+$ es $2/11$.
+
+Los valores por debajo de la tolerancia se dejan fuera, como hace `np.linalg.pinv`: $C^+$ tiene solo los dos términos de
+$\sigma_1$ y $\sigma_2$.
+:::

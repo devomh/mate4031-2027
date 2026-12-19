@@ -1,0 +1,434 @@
+---
+title: "Rango numérico y seudoinversa: la solución más corta"
+unit: "VII"
+lesson: 27
+type: concept
+tags: [rango numérico, tolerancia, valores singulares, seudoinversa, seudoinversa de Moore-Penrose, mínimos cuadrados, solución de norma mínima, proyección, punto flotante, numpy]
+difficulty: intermediate
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** a mano una seudoinversa: (a) $A^+ = V\Sigma^+U^T$ a partir de una descomposición en valores singulares, y $\mathbf{x}^+ = A^+\mathbf{b}$ entre todas las soluciones por mínimos cuadrados; (b) con columnas independientes, $A^+ = (A^TA)^{-1}A^T$, comprobada con $A^+A = I$. *(Aplicar)*
+- **Decidir** un rango numérico: (a) a partir de los valores singulares, con la tolerancia de NumPy, $\sigma_1\max(m, n)\,\varepsilon$, o con una fijada por el error de los datos; (b) con NumPy (`matrix_rank`, `pinv`, `lstsq` y el rango que devuelve) sobre datos. *(Aplicar)*
+- **Demostrar** propiedades de la seudoinversa: (a) $A^+\mathbf{b}$ es la solución por mínimos cuadrados más corta, y $AA^+$ y $A^+A$ son matrices de proyección; (b) sus fórmulas para una matriz invertible y para columnas o filas independientes. *(Analizar)*
+- **Juzgar** (a) afirmaciones que trasladan reglas de la inversa a la seudoinversa; (b) un rango numérico y los pesos que da, frente al error de los datos; (c) una respuesta de norma mínima en un contexto nuevo para el curso. *(Evaluar)*
+
+> **Dónde encaja:** La L26 escribió toda matriz como $A = U\Sigma V^T$, y su rango es el número de valores singulares positivos.
+> Esta lección decide cuáles cuentan en punto flotante y, con los que cuentan, invierte $A$ hasta donde se puede.
+
+> **Práctica:** [Lab — Rango numérico y seudoinversa](l27_lab_rango_numerico_seudoinversa.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u07_svd/l27_lab_rango_numerico_seudoinversa.ipynb) ·
+> [Ejercicios resueltos](l27_exercises_rango_numerico_seudoinversa.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4; la
+> sección 4 se lee en las salidas de las celdas del laboratorio, sin escribir código. Lo marcado
+> **Para leer después** (por qué $A^+$ no depende de la descomposición, las condiciones de Penrose
+> y la cúbica de la L21) y la pregunta frecuente amplían la lección. Los errores comunes y los
+> ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Cuál de las infinitas soluciones?** En el Tu turno 3 de la L20, con las casas de Ames, la matriz $X_5 = [\,\mathbf{1}\ \text{área}\ \text{primer piso}\ \text{segundo piso}\ \text{baja calidad}\,]$ tenía una dependencia: el área es la suma de los tres pisos. Por eso $X_5$ tiene rango 4 con sus 5 columnas, infinitos pesos dan las mismas predicciones del precio, y `np.linalg.lstsq` devolvió unos, sin aviso:
+
+$$
+\mathbf{w} = (-27709.08,\ 49.09,\ 104.59,\ 41.01,\ -96.51).
+$$
+
+La L20 encontró otros, con peso 0 para el área. ¿Cuáles devuelve `lstsq`, y por qué esos? La L20 lo dejó para la unidad VII, y no es la única pregunta pendiente: la L12 no dijo con qué tolerancia decide `matrix_rank` un rango, y la L21 no dijo qué dirección deja fuera `lstsq` cuando una matriz pasa de su límite. Hoy: qué valores singulares cuentan (sección 1) y qué solución se elige entre todas (secciones 2 y 3), con la seudoinversa de Moore-Penrose. La respuesta para las casas está al final de la sección 4.
+
+## 1. El rango numérico
+
+[]{#c1-rango}**Contar los valores singulares.** El rango de $A$ es el número de sus valores singulares positivos (L26). En aritmética exacta eso decide; en punto flotante, no. Un valor singular que es 0 en aritmética exacta puede salir como un número diminuto, del orden de $\varepsilon\sigma_1$ (la sección 4 muestra uno), y un valor singular diminuto puede ser verdadero. Contar los positivos no distingue los dos casos. Por eso se fija una **tolerancia** $\tau > 0$ y se cuentan solo los valores singulares que la superan: el **rango numérico** de una matriz $A$ de $m \times n$, con tolerancia $\tau$, es el número de sus valores singulares mayores que $\tau$. Si
+
+$$
+\sigma_1 \ge \cdots \ge \sigma_k > \tau \ge \sigma_{k+1} \ge \cdots,
+$$
+
+el rango numérico es $k$. El rango numérico depende de $\tau$. `np.linalg.matrix_rank` (L12) y `np.linalg.lstsq` (L21) usan
+
+$$
+\tau = \sigma_1\max(m, n)\,\varepsilon,
+$$
+
+con $\varepsilon \approx 2.2 \times 10^{-16}$ (L21): $\max(m, n)$ veces el redondeo $\varepsilon\sigma_1$ del mayor valor singular. Esta tolerancia mide solo el redondeo de la máquina. El límite de `lstsq` que vio la L21, $\kappa(A)$ por encima de $1/(\varepsilon\max(m, n))$, es esta misma regla: como $\kappa(A) = \sigma_1/\sigma_n$ (L26),
+
+$$
+\frac{\sigma_1}{\sigma_n} > \frac{1}{\varepsilon\max(m, n)}
+\quad\text{equivale a}\quad
+\sigma_n < \sigma_1\max(m, n)\,\varepsilon = \tau,
+$$
+
+es decir, el menor valor singular queda por debajo de la tolerancia.
+
+Por ejemplo, la matriz de la L21, con sus valores singulares (L26),
+
+$$
+A_\delta = \begin{pmatrix} 1 & 1 \\ \delta & 0 \\ 0 & \delta \end{pmatrix},
+\qquad \sigma_1 = \sqrt{2 + \delta^2}, \quad \sigma_2 = \delta,
+$$
+
+tiene rango 2 para todo $\delta > 0$. Con $\sigma_1 \approx \sqrt{2}$, $\max(m, n) = 3$ y $\varepsilon \approx 2.2 \times 10^{-16}$, la tolerancia de NumPy es $\tau \approx 9.4 \times 10^{-16}$. Con $\delta = 10^{-8}$, $\sigma_2 = 10^{-8}$ supera a $\tau$: rango numérico 2. Con $\delta = 10^{-16}$, $\sigma_2 = 10^{-16}$ queda por debajo: rango numérico 1, y eso es lo que da `matrix_rank`. La segunda matriz, tal como está guardada, tiene rango 2, pero su $\sigma_2$ es menor que el redondeo $\varepsilon\sigma_1$ de su valor singular mayor: cuenta como de rango 1.
+
+### La tolerancia de los datos {#c1-tolerancia}
+
+La $\tau$ de `matrix_rank` y `lstsq` cubre solo el redondeo de la máquina. Los datos traen su propio error: se midieron, o se redondearon, antes de llegar a la matriz. Si los datos son $\tilde{A} = A + E$, con $E$ la matriz de los errores, cada valor singular $\tilde{\sigma}_i$ de $\tilde{A}$ está a lo más a $\sigma_1(E)$, el mayor valor singular de $E$, del correspondiente $\sigma_i$ de $A$:
+
+$$
+\lvert \tilde{\sigma}_i - \sigma_i \rvert \le \sigma_1(E) \quad \text{para cada } i.
+$$
+
+Este hecho se enuncia aquí sin demostración. Si el error está en una sola columna, la $j$, y esa columna de errores es $\mathbf{e}$, entonces $E = \mathbf{e}\,\mathbf{e}_j^T$, de rango 1 (o 0, si $\mathbf{e} = \mathbf{0}$), y $\sigma_1(E) = \|\mathbf{e}\|$: la matriz $E^TE = \mathbf{e}_j\mathbf{e}^T\mathbf{e}\,\mathbf{e}_j^T = \|\mathbf{e}\|^2\,\mathbf{e}_j\mathbf{e}_j^T$ es diagonal, con $\|\mathbf{e}\|^2$ en la posición $j$ y ceros en el resto.
+
+La consecuencia: si $A$ tiene rango $k < \min(m, n)$, su $\sigma_{k+1}$ es 0, y el de $\tilde{A}$ es a lo más $\sigma_1(E)$. Un valor singular menor que el tamaño del error puede deberse al error solo. Con $\tau$ fijada por ese tamaño, el rango numérico es lo que los datos permiten afirmar: elegir $\tau$ es una decisión sobre los datos, no solo sobre la máquina.
+
+La L12 armó, con los pingüinos, la masa en kg exacta y la redondeada a 0.1 kg. Sin el redondeo, las dos columnas serían iguales y la tabla $T = [\,\mathbf{1}\ \text{masa\_g}/1000\ \text{masa\_kg\_red}\,]$ tendría rango 2 (L12). El [Paso 3 del laboratorio](l27_lab_rango_numerico_seudoinversa.md#paso-3-el-rango-numérico-de-los-pingüinos) calcula sus valores singulares, la longitud de lo que cambió el redondeo y dos rangos; estas son sus tres primeras líneas en esta corrida:
+
+~~~text
+s: [113.3404   3.419    0.4203]   tolerancia de NumPy: 8.6e-12
+longitud del redondeo: 0.5948   tau: 0.9247
+rango: con NumPy 3   con tau 2
+~~~
+
+Para NumPy no hay duda: $\sigma_3 = 0.4203$ está muy por encima de su tolerancia, $8.6 \times 10^{-12}$, y el rango es 3. Pero la tercera columna es la segunda más el cambio $\mathbf{e}$ que hizo el redondeo: $T = [\,\mathbf{1}\ \text{masa}\ \text{masa}\,] + \mathbf{e}\,\mathbf{e}_3^T$, y la primera matriz tiene rango 2. Cada masa se movió a lo más $0.05$ kg al redondear a $0.1$ kg: cada entrada cumple $\lvert e_i \rvert \le 0.05$, así que $\|\mathbf{e}\| = \sqrt{e_1^2 + \cdots + e_n^2} \le \sqrt{n \cdot 0.05^2} = 0.05\sqrt{n}$. Con $n = 342$ pingüinos,
+
+$$
+\|\mathbf{e}\| \le 0.05\sqrt{342} \approx 0.9247.
+$$
+
+Esa cota se conoce sin las masas exactas: basta saber a qué se redondeó. Con $\tau = 0.9247$, $\sigma_2 = 3.419$ la supera y $\sigma_3 = 0.4203$ no: rango numérico 2. La longitud real del redondeo, $0.5948$, confirma que $\sigma_3$ puede deberse solo a él. La pregunta de la L12, cuánto es "casi", la contesta $\sigma_3$: está por debajo de lo que el redondeo, por sí solo, puede producir, así que los datos permiten afirmar rango 2, no 3.
+
+## 2. La seudoinversa
+
+[]{#c2-definicion}**Invertir lo que se puede.** La inversa $A^{-1}$ de la L08 deshace $A$ solo si $A$ es cuadrada e invertible. En $A = U\Sigma V^T$ casi todo se puede invertir: $U$ y $V$ son ortogonales, y se invierten con sus transpuestas; cada $\sigma_i > 0$ se invierte con $1/\sigma_i$; los ceros de $\Sigma$ se quedan en cero. Si $A$ es de $m \times n$ con $r$ valores singulares positivos, la **seudoinversa de Moore-Penrose** de $A$ (se lee "$A$ más") es
+
+$$
+A^+ = V\Sigma^+U^T,
+$$
+
+donde $\Sigma^+$, de $n \times m$, tiene $1/\sigma_1, \ldots, 1/\sigma_r$ en su diagonal y ceros en el resto. $A^+$ es de $n \times m$, como $A^T$. Toda matriz tiene una, porque toda matriz tiene una descomposición en valores singulares (L26), y no depende de la descomposición elegida (Para leer después).
+
+Solo cuentan las $r$ primeras columnas de $U$ y de $V$: fuera de su esquina de $r \times r$, $\Sigma^+$ es cero, y las demás columnas se multiplican por esos ceros. Con $U_r$ y $V_r$ las $r$ primeras columnas de $U$ y $V$, y $\Sigma_r = \operatorname{diag}(\sigma_1, \ldots, \sigma_r)$,
+
+$$
+A^+ = V_r\Sigma_r^{-1}U_r^T = \frac{\mathbf{v}_1\mathbf{u}_1^T}{\sigma_1} + \cdots + \frac{\mathbf{v}_r\mathbf{u}_r^T}{\sigma_r}.
+$$
+
+La segunda igualdad es el producto columna por fila, como la descomposición espectral de la L25. Los $\mathbf{u}$ que la L26 añadió para completar $U$ (una base ortonormal de $\operatorname{Nul} A^T$) caen en los ceros de $\Sigma^+$ y desaparecen. Por el mismo producto, y porque también $\Sigma$ es cero fuera de su esquina de $r \times r$, la descomposición de $A$ se reduce a $r$ términos:
+
+$$
+A = U_r\Sigma_rV_r^T = \sigma_1\mathbf{u}_1\mathbf{v}_1^T + \cdots + \sigma_r\mathbf{u}_r\mathbf{v}_r^T.
+$$
+
+El ejemplo de la lección es
+
+$$
+A = \begin{pmatrix} 2 & 1 \\ 4 & 2 \\ 4 & 2 \end{pmatrix},
+\qquad
+A^TA = \begin{pmatrix} 36 & 18 \\ 18 & 9 \end{pmatrix}.
+$$
+
+Sus columnas son dependientes: la segunda es la mitad de la primera. $A^TA$ tiene traza 45 y determinante $36 \cdot 9 - 18^2 = 0$, así que sus valores propios son 45 y 0: es singular, y la matriz $(A^TA)^{-1}A^T$ de la L20 no existe. La seudoinversa sí. El valor singular positivo es $\sigma_1 = \sqrt{45} = 3\sqrt{5}$ ($r = 1$). De $(A^TA - 45I)\mathbf{v} = \mathbf{0}$, con la matriz $\begin{pmatrix} -9 & 18 \\ 18 & -36 \end{pmatrix}$, sale $\mathbf{v}_1 = (2, 1)/\sqrt{5}$, y
+
+$$
+\mathbf{u}_1 = \frac{A\mathbf{v}_1}{\sigma_1}
+= \frac{1}{3\sqrt{5}} \cdot \frac{1}{\sqrt{5}} \begin{pmatrix} 5 \\ 10 \\ 10 \end{pmatrix}
+= \frac{1}{3} \begin{pmatrix} 1 \\ 2 \\ 2 \end{pmatrix}.
+$$
+
+$\Sigma$ es de $3 \times 2$, así que $\Sigma^+$ es de $2 \times 3$:
+
+$$
+\Sigma^+ = \begin{pmatrix} 1/(3\sqrt{5}) & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}.
+$$
+
+Con un solo término,
+
+$$
+A^+ = \frac{\mathbf{v}_1\mathbf{u}_1^T}{\sigma_1}
+= \frac{1}{3\sqrt{5}} \cdot \frac{1}{\sqrt{5}} \begin{pmatrix} 2 \\ 1 \end{pmatrix} \cdot \frac{1}{3} \begin{pmatrix} 1 & 2 & 2 \end{pmatrix}
+= \frac{1}{45} \begin{pmatrix} 2 & 4 & 4 \\ 1 & 2 & 2 \end{pmatrix}.
+$$
+
+### Columnas independientes {#c2-columnas}
+
+Si las columnas de $A$ son independientes, $r = n$: los $n$ valores singulares son positivos y $\Sigma^T\Sigma = \operatorname{diag}(\sigma_1^2, \ldots, \sigma_n^2)$ es invertible. Entonces $A^TA = V\Sigma^TU^TU\Sigma V^T = V\Sigma^T\Sigma V^T$ es invertible, con inversa $V(\Sigma^T\Sigma)^{-1}V^T$. Multiplicada por $A^T$, en tres pasos:
+
+1. Como $A^T = V\Sigma^TU^T$, $\;(A^TA)^{-1}A^T = V(\Sigma^T\Sigma)^{-1}V^T\,V\Sigma^TU^T$.
+
+2. Como $V^TV = I$, eso es $V(\Sigma^T\Sigma)^{-1}\Sigma^TU^T$.
+
+3. $(\Sigma^T\Sigma)^{-1}\Sigma^T$ es de $n \times m$, con $\sigma_i/\sigma_i^2 = 1/\sigma_i$ en la diagonal y ceros en el resto: es $\Sigma^+$. Queda $V\Sigma^+U^T$.
+
+Así, con columnas independientes,
+
+$$
+A^+ = (A^TA)^{-1}A^T,
+$$
+
+la matriz de las ecuaciones normales de la L20: $\mathbf{x}^+ = (A^TA)^{-1}A^T\mathbf{b}$ es la única solución por mínimos cuadrados $\hat{\mathbf{x}}$ de la L20. Además $A^+A = (A^TA)^{-1}A^TA = I$. En cambio $AA^+$, de $m \times m$, tiene rango a lo más $n$, y no es $I$ si $m > n$. Si $A$ es cuadrada e invertible, $\Sigma^+ = \Sigma^{-1}$ y $A^+ = V\Sigma^{-1}U^T = A^{-1}$ ([Ejercicio 10 de la L26](l26_exercises_svd_geometria.qmd#ejercicio-10-avanzado)). Si las filas de $A$ son independientes, los mismos pasos con $AA^T$ dan $A^+ = A^T(AA^T)^{-1}$ y $AA^+ = I$ ([Ejercicio 7 de la página de ejercicios](l27_exercises_rango_numerico_seudoinversa.qmd#ejercicio-7-avanzado)).
+
+La matriz $B$ de la L26 tiene columnas independientes. Con la descomposición que imprimió la L26,
+
+$$
+B = \begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix},
+\qquad \sigma_1 = \sqrt{3},\quad \sigma_2 = 1,
+$$
+
+$$
+\begin{aligned}
+\mathbf{v}_1 &= \frac{(1, 1)}{\sqrt{2}}, & \mathbf{v}_2 &= \frac{(-1, 1)}{\sqrt{2}}, \\
+\mathbf{u}_1 &= \frac{(2, 1, 1)}{\sqrt{6}}, & \mathbf{u}_2 &= \frac{(0, 1, -1)}{\sqrt{2}},
+\end{aligned}
+$$
+
+los dos términos son
+
+$$
+\begin{aligned}
+\frac{\mathbf{v}_1\mathbf{u}_1^T}{\sigma_1} &= \frac{1}{\sqrt{3}\sqrt{2}\sqrt{6}} \begin{pmatrix} 1 \\ 1 \end{pmatrix} \begin{pmatrix} 2 & 1 & 1 \end{pmatrix} \\
+&= \frac{1}{6} \begin{pmatrix} 2 & 1 & 1 \\ 2 & 1 & 1 \end{pmatrix}, \\[12pt]
+\frac{\mathbf{v}_2\mathbf{u}_2^T}{\sigma_2} &= \frac{1}{2} \begin{pmatrix} -1 \\ 1 \end{pmatrix} \begin{pmatrix} 0 & 1 & -1 \end{pmatrix} \\
+&= \frac{1}{2} \begin{pmatrix} 0 & -1 & 1 \\ 0 & 1 & -1 \end{pmatrix},
+\end{aligned}
+$$
+
+y su suma es
+
+$$
+B^+ = \frac{1}{6} \begin{pmatrix} 2 & 1 & 1 \\ 2 & 1 & 1 \end{pmatrix} + \frac{1}{6} \begin{pmatrix} 0 & -3 & 3 \\ 0 & 3 & -3 \end{pmatrix}
+= \frac{1}{3} \begin{pmatrix} 1 & -1 & 2 \\ 1 & 2 & -1 \end{pmatrix}.
+$$
+
+Por el otro camino, $B^TB = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ y
+
+$$
+(B^TB)^{-1}B^T = \begin{pmatrix} 2/3 & -1/3 \\ -1/3 & 2/3 \end{pmatrix} \begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix}
+= \frac{1}{3} \begin{pmatrix} 1 & -1 & 2 \\ 1 & 2 & -1 \end{pmatrix},
+$$
+
+la misma matriz. Se comprueba que $B^+B = I$:
+
+$$
+B^+B = \frac{1}{3} \begin{pmatrix} 1 & -1 & 2 \\ 1 & 2 & -1 \end{pmatrix} \begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}
+= \frac{1}{3} \begin{pmatrix} 3 & 0 \\ 0 & 3 \end{pmatrix} = I,
+$$
+
+pero, en el otro orden,
+
+$$
+BB^+ = \frac{1}{3} \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & -1 \\ 1 & -1 & 2 \end{pmatrix} \ne I.
+$$
+
+## 3. La solución más corta
+
+[]{#c3-minima}**La solución por mínimos cuadrados más corta.** Cuando las columnas de $A$ son dependientes, $A\mathbf{x} = \mathbf{b}$ tiene infinitas soluciones por mínimos cuadrados (L20): todas las $\hat{\mathbf{x}}$ con $A\hat{\mathbf{x}} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b})$. La seudoinversa elige una.
+
+::: {.callout-note title="Teorema"}
+
+Para toda matriz $A$ de $m \times n$ y todo $\mathbf{b}$ de $\mathbb{R}^m$,
+
+$$
+\mathbf{x}^+ = A^+\mathbf{b}
+$$
+
+es una solución por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$ y, entre todas, la única más corta, la **solución de norma mínima**: $\|\mathbf{x}^+\| < \|\hat{\mathbf{x}}\|$ para cualquier otra solución por mínimos cuadrados $\hat{\mathbf{x}}$.
+:::
+
+*Demostración.* Tres pasos.
+
+1. **$AA^+ = U_rU_r^T$.** Como $A\mathbf{v}_i = \sigma_i\mathbf{u}_i$ (L26), columna a columna $AV_r = U_r\Sigma_r$, y entonces $AA^+ = AV_r\Sigma_r^{-1}U_r^T = U_r\Sigma_r\Sigma_r^{-1}U_r^T = U_rU_r^T$.
+
+   Los vectores $\mathbf{u}_1, \ldots, \mathbf{u}_r$ están en $\operatorname{Col} A$ (cada uno es $A(\mathbf{v}_i/\sigma_i)$), son ortonormales y son $r = \dim \operatorname{Col} A$: una base ortonormal de $\operatorname{Col} A$. Entonces $U_rU_r^T$ es la matriz $QQ^T$ de la L18, la matriz de proyección sobre $\operatorname{Col} A$, y $A\mathbf{x}^+ = AA^+\mathbf{b} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b})$. Por la L20, $\mathbf{x}^+$ es una solución por mínimos cuadrados.
+
+2. **$\mathbf{x}^+$ está en $\operatorname{Fil} A$.** $\mathbf{x}^+ = V_r(\Sigma_r^{-1}U_r^T\mathbf{b})$ es una combinación de $\mathbf{v}_1, \ldots, \mathbf{v}_r$. Los $\mathbf{v}_{r+1}, \ldots, \mathbf{v}_n$ cumplen $A\mathbf{v}_i = \mathbf{0}$ (L26), son ortonormales y son $n - r = \dim \operatorname{Nul} A$: una base de $\operatorname{Nul} A$. Los $\mathbf{v}_1, \ldots, \mathbf{v}_r$ son ortogonales a todos ellos, así que $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_r\}$ está en el complemento ortogonal de $\operatorname{Nul} A$, que es $\operatorname{Fil} A$ (L16), y tiene su misma dimensión, $r$: $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_r\} = \operatorname{Fil} A$. Por tanto $\mathbf{x}^+$ es ortogonal a todo vector de $\operatorname{Nul} A$.
+
+3. **Pitágoras.** Si $\hat{\mathbf{x}}$ es otra solución por mínimos cuadrados, $A\hat{\mathbf{x}} = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b}) = A\mathbf{x}^+$, así que $\mathbf{h} = \hat{\mathbf{x}} - \mathbf{x}^+$ está en $\operatorname{Nul} A$ y $\hat{\mathbf{x}} = \mathbf{x}^+ + \mathbf{h}$. Como $\mathbf{x}^+$ es ortogonal a $\mathbf{h}$ (paso 2),
+
+   $$
+   \|\mathbf{x}^+ + \mathbf{h}\|^2 = \|\mathbf{x}^+\|^2 + \|\mathbf{h}\|^2 \ge \|\mathbf{x}^+\|^2,
+   $$
+
+   con igualdad solo si $\mathbf{h} = \mathbf{0}$. Toda otra solución es más larga que $\mathbf{x}^+$. $\blacksquare$
+
+Del mismo modo, $A^+A = V_rV_r^T$ es la matriz de proyección sobre $\operatorname{Fil} A$ ([Ejercicio 6 de la página de ejercicios](l27_exercises_rango_numerico_seudoinversa.qmd#ejercicio-6-intermedio)).
+
+En el ejemplo, con $\mathbf{b} = (0, 3, 6)$,
+
+$$
+\mathbf{x}^+ = A^+\mathbf{b}
+= \frac{1}{45} \begin{pmatrix} 2 & 4 & 4 \\ 1 & 2 & 2 \end{pmatrix} \begin{pmatrix} 0 \\ 3 \\ 6 \end{pmatrix}
+= \frac{1}{45} \begin{pmatrix} 36 \\ 18 \end{pmatrix}
+= \begin{pmatrix} 4/5 \\ 2/5 \end{pmatrix}.
+$$
+
+Los tres pasos, en este ejemplo:
+
+1. $AA^+ = \mathbf{u}_1\mathbf{u}_1^T = \dfrac{1}{9} \begin{pmatrix} 1 & 2 & 2 \\ 2 & 4 & 4 \\ 2 & 4 & 4 \end{pmatrix}$, y $A\mathbf{x}^+ = (2, 4, 4)$, la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A = \operatorname{Gen}\{(1, 2, 2)\}$. El residuo $\mathbf{b} - A\mathbf{x}^+ = (-2, -1, 2)$ es ortogonal a $(1, 2, 2)$: $-2 - 2 + 4 = 0$.
+
+2. $\mathbf{x}^+ = \tfrac{2}{5}(2, 1)$ está en $\operatorname{Fil} A = \operatorname{Gen}\{(2, 1)\}$, ortogonal a $\operatorname{Nul} A = \operatorname{Gen}\{(-1, 2)\}$.
+
+3. Como $A\mathbf{x} = (2x_1 + x_2)(1, 2, 2)$, las soluciones por mínimos cuadrados son la recta $2x_1 + x_2 = 2$, es decir, $\mathbf{x}^+ + t(-1, 2)$. Una de ellas es $(1, 0)$, con $t = -1/5$: su longitud es 1, y la de $\mathbf{x}^+$ es $2/\sqrt{5} \approx 0.8944$. Pitágoras: $1 = \tfrac{4}{5} + \tfrac{1}{5}$.
+
+Y $A^+A = \mathbf{v}_1\mathbf{v}_1^T = \dfrac{1}{5} \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}$, la proyección sobre $\operatorname{Fil} A$.
+
+![Las soluciones por mínimos cuadrados del ejemplo forman la recta naranja $2x_1 + x_2 = 2$. La recta gris discontinua es $\operatorname{Fil} A$, la de $(2, 1)$. La flecha verde es $\mathbf{x}^+ = (4/5, 2/5)$, sobre $\operatorname{Fil} A$; la morada, otra solución, $(1, 0)$. La circunferencia gris, de radio $\|\mathbf{x}^+\| \approx 0.8944$, toca la recta naranja solo en $\mathbf{x}^+$; la punta de $(1, 0)$, de longitud 1, queda fuera.](assets/l27_minima.svg){#fig-minima width="66%" fig-alt="El plano x1, x2, de menos 0.5 a 2.2 en los dos ejes. Una recta naranja baja del punto (0, 2) al (1, 0). Una recta gris discontinua pasa por el origen y por (2, 1). Una flecha verde va del origen a (0.8, 0.4), sobre la recta gris, y llega a la naranja en ángulo recto; una flecha morada va del origen a (1, 0). Una circunferencia gris centrada en el origen toca la recta naranja solo en la punta de la flecha verde."}
+
+En la figura, la recta $\operatorname{Fil} A$ corta la recta de soluciones en ángulo recto, justo en $\mathbf{x}^+$: es el punto de la recta más cercano al origen. Cualquier otra solución, como $(1, 0)$, queda fuera de la circunferencia de radio $\|\mathbf{x}^+\|$.
+
+### Un valor singular diminuto {#c3-salto}
+
+$A^+$ es una suma de términos $\mathbf{v}_i\mathbf{u}_i^T/\sigma_i$. Si un valor singular positivo $\sigma_i$ se acerca a 0, su término crece sin límite; cuando llega a 0, el término desaparece: la seudoinversa salta. Con
+
+$$
+D_\delta = \begin{pmatrix} 1 & 0 \\ 0 & \delta \end{pmatrix},
+\qquad
+D_\delta^+ = \begin{pmatrix} 1 & 0 \\ 0 & 1/\delta \end{pmatrix} \ \text{si } \delta > 0,
+\qquad
+D_0^+ = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix},
+$$
+
+y $\delta = 10^{-8}$, $D_\delta^+ = \operatorname{diag}(1, 10^8)$, mientras que $D_0^+ = \operatorname{diag}(1, 0)$. Con $\mathbf{b} = (1, 1)$, $D_\delta^+\mathbf{b} = (1, 10^8)$, cuyo residuo es 0. Sin el segundo término, como si $\sigma_2$ fuera 0, queda $(1, 0)$, y su residuo $\mathbf{b} - D_\delta(1, 0) = (0, 1)$ tiene longitud 1.
+
+En general, como $A\mathbf{v}_i = \sigma_i\mathbf{u}_i$, quitar el término $i$ cambia $\mathbf{x}^+$ y las predicciones $A\mathbf{x}^+$ en
+
+$$
+\frac{\mathbf{v}_i\mathbf{u}_i^T}{\sigma_i}\,\mathbf{b} = \frac{\mathbf{u}_i^T\mathbf{b}}{\sigma_i}\,\mathbf{v}_i
+\qquad\text{y}\qquad
+A\,\frac{\mathbf{u}_i^T\mathbf{b}}{\sigma_i}\,\mathbf{v}_i = (\mathbf{u}_i^T\mathbf{b})\,\mathbf{u}_i .
+$$
+
+Los pesos se mueven $\lvert\mathbf{u}_i^T\mathbf{b}\rvert/\sigma_i$, mucho si $\sigma_i$ es diminuto, salvo que $\mathbf{u}_i^T\mathbf{b}$ también lo sea (con $D_\delta$ y $\mathbf{b} = \mathbf{e}_1$, nada se mueve: $\mathbf{u}_2^T\mathbf{b} = 0$). Las predicciones se mueven solo $\lvert\mathbf{u}_i^T\mathbf{b}\rvert$. En $D_\delta$ con $\mathbf{b} = (1, 1)$, $\mathbf{u}_2 = \mathbf{v}_2 = (0, 1)$ y $\mathbf{u}_2^T\mathbf{b} = 1$: los pesos se mueven $1/\delta = 10^8$, las predicciones, 1.
+
+Por eso `np.linalg.pinv` y `np.linalg.lstsq` dejan fuera los valores singulares por debajo de su tolerancia y suman solo los términos de los $k$ que la pasan:
+
+$$
+\frac{\mathbf{v}_1\mathbf{u}_1^T}{\sigma_1} + \cdots + \frac{\mathbf{v}_k\mathbf{u}_k^T}{\sigma_k}.
+$$
+
+Elegir la tolerancia elige el rango y, con él, los pesos: es una decisión.
+
+Los pingüinos lo muestran. El [Paso 3 del laboratorio](l27_lab_rango_numerico_seudoinversa.md#paso-3-el-rango-numérico-de-los-pingüinos) ajusta la longitud de la aleta (en mm) con la tabla $T$ de la sección 1, una vez con la tolerancia de NumPy (rango 3) y otra con la del redondeo (rango 2), y luego con la masa sola. Estas son las tres últimas líneas de su salida, en esta corrida:
+
+~~~text
+rango 3  pesos: [136.73  13.6    1.68]  suma de masas: 15.27  residuo tipico: 6.8929
+rango 2  pesos: [136.77   8.02   7.25]  suma de masas: 15.27  residuo tipico: 6.8953
+con la masa sola: [136.73  15.28]
+~~~
+
+Con rango 3, los pesos de las dos masas son $13.6$ y $1.68$: el reparto lo decide el término de $\sigma_3 = 0.4203$, y $\sigma_3$ puede ser solo el redondeo. Con rango 2 son $8.02$ y $7.25$, más parejos. La suma de los dos pesos es $15.27$ en los dos casos, y la masa sola da $15.28$; el residuo típico apenas cambia, de $6.8929$ a $6.8953$. Las predicciones son casi las mismas; el reparto entre las dos masas depende de $\tau$.
+
+## 4. Con NumPy
+
+[]{#c4-numpy}**La seudoinversa en NumPy.** Cada función toma como 0 los valores singulares bajo su propio corte:
+
+- `np.linalg.pinv(A)` devuelve la $A^+$ de $A$ con los valores singulares menores o iguales que su corte puestos en 0;
+
+- `np.linalg.lstsq(A, b, rcond=None)` devuelve $A^+\mathbf{b}$ con los menores que su corte puestos en 0, y además el rango que usó (su tercer resultado) y los valores singulares (el cuarto);
+
+- `np.linalg.matrix_rank(A)` cuenta los mayores que $\sigma_1\max(m, n)\,\varepsilon$, y `np.linalg.matrix_rank(A, tol=tau)` los mayores que una tolerancia absoluta $\tau$.
+
+En `pinv` y `lstsq` el corte se da con `rcond`, relativo a $\sigma_1$: para una tolerancia $\tau$, `rcond = tau / s[0]`. Por omisión, `matrix_rank` y `lstsq` cortan en $\sigma_1\max(m, n)\,\varepsilon$, y `pinv` en $10^{-15} \cdot \sigma_1$. Los dos cortes no son iguales: `pinv` y `lstsq` coinciden si ningún valor singular cae entre ellos (el ejemplo, cuyo $\sigma_2$ es 0; también $X_5$, más abajo), y pueden no coincidir si alguno cae entre ellos ([Ejercicio 2 de la página de ejercicios](l27_exercises_rango_numerico_seudoinversa.qmd#ejercicio-2-intermedio)).
+
+El [Paso 1 del laboratorio](l27_lab_rango_numerico_seudoinversa.md#paso-1-la-seudoinversa-con-la-svd) calcula la descomposición del ejemplo con `np.linalg.svd`, su tolerancia y su rango numérico $r$; arma $A^+ = V_r\Sigma_r^{-1}U_r^T$ con las $r$ primeras columnas y la compara con `pinv`; calcula $\mathbf{x}^+$ y la solución de `lstsq`, y $A\mathbf{x}^+$; al final, los valores singulares de la matriz $C$ de la L20. Su salida, en esta corrida:
+
+~~~text
+s: [6.7082 0.    ]   tolerancia: 4.5e-15   r: 1   matrix_rank: 1
+45 A+:
+[[2. 4. 4.]
+ [1. 2. 2.]]
+igual a pinv(A): True
+x+ = [0.8 0.4]   lstsq: [0.8 0.4]
+A x+ = [2. 4. 4.]   b = [0. 3. 6.]
+C: s = [5.80174578e+00 4.04224516e+00 4.14056496e-16]   matrix_rank: 2
+~~~
+
+$\sigma_1 = 6.7082$, que es $3\sqrt{5}$; $\sigma_2$, que es 0 en aritmética exacta, se imprime como 0. La tolerancia es $4.5 \times 10^{-15}$ y el rango numérico, 1, el mismo que da `matrix_rank`. La matriz armada, por 45, es la de la sección 2, y es igual a la de `pinv`. $\mathbf{x}^+ = (0.8, 0.4) = (4/5, 2/5)$ coincide con lo que devuelve `lstsq`: la solución más corta. $A\mathbf{x}^+ = (2, 4, 4)$ no es $\mathbf{b}$: es su proyección sobre $\operatorname{Col} A$ (sección 3). La última línea es la matriz $C = [\,\mathbf{1}\ \ t\ \ 3 - t\,]$, con $t = 0, \ldots, 4$, de la L20 (allí se llamaba $B$): su tercera columna es 3 veces la primera menos la segunda, y su rango es 2. Su tercer valor singular es 0 en aritmética exacta y sale como $4.14056496 \times 10^{-16} \approx 4.1 \times 10^{-16}$: el cero diminuto de la sección 1. Queda muy por debajo de la tolerancia, y `matrix_rank` da 2.
+
+### Los pisos de Ames, otra vez {#c4-pisos}
+
+El [Paso 2 del laboratorio](l27_lab_rango_numerico_seudoinversa.md#paso-2-los-pisos-de-ames) vuelve a la matriz $X_5$ de Por qué importa, con el precio $\mathbf{y}$. Calcula sus valores singulares divididos entre $\sigma_1$, los dos rangos, los pesos de `lstsq` y los de `pinv(X5) @ precio`, y el producto punto de los pesos con $\mathbf{h}_5 = (0, 1, -1, -1, -1)$. Su salida, en esta corrida:
+
+~~~text
+s / s[0]: [1.00000000e+00 2.41299614e-01 2.82258420e-02 1.35646126e-04
+ 9.55784400e-17]
+matrix_rank: 4   rango de lstsq: 4
+lstsq:          [-27709.08     49.09    104.59     41.01    -96.51]
+pinv @ precio:  [-27709.08     49.09    104.59     41.01    -96.51]
+X5 h5 = 0: True    w5 . h5 = -1.9e-08
+~~~
+
+La pregunta de Por qué importa tiene respuesta. $\sigma_5/\sigma_1$, que se imprime como $9.55784400 \times 10^{-17} \approx 9.6 \times 10^{-17}$, está muy por debajo de los dos cortes relativos, $2001\,\varepsilon$ de `lstsq` (hay 2001 casas) y $10^{-15}$ de `pinv`, y $\sigma_4/\sigma_1 \approx 1.36 \times 10^{-4}$ muy por encima: rango 4, como en aritmética exacta. `lstsq` y `pinv(X5) @ precio` dejan fuera el mismo término y dan los mismos pesos, $X_5^+\mathbf{y}$. El vector $\mathbf{h}_5$ cumple $X_5\mathbf{h}_5 = \mathbf{0}$ (área menos los tres pisos) y es una base de $\operatorname{Nul} X_5$; el producto punto de los pesos con $\mathbf{h}_5$, $-1.9 \times 10^{-8}$, es 0 salvo el redondeo. `lstsq` devolvió la solución por mínimos cuadrados más corta, por la sección 3. La otra solución de la L20 da las mismas predicciones y es más larga (Paso 2 del laboratorio). El peso del área no está determinado (L20): el $49.09$ de `lstsq` es una convención, la de la solución más corta, no información sobre las casas.
+
+## Para leer después {#leer-despues}
+
+**(1) $A^+$ no depende de la descomposición.** Una matriz tiene muchas descomposiciones en valores singulares: los signos de los $\mathbf{v}_i$ se pueden cambiar, por ejemplo. Pero, para cada $\mathbf{b}$, $A^+\mathbf{b}$ es la única solución por mínimos cuadrados más corta (sección 3), y esa descripción no menciona ninguna descomposición. Con $\mathbf{b} = \mathbf{e}_j$, la columna $A^+\mathbf{e}_j$ queda determinada, para cada $j$: toda la matriz $A^+$ queda determinada. Los signos de la L26 no importan.
+
+**(2) Las condiciones de Penrose.** Penrose (1955) probó que $A^+$ es la única matriz $P$ de $n \times m$ con
+
+$$
+APA = A, \qquad PAP = P, \qquad AP \text{ y } PA \text{ simétricas}.
+$$
+
+Aquí se enuncia sin demostración. Que $A^+$ cumple las dos últimas se ve en la sección 3: $AA^+ = U_rU_r^T$ y $A^+A = V_rV_r^T$ son simétricas. El [Ejercicio 6 de la página de ejercicios](l27_exercises_rango_numerico_seudoinversa.qmd#ejercicio-6-intermedio) prueba las dos primeras.
+
+**(3) La cúbica de la L21.** La L21 ajustó una cúbica en el año de construcción de las casas, con las columnas $[\,\mathbf{1}\ \text{año}\ \text{año}^2\ \text{año}^3\,]$, y `lstsq` informó rango 3 con 4 columnas. Sus pesos son, entonces, la suma de tres términos $(\mathbf{u}_i^T\mathbf{y}/\sigma_i)\,\mathbf{v}_i$. En aritmética exacta las cuatro columnas son independientes: la solución por mínimos cuadrados es única, y es la suma de los cuatro términos, los pesos exactos del Tu turno 1 de la L21 (SymPy, con las ecuaciones normales). Las dos difieren en el término que se quitó, $(\mathbf{u}_4^T\mathbf{y}/\sigma_4)\,\mathbf{v}_4$, que por construcción va en la dirección de $\mathbf{v}_4$ (sección 3, Un valor singular diminuto). Los pesos que `lstsq` devolvió sin aviso en la L21 son la solución por mínimos cuadrados más corta una vez que $\sigma_4$ se toma como 0.
+
+## Errores comunes {#errores-comunes}
+
+- **Usar $(A^TA)^{-1}A^T$ con columnas dependientes.** Esa fórmula necesita que $A^TA$ sea invertible, es decir, columnas independientes. La $A^TA = \begin{pmatrix} 36 & 18 \\ 18 & 9 \end{pmatrix}$ del ejemplo tiene valores propios 45 y 0: es singular. La seudoinversa existe igual, por la descomposición (sección 2).
+
+- **Escribir $\Sigma^+$ de $m \times n$, o con $1/0$.** $\Sigma^+$ es de $n \times m$, como $A^T$, y solo invierte los valores singulares positivos: los ceros se quedan en cero. En el ejemplo, $\Sigma^+ = \begin{pmatrix} 1/(3\sqrt{5}) & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$, de $2 \times 3$.
+
+- **Dar por hecho que $A^+A = I$.** Solo con columnas independientes. En el ejemplo, $A^+A = \dfrac{1}{5} \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}$. Y con columnas independientes, $AA^+$ tampoco es $I$ si $m > n$: $BB^+ = \dfrac{1}{3} \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & -1 \\ 1 & -1 & 2 \end{pmatrix}$.
+
+- **Decir que "$A^+\mathbf{b}$ resuelve $A\mathbf{x} = \mathbf{b}$".** Solo si $\mathbf{b}$ está en $\operatorname{Col} A$. En el ejemplo, $A\mathbf{x}^+ = (2, 4, 4)$, no $\mathbf{b} = (0, 3, 6)$; el residuo es $(-2, -1, 2)$. $A\mathbf{x}^+$ es la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$.
+
+- **Leer un peso sin el rango y la tolerancia.** Con rango 3, los pesos de los pingüinos son $136.73$, $13.6$ y $1.68$; eso no dice que la masa exacta importe más que la redondeada: el reparto lo decide $\sigma_3$, que puede ser solo el redondeo, y con rango 2 los pesos de las masas son $8.02$ y $7.25$.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**¿Por qué no usar siempre la seudoinversa?** La tiene toda matriz, pero casi nunca hace falta la matriz $A^+$. Un sistema cuadrado e invertible se resuelve con `np.linalg.solve`, sin invertir (L08). Mínimos cuadrados con columnas independientes se resuelven con $QR$ o con `lstsq` (L21), que dan $\mathbf{x}^+$ sin formar $A^+$ (`lstsq`, si ningún valor singular queda bajo su tolerancia). `pinv` es para cuando se quiere la matriz misma. Con columnas dependientes, o casi, $A^+\mathbf{b}$ es una convención (la solución más corta) que depende de $\tau$. Muchas veces es mejor lo que hizo la L12: quitar la columna redundante; con columnas independientes, los pesos quedan determinados.
+
+## Ejercicios
+
+- En el [laboratorio](l27_lab_rango_numerico_seudoinversa.md) calculas la seudoinversa con la SVD y la comparas con `pinv` y `lstsq` (Paso 1), vuelves a los pisos de Ames (Paso 2) y decides el rango numérico de los pingüinos (Paso 3). En tu turno te preguntas si las aletas son más cortas en los pingüinos más pesados (Tu turno 1) y juzgas tres afirmaciones (Tu turno 2).
+- En los [ejercicios resueltos](l27_exercises_rango_numerico_seudoinversa.qmd):
+    - *El rango numérico* (Ejercicios 1 y 2): contar valores singulares; y dos tolerancias.
+    - *La seudoinversa a mano* (Ejercicios 3 a 5): una de rango 1; columnas independientes; y más columnas que filas.
+    - *Demostraciones* (Ejercicios 6 y 7): dos proyecciones; y filas, transpuesta y la seudoinversa de la seudoinversa.
+    - *Juicio* (Ejercicios 8 y 9): siete afirmaciones; y ¿la segunda variable pesa el triple?
+    - *Transferencia* (Ejercicio 10): un brazo con tres articulaciones.
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${\sigma_k > \tau \ge \sigma_{k+1}}$ | rango numérico $k$ con tolerancia $\tau$: el número de valores singulares mayores que $\tau$ | `matrix_rank(A, tol=tau)` |
+| ${\tau = \sigma_1\max(m, n)\,\varepsilon}$ | la tolerancia de `matrix_rank` y `lstsq`: cubre solo el redondeo de la máquina | `matrix_rank(A)` |
+| ${\lvert\tilde{\sigma}_i - \sigma_i\rvert \le \sigma_1(E)}$ | con datos $\tilde{A} = A + E$, el error mueve cada valor singular a lo más $\sigma_1(E)$; en una columna, ${\sigma_1(E) = \lVert\mathbf{e}\rVert}$ | |
+| ${A^+ = V\Sigma^+U^T}$ | la seudoinversa: se invierten los $\sigma_i > 0$ y los ceros se quedan; $\Sigma^+$ es de $n \times m$ | `pinv(A)` |
+| ${A^+ = V_r\Sigma_r^{-1}U_r^T}$ | solo cuentan las $r$ primeras columnas: la suma de los términos $\mathbf{v}_i\mathbf{u}_i^T/\sigma_i$ | |
+| ${A = U_r\Sigma_rV_r^T}$ | el producto columna por fila: $A$ es la suma de los $r$ términos $\sigma_i\mathbf{u}_i\mathbf{v}_i^T$ | |
+| ${A^+ = (A^TA)^{-1}A^T}$ | con columnas independientes; entonces ${A^+A = I}$ | |
+| ${\mathbf{x}^+ = A^+\mathbf{b}}$ | la solución por mínimos cuadrados más corta, la **solución de norma mínima**; está en $\operatorname{Fil} A$ | `lstsq(A, b, rcond=None)` |
+| ${AA^+ = U_rU_r^T}$ | la proyección sobre $\operatorname{Col} A$: ${A\mathbf{x}^+ = \operatorname{proj}_{\operatorname{Col} A}(\mathbf{b})}$ | |
+| ${A^+A = V_rV_r^T}$ | la proyección sobre $\operatorname{Fil} A$ | |
+
+## Ideas clave
+
+- La seudoinversa de $A = U\Sigma V^T$ es $A^+ = V\Sigma^+U^T$: se invierten los valores singulares positivos y los ceros se quedan en cero; con $r$ valores singulares positivos, $A^+ = \mathbf{v}_1\mathbf{u}_1^T/\sigma_1 + \cdots + \mathbf{v}_r\mathbf{u}_r^T/\sigma_r$. $\mathbf{x}^+ = A^+\mathbf{b}$ es, entre todas las soluciones por mínimos cuadrados de $A\mathbf{x} = \mathbf{b}$, la más corta; con columnas independientes es la única, $(A^TA)^{-1}A^T\mathbf{b}$. `np.linalg.lstsq` toma como 0 los valores singulares bajo su tolerancia: da $\mathbf{x}^+$ si ninguno queda debajo.
+- En punto flotante, el rango se decide con una tolerancia $\tau$: el rango numérico es el número de valores singulares mayores que $\tau$. `matrix_rank` y `lstsq` usan $\tau = \sigma_1\max(m, n)\,\varepsilon$, que solo cubre el redondeo de la máquina; si los datos traen su propio error, un valor singular menor que ese error puede deberse al error solo, y la tolerancia se elige con él.
+- $A^+$ no es una inversa: $A\mathbf{x}^+$ es la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$, que no siempre es $\mathbf{b}$, y en general $A^+A \ne I$. Cuando hay muchas soluciones por mínimos cuadrados, todas dan las mismas predicciones y $A^+\mathbf{b}$ es solo la más corta. Conservar un valor singular diminuto $\sigma_i$ cambia los pesos en $(\mathbf{u}_i^T\mathbf{b}/\sigma_i)\,\mathbf{v}_i$, un cambio grande salvo que $\mathbf{u}_i^T\mathbf{b}$ también sea diminuto: los pesos dependen de la tolerancia elegida.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 7.4 (la descomposición en valores singulares y la seudoinversa).
+- **Strang, G.**, *Introduction to Linear Algebra*, capítulo 7 (la SVD), el apartado sobre la seudoinversa $A^+$.
+- **Documentación:** NumPy, `numpy.linalg.pinv`, `numpy.linalg.lstsq` y `numpy.linalg.matrix_rank`.
+
+Lo que sigue: la lección 28 usa la suma de términos de rango 1 de la SVD para las aproximaciones de bajo rango, y la lección 29 la aplica a los datos (PCA).
