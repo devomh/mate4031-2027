@@ -140,7 +140,7 @@ website:
         href: u05_ortogonalidad/l21_exercises_condicion_qr.qmd
       - text: <span class="nav-lnum">L21 · </span>Lab
         href: u05_ortogonalidad/l21_lab_condicion_qr.md
-    - section: Unidad VI — Valores y vectores propios (L22–L24)
+    - section: Unidad VI — Valores y vectores propios (L22–L25)
       contents:
       - text: L22 · Valores y vectores propios
         href: u06_valores_propios/l22_concept_valores_vectores_propios.qmd
@@ -160,5 +160,11 @@ website:
         href: u06_valores_propios/l24_exercises_markov_pagerank.qmd
       - text: <span class="nav-lnum">L24 · </span>Lab
         href: u06_valores_propios/l24_lab_markov_pagerank.md
+      - text: L25 · Espectral y formas cuadráticas
+        href: u06_valores_propios/l25_concept_espectral_formas_cuadraticas.qmd
+      - text: <span class="nav-lnum">L25 · </span>Ejercicios
+        href: u06_valores_propios/l25_exercises_espectral_formas_cuadraticas.qmd
+      - text: <span class="nav-lnum">L25 · </span>Lab
+        href: u06_valores_propios/l25_lab_espectral_formas_cuadraticas.md
     - text: Glosario
       href: glosario.qmd

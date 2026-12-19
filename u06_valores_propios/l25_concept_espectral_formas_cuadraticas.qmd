@@ -1,0 +1,539 @@
+---
+title: "Teorema espectral y formas cuadráticas: las direcciones principales de una matriz de covarianzas"
+unit: "VI"
+lesson: 25
+type: concept
+tags: [matriz simétrica, diagonalización ortogonal, teorema espectral, descomposición espectral, forma cuadrática, ejes principales, matriz definida positiva, semidefinida positiva, indefinida, matriz de covarianzas, direcciones principales, pingüinos, numpy]
+difficulty: intermediate
+duration: "60 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Diagonalizar** ortogonalmente una matriz simétrica: (a) con valores propios distintos, construir $Q$ y $D$ con $A = QDQ^T$ y comprobarlas; (b) con un valor propio repetido, usando Gram-Schmidt dentro de su espacio propio. *(Aplicar)*
+- **Calcular** con formas cuadráticas: (a) escribir la matriz simétrica de una forma, evaluarla y quitarle los términos cruzados con $\mathbf{x} = Q\mathbf{y}$; (b) clasificar una forma o una matriz simétrica por sus valores propios, y hallar los extremos de $\mathbf{x}^TA\mathbf{x}$ en los vectores unitarios. *(Aplicar)*
+- **Calcular** con una matriz de covarianzas: (a) a mano, la varianza a lo largo de una dirección unitaria como $\mathbf{u}^TC\mathbf{u}$ y las direcciones principales de una de $2 \times 2$; (b) con `np.linalg.eigh`, una diagonalización ortogonal, una clasificación y las direcciones principales de los pingüinos. *(Aplicar)*
+- **Demostrar** (a) propiedades de las matrices simétricas y lo que da el teorema espectral; (b) propiedades de las formas cuadráticas y de las matrices definidas. *(Analizar)*
+- **Juzgar** (a) afirmaciones sobre matrices simétricas, formas cuadráticas y matrices de covarianzas; (b) un resultado calculado: un valor propio negativo diminuto, o `eigh` aplicada a una matriz que no es simétrica; (c) una conclusión que depende de una dirección principal o de una matriz definida, con los pingüinos o en un contexto nuevo. *(Evaluar)*
+
+> **Dónde encaja:** La L23 diagonalizó $A = PDP^{-1}$ y, con los pingüinos, vio en una corrida que $P^TP = I$ sin explicar por qué.
+> Esta lección lo explica: la matriz de correlaciones es simétrica, y toda matriz simétrica se diagonaliza con una base ortonormal de vectores propios.
+
+> **Práctica:** [Lab — Teorema espectral y formas cuadráticas](l25_lab_espectral_formas_cuadraticas.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u06_valores_propios/l25_lab_espectral_formas_cuadraticas.ipynb) ·
+> [Ejercicios resueltos](l25_exercises_espectral_formas_cuadraticas.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4, salvo
+> el valor propio repetido de la sección 1, que se lee después de la clase. Lo marcado **Para leer
+> después** amplía la lección; léelo antes del laboratorio. Los errores comunes y los ejercicios
+> son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**¿Por qué salieron perpendiculares?** La L22 dejó dos preguntas abiertas sobre las cuatro medidas estandarizadas de los pingüinos. La primera: el vector propio $\mathbf{q}_1$ del valor propio mayor de su matriz de correlaciones $R$ lleva el $68.8\%$ de la varianza total, pero ¿hay alguna dirección que lleve más? La segunda: los vectores propios $\mathbf{q}_i$ de $R$ salieron perpendiculares entre sí (en la corrida de la L23, $P^TP = I$), y en cambio los de la matriz del ejemplo de la L22 no lo son. ¿Por qué?
+
+Compara dos matrices. Para la matriz de esta lección y sus vectores propios,
+
+$$
+A = \begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}, \qquad \mathbf{v}_1 = (2, -1), \quad \mathbf{v}_2 = (1, 2), \qquad \mathbf{v}_1 \cdot \mathbf{v}_2 = 2 - 2 = 0.
+$$
+
+Para la matriz de la L22 y los suyos,
+
+$$
+\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}, \qquad (1, 1), \quad (1, -2), \qquad (1, 1) \cdot (1, -2) = 1 - 2 = -1.
+$$
+
+La primera es igual a su transpuesta; la segunda no. Esa sola propiedad, $A^T = A$, responde las dos preguntas: la sección 1 explica la perpendicularidad, y la sección 3 muestra que ninguna dirección lleva más varianza que $\mathbf{q}_1$.
+
+## 1. Matrices simétricas y el teorema espectral
+
+[]{#c1-simetricas}**Matrices simétricas.** Una matriz cuadrada es **simétrica** cuando no cambia al transponerla: la entrada de la fila $i$ y la columna $j$ es igual a la de la fila $j$ y la columna $i$. En símbolos,
+
+$$
+A^T = A, \qquad \text{es decir,} \qquad a_{ij} = a_{ji} \text{ para todo } i, j.
+$$
+
+Ya conoces varias. Para toda matriz $M$, $M^TM$ y $MM^T$ son simétricas, porque $(M^TM)^T = M^T(M^T)^T = M^TM$ (L05), y lo mismo para $MM^T$. Lo son las matrices de covarianzas y de correlaciones, la matriz de adyacencia de una red de amistades (L05) y las matrices de proyección (L18). La $A$ de arriba es simétrica: su entrada $(1, 2)$ y su entrada $(2, 1)$ valen $-2$.
+
+Lo que hace especial a una matriz simétrica es que puede pasar de un lado al otro de un producto punto. Si $A$ es simétrica, para todo $\mathbf{x}$ y todo $\mathbf{y}$,
+
+$$
+(A\mathbf{x}) \cdot \mathbf{y} = \mathbf{x} \cdot (A\mathbf{y}).
+$$
+
+*Demostración.* Paso a paso:
+
+1. el producto punto es un producto de matrices: $(A\mathbf{x}) \cdot \mathbf{y} = (A\mathbf{x})^T\mathbf{y}$;
+2. por $(AB)^T = B^TA^T$ (L05), $(A\mathbf{x})^T = \mathbf{x}^TA^T$, así que el producto es $\mathbf{x}^TA^T\mathbf{y}$;
+3. como $A^T = A$, es $\mathbf{x}^TA\mathbf{y}$;
+4. y $\mathbf{x}^T(A\mathbf{y})$ es el producto punto $\mathbf{x} \cdot (A\mathbf{y})$.
+
+El paso 3 es el único que usa la simetría. Con $\mathbf{x} = \mathbf{e}_1$ e $\mathbf{y} = \mathbf{e}_2$, los dos lados se pueden ver. Para $A$, $(A\mathbf{e}_1) \cdot \mathbf{e}_2 = (6, -2) \cdot (0, 1) = -2$ y $\mathbf{e}_1 \cdot (A\mathbf{e}_2) = (1, 0) \cdot (-2, 3) = -2$: iguales. Para la matriz de la L22, $(4, 2) \cdot (0, 1) = 2$ y $(1, 0) \cdot (1, 3) = 1$: distintos, porque sus entradas $(2, 1)$ y $(1, 2)$ no coinciden.
+
+**Los vectores propios de $A$.** Se hallan como en la L22. El polinomio característico es
+
+$$
+\begin{aligned}
+\det(A - \lambda I) &= (6 - \lambda)(3 - \lambda) - (-2)(-2) \\
+&= \lambda^2 - 9\lambda + 14 \\
+&= (\lambda - 7)(\lambda - 2),
+\end{aligned}
+$$
+
+así que los valores propios son $\lambda_1 = 7$ y $\lambda_2 = 2$. Para $\lambda_1 = 7$, $A - 7I = \begin{pmatrix} -1 & -2 \\ -2 & -4 \end{pmatrix}$ pide $x_1 = -2x_2$, y con la primera componente positiva, $\mathbf{v}_1 = (2, -1)$. Para $\lambda_2 = 2$, $A - 2I = \begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}$ pide $x_2 = 2x_1$, y $\mathbf{v}_2 = (1, 2)$. Se comprueban:
+
+$$
+A\mathbf{v}_1 = \begin{pmatrix} 6 \cdot 2 + (-2)(-1) \\ -2 \cdot 2 + 3(-1) \end{pmatrix} = \begin{pmatrix} 14 \\ -7 \end{pmatrix} = 7\mathbf{v}_1
+$$
+
+y
+
+$$
+A\mathbf{v}_2 = \begin{pmatrix} 6 \cdot 1 + (-2) \cdot 2 \\ -2 \cdot 1 + 3 \cdot 2 \end{pmatrix} = \begin{pmatrix} 2 \\ 4 \end{pmatrix} = 2\mathbf{v}_2.
+$$
+
+Y son perpendiculares: $\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$. No es casualidad.
+
+::: {.callout-note}
+**Si $A$ es simétrica, dos vectores propios de valores propios distintos son ortogonales.**
+:::
+
+*Demostración.* Sean $A\mathbf{v}_1 = \lambda_1\mathbf{v}_1$ y $A\mathbf{v}_2 = \lambda_2\mathbf{v}_2$ con $\lambda_1 \neq \lambda_2$. Calculamos $(A\mathbf{v}_1) \cdot \mathbf{v}_2$ de dos maneras: sacando $A\mathbf{v}_1$ directamente, y pasando $A$ al otro lado con la propiedad anterior. Así,
+
+$$
+\lambda_1(\mathbf{v}_1 \cdot \mathbf{v}_2) = (A\mathbf{v}_1) \cdot \mathbf{v}_2 = \mathbf{v}_1 \cdot (A\mathbf{v}_2) = \lambda_2(\mathbf{v}_1 \cdot \mathbf{v}_2).
+$$
+
+Restando, $(\lambda_1 - \lambda_2)(\mathbf{v}_1 \cdot \mathbf{v}_2) = 0$. Como $\lambda_1 - \lambda_2 \neq 0$, queda $\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$. En el ejemplo, $(A\mathbf{v}_1) \cdot \mathbf{v}_2 = (14, -7) \cdot (1, 2) = 0$ y $\mathbf{v}_1 \cdot (A\mathbf{v}_2) = (2, -1) \cdot (2, 4) = 0$: la cadena dice $7 \cdot 0 = 2 \cdot 0$.
+
+La demostración necesita las dos cosas: la simetría, para el paso del medio, y que los valores propios sean distintos, para dividir. Sin la simetría falla, como en la matriz de la L22. Y para un mismo valor propio no promete nada: dos vectores propios del mismo valor propio pueden no ser ortogonales (lo verás en $A_3$, más abajo).
+
+### El teorema espectral: $A = QDQ^T$ {#c1-teorema}
+
+Como $\mathbf{v}_1$ y $\mathbf{v}_2$ son perpendiculares, basta dividir cada uno entre su norma para tener una base ortonormal de vectores propios. Los dos miden $\|\mathbf{v}_1\| = \|\mathbf{v}_2\| = \sqrt{5}$, y sus múltiplos unitarios son $\mathbf{q}_1 = \mathbf{v}_1/\sqrt{5}$ y $\mathbf{q}_2 = \mathbf{v}_2/\sqrt{5}$. Con ellos en las columnas,
+
+$$
+Q = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix}, \qquad D = \begin{pmatrix} 7 & 0 \\ 0 & 2 \end{pmatrix}.
+$$
+
+Las columnas de $Q$ son ortonormales, así que $Q^TQ = I$ (L17): $Q$ es una matriz **ortogonal**, y su inversa es su transpuesta. Es la $P$ de la L23, ahora con columnas ortonormales; aquí la llamamos $Q$, con la letra de la L17. La diagonalización $A = PDP^{-1}$ de la L23 se vuelve
+
+$$
+A = QDQ^T, \qquad Q^TQ = I, \quad D \text{ diagonal}.
+$$
+
+Escribir $A$ así es **diagonalizarla ortogonalmente**, y $A = QDQ^T$ es su **diagonalización ortogonal**. En el ejemplo se comprueban las dos partes. Primero las columnas:
+
+$$
+Q^TQ = \frac{1}{5}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} 5 & 0 \\ 0 & 5 \end{pmatrix} = I.
+$$
+
+Después, $AQ = QD$, columna por columna: las columnas de $AQ$ son $A\mathbf{q}_1 = (14, -7)/\sqrt{5}$ y $A\mathbf{q}_2 = (2, 4)/\sqrt{5}$, y las de $QD$ son $7\mathbf{q}_1 = (14, -7)/\sqrt{5}$ y $2\mathbf{q}_2 = (2, 4)/\sqrt{5}$. Multiplicando $AQ = QD$ por $Q^T$ a la derecha, $A = QDQ^T$.
+
+El orden importa: $Q$ a la izquierda, $Q^T$ a la derecha. Del otro lado sale otra matriz:
+
+$$
+Q^TDQ = \frac{1}{5}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}\begin{pmatrix} 7 & 0 \\ 0 & 2 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix} = \begin{pmatrix} 6 & 2 \\ 2 & 3 \end{pmatrix},
+$$
+
+que no es $A$.
+
+**Si $A = QDQ^T$, $A$ es simétrica.** *Demostración.* Por $(AB)^T = B^TA^T$, aplicado a tres factores, $A^T = (QDQ^T)^T = (Q^T)^TD^TQ^T$. La transpuesta de $Q^T$ es $Q$, y $D^T = D$ porque $D$ es diagonal; así que $A^T = QDQ^T = A$.
+
+Así que solo una matriz simétrica puede diagonalizarse ortogonalmente. Lo notable es que vale también al revés.
+
+::: {.callout-important}
+**Teorema espectral.** Una matriz real $A$ de $n \times n$ es simétrica si y solo si se diagonaliza ortogonalmente: $A = QDQ^T$ con $Q^TQ = I$ y $D$ diagonal. Además, si $A$ es simétrica:
+
+- tiene $n$ valores propios reales, contados con su multiplicidad;
+- la dimensión de cada espacio propio es la multiplicidad de su valor propio;
+- los espacios propios de valores propios distintos son ortogonales entre sí.
+:::
+
+Acabamos de demostrar una dirección (si $A = QDQ^T$, es simétrica) y la última propiedad. La otra dirección para $n \times n$ la enunciamos sin demostración: su demostración queda fuera de este curso. Para $2 \times 2$, por qué los valores propios son reales está en [Para leer después](#leer-despues). Lo que el teorema garantiza es que, en una matriz simétrica, siempre hay vectores propios suficientes y siempre se pueden elegir perpendiculares. Con valores propios distintos sale solo, como en $A$. Con un valor propio repetido hace falta un paso más: Gram-Schmidt dentro de su espacio propio.
+
+![Izquierda: la circunferencia unitaria (gris) y su imagen por $A$ (naranja), con las rectas de $\mathbf{v}_1$ (verde) y $\mathbf{v}_2$ (morada). Derecha: lo mismo para la matriz de la L22, con su eje largo en negro. Como en la L13, cada panel dibuja también el cuadrado unitario (gris), su imagen sombreada (naranja) y las flechas $A\mathbf{e}_1$ (azul) y $A\mathbf{e}_2$ (roja).](assets/l25_imagen_circunferencia.svg){#fig-imagen width="100%" fig-alt="Dos paneles. A la izquierda, la imagen de la circunferencia unitaria por la matriz simétrica A es una elipse cuyos ejes caen sobre las dos rectas propias, una verde y otra morada, perpendiculares. A la derecha, la imagen por la matriz de la L22 es una elipse cuyo eje largo, un segmento negro, no cae sobre ninguna de sus dos rectas propias, que no son perpendiculares."}
+
+En la figura, a la izquierda, $A$ lleva la circunferencia unitaria a una elipse de semiejes $7$ y $2$, sobre las rectas de $\mathbf{v}_1$ (a $-26.57$ grados) y de $\mathbf{v}_2$ (a $63.43$ grados): cada $\mathbf{q}_i$ de la circunferencia va a $\lambda_i\mathbf{q}_i$. A la derecha, la matriz de la L22 lleva la circunferencia a una elipse de semiejes $5.12$ y $1.95$, cuyo eje largo forma $39.85$ grados con el eje horizontal; sus rectas propias están a $45$ y a $-63.43$ grados. El eje largo no cae sobre ninguna de las dos. En una matriz simétrica, los ejes de la elipse son las rectas propias.
+
+### Un valor propio repetido: Gram-Schmidt dentro del espacio propio {#c1-repetido}
+
+*Esta parte se lee después de la clase.*
+
+La receta para diagonalizar ortogonalmente una matriz simétrica $A$ tiene cinco pasos:
+
+1. sus valores propios;
+2. una base de cada espacio propio;
+3. en cada espacio propio de dimensión 2 o más, Gram-Schmidt (L19) sobre su base;
+4. cada vector entre su norma;
+5. esos vectores son las columnas de $Q$, y $D$ lleva sus valores propios en el mismo orden.
+
+Entre espacios propios distintos, la ortogonalidad sale gratis: es lo que acabamos de demostrar. Dentro de un mismo espacio propio, la base que da la forma paramétrica no tiene por qué ser ortogonal, y por eso está el paso 3. Gram-Schmidt resta a un vector múltiplos de los anteriores; si todos están en el espacio propio, lo que queda también está, porque un espacio propio es un subespacio. Lo que deja Gram-Schmidt sigue siendo un vector propio.
+
+Sea
+
+$$
+A_3 = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}, \qquad \det(A_3 - \lambda I) = -(\lambda - 4)(\lambda - 1)^2.
+$$
+
+El valor propio $4$ es simple y el valor propio $1$ tiene multiplicidad $2$. Para $\lambda = 4$, el espacio propio es la recta de $(1, 1, 1)$: cada fila de $A_3$ suma $4$. Para $\lambda = 1$, $A_3 - I$ es la matriz de puros unos, y su espacio nulo es el plano $x_1 + x_2 + x_3 = 0$. Con $x_2$ y $x_3$ libres, $\mathbf{x} = x_2(-1, 1, 0) + x_3(-1, 0, 1)$; con la primera componente positiva, la base es $(1, -1, 0)$ y $(1, 0, -1)$. Los productos punto son
+
+$$
+(1, 1, 1) \cdot (1, -1, 0) = 0, \qquad (1, 1, 1) \cdot (1, 0, -1) = 0, \qquad (1, -1, 0) \cdot (1, 0, -1) = 1.
+$$
+
+Los dos primeros son cero, como promete la sección: valores propios distintos. El tercero no: dos vectores propios del mismo valor propio que no son perpendiculares. Gram-Schmidt dentro del plano conserva $(1, -1, 0)$ y le quita a $(1, 0, -1)$ su componente en esa dirección:
+
+$$
+\begin{aligned}
+\frac{(1, 0, -1) \cdot (1, -1, 0)}{(1, -1, 0) \cdot (1, -1, 0)} &= \frac{1}{2}, \\[6pt]
+(1, 0, -1) - \tfrac{1}{2}(1, -1, 0) &= (\tfrac{1}{2}, \tfrac{1}{2}, -1).
+\end{aligned}
+$$
+
+Su múltiplo entero es $(1, 1, -2)$: sus componentes suman $0$, así que sigue en el plano del valor propio $1$, y $(1, 1, -2) \cdot (1, -1, 0) = 0$. Dividiendo cada vector entre su norma, las columnas de $Q$ son $(1, 1, 1)/\sqrt{3}$, $(1, -1, 0)/\sqrt{2}$ y $(1, 1, -2)/\sqrt{6}$:
+
+$$
+Q = \begin{pmatrix} 1/\sqrt{3} & 1/\sqrt{2} & 1/\sqrt{6} \\ 1/\sqrt{3} & -1/\sqrt{2} & 1/\sqrt{6} \\ 1/\sqrt{3} & 0 & -2/\sqrt{6} \end{pmatrix}, \qquad D = \begin{pmatrix} 4 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+$$
+
+Sin Gram-Schmidt, con $(1, 0, -1)/\sqrt{2}$ como tercera columna, la entrada de la fila 2 y la columna 3 de $Q^TQ$ sería $(1, -1, 0) \cdot (1, 0, -1)/2 = 1/2$, no $0$: esa $Q$ no es ortogonal.
+
+$Q$ no es única. Cambia si se ordenan de otra manera los valores propios (con $D$ en el mismo orden), si se cambia el signo de una columna y, en un espacio propio de dimensión 2 o más, con la base ortonormal que se elija: cualquier par de vectores unitarios perpendiculares del plano $x_1 + x_2 + x_3 = 0$ sirve.
+
+## 2. Formas cuadráticas
+
+[]{#c2-forma}**Formas cuadráticas.** Una **forma cuadrática** es un polinomio en $x_1, \ldots, x_n$ en el que todos los términos tienen grado 2, como $6x_1^2 - 4x_1x_2 + 3x_2^2$. Cada una se escribe con una matriz simétrica $A$:
+
+$$
+f(\mathbf{x}) = \mathbf{x}^TA\mathbf{x}, \qquad A^T = A.
+$$
+
+Para cada $\mathbf{x}$ da un número. En $\mathbb{R}^2$, multiplicando,
+
+$$
+\begin{pmatrix} x_1 & x_2 \end{pmatrix}\begin{pmatrix} a & b \\ b & d \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = ax_1^2 + 2bx_1x_2 + dx_2^2.
+$$
+
+Los coeficientes de los cuadrados van en la diagonal, y el del **término cruzado** $x_1x_2$ se reparte por mitades entre las entradas $(1, 2)$ y $(2, 1)$. En general, el coeficiente de $x_ix_j$ se reparte por mitades entre $(i, j)$ y $(j, i)$. Ya conoces una: $\|\mathbf{x}\|^2 = \mathbf{x}^TI\mathbf{x} = x_1^2 + \cdots + x_n^2$, sin términos cruzados.
+
+La matriz de esta lección tiene $a = 6$, $b = -2$ y $d = 3$, así que su forma $\mathbf{x}^TA\mathbf{x}$ es
+
+$$
+6x_1^2 + 2(-2)x_1x_2 + 3x_2^2 = 6x_1^2 - 4x_1x_2 + 3x_2^2.
+$$
+
+En $\mathbf{x} = (1, 1)$ vale $6 - 4 + 3 = 5$. En los vectores propios, $\mathbf{v}_1 = (2, -1)$ da $6 \cdot 4 - 4(2)(-1) + 3 \cdot 1 = 35$, y $\mathbf{v}_2 = (1, 2)$ da $6 \cdot 1 - 4(1)(2) + 3 \cdot 4 = 10$. Con tres variables se trabaja igual: el [Ejercicio 4 de la página de ejercicios](l25_exercises_espectral_formas_cuadraticas.qmd) escribe la matriz de una forma en $x_1, x_2, x_3$.
+
+¿Y si una matriz $M$ no es simétrica? $\mathbf{x}^TM\mathbf{x}$ sigue siendo un polinomio de grado 2, pero el mismo polinomio sale de la matriz simétrica $(M + M^T)/2$. La razón: $\mathbf{x}^TM\mathbf{x}$ es un número, igual a su transpuesta $\mathbf{x}^TM^T\mathbf{x}$, así que también es igual a su promedio, $\mathbf{x}^T\frac{M + M^T}{2}\mathbf{x}$. La matriz de la forma es esa simétrica, y sus valores propios son los que esta lección lee.
+
+### Sin términos cruzados: los ejes principales {#c2-ejes}
+
+Si $A = QDQ^T$, el término cruzado desaparece al cambiar de coordenadas. Sea $\mathbf{y} = Q^T\mathbf{x}$: son las coordenadas de $\mathbf{x}$ en la base ortonormal de vectores propios (L14, L17), y $\mathbf{x} = Q\mathbf{y}$. Entonces
+
+$$
+\mathbf{x}^TA\mathbf{x} = \mathbf{y}^TD\mathbf{y} = \lambda_1y_1^2 + \lambda_2y_2^2 + \cdots + \lambda_ny_n^2.
+$$
+
+*Demostración.* Como $A = QDQ^T$ y $Q^TQ = I$, $Q^TAQ = Q^TQDQ^TQ = D$. Sustituyendo $\mathbf{x} = Q\mathbf{y}$,
+
+$$
+\begin{aligned}
+\mathbf{x}^TA\mathbf{x} &= (Q\mathbf{y})^TA(Q\mathbf{y}) \\
+&= \mathbf{y}^TQ^TAQ\mathbf{y} \\
+&= \mathbf{y}^TD\mathbf{y} \\
+&= \lambda_1y_1^2 + \cdots + \lambda_ny_n^2,
+\end{aligned}
+$$
+
+porque $D$ es diagonal. Además $\|\mathbf{y}\| = \|Q^T\mathbf{x}\| = \|\mathbf{x}\|$, porque $Q^T$ también tiene columnas ortonormales y conserva las normas (L17). Este cambio de variable es el **teorema de los ejes principales**, y las rectas de las columnas de $Q$ son los **ejes principales** de la forma.
+
+En el ejemplo, la forma se vuelve $7y_1^2 + 2y_2^2$. En $\mathbf{x} = (1, 1)$,
+
+$$
+\mathbf{y} = Q^T\mathbf{x} = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 \\ 3 \end{pmatrix},
+$$
+
+y los dos términos son $7 \cdot \tfrac{1}{5} = \tfrac{7}{5}$ y $2 \cdot \tfrac{9}{5} = \tfrac{18}{5}$, que suman $\tfrac{25}{5} = 5$: el mismo valor que dio $\mathbf{x}^TA\mathbf{x}$ en $(1, 1)$. Y $\|\mathbf{y}\|^2 = \tfrac{1 + 9}{5} = 2 = \|\mathbf{x}\|^2$.
+
+![La curva $\mathbf{x}^TA\mathbf{x} = 14$ (naranja), la circunferencia unitaria (gris) y los ejes principales: las rectas de $\mathbf{q}_1$ (verde) y $\mathbf{q}_2$ (morada).](assets/l25_elipse_forma.svg){#fig-elipse width="80%" fig-alt="Una elipse inclinada alrededor del origen, con sus ejes sobre dos rectas perpendiculares: la verde, de q1, en la que el semieje mide raíz de 2, y la morada, de q2, en la que mide raíz de 7. Los extremos de los dos semiejes están marcados con un punto. La circunferencia unitaria, en gris, queda dentro."}
+
+La curva de nivel $\mathbf{x}^TA\mathbf{x} = 14$ es, en las coordenadas $\mathbf{y}$, $7y_1^2 + 2y_2^2 = 14$, es decir,
+
+$$
+\frac{y_1^2}{2} + \frac{y_2^2}{7} = 1:
+$$
+
+una elipse con sus ejes sobre los ejes principales. Su semieje sobre la recta de $\mathbf{q}_1$ mide $\sqrt{2} \approx 1.41$, y termina en $\sqrt{2}\,\mathbf{q}_1 \approx (1.26, -0.63)$; sobre la recta de $\mathbf{q}_2$ mide $\sqrt{7} \approx 2.65$, y termina en $\sqrt{7}\,\mathbf{q}_2 \approx (1.18, 2.37)$. El valor propio mayor tiene el eje más corto: en su dirección la forma crece más deprisa, y llega a $14$ antes.
+
+::: {.callout-warning}
+No confundas las dos elipses. Con $A$ definida positiva y $c > 0$, en la curva $\mathbf{x}^TA\mathbf{x} = c$ el semieje en la dirección de $\mathbf{q}_i$ mide $\sqrt{c/\lambda_i}$: el valor propio mayor tiene el eje más corto. En la imagen de la circunferencia por $A$ (la figura de la sección 1), al revés: el semieje largo, $7$, es el del valor propio mayor.
+:::
+
+### Definida, semidefinida, indefinida {#c2-clasificar}
+
+Una matriz simétrica $A$, y su forma, se clasifican por el signo de $\mathbf{x}^TA\mathbf{x}$ cuando $\mathbf{x} \neq \mathbf{0}$. Es
+
+- **definida positiva** si $\mathbf{x}^TA\mathbf{x} > 0$ para todo $\mathbf{x} \neq \mathbf{0}$;
+- **semidefinida positiva** si $\mathbf{x}^TA\mathbf{x} \ge 0$ para todo $\mathbf{x}$;
+- **definida negativa** si $\mathbf{x}^TA\mathbf{x} < 0$ para todo $\mathbf{x} \neq \mathbf{0}$;
+- **semidefinida negativa** si $\mathbf{x}^TA\mathbf{x} \le 0$ para todo $\mathbf{x}$;
+- **indefinida** si toma valores positivos y valores negativos.
+
+Toda definida positiva es también semidefinida positiva: en esta lección, "semidefinida positiva" incluye a las definidas.
+
+Con $\lambda_1y_1^2 + \cdots + \lambda_ny_n^2$, el tipo se lee en los valores propios. Como $\mathbf{x} = Q\mathbf{y}$ e $\mathbf{y} = Q^T\mathbf{x}$, $\mathbf{y} \neq \mathbf{0}$ exactamente cuando $\mathbf{x} \neq \mathbf{0}$. Entonces:
+
+- $A$ es definida positiva si y solo si todos sus valores propios son positivos;
+- es semidefinida positiva si y solo si ninguno es negativo;
+- es indefinida si y solo si tiene valores propios positivos y negativos.
+
+*Demostración.* Si todos los $\lambda_i$ son positivos y $\mathbf{y} \neq \mathbf{0}$, la suma $\lambda_1y_1^2 + \cdots + \lambda_ny_n^2$ tiene todos sus términos mayores o iguales que $0$ y al menos uno positivo: es positiva. Al revés, el vector $\mathbf{x} = \mathbf{q}_i$ tiene $\mathbf{y} = \mathbf{e}_i$, y ahí la forma vale $\lambda_i$; si la forma es positiva en todo $\mathbf{x} \neq \mathbf{0}$, cada $\lambda_i$ es positivo. Lo mismo, con $\ge 0$, da el segundo punto. Para el tercero: si hay un $\lambda_i > 0$ y un $\lambda_j < 0$, la forma vale $\lambda_i$ en $\mathbf{q}_i$ y $\lambda_j$ en $\mathbf{q}_j$; y si ningún valor propio es negativo, o ninguno es positivo, la suma no cambia de signo. Las negativas se tratan igual, con las desigualdades al revés.
+
+Cuatro ejemplos:
+
+| Matriz | Valores propios | La forma | Tipo |
+|---|---|---|---|
+| $A$ | $7, 2$ | $6x_1^2 - 4x_1x_2 + 3x_2^2$ | definida positiva |
+| $S = \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}$ | $5, 0$ | ${(2x_1 + x_2)^2}$; vale $0$ en $(1, -2)$ | semidefinida positiva, no definida |
+| $B = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ | $3, -1$ | vale $6$ en $(1, 1)$ y $-2$ en $(1, -1)$ | indefinida |
+| $-A$ | $-2, -7$ | $-6x_1^2 + 4x_1x_2 - 3x_2^2$ | definida negativa |
+
+Para $S$, $4x_1^2 + 4x_1x_2 + x_2^2 = (2x_1 + x_2)^2$ nunca es negativa, pero vale $0$ en $(1, -2) \neq \mathbf{0}$, que es un vector propio de $0$. Para $B$, $(1, 1)$ da $1 + 4 + 1 = 6$ y $(1, -1)$ da $1 - 4 + 1 = -2$.
+
+Una definida positiva tiene dos propiedades más. Es invertible, porque $0$ no es uno de sus valores propios (L22). Y su diagonal es positiva, porque $\mathbf{e}_i^TA\mathbf{e}_i = a_{ii}$ es un valor de la forma en un vector distinto de $\mathbf{0}$. Al revés no funciona: que todas las entradas sean positivas no basta. $B$ tiene todas sus entradas positivas y es indefinida.
+
+**Los extremos en los vectores unitarios.** La misma suma da cuánto puede valer la forma en un vector de norma 1. Si $\lambda_{\min}$ y $\lambda_{\max}$ son el menor y el mayor de los valores propios de $A$, entonces
+
+$$
+\lambda_{\min} \le \mathbf{x}^TA\mathbf{x} \le \lambda_{\max} \qquad \text{para todo } \mathbf{x} \text{ con } \|\mathbf{x}\| = 1.
+$$
+
+*Demostración.* Con $\mathbf{y} = Q^T\mathbf{x}$, $\|\mathbf{y}\| = \|\mathbf{x}\| = 1$, así que $y_1^2 + \cdots + y_n^2 = 1$. Cada $\lambda_i \le \lambda_{\max}$, y cada $y_i^2 \ge 0$, así que
+
+$$
+\begin{aligned}
+\mathbf{x}^TA\mathbf{x} &= \lambda_1y_1^2 + \cdots + \lambda_ny_n^2 \\
+&\le \lambda_{\max}y_1^2 + \cdots + \lambda_{\max}y_n^2 \\
+&= \lambda_{\max}.
+\end{aligned}
+$$
+
+La igualdad se da exactamente cuando $y_i = 0$ en cada término con $\lambda_i < \lambda_{\max}$, es decir, cuando $\mathbf{x}$ está en el espacio propio de $\lambda_{\max}$: el valor mayor se alcanza exactamente en los vectores propios unitarios de $\lambda_{\max}$. Con $\lambda_{\min}$ y la desigualdad al revés, el valor menor se alcanza exactamente en los de $\lambda_{\min}$.
+
+Para $A$, entre $2$ y $7$. En $\mathbf{e}_1$ la forma vale $6$; en $\mathbf{e}_2$, $3$; en $(1, 1)/\sqrt{2}$, $\tfrac{5}{2}$. En $\mathbf{q}_1$ vale $7$ y en $\mathbf{q}_2$ vale $2$.
+
+## 3. La matriz de covarianzas
+
+[]{#c3-covarianza}**La varianza en una dirección es una forma cuadrática.** Empecemos por una matriz cualquiera $M$, de $m \times n$. Para todo $\mathbf{x}$,
+
+$$
+\mathbf{x}^TM^TM\mathbf{x} = (M\mathbf{x})^T(M\mathbf{x}) = \|M\mathbf{x}\|^2 \ge 0,
+$$
+
+así que $M^TM$, que es simétrica, es **semidefinida positiva**. Es definida positiva exactamente cuando $M\mathbf{x} \neq \mathbf{0}$ para todo $\mathbf{x} \neq \mathbf{0}$, es decir, cuando las columnas de $M$ son independientes (L20: $\operatorname{Nul} M^TM = \operatorname{Nul} M$).
+
+Ahora los datos. Sea $X_c$ la tabla centrada (L04): una fila por observación, cada columna con media $0$. Su matriz de covarianzas es $C = X_c^TX_c/(n - 1)$. Para una dirección unitaria $\mathbf{u}$, el vector $X_c\mathbf{u}$ guarda la coordenada de cada observación a lo largo de $\mathbf{u}$. Sus entradas suman $0$, porque cada columna de $X_c$ suma $0$. Así, su media es $0$ y su varianza es
+
+$$
+\frac{\|X_c\mathbf{u}\|^2}{n - 1} = \frac{\mathbf{u}^TX_c^TX_c\mathbf{u}}{n - 1} = \mathbf{u}^TC\mathbf{u}.
+$$
+
+Es decir, $\mathbf{u}^TC\mathbf{u}$ es la **varianza a lo largo de** $\mathbf{u}$. Por la primera parte, con $M = X_c$, toda matriz de covarianzas es simétrica y semidefinida positiva.
+
+**Cinco puntos.** Sean los puntos centrados $(4, -1)$, $(-2, 3)$, $(-2, -1)$, $(0, -1)$ y $(0, 0)$; cada columna suma $0$. Entonces
+
+$$
+X_c^TX_c = \begin{pmatrix} 16 + 4 + 4 & -4 - 6 + 2 \\ -4 - 6 + 2 & 1 + 9 + 1 + 1 \end{pmatrix} = \begin{pmatrix} 24 & -8 \\ -8 & 12 \end{pmatrix}, \qquad C = \frac{1}{4}\begin{pmatrix} 24 & -8 \\ -8 & 12 \end{pmatrix} = A.
+$$
+
+La matriz de las secciones 1 y 2 es la matriz de covarianzas de estos puntos. A lo largo de $\mathbf{e}_1$ y de $\mathbf{e}_2$, $\mathbf{u}^TC\mathbf{u}$ da la diagonal de $C$: $6$ y $3$, las varianzas de cada columna. A lo largo de $\mathbf{u} = (1, 1)/\sqrt{2}$, las coordenadas por $\sqrt{2}$ son las sumas de las dos columnas, $(3, 1, -3, -1, 0)$, y
+
+$$
+\frac{\|X_c\mathbf{u}\|^2}{4} = \frac{(9 + 1 + 9 + 1 + 0)/2}{4} = \frac{20/2}{4} = \frac{5}{2},
+$$
+
+el mismo $\tfrac{5}{2}$ que dio la forma en $(1, 1)/\sqrt{2}$ en la sección 2.
+
+**Cuándo es singular.** $C$ es singular exactamente cuando una combinación no trivial de las columnas centradas es $\mathbf{0}$, es decir, cuando una variable es redundante (L12). Si $C\mathbf{u} = \mathbf{0}$ con $\mathbf{u} \neq \mathbf{0}$, entonces $\|X_c\mathbf{u}\|^2 = (n - 1)\,\mathbf{u}^TC\mathbf{u} = 0$, así que $X_c\mathbf{u} = \mathbf{0}$; y si $X_c\mathbf{u} = \mathbf{0}$, $C\mathbf{u} = X_c^TX_c\mathbf{u}/(n - 1) = \mathbf{0}$. Agrega a los cinco puntos una tercera columna, la suma de las dos primeras. La matriz de covarianzas pasa a ser
+
+$$
+\begin{pmatrix} 6 & -2 & 4 \\ -2 & 3 & 1 \\ 4 & 1 & 5 \end{pmatrix},
+$$
+
+que es singular: la combinación $(1, 1, -1)$ da la primera columna más la segunda menos la tercera, que es $\mathbf{0}$, y la varianza a lo largo de esa dirección es $0$.
+
+### La dirección de mayor varianza {#c3-direcciones}
+
+Por los extremos de la sección 2, entre las direcciones unitarias $\mathbf{u}$, la varianza $\mathbf{u}^TC\mathbf{u}$ es mayor en $\mathbf{q}_1$, el vector propio unitario del valor propio mayor, donde vale $\lambda_1$; y es menor en el vector propio unitario del valor propio menor. Ninguna dirección lleva más varianza que $\mathbf{q}_1$.
+
+Las **direcciones principales** de los datos son una base ortonormal de vectores propios de $C$, del valor propio mayor al menor: las columnas de $Q$ en $C = QDQ^T$. Las coordenadas de los datos en esa base son $X_cQ$. Su matriz de covarianzas es $(X_cQ)^T(X_cQ)/(n - 1)$; por $(AB)^T = B^TA^T$, es $Q^T(X_c^TX_c/(n - 1))Q = Q^TCQ$, y $Q^TCQ = D$, como en la sección 2. Fuera de la diagonal, $D$ tiene ceros: las nuevas coordenadas no están correlacionadas, y sus varianzas son los valores propios. Es la $Y = ZP$ de la L23, ahora con la razón: $P$ era ortogonal porque $R$ es simétrica. Las varianzas $\lambda_1, \ldots, \lambda_n$ suman $\operatorname{tr} C$, la **varianza total**: cada fila de $X_cQ$ es la fila de $X_c$ escrita en una base ortonormal, con la misma norma (L17), así que la suma de los cuadrados de todas las entradas no cambia, y al dividir entre $n - 1$ esa suma es la suma de las varianzas de las columnas, tanto en $X_c$ como en $X_cQ$. El mejor plano, con dos o más direcciones a la vez, es tema de la Unidad VII; aquí basta una dirección.
+
+En los cinco puntos, a lo largo de $\mathbf{q}_1 = (2, -1)/\sqrt{5}$, las coordenadas por $\sqrt{5}$ son $X_c\mathbf{v}_1 = (9, -7, -3, 1, 0)$, y a lo largo de $\mathbf{q}_2 = (1, 2)/\sqrt{5}$, $X_c\mathbf{v}_2 = (2, 4, -4, -2, 0)$. Entonces
+
+$$
+\begin{aligned}
+\frac{81 + 49 + 9 + 1 + 0}{5 \cdot 4} &= \frac{140}{20} = 7, \\[6pt]
+\frac{4 + 16 + 16 + 4 + 0}{5 \cdot 4} &= \frac{40}{20} = 2.
+\end{aligned}
+$$
+
+Las dos listas de coordenadas son ortogonales, $18 - 28 + 12 - 2 + 0 = 0$: como tienen media $0$, su covarianza es $0$. La varianza total es $7 + 2 = 9 = 6 + 3$, y $\mathbf{q}_1$ lleva $7/9 \approx 77.8\%$ de ella.
+
+![La varianza $\mathbf{u}^TA\mathbf{u}$ de los cinco puntos a lo largo de la dirección unitaria $\mathbf{u}$, según su ángulo.](assets/l25_varianza_angulo.svg){#fig-varianza width="85%" fig-alt="Una curva naranja que empieza en 6 a cero grados, baja hasta un mínimo de 2 cerca de 63 grados, sube hasta un máximo de 7 cerca de 153 grados y vuelve a 6 a 180 grados. Dos rectas discontinuas horizontales en 7 y en 2 tocan la curva en esos extremos, marcados como q1 y q2. Los valores en cero y en noventa grados, 6 y 3, están marcados con puntos negros."}
+
+La figura recorre las direcciones unitarias $\mathbf{u} = (\cos\theta, \sin\theta)$ de $0$ a $180$ grados (de $180$ a $360$ se repiten, porque $-\mathbf{u}$ da la misma varianza). La curva nunca pasa de $\lambda_1 = 7$ ni baja de $\lambda_2 = 2$. Toca $7$ en $153.43$ grados, el ángulo de $\mathbf{q}_1$, y $2$ en $63.43$ grados, el de $\mathbf{q}_2$. En $0$ y $90$ grados vale $6$ y $3$, la diagonal de $C$: las direcciones de los ejes no son las de mayor ni menor varianza.
+
+**Dos medidas estandarizadas.** Si las dos tienen varianza $1$ y correlación $r > 0$, su matriz de covarianzas es $R = \begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}$. Para $\mathbf{u} = (u_1, u_2)$ unitario, $\mathbf{u}^TR\mathbf{u} = u_1^2 + 2ru_1u_2 + u_2^2$, y como $u_1^2 + u_2^2 = 1$, la varianza a lo largo de $\mathbf{u}$ es $1 + 2ru_1u_2$. Es mayor donde $u_1u_2$ es mayor. Como $(u_1 - u_2)^2 \ge 0$, $2u_1u_2 \le u_1^2 + u_2^2 = 1$, con igualdad solo cuando $u_1 = u_2$; así, el mayor valor de $u_1u_2$ es $\tfrac{1}{2}$, en $\mathbf{u} = (1, 1)/\sqrt{2}$ (o en su opuesto), donde la varianza es $1 + r$: el primer vector de la base $\mathcal{U}$ de la L14. Por eso aquella base de las dos diagonales funcionaba.
+
+### Las unidades eligen la dirección {#c3-unidades}
+
+Cambiar las unidades de una medida multiplica su columna por un número. Si $K$ es la matriz diagonal con esos números, la tabla pasa a ser $X_cK$, y su matriz de covarianzas, $(X_cK)^T(X_cK)/(n - 1)$, es $K(X_c^TX_c/(n - 1))K = KCK$, porque $K^T = K$ (L04). No es $K^{-1}CK$, que tendría los mismos valores propios: con $KCK$, los valores propios y las direcciones principales pueden cambiar.
+
+En los cinco puntos, mide la primera variable en unidades diez veces más pequeñas, de modo que sus números se multiplican por $10$. Con $K = \operatorname{diag}(10, 1)$,
+
+$$
+KCK = \begin{pmatrix} 10 & 0 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}\begin{pmatrix} 10 & 0 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 600 & -20 \\ -20 & 3 \end{pmatrix}.
+$$
+
+Su $\mathbf{q}_1 \approx (0.9994, -0.0334)$ es casi $\mathbf{e}_1$, y lleva el $99.6\%$ de la varianza. Los puntos no cambiaron; cambió la unidad, y la primera variable pasó a dominar. Una dirección principal se lee con sus unidades a la vista, o después de estandarizar, como con los pingüinos. El [Ejercicio 12 de la página de ejercicios](l25_exercises_espectral_formas_cuadraticas.qmd) lo pone a prueba con la aleta y la masa en tres juegos de unidades.
+
+## 4. Los pingüinos, con NumPy
+
+[]{#c4-pinguinos}**Los pingüinos: la dirección de mayor varianza.** $Z$ es la tabla de las cuatro medidas estandarizadas de los $342$ pingüinos completos (largo y profundidad del pico, largo de la aleta y masa), y $R$, su matriz de correlaciones, es la matriz de covarianzas de $Z$. Es simétrica, así que se diagonaliza con `np.linalg.eigh`, la función de NumPy para matrices simétricas. `eigh` da los valores propios de menor a mayor; el [Paso 3 del laboratorio](l25_lab_espectral_formas_cuadraticas.md) los invierte para tener el mayor primero y pone positiva la primera componente de cada columna. Esta es su salida:
+
+~~~text
+valores: [2.7538 0.7725 0.3652 0.1085]   Q^T Q == I: True
+q1: [ 0.4553 -0.4003  0.576   0.5484]
+q4: [ 0.1455 -0.168  -0.7838  0.5799]
+varianza de Z q1: 2.7538   q1^T R q1: 2.7538
+a lo largo de u = g1/2: 2.7067   cada medida: [1. 1. 1. 1.]
+2000 direcciones al azar: de 0.1122 a 2.7229
+~~~
+
+Línea por línea:
+
+- Los valores propios, de mayor a menor, son $2.7538$, $0.7725$, $0.3652$ y $0.1085$, y $Q^TQ = I$: la base es ortonormal.
+- $\mathbf{q}_1 = (0.4553, -0.4003, 0.5760, 0.5484)$ es la dirección unitaria de mayor varianza: la profundidad del pico contra las otras tres medidas.
+- $\mathbf{q}_4 = (0.1455, -0.1680, -0.7838, 0.5799)$ es la de menor varianza.
+- La varianza de las coordenadas $Z\mathbf{q}_1$ es $\mathbf{q}_1^TR\mathbf{q}_1 = 2.7538 = \lambda_1$.
+
+La varianza total es $\operatorname{tr} R = 4$, una por medida, y $\lambda_1/4 = 2.7538/4 \approx 68.8\%$: el número de la L22, ahora con su razón. Las tres últimas líneas son tres controles, y ninguno pasa de $\lambda_1$:
+
+- cada medida sola, $\mathbf{u} = \mathbf{e}_i$, tiene varianza $1$;
+- la dirección del *tamaño* de la L17, $\mathbf{g}_1 = (1, -1, 1, 1)$ dividido entre su norma $2$, es $\mathbf{u} = (1, -1, 1, 1)/2$, y lleva $2.7067$, el $67.7\%$ de $4$ (el número de la L22): cerca de $\lambda_1$, pero por debajo;
+- $2000$ direcciones unitarias al azar dan varianzas de $0.1122$ a $2.7229$, todas entre $\lambda_4$ y $\lambda_1$.
+
+La respuesta a la primera pregunta de Por qué importa es entonces no: ninguna dirección lleva más varianza que $\mathbf{q}_1$. En el otro extremo, $\mathbf{q}_4$ pesa sobre todo la aleta y la masa, con signos opuestos. Son las dos medidas más correlacionadas: su correlación, $0.8712$, es la mayor de las seis entradas de $R$ fuera de la diagonal (la L23 imprimió $R$). Como suben juntas, su diferencia varía poco, y esa es la dirección de menor varianza.
+
+Antes del Paso 3, el [Paso 1 del laboratorio](l25_lab_espectral_formas_cuadraticas.md) diagonaliza con `eigh` las matrices $A$ y $A_3$ de la sección 1, y el [Paso 2 del laboratorio](l25_lab_espectral_formas_cuadraticas.md) clasifica las matrices de la sección 2 con la función `clasificar`.
+
+## Para leer después {#leer-despues}
+
+### Por qué los valores propios son reales: el caso $2 \times 2$
+
+Para una matriz simétrica $\begin{pmatrix} a & b \\ b & d \end{pmatrix}$, el polinomio característico es
+
+$$
+\lambda^2 - (a + d)\lambda + (ad - b^2).
+$$
+
+Sus raíces son reales cuando su discriminante no es negativo, y lo es:
+
+$$
+\begin{aligned}
+(a + d)^2 - 4(ad - b^2) &= a^2 + 2ad + d^2 - 4ad + 4b^2 \\
+&= (a - d)^2 + 4b^2 \ge 0.
+\end{aligned}
+$$
+
+Es una suma de dos cuadrados. Vale $0$ solo si $a = d$ y $b = 0$, es decir, solo si la matriz es un múltiplo de $I$; en cualquier otro caso es positivo, y hay dos valores propios reales distintos. Para $A$, $(6 - 3)^2 + 4 \cdot 4 = 9 + 16 = 25$, y las raíces son $(9 \pm 5)/2$, es decir, $7$ y $2$.
+
+### La descomposición espectral
+
+Si se multiplica $QDQ^T$ columna por fila, sale la **descomposición espectral**:
+
+$$
+A = \lambda_1\mathbf{q}_1\mathbf{q}_1^T + \lambda_2\mathbf{q}_2\mathbf{q}_2^T + \cdots + \lambda_n\mathbf{q}_n\mathbf{q}_n^T.
+$$
+
+*Por qué.* Llama $M$ al lado derecho. Como $\mathbf{q}_i^T\mathbf{q}_j$ vale $1$ si $i = j$ y $0$ si no, $M\mathbf{q}_j = \lambda_j\mathbf{q}_j = A\mathbf{q}_j$ para cada $j$. Entonces $MQ = AQ$, y multiplicando por $Q^T$ a la derecha, $M = A$.
+
+Cada $\mathbf{q}_i\mathbf{q}_i^T$ es la matriz de proyección sobre la recta de $\mathbf{q}_i$ (L18), y esas proyecciones suman $I$: es la descomposición con todos los $\lambda_i = 1$, la de $I = QIQ^T$. Así, $A$ proyecta sobre cada eje principal y estira por su valor propio. Para la $A$ de la lección,
+
+$$
+\mathbf{q}_1\mathbf{q}_1^T = \frac{1}{5}\begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}, \qquad \mathbf{q}_2\mathbf{q}_2^T = \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix},
+$$
+
+que suman $I$, y
+
+$$
+7 \cdot \frac{1}{5}\begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix} + 2 \cdot \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} 30 & -10 \\ -10 & 15 \end{pmatrix} = \begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}.
+$$
+
+Con un valor propio repetido, los términos de un mismo espacio propio se juntan en la proyección sobre ese espacio, y esa proyección no depende de la base elegida. Para $A_3$, con $P = \frac{1}{3}\mathbf{1}\mathbf{1}^T$, la proyección sobre la recta de $(1, 1, 1)$, la proyección sobre el plano del valor propio $1$ es $I - P$, y
+
+$$
+A_3 = 4P + (I - P),
+$$
+
+sin elegir ninguna base del plano. Comprobación: $4P + I - P = I + 3P = I + \mathbf{1}\mathbf{1}^T$, que tiene $2$ en la diagonal y $1$ fuera de ella.
+
+## Errores comunes {#errores-comunes}
+
+- **Poner el coeficiente cruzado entero en las dos entradas.** Para $6x_1^2 - 4x_1x_2 + 3x_2^2$, la matriz $\begin{pmatrix} 6 & -4 \\ -4 & 3 \end{pmatrix}$ da $6x_1^2 - 8x_1x_2 + 3x_2^2$, el doble del término cruzado. Corrección: la mitad en cada entrada, $-2$ y $-2$.
+
+- **No dividir los vectores propios entre su norma.** Con $\mathbf{v}_1$ y $\mathbf{v}_2$ tal cual, $\begin{pmatrix} \mathbf{v}_1 & \mathbf{v}_2 \end{pmatrix}D\begin{pmatrix} \mathbf{v}_1 & \mathbf{v}_2 \end{pmatrix}^T = \begin{pmatrix} 30 & -10 \\ -10 & 15 \end{pmatrix}$, que es $5A$, no $A$. Corrección: cada $\mathbf{q}_i = \mathbf{v}_i/\|\mathbf{v}_i\|$, para que $Q^T = Q^{-1}$.
+
+- **Usar la base de un espacio propio repetido sin Gram-Schmidt.** Con $(1, -1, 0)$ y $(1, 0, -1)$ divididos entre su norma, la $Q$ de $A_3$ no cumple $Q^TQ = I$: su entrada $(2, 3)$ es $1/2$. Corrección: Gram-Schmidt dentro del espacio propio antes de normalizar.
+
+- **"Todas las entradas son positivas, así que es definida positiva".** $B = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ tiene valores propios $3$ y $-1$, y su forma vale $-2$ en $(1, -1)$. Corrección: mirar los signos de los valores propios.
+
+- **En la curva $\mathbf{x}^TA\mathbf{x} = c$, darle el eje largo al valor propio mayor.** En la figura de la sección 2, el valor propio $7$ tiene el semieje $\sqrt{2}$, el corto. Corrección: con $A$ definida positiva y $c > 0$, el semieje en la dirección de $\mathbf{q}_i$ mide $\sqrt{c/\lambda_i}$; el largo es el del valor propio menor. En la imagen de la circunferencia por $A$ (sección 1) sí es el del mayor.
+
+- **"La mayor varianza es la mayor entrada de la diagonal de $C$".** La diagonal da la varianza a lo largo de los ejes, no la mayor posible: para $A$, las entradas de la diagonal son $6$ y $3$, y $\lambda_1 = 7$ está por encima de las dos. Corrección: la mayor varianza es $\lambda_1$, en $\mathbf{q}_1$.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**"¿`eig` o `eigh`?"** Para una matriz simétrica, `eigh`. Según su documentación, da los valores propios en orden ascendente y vectores propios normalizados: la columna `j` de `Q` es para `valores[j]`. En las corridas de esta lección sus columnas fueron ortonormales también para el valor propio repetido de $A_3$, donde las de `eig` no lo fueron ([Paso 1 del laboratorio](l25_lab_espectral_formas_cuadraticas.md)). Pero `eigh` no comprueba que la matriz sea simétrica y no da ningún error: usa solo el triángulo inferior de la matriz. Antes de llamarla, `np.allclose(A, A.T)`. Lo que devuelve con una matriz que no es simétrica lo ves en [Tu turno 1 del laboratorio](l25_lab_espectral_formas_cuadraticas.md). Y un valor propio que es exactamente $0$ puede calcularse como un número diminuto, positivo o negativo: decidir entre definida, semidefinida e indefinida pide una tolerancia relativa al valor propio de mayor tamaño ([Tu turno 2 del laboratorio](l25_lab_espectral_formas_cuadraticas.md)).
+
+## Ejercicios
+
+- En el [laboratorio](l25_lab_espectral_formas_cuadraticas.md) diagonalizas ortogonalmente con `eigh` y comparas `eigh` con `eig` (Paso 1), evalúas formas cuadráticas y las clasificas con `clasificar` (Paso 2) y hallas las direcciones principales de los pingüinos (Paso 3). En tu turno juzgas tres afirmaciones (Tu turno 1) y decides si una matriz es definida positiva a partir de un valor propio calculado (Tu turno 2).
+- En los [ejercicios resueltos](l25_exercises_espectral_formas_cuadraticas.qmd):
+    - *Diagonalización ortogonal* (Ejercicios 1 a 3): una de $2 \times 2$, completa; una de $3 \times 3$ con un valor propio repetido; y al revés.
+    - *Formas cuadráticas* (Ejercicios 4 a 6): la matriz de una forma; sin término cruzado; y con un parámetro.
+    - *Covarianzas* (Ejercicios 7 y 8): cuatro puntos; y leer la salida de `eigh`.
+    - *Demostraciones* (Ejercicios 9 y 10): propiedades de las matrices simétricas; y matrices definidas positivas.
+    - *Juicio* (Ejercicios 11 y 12): siete afirmaciones; y ¿qué medida manda?
+    - *Transferencia* (Ejercicio 13): opiniones en una red.
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|---|---|---|
+| ${A^T = A}$ | $A$ es simétrica: $a_{ij} = a_{ji}$; sus vectores propios de valores propios distintos son ortogonales | `np.allclose(A, A.T)` |
+| ${A = QDQ^T}$, ${Q^TQ = I}$ | diagonalización ortogonal: una base ortonormal de vectores propios en las columnas de $Q$; existe si y solo si $A$ es simétrica (teorema espectral) | `valores, Q = np.linalg.eigh(A)` |
+| ${\mathbf{x}^TA\mathbf{x}}$ | la forma cuadrática de $A$ simétrica: los cuadrados en la diagonal, el término cruzado por mitades | `x @ A @ x` |
+| ${\mathbf{x} = Q\mathbf{y}}$ | en las coordenadas ${\mathbf{y} = Q^T\mathbf{x}}$, la forma es ${\lambda_1y_1^2 + \cdots + \lambda_ny_n^2}$, sin términos cruzados | |
+| todos ${\lambda_i > 0}$ | definida positiva; ninguno negativo: semidefinida positiva; de los dos signos: indefinida | `np.linalg.eigvalsh(A)` |
+| ${\lambda_{\min} \le \mathbf{x}^TA\mathbf{x} \le \lambda_{\max}}$ | en los vectores unitarios; los extremos, en los vectores propios unitarios | |
+| ${\mathbf{u}^TC\mathbf{u}}$ | la varianza a lo largo de la dirección unitaria $\mathbf{u}$; $C$ es semidefinida positiva | `u @ R @ u` |
+| ${\mathbf{q}_1, \ldots, \mathbf{q}_n}$ de $C$ | las direcciones principales: la de mayor varianza es $\mathbf{q}_1$, con varianza $\lambda_1$; las coordenadas $X_cQ$ no están correlacionadas | `np.linalg.eigh(R)` |
+| ${A = \sum_i \lambda_i\mathbf{q}_i\mathbf{q}_i^T}$ | la descomposición espectral: proyecciones sobre las rectas de los $\mathbf{q}_i$, que suman $I$ | |
+
+## Ideas clave
+
+- Una matriz simétrica ($A^T = A$) tiene valores propios reales y se diagonaliza con una matriz ortogonal: $A = QDQ^T$, con una base ortonormal de vectores propios en las columnas de $Q$ (teorema espectral). Sus vectores propios de valores propios distintos son ortogonales; dentro de un espacio propio de dimensión 2 o más se ortogonaliza con Gram-Schmidt.
+- Si $A = QDQ^T$, en las coordenadas $\mathbf{y} = Q^T\mathbf{x}$ la forma cuadrática $\mathbf{x}^TA\mathbf{x}$ es $\lambda_1y_1^2 + \cdots + \lambda_ny_n^2$, sin términos cruzados; entre los vectores unitarios, su valor mayor es el valor propio mayor y su valor menor es el valor propio menor, en vectores propios unitarios. Con datos, $\mathbf{u}^TC\mathbf{u}$ es la varianza a lo largo de la dirección unitaria $\mathbf{u}$: la mayor es el valor propio mayor de la matriz de covarianzas $C$.
+- Una matriz simétrica es definida positiva exactamente cuando todos sus valores propios son positivos, semidefinida positiva cuando ninguno es negativo, e indefinida cuando los tiene positivos y negativos; que todas sus entradas sean positivas no basta para que sea definida positiva. Toda matriz de covarianzas es semidefinida positiva.
+
+## Lecturas adicionales
+
+- **Texto del curso:** Lay, Lay y McDonald, *Álgebra lineal y sus aplicaciones*, sección 7.1 (diagonalización de matrices simétricas), sección 7.2 (formas cuadráticas) y sección 7.3 (optimización restringida: los extremos en los vectores unitarios).
+- **Strang, G.**, *Introduction to Linear Algebra*, sección 6.4 (matrices simétricas) y sección 6.5 (matrices definidas positivas).
+- **Documentación:** NumPy, `numpy.linalg.eigh` y `numpy.linalg.eigvalsh`.

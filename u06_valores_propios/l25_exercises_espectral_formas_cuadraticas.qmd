@@ -1,0 +1,981 @@
+---
+title: "Teorema espectral y formas cuadráticas: ejercicios"
+unit: "VI"
+lesson: 25
+type: exercises
+tags: [matriz simétrica, teorema espectral, diagonalización ortogonal, forma cuadrática, definida positiva, matriz de covarianzas, direcciones principales, demostraciones, datos]
+difficulty: intermediate
+---
+
+# Teorema espectral y formas cuadráticas: ejercicios
+
+> **Página de conceptos:** [Teorema espectral y formas cuadráticas](l25_concept_espectral_formas_cuadraticas.qmd). Léela primero.
+
+En toda la página, un vector propio $\mathbf{v}_i$ se escribe con entradas enteras y con su primera entrada no nula positiva, y
+$\mathbf{q}_i = \mathbf{v}_i/\|\mathbf{v}_i\|$. A mano, el valor propio mayor va primero: $\lambda_1 \ge \lambda_2 \ge \cdots$.
+Diagonalizar ortogonalmente una matriz simétrica $A$ es escribir $A = QDQ^T$, con $Q = [\mathbf{q}_1 \ \cdots \ \mathbf{q}_n]$
+ortogonal ($Q^TQ = I$) y $D$ diagonal, con los valores propios en el orden de las columnas de $Q$. Una forma cuadrática se escribe
+$\mathbf{x}^TA\mathbf{x}$ con $A$ simétrica, y el cambio de variable es $\mathbf{x} = Q\mathbf{y}$, es decir, $\mathbf{y} =
+Q^T\mathbf{x}$. Con $n$ puntos centrados en las filas de $X_c$, la matriz de covarianzas es $C = X_c^TX_c/(n - 1)$, y $\mathbf{u}$
+denota una dirección unitaria. Intenta cada ejercicio antes de abrir la solución.
+
+## Diagonalización ortogonal
+
+#### Ejercicio 1 (Básico)
+
+Sea $A = \begin{pmatrix} 7 & -3 \\ -3 & -1 \end{pmatrix}$.
+
+**(a)** Halla los valores propios de $A$.
+
+**(b)** Halla un vector propio de cada valor propio y calcula su producto punto.
+
+**(c)** Escribe $Q$ y $D$ con $A = QDQ^T$, y comprueba que $Q^TQ = I$ y que $AQ = QD$.
+
+**(d)** Calcula la entrada de $QDQ^T$ en la fila 1, columna 1.
+
+::: {.solucion}
+**Respuesta:** (a) $\lambda_1 = 8$ y $\lambda_2 = -2$. (b) $\mathbf{v}_1 = (3, -1)$ y $\mathbf{v}_2 = (1, 3)$, con
+$\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$. (c) $Q = \frac{1}{\sqrt{10}}\begin{pmatrix} 3 & 1 \\ -1 & 3 \end{pmatrix}$ y
+$D = \begin{pmatrix} 8 & 0 \\ 0 & -2 \end{pmatrix}$. (d) $\frac{8 \cdot 9 + (-2) \cdot 1}{10} = 7$, la entrada $a_{11}$ de $A$.
+
+**(a)** El polinomio característico:
+
+$$
+\begin{aligned}
+\det(A - \lambda I) &= (7 - \lambda)(-1 - \lambda) - (-3)(-3) \\
+&= \lambda^{2} - 6\lambda - 16 \\
+&= (\lambda - 8)(\lambda + 2)
+\end{aligned}
+$$
+
+Sus raíces son $\lambda_1 = 8$ y $\lambda_2 = -2$. Comprobación: $8 + (-2) = 6$ es la traza, $7 + (-1)$, y $8 \cdot (-2) = -16$ es
+el determinante, $-7 - 9$.
+
+**(b)** Para $\lambda_1 = 8$, $A - 8I = \begin{pmatrix} -1 & -3 \\ -3 & -9 \end{pmatrix}$: la segunda fila es 3 veces la primera, y
+queda una ecuación:
+
+$$
+\begin{aligned}
+-x_1 - 3x_2 &= 0 \\
+x_1 &= -3x_2
+\end{aligned}
+$$
+
+Con $x_2 = -1$, $\mathbf{v}_1 = (3, -1)$. Para $\lambda_2 = -2$, $A + 2I = \begin{pmatrix} 9 & -3 \\ -3 & 1 \end{pmatrix}$ da
+$9x_1 - 3x_2 = 0$, es decir, $x_2 = 3x_1$: con $x_1 = 1$, $\mathbf{v}_2 = (1, 3)$. Su producto punto:
+
+$$
+\begin{aligned}
+\mathbf{v}_1 \cdot \mathbf{v}_2 &= 3 \cdot 1 + (-1) \cdot 3 \\
+&= 0
+\end{aligned}
+$$
+
+Son perpendiculares, como asegura la sección 1 de la página de conceptos: $A$ es simétrica y sus dos valores propios son
+distintos.
+
+**(c)** Los dos vectores miden lo mismo: $\|\mathbf{v}_1\| = \sqrt{9 + 1} = \sqrt{10}$ y $\|\mathbf{v}_2\| = \sqrt{1 + 9} =
+\sqrt{10}$. Entonces $\mathbf{q}_1 = (3, -1)/\sqrt{10}$, $\mathbf{q}_2 = (1, 3)/\sqrt{10}$ y
+
+$$
+Q = \frac{1}{\sqrt{10}}\begin{pmatrix} 3 & 1 \\ -1 & 3 \end{pmatrix}, \qquad D = \begin{pmatrix} 8 & 0 \\ 0 & -2 \end{pmatrix}
+$$
+
+La comprobación de $Q^TQ = I$:
+
+$$
+Q^TQ = \frac{1}{10}\begin{pmatrix} 3 & -1 \\ 1 & 3 \end{pmatrix}\begin{pmatrix} 3 & 1 \\ -1 & 3 \end{pmatrix}
+= \frac{1}{10}\begin{pmatrix} 10 & 0 \\ 0 & 10 \end{pmatrix} = I
+$$
+
+Y la de $AQ = QD$, columna a columna: la columna $i$ de $AQ$ es $A\mathbf{q}_i$, y la de $QD$ es $\lambda_i\mathbf{q}_i$. Basta
+comprobarlo con $\mathbf{v}_1$ y $\mathbf{v}_2$, porque dividir entre $\sqrt{10}$ no cambia la igualdad:
+
+$$
+\begin{aligned}
+A\mathbf{v}_1 &= (7 \cdot 3 + (-3)(-1), -3 \cdot 3 + (-1)(-1)) \\
+&= (24, -8) \\
+&= 8(3, -1) \\[6pt]
+A\mathbf{v}_2 &= (7 \cdot 1 + (-3) \cdot 3, -3 \cdot 1 + (-1) \cdot 3) \\
+&= (-2, -6) \\
+&= -2(1, 3)
+\end{aligned}
+$$
+
+**(d)** La entrada $(1, 1)$ de $QDQ^T$ es la fila 1 de $QD$ por la columna 1 de $Q^T$. Las columnas de $QD$ son
+$8\mathbf{q}_1$ y $-2\mathbf{q}_2$, así que la fila 1 de $QD$ es $(8 \cdot 3, (-2) \cdot 1)/\sqrt{10}$; la columna 1 de $Q^T$ es
+la fila 1 de $Q$, $(3, 1)/\sqrt{10}$:
+
+$$
+\begin{aligned}
+\frac{(8 \cdot 3) \cdot 3 + ((-2) \cdot 1) \cdot 1}{10} &= \frac{8 \cdot 9 + (-2) \cdot 1}{10} \\[12pt]
+&= 7
+\end{aligned}
+$$
+
+Es $a_{11} = 7$: el producto $QDQ^T$ devuelve $A$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $Q = \begin{pmatrix} 3 & 1 \\ -1 & 3 \end{pmatrix}$, con los vectores propios tal como salieron.
+
+Esas columnas son perpendiculares pero miden $\sqrt{10}$: el producto de esa matriz transpuesta por ella misma es $10I$, no $I$, y con ella la
+entrada $(1, 1)$ de (d) sale $8 \cdot 9 + (-2) \cdot 1 = 70$, diez veces $a_{11}$. Cada columna se divide entre su longitud:
+$Q = \frac{1}{\sqrt{10}}\begin{pmatrix} 3 & 1 \\ -1 & 3 \end{pmatrix}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$A$ es simétrica, así que sus valores propios son positivos".
+
+La simetría asegura valores propios reales y vectores propios perpendiculares (sección 1 de la página de conceptos), no su signo: aquí
+$\lambda_2 = -2$. El signo de los valores propios es lo que clasifica la forma (sección 2).
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+Sea $A = \begin{pmatrix} -3 & 2 & 2 \\ 2 & 0 & 4 \\ 2 & 4 & 0 \end{pmatrix}$. Sus valores propios son $5$ y $-4$, y $-4$ es doble.
+
+**(a)** Halla una base de cada espacio propio. ¿Qué productos punto entre los vectores de esas bases valen 0 antes de
+calcularlos?
+
+**(b)** Aplica Gram-Schmidt donde haga falta.
+
+**(c)** Escribe $Q$ y $D$ con $A = QDQ^T$.
+
+::: {.solucion}
+**Respuesta:** (a) $\{(1, 2, 2)\}$ para $5$ y $\{(2, -1, 0), (2, 0, -1)\}$ para $-4$. Valen 0, sin calcularlos, los productos de
+$(1, 2, 2)$ con cada vector de la otra base: son de espacios propios distintos. (b) Solo dentro del espacio propio de $-4$: el
+coeficiente es $\frac{4}{5}$, queda $\left(\frac{2}{5}, \frac{4}{5}, -1\right)$, y su múltiplo entero es $(2, 4, -5)$. (c)
+
+$$
+Q = \begin{pmatrix} \frac{1}{3} & \frac{2}{\sqrt{5}} & \frac{2}{3\sqrt{5}} \\[4pt] \frac{2}{3} & -\frac{1}{\sqrt{5}} &
+\frac{4}{3\sqrt{5}} \\[4pt] \frac{2}{3} & 0 & -\frac{5}{3\sqrt{5}} \end{pmatrix}, \qquad
+D = \begin{pmatrix} 5 & 0 & 0 \\ 0 & -4 & 0 \\ 0 & 0 & -4 \end{pmatrix}
+$$
+
+con columnas $(1, 2, 2)/3$, $(2, -1, 0)/\sqrt{5}$ y $(2, 4, -5)/(3\sqrt{5})$.
+
+**(a)** $A + 4I = \begin{pmatrix} 1 & 2 & 2 \\ 2 & 4 & 4 \\ 2 & 4 & 4 \end{pmatrix}$: las filas 2 y 3 son el doble de la 1, así
+que el espacio propio de $-4$ es el plano $x_1 + 2x_2 + 2x_3 = 0$, con $x_2$ y $x_3$ libres. Con $(x_2, x_3) = (-1, 0)$ y con
+$(x_2, x_3) = (0, -1)$ salen $(2, -1, 0)$ y $(2, 0, -1)$.
+
+El espacio propio de $5$ es perpendicular a ese plano (sección 1 de la página de conceptos), y las dimensiones de los espacios
+propios suman 3 (teorema espectral): es la recta del vector normal del plano, $(1, 2, 2)$. La comprobación:
+
+$$
+\begin{aligned}
+A(1, 2, 2) &= (-3 + 4 + 4, 2 + 0 + 8, 2 + 8 + 0) \\
+&= (5, 10, 10)
+\end{aligned}
+$$
+
+Dentro del plano nada obliga a la perpendicularidad: $(2, -1, 0) \cdot (2, 0, -1) = 4$.
+
+**(b)** Se deja $(2, -1, 0)$ y se le resta a $(2, 0, -1)$ su proyección sobre él:
+
+$$
+\begin{aligned}
+\frac{(2, 0, -1) \cdot (2, -1, 0)}{(2, -1, 0) \cdot (2, -1, 0)} &= \frac{4}{5} \\[6pt]
+(2, 0, -1) - \frac{4}{5}(2, -1, 0) &= \left(\frac{2}{5}, \frac{4}{5}, -1\right) \\[6pt]
+5\left(\frac{2}{5}, \frac{4}{5}, -1\right) &= (2, 4, -5)
+\end{aligned}
+$$
+
+El múltiplo entero, $(2, 4, -5)$, sigue en el plano ($2 + 8 - 10 = 0$), porque es una combinación de dos vectores del espacio propio, y es
+perpendicular a $(2, -1, 0)$ ($4 - 4 = 0$).
+
+**(c)** Las longitudes son $\|(1, 2, 2)\| = 3$, $\|(2, -1, 0)\| = \sqrt{5}$ y $\|(2, 4, -5)\| = \sqrt{45} = 3\sqrt{5}$. Cada
+columna de $Q$ es un vector dividido entre su longitud, y $D$ lleva los valores propios en el mismo orden.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $Q$ con columnas $(1, 2, 2)/3$, $(2, -1, 0)/\sqrt{5}$ y $(2, 0, -1)/\sqrt{5}$, sin Gram-Schmidt.
+
+Las tres columnas son vectores propios unitarios, pero las dos últimas no son perpendiculares: su producto punto es $4/5$, y esa
+es la entrada $(2, 3)$ de $Q^TQ$, que no es $I$. Dentro de un espacio propio de dimensión 2 hay que elegir una base ortonormal:
+eso hace el paso (b).
+:::
+
+::: {.error-comun}
+**Incorrecto:** dividir primero entre las longitudes y restar después: con $\mathbf{u}_1 = (2, -1, 0)/\sqrt{5}$ y $\mathbf{u}_2 =
+(2, 0, -1)/\sqrt{5}$, tomar $\mathbf{u}_2 - (\mathbf{u}_2 \cdot \mathbf{u}_1)\mathbf{u}_1 = (2, 4, -5)/(5\sqrt{5})$ como
+columna de $Q$.
+
+Ese vector es perpendicular a $\mathbf{u}_1$, pero al restar la proyección deja de ser unitario: mide $3/5$. Se divide entre la
+longitud **después** de restar: $(2, 4, -5)/(3\sqrt{5})$.
+:::
+
+#### Ejercicio 3 (Avanzado)
+
+De una matriz simétrica $A$ de $2 \times 2$ se sabe que $3$ es un valor propio, con vector propio $(1, 2)$, y que su otro valor
+propio es $-2$.
+
+**(a)** Sin conocer $A$, da un vector propio de $-2$. ¿Por qué lo es?
+
+**(b)** Halla $A$.
+
+**(c)** Halla la matriz simétrica $M$ de $3 \times 3$ que tiene el valor propio $6$, con vector propio $(1, 1, 1)$, y el valor
+propio $3$ en todo vector ortogonal a $(1, 1, 1)$. No hace falta una base de ese plano.
+
+::: {.solucion}
+**Respuesta:** (a) $(2, -1)$. (b) $A = \begin{pmatrix} -1 & 2 \\ 2 & 2 \end{pmatrix}$. (c) $M = \begin{pmatrix} 4 & 1 & 1 \\
+1 & 4 & 1 \\ 1 & 1 & 4 \end{pmatrix}$.
+
+**(a)** Como $A$ es simétrica y $3 \ne -2$, todo vector propio de $-2$ es perpendicular a $(1, 2)$ (sección 1 de la página de
+conceptos). En $\mathbb{R}^2$, los vectores perpendiculares a $(1, 2)$ forman una sola recta, la de $(2, -1)$:
+$(1, 2) \cdot (2, -1) = 0$. El espacio propio de $-2$ no es $\{\mathbf{0}\}$ y está dentro de esa recta, así que es esa recta.
+
+**(b)** Con $\mathbf{q}_1 = (1, 2)/\sqrt{5}$ y $\mathbf{q}_2 = (2, -1)/\sqrt{5}$, la descomposición espectral da
+
+$$
+A = 3\mathbf{q}_1\mathbf{q}_1^T - 2\mathbf{q}_2\mathbf{q}_2^T
+= \frac{3}{5}\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix} - \frac{2}{5}\begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}
+= \frac{1}{5}\begin{pmatrix} -5 & 10 \\ 10 & 10 \end{pmatrix} = \begin{pmatrix} -1 & 2 \\ 2 & 2 \end{pmatrix}
+$$
+
+La comprobación, con $\mathbf{v}_1 = (1, 2)$ y $\mathbf{v}_2 = (2, -1)$:
+
+$$
+\begin{aligned}
+A\mathbf{v}_1 &= (-1 \cdot 1 + 2 \cdot 2, 2 \cdot 1 + 2 \cdot 2) \\
+&= (3, 6) \\[6pt]
+A\mathbf{v}_2 &= (-1 \cdot 2 + 2 \cdot (-1), 2 \cdot 2 + 2 \cdot (-1)) \\
+&= (-4, 2)
+\end{aligned}
+$$
+
+**(c)** Sea $P = \mathbf{q}_1\mathbf{q}_1^T = \frac{1}{3}\begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix}$, con
+$\mathbf{q}_1 = (1, 1, 1)/\sqrt{3}$: la matriz de proyección sobre la recta de $(1, 1, 1)$ (lección 18). Entonces $I - P$ proyecta
+sobre el plano ortogonal, y todo $\mathbf{x}$ es $P\mathbf{x} + (I - P)\mathbf{x}$. $M$ multiplica la primera parte por 6 y la
+segunda por 3:
+
+$$
+M = 6P + 3(I - P) = 3I + 3P = \begin{pmatrix} 4 & 1 & 1 \\ 1 & 4 & 1 \\ 1 & 1 & 4 \end{pmatrix}
+$$
+
+Es la descomposición espectral con $\mathbf{q}_2\mathbf{q}_2^T + \mathbf{q}_3\mathbf{q}_3^T = I - P$ para cualquier base
+ortonormal del plano: por eso no hace falta elegirla. Comprobación: $M(1, 1, 1) = (6, 6, 6)$ y $M(1, -1, 0) = (3, -3, 0)$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (b), $3\mathbf{v}_1\mathbf{v}_1^T - 2\mathbf{v}_2\mathbf{v}_2^T$, con los vectores sin normalizar.
+
+Da $\begin{pmatrix} -5 & 10 \\ 10 & 10 \end{pmatrix}$, cinco veces $A$: esa matriz lleva $(1, 2)$ a $(15, 30)$, con valor propio 15 y
+no 3. En $QDQ^T$ las columnas de $Q$ son unitarias: $\mathbf{q}_i = \mathbf{v}_i/\|\mathbf{v}_i\|$.
+:::
+
+## Formas cuadráticas
+
+#### Ejercicio 4 (Básico)
+
+**(a)** Escribe la matriz simétrica de la forma $3x_1^2 - 8x_1x_2 + 5x_2^2$ y evalúa la forma en $\mathbf{x} = (2, 1)$.
+
+**(b)** Escribe la matriz simétrica de la forma $2x_1^2 - x_2^2 + 4x_3^2 + 6x_1x_2 - 3x_2x_3$ y evalúa la forma en
+$\mathbf{x} = (1, 1, 2)$.
+
+**(c)** Escribe la forma cuadrática de la matriz $\begin{pmatrix} 0 & 2 \\ 2 & -3 \end{pmatrix}$.
+
+**(d)** Con las dos matrices $M_1 = \begin{pmatrix} 3 & -8 \\ 0 & 5 \end{pmatrix}$ y $M_2 = \begin{pmatrix} 3 & -1 \\ -7 & 5
+\end{pmatrix}$, $\mathbf{x}^TM\mathbf{x}$ es la forma de (a). ¿Cómo lleva cada una a la matriz de la forma?
+
+::: {.solucion}
+**Respuesta:** (a) $\begin{pmatrix} 3 & -4 \\ -4 & 5 \end{pmatrix}$; la forma vale $1$. (b) $\begin{pmatrix} 2 & 3 & 0 \\ 3 & -1 &
+-3/2 \\ 0 & -3/2 & 4 \end{pmatrix}$; la forma vale $17$. (c) $4x_1x_2 - 3x_2^2$. (d) En las dos, $(M + M^T)/2$ es la matriz de
+(a).
+
+**(a)** El coeficiente de $x_i^2$ va en la diagonal, en $a_{ii}$; el coeficiente del término cruzado $x_ix_j$ se reparte por mitades
+entre $a_{ij}$ y $a_{ji}$, porque $\mathbf{x}^TA\mathbf{x}$ tiene $a_{ij}x_ix_j + a_{ji}x_jx_i = 2a_{ij}x_ix_j$ (sección 2 de la
+página de conceptos). Aquí $-8/2 = -4$:
+
+$$
+A = \begin{pmatrix} 3 & -4 \\ -4 & 5 \end{pmatrix}
+$$
+
+El valor en $(2, 1)$, con la fórmula:
+
+$$
+\begin{aligned}
+3 \cdot 2^{2} - 8 \cdot 2 \cdot 1 + 5 \cdot 1^{2} &= 12 - 16 + 5 \\
+&= 1
+\end{aligned}
+$$
+
+Y con la matriz, $A\mathbf{x} = (3 \cdot 2 - 4 \cdot 1, -4 \cdot 2 + 5 \cdot 1) = (2, -3)$ y $\mathbf{x} \cdot A\mathbf{x} = 2
+\cdot 2 + 1 \cdot (-3) = 1$.
+
+**(b)** La diagonal es $2, -1, 4$. Los términos cruzados: $6x_1x_2$ da $a_{12} = a_{21} = 3$, $-3x_2x_3$ da $a_{23} = a_{32} =
+-3/2$, y como no hay término $x_1x_3$, $a_{13} = a_{31} = 0$:
+
+$$
+A = \begin{pmatrix} 2 & 3 & 0 \\ 3 & -1 & -3/2 \\ 0 & -3/2 & 4 \end{pmatrix}
+$$
+
+El valor en $(1, 1, 2)$:
+
+$$
+\begin{aligned}
+2 \cdot 1^{2} - 1^{2} + 4 \cdot 2^{2} + 6 \cdot 1 \cdot 1 - 3 \cdot 1 \cdot 2 &= 2 - 1 + 16 + 6 - 6 \\
+&= 17
+\end{aligned}
+$$
+
+**(c)** Al revés: la diagonal da $0x_1^2$ y $-3x_2^2$, y las dos entradas $2$ fuera de la diagonal dan $2 \cdot 2 x_1x_2 =
+4x_1x_2$. La forma es $4x_1x_2 - 3x_2^2$.
+
+**(d)** $\mathbf{x}^TM\mathbf{x}$ es un número, igual a su transpuesta $\mathbf{x}^TM^T\mathbf{x}$, así que también es igual a
+su promedio, $\mathbf{x}^T\frac{M + M^T}{2}\mathbf{x}$, y $\frac{M + M^T}{2}$ es simétrica. Para $M_1$, la entrada fuera de la
+diagonal es $\frac{-8 + 0}{2} = -4$; para $M_2$, $\frac{-1 + (-7)}{2} = -4$. Las dos dan $\begin{pmatrix} 3 & -4 \\ -4 & 5
+\end{pmatrix}$: en las dos, las entradas fuera de la diagonal suman $-8$, el coeficiente de $x_1x_2$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** la matriz de $3x_1^2 - 8x_1x_2 + 5x_2^2$ es $\begin{pmatrix} 3 & -8 \\ -8 & 5 \end{pmatrix}$.
+
+Con esa matriz, $\mathbf{x}^TA\mathbf{x} = 3x_1^2 - 16x_1x_2 + 5x_2^2$: el término cruzado aparece dos veces, una por $a_{12}$ y
+otra por $a_{21}$. Su coeficiente se reparte por mitades: $a_{12} = a_{21} = -4$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (b), un número en la posición $(1, 3)$, por ejemplo $-3/2$ repetido de la posición $(2, 3)$.
+
+La entrada $a_{13}$ multiplica a $x_1x_3$, y la forma no tiene ese término: $a_{13} = a_{31} = 0$.
+:::
+
+#### Ejercicio 5 (Intermedio)
+
+Sea la forma $5x_1^2 + 4x_1x_2 + 2x_2^2$.
+
+**(a)** Escribe su matriz $A$, una $Q$ ortogonal que la diagonalice, y la forma en las variables $\mathbf{y} = Q^T\mathbf{x}$.
+
+**(b)** Comprueba que las dos expresiones dan lo mismo en $\mathbf{x} = (1, 1)$.
+
+**(c)** ¿De qué tipo es la forma?
+
+**(d)** Halla su mayor y su menor valor en los vectores unitarios, y dónde se alcanzan.
+
+**(e)** Describe la curva donde la forma vale 6: sus semiejes, y sobre qué rectas están.
+
+::: {.solucion}
+**Respuesta:** (a) $A = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$, con $6$ en $(2, 1)$ y $1$ en $(1, -2)$;
+$Q = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & 1 \\ 1 & -2 \end{pmatrix}$ y la forma es $6y_1^2 + y_2^2$. (b) $\mathbf{y} = (3,
+-1)/\sqrt{5}$ y $\frac{54}{5} + \frac{1}{5} = 11$. (c) Definida positiva. (d) El mayor es $6$, en $\pm(2, 1)/\sqrt{5}$; el menor
+es $1$, en $\pm(1, -2)/\sqrt{5}$. (e) Una elipse de semiejes $1$, sobre la recta de $(2, 1)$, y $\sqrt{6}$, sobre la recta de
+$(1, -2)$.
+
+**(a)** El coeficiente $4$ se reparte: $A = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$, con traza $7$ y determinante $6$, así
+que $\lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1)$. Para $6$, $A - 6I$ da $-x_1 + 2x_2 = 0$: $\mathbf{v}_1 = (2, 1)$. Para
+$1$, $A - I$ da $4x_1 + 2x_2 = 0$: $\mathbf{v}_2 = (1, -2)$. Los dos miden $\sqrt{5}$, y con $\mathbf{x} = Q\mathbf{y}$,
+$\mathbf{x}^TA\mathbf{x} = \mathbf{y}^TD\mathbf{y} = 6y_1^2 + y_2^2$ (sección 2 de la página de conceptos): sin término
+cruzado.
+
+Como $\mathbf{x} = Q\mathbf{y}$ y $Q^{-1} = Q^T$, las nuevas variables son $\mathbf{y} = Q^T\mathbf{x}$. Esta $Q$ es simétrica,
+así que aquí $Q^T = Q$; la $Q$ del Ejercicio 1 no lo es, y con ella $Q\mathbf{x}$ y $Q^T\mathbf{x}$ son distintos.
+
+**(b)** En las variables $\mathbf{x}$, la forma vale
+
+$$
+\begin{aligned}
+5 \cdot 1^{2} + 4 \cdot 1 \cdot 1 + 2 \cdot 1^{2} &= 11
+\end{aligned}
+$$
+
+Las nuevas variables, con $\mathbf{y} = Q^T\mathbf{x}$:
+
+$$
+\begin{aligned}
+\mathbf{y} &= \frac{1}{\sqrt{5}}(2 \cdot 1 + 1 \cdot 1, 1 \cdot 1 - 2 \cdot 1) \\[12pt]
+&= \left(\frac{3}{\sqrt{5}}, -\frac{1}{\sqrt{5}}\right)
+\end{aligned}
+$$
+
+y con ellas, $6y_1^2 + y_2^2 = 6 \cdot \frac{9}{5} + \frac{1}{5} = \frac{54}{5} + \frac{1}{5} = 11$: lo mismo.
+
+**(c)** Los dos valores propios, $6$ y $1$, son positivos: definida positiva.
+
+**(d)** $Q$ conserva longitudes (lección 17), así que $\|\mathbf{x}\| = 1$ es $y_1^2 + y_2^2 = 1$, y en esos vectores
+$6y_1^2 + y_2^2$ queda entre $1$ y $6$ (sección 2 de la página de conceptos). El máximo $6$ se alcanza en $\mathbf{y} = \pm(1,
+0)$, es decir, en $\mathbf{x} = \pm\mathbf{q}_1 = \pm(2, 1)/\sqrt{5}$; el mínimo $1$, en $\mathbf{x} = \pm\mathbf{q}_2 = \pm(1,
+-2)/\sqrt{5}$.
+
+**(e)** $6y_1^2 + y_2^2 = 6$ es $\frac{y_1^2}{1} + \frac{y_2^2}{6} = 1$: una elipse con semiejes $1$ en la dirección de
+$\mathbf{q}_1$ y $\sqrt{6}$ en la de $\mathbf{q}_2$. Comprobación: en $\mathbf{q}_1$ la forma vale $6$, y en $\sqrt{6}\,\mathbf{q}_2$
+vale $1 \cdot 6 = 6$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "el semieje mayor está sobre la recta del valor propio mayor, $6$".
+
+En la dirección de $\mathbf{q}_i$, la forma vale $\lambda_i t^2$ en $t\mathbf{q}_i$, y llega a 6 cuando $t = \sqrt{6/\lambda_i}$:
+el semieje mide $\sqrt{6/6} = 1$ sobre la recta de $(2, 1)$ y $\sqrt{6/1} = \sqrt{6}$ sobre la de $(1, -2)$. Donde la forma crece
+más rápido, la curva queda más cerca del origen: el semieje mayor va con el valor propio menor.
+:::
+
+#### Ejercicio 6 (Avanzado)
+
+Para cada número real $t$, sea $A_t = \begin{pmatrix} 2 & t \\ t & 8 \end{pmatrix}$.
+
+**(a)** Clasifica $A_t$ para cada $t$, con su determinante y su traza (lección 22).
+
+**(b)** Con $t = 4$, escribe la forma $\mathbf{x}^TA_4\mathbf{x}$ como un cuadrado. ¿Dónde vale 0?
+
+**(c)** Demuestra: una matriz simétrica $\begin{pmatrix} a & b \\ b & d \end{pmatrix}$ es definida positiva si y solo si $a > 0$ y
+$ad - b^2 > 0$. ¿Basta $\det A > 0$ solo?
+
+::: {.solucion}
+**Respuesta:** (a) $\det A_t = 16 - t^2$ y la traza es $10$: si $|t| < 4$, definida positiva; si $t = 4$ o $t = -4$, semidefinida
+positiva, con valores propios $0$ y $10$; si $|t| > 4$, indefinida. (b) $2(x_1 + 2x_2)^2$, que vale 0 en la recta de $(2, -1)$. (c) La
+demostración está abajo. No basta: $-I$ de $2 \times 2$ tiene determinante $1$ y es definida negativa.
+
+**(a)** Los valores propios cumplen $\lambda_1\lambda_2 = \det A_t = 16 - t^2$ y $\lambda_1 + \lambda_2 = 10$ (lección 22).
+
+- Si $|t| < 4$, el producto es positivo: los dos tienen el mismo signo, y como suman $10$, los dos son positivos. Definida positiva.
+- Si $t = \pm 4$, el producto es 0: un valor propio es $0$ y el otro $10$. Semidefinida positiva, no definida.
+- Si $|t| > 4$, el producto es negativo: signos opuestos. Indefinida.
+
+Ningún $t$ da una matriz definida negativa ni semidefinida negativa: la suma $10$ obliga a que un valor propio sea positivo.
+
+**(b)** Con $t = 4$:
+
+$$
+\begin{aligned}
+2x_1^{2} + 8x_1x_2 + 8x_2^{2} &= 2(x_1^{2} + 4x_1x_2 + 4x_2^{2}) \\
+&= 2(x_1 + 2x_2)^{2}
+\end{aligned}
+$$
+
+Vale 0 exactamente cuando $x_1 = -2x_2$: en la recta de $(2, -1)$, el espacio propio de $0$. En efecto, $A_4(2, -1) = (4 - 4, 8 - 8)
+= (0, 0)$.
+
+**(c)** Sea $A = \begin{pmatrix} a & b \\ b & d \end{pmatrix}$ con valores propios $\lambda_1, \lambda_2$; por la lección 22,
+$\lambda_1\lambda_2 = ad - b^2$ y $\lambda_1 + \lambda_2 = a + d$. Por la sección 2 de la página de conceptos, $A$ es definida
+positiva si y solo si $\lambda_1 > 0$ y $\lambda_2 > 0$.
+
+($\Rightarrow$) Si $A$ es definida positiva, $a = \mathbf{e}_1^TA\mathbf{e}_1 > 0$ (la definición con $\mathbf{x} = \mathbf{e}_1
+\ne \mathbf{0}$), y $ad - b^2 = \lambda_1\lambda_2 > 0$, producto de dos positivos.
+
+($\Leftarrow$) Si $a > 0$ y $ad - b^2 > 0$, entonces $\lambda_1\lambda_2 > 0$: los dos valores propios tienen el mismo signo.
+Además $ad > b^2 \ge 0$ y $a > 0$, así que $d > 0$, y $\lambda_1 + \lambda_2 = a + d > 0$: no pueden ser los dos negativos. Son
+los dos positivos, y $A$ es definida positiva.
+
+El determinante solo no basta: dice que los signos son iguales, no cuál es. $-I$ de $2 \times 2$ tiene $\det(-I) = 1 > 0$ y sus dos
+valores propios son $-1$: es definida negativa. La hipótesis $a > 0$ es la que fija el signo.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "con $t = 4$, $\det A_4 = 0$; el determinante no dice más, así que no se puede clasificar".
+
+El determinante 0 dice que un valor propio es $0$; el otro sale de la traza: $0 + \lambda_2 = 10$. Con valores propios $0$ y $10$,
+$A_4$ es semidefinida positiva. El determinante solo no basta para clasificar; con la traza, en $2 \times 2$, sí.
+:::
+
+## Covarianzas
+
+#### Ejercicio 7 (Básico)
+
+Cuatro puntos centrados, $(-3, -3)$, $(1, -2)$, $(1, 1)$ y $(1, 4)$, son las filas de $X_c$.
+
+**(a)** Calcula la matriz de covarianzas $C$.
+
+**(b)** Calcula la varianza a lo largo de $\mathbf{u} = (1, 1)/\sqrt{2}$ de dos maneras: con las coordenadas $X_c\mathbf{u}$ y
+como $\mathbf{u}^TC\mathbf{u}$.
+
+**(c)** Halla las direcciones principales y la varianza a lo largo de cada una.
+
+**(d)** Calcula las coordenadas de los puntos a lo largo de cada dirección principal, su covarianza, la varianza total y la parte
+de ella que corresponde a $\mathbf{q}_1$. ¿Es la varianza de (b), o la de una de las dos medidas sola, mayor que $\lambda_1$?
+
+::: {.solucion}
+**Respuesta:** (a) $C = \begin{pmatrix} 4 & 4 \\ 4 & 10 \end{pmatrix}$. (b) $11$ de las dos maneras. (c) $\mathbf{q}_1 = (1,
+2)/\sqrt{5}$, con varianza $\lambda_1 = 12$, y $\mathbf{q}_2 = (2, -1)/\sqrt{5}$, con varianza $\lambda_2 = 2$. (d)
+$X_c\mathbf{q}_1 = (-9, -3, 3, 9)/\sqrt{5}$ y $X_c\mathbf{q}_2 = (-3, 4, 1, -2)/\sqrt{5}$; su covarianza es $0$; la varianza total
+es $14$, y $\mathbf{q}_1$ lleva el $85.7$ %. No: ninguna pasa de $12$.
+
+**(a)** Las entradas de $X_c^TX_c$ son las sumas de $x^2$, de $xy$ y de $y^2$ sobre los cuatro puntos:
+
+$$
+\begin{aligned}
+(-3)^{2} + 1^{2} + 1^{2} + 1^{2} &= 12 \\
+(-3)(-3) + 1 \cdot (-2) + 1 \cdot 1 + 1 \cdot 4 &= 12 \\
+(-3)^{2} + (-2)^{2} + 1^{2} + 4^{2} &= 30
+\end{aligned}
+$$
+
+Con $n - 1 = 3$:
+
+$$
+C = \frac{1}{3}\begin{pmatrix} 12 & 12 \\ 12 & 30 \end{pmatrix} = \begin{pmatrix} 4 & 4 \\ 4 & 10 \end{pmatrix}
+$$
+
+**(b)** Cada coordenada a lo largo de $\mathbf{u}$ es (fila) $\cdot\, (1, 1)/\sqrt{2}$: las sumas de cada fila, $(-6, -1, 2, 5)$,
+divididas entre $\sqrt{2}$. Su media es 0, porque los puntos están centrados, y su varianza es la suma de sus cuadrados entre $n - 1
+= 3$:
+
+$$
+\begin{aligned}
+\frac{1}{3} \cdot \frac{(-6)^{2} + (-1)^{2} + 2^{2} + 5^{2}}{2} &= \frac{66}{6} \\[6pt]
+&= 11
+\end{aligned}
+$$
+
+Como forma cuadrática, con $\mathbf{u}^TC\mathbf{u} = \frac{1}{2}(c_{11} + 2c_{12} + c_{22})$:
+
+$$
+\begin{aligned}
+\frac{4 + 2 \cdot 4 + 10}{2} &= 11
+\end{aligned}
+$$
+
+Las dos maneras coinciden, como dice la sección 3 de la página de conceptos.
+
+**(c)** Las direcciones principales son los vectores propios unitarios de $C$. Traza $14$, determinante $40 - 16 = 24$:
+
+$$
+\begin{aligned}
+\lambda^{2} - 14\lambda + 24 &= (\lambda - 12)(\lambda - 2)
+\end{aligned}
+$$
+
+Para $12$, $C - 12I$ da $-8x_1 + 4x_2 = 0$, es decir, $x_2 = 2x_1$: $\mathbf{v}_1 = (1, 2)$. Para $2$, $C - 2I$ da $2x_1 + 4x_2 = 0$:
+$\mathbf{v}_2 = (2, -1)$. Así, $\mathbf{q}_1 = (1, 2)/\sqrt{5}$ con varianza $12$ y $\mathbf{q}_2 = (2, -1)/\sqrt{5}$ con varianza
+$2$.
+
+**(d)** Las coordenadas son $X_c\mathbf{v}_1/\sqrt{5}$ y $X_c\mathbf{v}_2/\sqrt{5}$:
+
+$$
+\begin{aligned}
+X_c\mathbf{v}_1 &= (-3 - 6, 1 - 4, 1 + 2, 1 + 8) \\
+&= (-9, -3, 3, 9) \\[6pt]
+X_c\mathbf{v}_2 &= (-6 + 3, 2 + 2, 2 - 1, 2 - 4) \\
+&= (-3, 4, 1, -2)
+\end{aligned}
+$$
+
+Las dos listas tienen media 0, y su producto punto es $27 - 12 + 3 - 18 = 0$: la covarianza de las coordenadas es 0. Sus
+varianzas son $\frac{81 + 9 + 9 + 81}{5 \cdot 3} = 12$ y $\frac{9 + 16 + 1 + 4}{5 \cdot 3} = 2$, los dos valores propios. La varianza
+total es $12 + 2 = 14$, la traza $4 + 10$, y la parte de $\mathbf{q}_1$:
+
+$$
+\begin{aligned}
+\frac{12}{14} &\approx 0.857
+\end{aligned}
+$$
+
+el $85.7$ %. Ninguna pasa de $\lambda_1 = 12$: la de (b) es $11$, y las de las medidas solas son $4$ y $10$. Por la sección 3 de la
+página de conceptos, $\lambda_1$ es la mayor varianza a lo largo de una dirección unitaria.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $C = X_c^TX_c/4 = \begin{pmatrix} 3 & 3 \\ 3 & 7.5 \end{pmatrix}$, dividiendo entre $n = 4$.
+
+La matriz de covarianzas divide entre $n - 1 = 3$, como la varianza de una medida (lección 4): $C = \begin{pmatrix} 4 & 4 \\ 4 &
+10 \end{pmatrix}$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** las coordenadas a lo largo de $(1, 1)$ son $(-6, -1, 2, 5)$, y su varianza es $\frac{66}{3} = 22$.
+
+$(1, 1)$ mide $\sqrt{2}$, y la varianza escala con el cuadrado: sale el doble. Las coordenadas se toman a lo largo de un vector
+unitario, $\mathbf{u} = (1, 1)/\sqrt{2}$, y la varianza es $11$.
+:::
+
+#### Ejercicio 8 (Intermedio)
+
+La matriz de covarianzas del largo y la profundidad del pico de los pingüinos, en mm, es
+
+$$
+C = \begin{pmatrix} 29.807 & -2.534 \\ -2.534 & 3.900 \end{pmatrix}
+$$
+
+`np.linalg.eigh(C)` da los valores propios de menor a mayor, $3.654$ y $30.053$, y, con la primera componente de cada columna
+positiva,
+
+$$
+Q = \begin{pmatrix} 0.096 & 0.995 \\ 0.995 & -0.096 \end{pmatrix}
+$$
+
+**(a)** ¿Qué columna de $Q$ es $\mathbf{q}_1$? Comprueba la primera componente de $C\mathbf{q}_1 = \lambda_1\mathbf{q}_1$.
+
+**(b)** Calcula la varianza total y la parte de ella que corresponde a $\mathbf{q}_1$.
+
+**(c)** Con las entradas de $C$, calcula la varianza a lo largo de cada una de las direcciones $(1, 1)/\sqrt{2}$ y $(1,
+-1)/\sqrt{2}$, y sitúalas entre los valores propios.
+
+**(d)** ¿Es $C$ definida positiva? ¿Qué dice eso de las combinaciones $a \cdot \text{largo} + b \cdot \text{profundidad}$?
+
+::: {.solucion}
+**Respuesta:** (a) La segunda: $\mathbf{q}_1 = (0.995, -0.096)$, con $\lambda_1 = 30.053$; los dos lados dan $29.901$ y $29.903$. (b) La
+varianza total es $33.707$, y $\mathbf{q}_1$ lleva el $89.2$ %. (c) $14.32$ y $19.39$, las dos entre $3.654$ y $30.053$. (d)
+Sí: ninguna combinación con $(a, b) \ne (0, 0)$ es constante entre estos pingüinos.
+
+**(a)** `eigh` ordena de menor a mayor, así que $\lambda_1 = 30.053$ es el segundo valor, y $\mathbf{q}_1$ es la segunda columna,
+$(0.995, -0.096)$. La primera componente de cada lado:
+
+$$
+\begin{aligned}
+29.807 \cdot 0.995 + (-2.534)(-0.096) &\approx 29.901 \\
+30.053 \cdot 0.995 &\approx 29.903
+\end{aligned}
+$$
+
+La diferencia, $0.002$, viene de redondear los datos a tres decimales.
+
+**(b)** La varianza total es la traza, $29.807 + 3.900 = 33.707$, que es también $3.654 + 30.053$. La parte de $\mathbf{q}_1$:
+
+$$
+\begin{aligned}
+\frac{30.053}{33.707} &\approx 0.892
+\end{aligned}
+$$
+
+**(c)** Con $\mathbf{u} = (1, \pm 1)/\sqrt{2}$, $\mathbf{u}^TC\mathbf{u} = \frac{1}{2}(c_{11} \pm 2c_{12} + c_{22})$:
+
+$$
+\begin{aligned}
+\frac{29.807 + 2(-2.534) + 3.900}{2} &= 14.3195 \\[6pt]
+\frac{29.807 - 2(-2.534) + 3.900}{2} &= 19.3875
+\end{aligned}
+$$
+
+Con dos decimales, $14.32$ y $19.39$. Las dos quedan entre $\lambda_2 = 3.654$ y $\lambda_1 = 30.053$, como toda varianza a lo
+largo de una dirección unitaria (sección 3 de la página de conceptos).
+
+**(d)** Sí: sus dos valores propios son positivos. La combinación $a \cdot \text{largo} + b \cdot \text{profundidad}$ tiene varianza
+$\mathbf{w}^TC\mathbf{w}$, con $\mathbf{w} = (a, b)$, y si $\mathbf{w} \ne \mathbf{0}$ ese número es positivo: ninguna combinación
+de las dos medidas es constante entre estos pingüinos. Ninguna de las dos medidas es redundante. El
+[Paso 3 del laboratorio](l25_lab_espectral_formas_cuadraticas.md) aplica `eigh` a la matriz de correlaciones de las cuatro medidas.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$\mathbf{q}_1$ es la primera columna, $(0.096, 0.995)$".
+
+La primera columna, $(0.096, 0.995)$, va con el primer valor que da `eigh`, $3.654$: es la dirección de **menor** varianza. `eigh`
+ordena de menor a mayor; la dirección de mayor varianza es la última columna.
+:::
+
+## Demostraciones
+
+#### Ejercicio 9 (Intermedio)
+
+Demuestra:
+
+**(a)** Si $A$ es simétrica e invertible, $A^{-1}$ es simétrica.
+
+**(b)** Si $A$ es simétrica, $A\mathbf{v} = \lambda\mathbf{v}$ y $\mathbf{w} \perp \mathbf{v}$, entonces $A\mathbf{w} \perp
+\mathbf{v}$.
+
+**(c)** Con el teorema espectral: una matriz simétrica cuyos valores propios son todos $0$ o $1$ es una matriz de proyección
+(lección 18). ¿Sobre qué subespacio proyecta?
+
+::: {.solucion}
+**Respuesta:** (a) $(A^{-1})^T = (A^T)^{-1} = A^{-1}$. (b) $(A\mathbf{w}) \cdot \mathbf{v} = \mathbf{w} \cdot (A\mathbf{v}) =
+\lambda(\mathbf{w} \cdot \mathbf{v}) = 0$. (c) $A = QDQ^T$ con $D^2 = D$, así que $A^2 = A$ y $A^T = A$; proyecta sobre el espacio
+propio de $1$, que es $\operatorname{Col} A$.
+
+**(a)** Se transpone $AA^{-1} = I$ con $(MN)^T = N^TM^T$ (lección 5): $(A^{-1})^TA^T = I^T = I$. Como $A^T = A$ (hipótesis),
+$(A^{-1})^TA = I$. Multiplicando por $A^{-1}$ a la derecha, $(A^{-1})^T = A^{-1}$.
+
+**(b)** Con el producto punto como producto de matrices, $\mathbf{a} \cdot \mathbf{b} = \mathbf{a}^T\mathbf{b}$, paso a paso:
+
+1. $(A\mathbf{w}) \cdot \mathbf{v} = \mathbf{w}^TA^T\mathbf{v}$, porque $(A\mathbf{w})^T = \mathbf{w}^TA^T$ (lección 5);
+2. $\mathbf{w}^TA^T\mathbf{v} = \mathbf{w}^TA\mathbf{v}$, porque $A^T = A$ (simetría);
+3. $\mathbf{w}^TA\mathbf{v} = \lambda(\mathbf{w} \cdot \mathbf{v})$, porque $A\mathbf{v} = \lambda\mathbf{v}$ (hipótesis);
+4. $\lambda(\mathbf{w} \cdot \mathbf{v}) = 0$, porque $\mathbf{w} \cdot \mathbf{v} = 0$ (hipótesis).
+
+**(c)** Por el teorema espectral (sección 1 de la página de conceptos), $A = QDQ^T$ con $Q^TQ = I$ y $D$ diagonal con los valores
+propios de $A$, cada uno $0$ o $1$. Como $0^2 = 0$ y $1^2 = 1$, $D^2 = D$. Entonces, con $Q^TQ = I$ en el medio, $A^2 = QDQ^TQDQ^T = QD^2Q^T = QDQ^T = A$, y $A^T = A$ por hipótesis. Por la lección 18, una matriz con $P^2 = P$ y $P^T = P$ es la matriz de proyección sobre su espacio
+columna: $A$ proyecta sobre $\operatorname{Col} A$. Ese espacio es el espacio propio de $1$: si $A\mathbf{x} = \mathbf{x}$, entonces
+$\mathbf{x} = A\mathbf{x}$ está en $\operatorname{Col} A$; y si $\mathbf{x} = A\mathbf{y}$, entonces $A\mathbf{x} = A^2\mathbf{y} =
+A\mathbf{y} = \mathbf{x}$. Los extremos caben: si $1$ no es valor propio, $A = 0$ proyecta sobre $\{\mathbf{0}\}$; si $0$ no lo
+es, $A = I$ proyecta sobre todo el espacio.
+
+La simetría se usa dos veces: para escribir $A = QDQ^T$ con $Q$ ortogonal, y para $A^T = A$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (b), "$(A\mathbf{w}) \cdot \mathbf{v} = \mathbf{w} \cdot (A\mathbf{v})$" sin más.
+
+Esa igualdad es $\mathbf{w}^TA^T\mathbf{v} = \mathbf{w}^TA\mathbf{v}$: necesita $A^T = A$, y sin la simetría falla. Con la matriz
+de la lección 22, $\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, $\mathbf{v} = (1, 1)$ es vector propio de $5$ y $\mathbf{w} = (1,
+-1)$ es perpendicular a él, pero $A\mathbf{w} = (3, -1)$ y $(3, -1) \cdot (1, 1) = 2 \ne 0$.
+:::
+
+#### Ejercicio 10 (Avanzado)
+
+Demuestra:
+
+**(a)** Si $A$ es definida positiva, entonces es invertible y $A^{-1}$ es definida positiva.
+
+**(b)** Si $A$ y $B$ son definidas positivas, $A + B$ también lo es, a partir de la definición. ¿Por qué no a partir de los valores
+propios?
+
+::: {.solucion}
+**Respuesta:** (a) $A^{-1}$ es simétrica (Ejercicio 9) y sus valores propios son los $1/\lambda_i > 0$ (lección 22). (b)
+$\mathbf{x}^T(A + B)\mathbf{x} = \mathbf{x}^TA\mathbf{x} + \mathbf{x}^TB\mathbf{x} > 0$; los valores propios de una suma no son, en
+general, las sumas de los valores propios.
+
+**(a)** Los valores propios de $A$ son todos positivos (sección 2 de la página de conceptos), así que $0$ no es valor propio, y por
+la lección 22 ($\lambda$ es valor propio si y solo si $A - \lambda I$ no es invertible, con $\lambda = 0$) $A$ es invertible. Por el
+Ejercicio 9 (a), $A^{-1}$ es simétrica. Si $A\mathbf{v} = \lambda\mathbf{v}$ con $\mathbf{v} \ne \mathbf{0}$, multiplicando por
+$A^{-1}$ queda $\mathbf{v} = \lambda A^{-1}\mathbf{v}$, es decir, $A^{-1}\mathbf{v} = \frac{1}{\lambda}\mathbf{v}$. El mismo
+argumento con $A^{-1}$, cuya inversa es $A$, muestra que todo valor propio $\mu$ de $A^{-1}$ es $1/\lambda$ para un valor propio
+$\lambda = 1/\mu$ de $A$. Los valores propios de $A^{-1}$ son, pues, los $1/\lambda_i > 0$, y $A^{-1}$ es definida positiva.
+
+**(b)** $A + B$ es simétrica: $(A + B)^T = A^T + B^T = A + B$. Para todo $\mathbf{x} \ne \mathbf{0}$,
+
+$$
+\mathbf{x}^T(A + B)\mathbf{x} = \mathbf{x}^TA\mathbf{x} + \mathbf{x}^TB\mathbf{x} > 0
+$$
+
+porque es una suma de dos números positivos, por la definición aplicada a $A$ y a $B$. Con los valores propios no sale así:
+$A$ y $B$ no tienen, en general, los mismos vectores propios, y los valores propios de $A + B$ no se obtienen sumando uno de $A$ y uno
+de $B$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "los valores propios de $A + B$ son $\lambda_i + \mu_i$, positivos, así que $A + B$ es definida positiva".
+
+Eso vale si $A$ y $B$ comparten los vectores propios, por ejemplo con $B = I$, pero no en general: $\lambda_i + \mu_i$ suma
+números que van con vectores distintos. La definición no necesita los vectores propios.
+:::
+
+## Juicio
+
+#### Ejercicio 11 (Intermedio)
+
+Di si cada afirmación es verdadera o falsa, con la razón o un contraejemplo.
+
+**(1)** "Toda matriz simétrica es diagonalizable."
+
+**(2)** "Toda matriz diagonalizable es simétrica."
+
+**(3)** "Si $A$ es simétrica, dos vectores propios de $A$ que no son múltiplos uno del otro son ortogonales."
+
+**(4)** "Una matriz simétrica con todas sus entradas positivas es definida positiva."
+
+**(5)** "Si $A$ es definida positiva, las entradas de su diagonal son positivas."
+
+**(6)** "Una matriz de covarianzas puede tener un valor propio negativo."
+
+**(7)** "La mayor varianza a lo largo de una dirección unitaria es la mayor entrada de la diagonal de $C$."
+
+::: {.solucion}
+**Respuesta:** (1) verdadera, (2) falsa, (3) falsa, (4) falsa, (5) verdadera, (6) falsa, (7) falsa.
+
+**(1) Verdadera.** Por el teorema espectral (sección 1 de la página de conceptos), $A = QDQ^T$ con $Q$ ortogonal: es diagonalizable,
+y además ortogonalmente.
+
+**(2) Falsa.** La matriz de la lección 22, $\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, tiene los valores propios distintos $5$ y
+$2$, así que es diagonalizable (lección 23), y no es simétrica: $1 \ne 2$. Lo verdadero: toda matriz **ortogonalmente**
+diagonalizable es simétrica, porque $(QDQ^T)^T = QDQ^T$.
+
+**(3) Falsa.** Con $A_3 = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}$, $(1, -1, 0)$ y $(1, 0, -1)$ son
+vectores propios del valor propio $1$, no son múltiplos uno del otro, y su producto punto es $1$. Lo verdadero: vectores propios de
+valores propios **distintos** son ortogonales; dentro de un mismo espacio propio, Gram-Schmidt da una base ortogonal.
+
+**(4) Falsa.** $\begin{pmatrix} 1 & 3 \\ 3 & 1 \end{pmatrix}$ tiene las entradas positivas y los valores propios $4$ y $-2$: es
+indefinida. En $\mathbf{x} = (1, -1)$ su forma vale $1 - 6 + 1 = -4$. Lo que decide es el signo de los valores propios.
+
+**(5) Verdadera.** $a_{ii} = \mathbf{e}_i^TA\mathbf{e}_i$, y es positivo por la definición, porque $\mathbf{e}_i \ne \mathbf{0}$.
+
+**(6) Falsa.** Para todo $\mathbf{u}$ unitario, $\mathbf{u}^TC\mathbf{u}$ es la varianza de las coordenadas a lo largo de $\mathbf{u}$,
+un número mayor o igual que 0 (sección 3 de la página de conceptos). Con $\mathbf{u} = \mathbf{q}_i$ es $\lambda_i$: todo valor
+propio de $C$ es mayor o igual que 0, y $C$ es semidefinida positiva. Calculado en punto flotante, un valor propio que es 0 puede
+salir como un número negativo diminuto: lo muestra [Tu turno 2 del laboratorio](l25_lab_espectral_formas_cuadraticas.md).
+
+**(7) Falsa.** La matriz $A = \begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}$ de la página de conceptos, leída como $C$, tiene los
+valores propios $7$ y $2$, y su diagonal es $6, 3$: la mayor varianza a lo largo de una dirección unitaria es $\lambda_1 = 7$, más que
+$6$. Lo verdadero: la mayor es $\lambda_1$, y es al menos la mayor entrada de la diagonal, porque $c_{ii} =
+\mathbf{e}_i^TC\mathbf{e}_i$ es una de esas varianzas.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (3), "son vectores propios distintos, así que son ortogonales".
+
+La sección 1 de la página de conceptos habla de vectores propios de valores propios **distintos**. $(1, -1, 0)$ y $(1, 0, -1)$ son
+vectores distintos del mismo valor propio, y su producto punto es $1$.
+:::
+
+#### Ejercicio 12 (Intermedio)
+
+Para la aleta (en mm) y la masa de los pingüinos, se tienen la matriz de covarianzas, sus valores propios y $\mathbf{q}_1$ en tres
+juegos de unidades:
+
+- Masa en g:
+
+  $$
+  C_g = \begin{pmatrix} 197.73 & 9824.42 \\ 9824.42 & 643131.08 \end{pmatrix}
+  $$
+
+  con valores propios $643281.17$ y $47.64$, y $\mathbf{q}_1 = (0.0153, 0.9999)$.
+
+- Masa en kg:
+
+  $$
+  C_{kg} = \begin{pmatrix} 197.73 & 9.8244 \\ 9.8244 & 0.6431 \end{pmatrix}
+  $$
+
+  con valores propios $198.22$ y $0.1546$, y $\mathbf{q}_1 = (0.9988, 0.0497)$.
+
+- Estandarizadas:
+
+  $$
+  R = \begin{pmatrix} 1 & 0.8712 \\ 0.8712 & 1 \end{pmatrix}
+  $$
+
+  con valores propios $1.8712$ y $0.1288$, y $\mathbf{q}_1 = (0.7071, 0.7071)$.
+
+**(a)** En cada caso, ¿qué medida pesa más en $\mathbf{q}_1$, y qué parte de la varianza total corresponde a $\mathbf{q}_1$?
+
+**(b)** ¿Cómo se obtiene la segunda matriz a partir de la primera (lección 4)?
+
+**(c)** Un informe dice: "la primera dirección principal muestra que la masa es la medida que más distingue a los pingüinos".
+Júzgalo. ¿Qué informarías tú?
+
+::: {.solucion}
+**Respuesta:** (a) En g, la masa, con el $99.99$ %; en kg, la aleta, con el $99.92$ %; estandarizadas, las dos por igual, con el
+$93.56$ %. (b) Se dividen la fila y la columna de la masa entre 1000: $C_{kg} = KC_gK$ con $K = \operatorname{diag}(1, 1/1000)$, que no es $K^{-1}C_gK$, así que los valores propios pueden cambiar. (c) Falso: lo decidieron las unidades.
+
+**(a)** La parte de $\mathbf{q}_1$ es $\lambda_1$ entre la traza:
+
+$$
+\begin{aligned}
+\frac{643281.17}{643281.17 + 47.64} &\approx 0.9999 \\[6pt]
+\frac{198.22}{198.22 + 0.1546} &\approx 0.9992 \\[6pt]
+\frac{1.8712}{1.8712 + 0.1288} &= 0.9356
+\end{aligned}
+$$
+
+En g, $\mathbf{q}_1$ es casi el eje de la masa ($0.9999$); en kg, casi el de la aleta ($0.9988$); estandarizadas, sus dos
+componentes son iguales.
+
+**(b)** La masa en kg es la masa en g entre 1000. La covarianza de la aleta con la masa se divide entre 1000 ($9824.42 \to 9.8244$),
+la varianza de la masa entre $1000^2$ ($643131.08 \to 0.6431$), y la de la aleta no cambia. Es $X_{kg} = X_gK$, así que
+$C_{kg} = K^TC_gK = KC_gK$ (lección 4). No es una semejanza $K^{-1}C_gK$, que conservaría los valores propios (lección 23): aquí
+$\lambda_1$ pasa de $643281.17$ a $198.22$.
+
+**(c)** El juicio es falso. En g, la varianza de la masa ($643131.08$) es tan grande frente a la de la aleta ($197.73$) que
+$\mathbf{q}_1$ apunta a la masa; en kg, los mismos pingüinos dan un $\mathbf{q}_1$ que apunta a la aleta. La dirección cambió con
+las unidades, no con los datos (sección 3 de la página de conceptos). Con las medidas estandarizadas, cada una tiene varianza 1, y
+$\mathbf{q}_1 = (0.7071, 0.7071)$ pesa las dos por igual, con el $93.56$ % de la varianza total: aleta y masa crecen juntas
+(correlación $0.8712$). Eso es lo que informaría: con medidas en unidades distintas, las direcciones principales se buscan en $R$,
+y allí ninguna de las dos domina.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la mayor componente de $\mathbf{q}_1$ es la de la masa, $0.9999$: la masa es la que más varía".
+
+Comparar varianzas de medidas en unidades distintas no tiene sentido: $643131.08\ \text{g}^2$ y $197.73\ \text{mm}^2$ no se pueden comparar. Antes
+de leer las componentes de $\mathbf{q}_1$, pregunta en qué unidades están las medidas.
+:::
+
+## Transferencia
+
+#### Ejercicio 13 (Avanzado)
+
+Tres personas en fila son amigas así: la 1 con la 2 y la 2 con la 3 (una red inventada). $x_i$ es la opinión de la persona $i$ sobre
+un tema, un número de cualquier signo. La matriz
+
+$$
+L = \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 1 \end{pmatrix}
+$$
+
+tiene en la diagonal el número de amigos de cada una, y $-1$ por cada amistad.
+
+**(a)** Escribe $\mathbf{x}^TL\mathbf{x}$ como una suma de cuadrados, uno por amistad. ¿Qué mide?
+
+**(b)** Halla los valores y vectores propios de $L$.
+
+**(c)** ¿Qué vector unitario $\mathbf{x}$ da el mayor valor de $\mathbf{x}^TL\mathbf{x}$? Un compañero propone los dos extremos
+opuestos, $(1, 0, -1)/\sqrt{2}$.
+
+**(d)** Una afirmación: "$L$ es simétrica, su diagonal es positiva y $\mathbf{x}^TL\mathbf{x}$ nunca es negativa: es definida
+positiva, así que $L\mathbf{x} = \mathbf{b}$ tiene una sola solución para todo $\mathbf{b}$". Júzgala.
+
+::: {.solucion}
+**Respuesta:** (a) $(x_1 - x_2)^2 + (x_2 - x_3)^2$: el desacuerdo entre amigos. (b) $3$ con $(1, -2, 1)$, $1$ con $(1, 0, -1)$ y
+$0$ con $(1, 1, 1)$. (c) La propuesta da $1$; el mayor valor es $3$, en $\pm(1, -2, 1)/\sqrt{6}$: la persona del medio contra las
+dos de los extremos. (d) Falsa: $L(1, 1, 1) = \mathbf{0}$, así que $L$ es singular y semidefinida positiva, no definida.
+
+**(a)** La forma de $L$ es $x_1^2 + 2x_2^2 + x_3^2 - 2x_1x_2 - 2x_2x_3$, y
+
+$$
+\begin{aligned}
+x_1^{2} + 2x_2^{2} + x_3^{2} - 2x_1x_2 - 2x_2x_3 &= (x_1 - x_2)^{2} + (x_2 - x_3)^{2}
+\end{aligned}
+$$
+
+Cada cuadrado es el desacuerdo de una pareja de amigos: la forma es 0 exactamente cuando $x_1 = x_2 = x_3$, todos de acuerdo, y
+crece con cada desacuerdo.
+
+**(b)** El polinomio característico, desarrollando por la primera fila:
+
+$$
+\begin{aligned}
+\det(L - \lambda I) &= (1 - \lambda)\big[(2 - \lambda)(1 - \lambda) - 1\big] - (1 - \lambda) \\
+&= (1 - \lambda)(\lambda^{2} - 3\lambda) \\
+&= -\lambda(\lambda - 1)(\lambda - 3)
+\end{aligned}
+$$
+
+Sus raíces, de mayor a menor, son $3$, $1$ y $0$. Resolviendo $(L - \lambda I)\mathbf{x} = \mathbf{0}$ para cada una salen
+$\mathbf{v}_1 = (1, -2, 1)$, $\mathbf{v}_2 = (1, 0, -1)$ y $\mathbf{v}_3 = (1, 1, 1)$, y se comprueban:
+
+$$
+\begin{aligned}
+L\mathbf{v}_1 &= (1 + 2, -1 - 4 - 1, 2 + 1) \\
+&= (3, -6, 3) \\[6pt]
+L\mathbf{v}_2 &= (1, -1 + 1, -1) \\
+&= (1, 0, -1) \\[6pt]
+L\mathbf{v}_3 &= (1 - 1, -1 + 2 - 1, -1 + 1) \\
+&= (0, 0, 0)
+\end{aligned}
+$$
+
+Los tres valores propios suman $4$, la traza. Son distintos y $L$ es simétrica: los tres vectores son perpendiculares.
+
+**(c)** En la propuesta, $\mathbf{x} = (1, 0, -1)/\sqrt{2}$, la forma vale $\frac{(1 - 0)^2 + (0 + 1)^2}{2} = 1$: es un vector
+propio de $1$. Por la sección 2 de la página de conceptos, el mayor valor en los vectores unitarios es $\lambda_1 = 3$, en
+$\pm\mathbf{q}_1 = \pm(1, -2, 1)/\sqrt{6}$, donde vale $\frac{(1 + 2)^2 + (-2 - 1)^2}{6} = 3$. Entre los vectores
+unitarios, el mayor desacuerdo es la persona del medio contra las dos de los extremos: ella está en las dos amistades.
+
+**(d)** Falsa. Las tres primeras partes son ciertas: $L$ es simétrica, su diagonal es positiva y la forma es una suma de cuadrados.
+Pero "nunca negativa" no es "positiva": en $\mathbf{x} = (1, 1, 1) \ne \mathbf{0}$ la forma vale 0, y $L(1, 1, 1) = \mathbf{0}$. $L$
+tiene el valor propio $0$: es semidefinida positiva, no definida, y es singular. Entonces $L\mathbf{x} = \mathbf{b}$ no tiene
+solución para algunos $\mathbf{b}$ y tiene infinitas para otros: las filas de $L$ suman $(0, 0, 0)$, así que las componentes de
+$L\mathbf{x}$ suman 0, y con $\mathbf{b} = (1, 0, 0)$ no hay solución; con $\mathbf{b} = \mathbf{0}$, todo múltiplo de $(1, 1, 1)$ lo
+es.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$\mathbf{x}^TL\mathbf{x} \ge 0$ para todo $\mathbf{x}$, así que $L$ es definida positiva".
+
+Definida positiva pide $\mathbf{x}^TL\mathbf{x} > 0$ para todo $\mathbf{x} \ne \mathbf{0}$; $\ge 0$ es semidefinida positiva. La
+diferencia es un vector no nulo donde la forma vale 0: aquí $(1, 1, 1)$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Incorrecto:** "la matriz cero no es semidefinida positiva, porque su forma no es positiva".
+
+Para la matriz cero, $\mathbf{x}^T0\mathbf{x} = 0$ para todo $\mathbf{x}$: es $\ge 0$ y $\le 0$, así que es semidefinida positiva y
+semidefinida negativa a la vez, y `clasificar` del laboratorio responde la primera. Del mismo modo, $I$ es definida positiva y por eso
+también semidefinida positiva: semidefinida pide $\ge 0$, y $> 0$ lo cumple.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$\det A > 0$, así que $A$ es definida positiva".
+
+El determinante es el producto de los valores propios. En $2 \times 2$, $\det A > 0$ dice que los dos tienen el mismo signo, no
+cuál. $-I$ de $2 \times 2$ tiene $\det(-I) = 1$ y es definida negativa. Para $2 \times 2$, el
+Ejercicio 6 da la prueba completa: $a > 0$ y $\det A > 0$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** aplicar Gram-Schmidt a los vectores propios de una matriz que no es simétrica para obtener una $Q$ ortogonal.
+
+Con la matriz de la lección 22, $\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$, y sus vectores propios $(1, 1)$ y $(1, -2)$,
+Gram-Schmidt deja $(1, 1)$ y cambia $(1, -2)$ por $(1, -1)$. Pero la matriz lleva $(1, -1)$ a $(3, -1)$, que no es múltiplo de
+$(1, -1)$: los vectores quedan ortogonales y dejan de ser vectores propios. Gram-Schmidt sirve **dentro** de un espacio propio,
+como en el Ejercicio 2, y una matriz que no es simétrica no se diagonaliza ortogonalmente.
+:::
