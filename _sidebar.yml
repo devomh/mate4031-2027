@@ -166,7 +166,7 @@ website:
         href: u06_valores_propios/l25_exercises_espectral_formas_cuadraticas.qmd
       - text: <span class="nav-lnum">L25 · </span>Lab
         href: u06_valores_propios/l25_lab_espectral_formas_cuadraticas.md
-    - section: Unidad VII — SVD y reducción de dimensionalidad (L26–L27)
+    - section: Unidad VII — SVD y reducción de dimensionalidad (L26–L28)
       contents:
       - text: 'L26 · SVD: girar, estirar, girar'
         href: u07_svd/l26_concept_svd_geometria.qmd
@@ -180,5 +180,11 @@ website:
         href: u07_svd/l27_exercises_rango_numerico_seudoinversa.qmd
       - text: <span class="nav-lnum">L27 · </span>Lab
         href: u07_svd/l27_lab_rango_numerico_seudoinversa.md
+      - text: L28 · Aproximación de bajo rango
+        href: u07_svd/l28_concept_bajo_rango.qmd
+      - text: <span class="nav-lnum">L28 · </span>Ejercicios
+        href: u07_svd/l28_exercises_bajo_rango.qmd
+      - text: <span class="nav-lnum">L28 · </span>Lab
+        href: u07_svd/l28_lab_bajo_rango.md
     - text: Glosario
       href: glosario.qmd

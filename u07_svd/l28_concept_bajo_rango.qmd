@@ -1,0 +1,386 @@
+---
+title: "Aproximación de bajo rango: Eckart-Young, una foto y recomendaciones"
+unit: "VII"
+lesson: 28
+type: concept
+tags: [aproximación de bajo rango, SVD truncada, norma de Frobenius, teorema de Eckart-Young, error relativo, imágenes, recomendaciones, LoRA, numpy]
+difficulty: intermediate
+duration: "85 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** a mano una aproximación de bajo rango: (a) $A_k$ a partir de una descomposición en valores singulares, como suma de $k$ términos $\sigma_i\mathbf{u}_i\mathbf{v}_i^T$, con los números que guarda; (b) sus errores $\|A - A_k\|_F$ y $\sigma_1(A - A_k)$ a partir de los valores singulares, el error relativo y el menor $k$ para un error relativo pedido. *(Aplicar)*
+- **Calcular** aproximaciones de bajo rango con NumPy sobre datos: (a) una foto, con sus errores relativos y los números que se guardan; (b) la tabla de calificaciones de MovieLens, con lo que $R_k$ les da a las celdas vacías. *(Aplicar)*
+- **Demostrar** propiedades de la SVD truncada: (a) $\|A\|_F^2 = \sigma_1^2 + \cdots + \sigma_r^2$ y los dos errores de $A_k$; (b) $A_k = U_kU_k^TA$, y lo que se sigue de ahí (las filas, el rango, Pitágoras para matrices). *(Analizar)*
+- **Juzgar** (a) afirmaciones sobre aproximaciones de bajo rango y el teorema de Eckart-Young (qué medida, cuándo la mejor es única, qué dice una fracción de $\|A\|_F^2$); (b) una elección de $k$, y la SVD truncada de una tabla cuyos ceros significan "falta el dato"; (c) una respuesta de bajo rango en un contexto nuevo para el curso. *(Evaluar)*
+
+> **Dónde encaja:** La L27 escribió toda matriz como suma de términos de rango 1, $\sigma_i\mathbf{u}_i\mathbf{v}_i^T$, del mayor valor singular al menor.
+> Esta lección se queda con los primeros términos y mide cuánto se pierde.
+
+> **Práctica:** [Lab — Aproximación de bajo rango](l28_lab_bajo_rango.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u07_svd/l28_lab_bajo_rango.ipynb) ·
+> [Ejercicios resueltos](l28_exercises_bajo_rango.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 4; la
+> sección 3 se lee en la figura y en las salidas de las celdas del laboratorio, y la sección 4 no
+> escribe código. Lo marcado **Para leer después** (la demostración de una mitad del teorema de
+> Eckart-Young, una segunda mejor aproximación en esa medida y el corte de la L27 como un $A_k$) y
+> la pregunta frecuente amplían la lección. Los errores comunes y los ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**Una foto con menos números.** Una foto en gris es una matriz: una entrada por píxel, de 0 (negro) a 255 (blanco). La foto de la @fig-foto, en la sección 3 (foto: danielbuechele (Flickr), licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), incluida en scikit-learn), tiene 427 filas y 640 columnas: 273280 entradas. La sección 2 de la L27 escribió toda matriz de rango $r$ como
+
+$$
+A = \sigma_1\mathbf{u}_1\mathbf{v}_1^T + \cdots + \sigma_r\mathbf{u}_r\mathbf{v}_r^T,
+$$
+
+con los valores singulares del mayor al menor, y cada término de rango 1 (L12). ¿Y si se conservan solo los $k$ primeros términos? Tres preguntas: cuántos números hacen falta para guardarlos, qué tan cerca de $A$ queda la suma, y si otra matriz de rango $k$ podría quedar más cerca. Hoy: los números y la cercanía (secciones 1 y 2), el teorema que dice que ninguna matriz de rango a lo más $k$ queda más cerca (sección 2), la foto (sección 3) y dos usos, uno de ellos con una advertencia (sección 4).
+
+## 1. La SVD truncada
+
+### Una matriz por capas {#c1-capas}
+
+Si $\sigma_i > 0$, el término $\sigma_i\mathbf{u}_i\mathbf{v}_i^T$ es una matriz de $m \times n$ de rango 1: su columna $j$ es $\sigma_iv_{ji}\mathbf{u}_i$, un múltiplo de $\mathbf{u}_i$, donde $v_{ji}$, la entrada $(j, i)$ de $V$, es la componente $j$ de $\mathbf{v}_i$. Lleva $\mathbf{v}_i$ a $\sigma_i\mathbf{u}_i$, porque $\mathbf{v}_i^T\mathbf{v}_i = 1$, y a los demás $\mathbf{v}_j$ los lleva a $\mathbf{0}$ (L26). Sumar los términos uno a uno es construir $A$ por capas, de la que más estira a la que menos.
+
+Conservar las $k$ primeras capas, las de los $k$ valores singulares mayores, da la **SVD truncada** de $A$:
+
+$$
+A_k = \sigma_1\mathbf{u}_1\mathbf{v}_1^T + \cdots + \sigma_k\mathbf{u}_k\mathbf{v}_k^T = U_k\Sigma_kV_k^T,
+$$
+
+donde $U_k$ y $V_k$ son las $k$ primeras columnas de $U$ y de $V$, y $\Sigma_k = \operatorname{diag}(\sigma_1, \ldots, \sigma_k)$, como $U_r$, $V_r$ y $\Sigma_r$ en la L27. Aquí $k$ va de 1 a $\min(m, n)$, y $\sigma_i = 0$ para $i > r$. Si $\sigma_k > 0$, $A_k$ tiene rango $k$: sus columnas están en $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$, y $A_k\mathbf{v}_i = \sigma_i\mathbf{u}_i$ para $i \le k$ da $k$ vectores independientes de $\operatorname{Col} A_k$. Para todo $k \ge r$, los términos que se añaden después del $r$-ésimo son cero: $A_k = A$, de rango $r$. Una matriz de rango menor que el de $A$ que se le acerca es una **aproximación de bajo rango** de $A$; con $k < r$, $A_k$ es una.
+
+Para guardar $A_k$ bastan $\sigma_1, \ldots, \sigma_k$, los $k$ vectores $\mathbf{u}_i$, de $m$ entradas, y los $k$ vectores $\mathbf{v}_i$, de $n$ entradas:
+
+$$
+k(m + n + 1) \text{ números, en lugar de los } mn \text{ de } A.
+$$
+
+Eso ahorra solo si $k$ es pequeño frente a $m$ y $n$.
+
+En NumPy, `U, s, Vt = np.linalg.svd(A, full_matrices=False)` da `U` de $m \times p$, los $p = \min(m, n)$ primeros valores singulares en `s` y `Vt` de $p \times n$; con ellos, `U[:, :k] * s[:k] @ Vt[:k]`{style="white-space: nowrap"} es $A_k$ ([Paso 1 del laboratorio](l28_lab_bajo_rango.md#paso-1-la-svd-truncada-de-a)).
+
+**Ejemplo.** La matriz de $4 \times 3$
+
+$$
+A = \begin{pmatrix} -4 & 0 & 2 \\ 4 & 8 & 2 \\ 4 & 10 & 12 \\ 6 & 10 & 11 \end{pmatrix}
+$$
+
+tiene valores singulares $\sigma_1 = 24$, $\sigma_2 = 6$, $\sigma_3 = 3$, con
+
+$$
+\mathbf{u}_1 = \tfrac{1}{3}(0, 1, 2, 2), \quad \mathbf{u}_2 = \tfrac{1}{3}(-2, 2, -1, 0), \quad \mathbf{u}_3 = \tfrac{1}{3}(-2, -2, 0, 1),
+$$
+
+$$
+\mathbf{v}_1 = \tfrac{1}{3}(1, 2, 2), \quad \mathbf{v}_2 = \tfrac{1}{3}(2, 1, -2), \quad \mathbf{v}_3 = \tfrac{1}{3}(2, -2, 1).
+$$
+
+Se calculan como en la L26; aquí se dan. Una comprobación en una línea:
+
+$$
+A\mathbf{v}_1 = \frac{1}{3}\begin{pmatrix} -4 + 0 + 4 \\ 4 + 16 + 4 \\ 4 + 20 + 24 \\ 6 + 20 + 22 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 0 \\ 24 \\ 48 \\ 48 \end{pmatrix} = 24\mathbf{u}_1.
+$$
+
+La primera capa es $A_1$:
+
+$$
+A_1 = 24\,\mathbf{u}_1\mathbf{v}_1^T = \frac{24}{9}\begin{pmatrix} 0 \\ 1 \\ 2 \\ 2 \end{pmatrix}\begin{pmatrix} 1 & 2 & 2 \end{pmatrix} = \frac{8}{3}\begin{pmatrix} 0 & 0 & 0 \\ 1 & 2 & 2 \\ 2 & 4 & 4 \\ 2 & 4 & 4 \end{pmatrix}.
+$$
+
+La segunda capa, $6\,\mathbf{u}_2\mathbf{v}_2^T = \frac{6}{9}(-2, 2, -1, 0)^T(2, 1, -2)$, se suma a $A_1$:
+
+$$
+A_2 = \frac{1}{3}\begin{pmatrix} 0 & 0 & 0 \\ 8 & 16 & 16 \\ 16 & 32 & 32 \\ 16 & 32 & 32 \end{pmatrix} + \frac{1}{3}\begin{pmatrix} -8 & -4 & 8 \\ 8 & 4 & -8 \\ -4 & -2 & 4 \\ 0 & 0 & 0 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} -8 & -4 & 8 \\ 16 & 20 & 8 \\ 12 & 30 & 36 \\ 16 & 32 & 32 \end{pmatrix}.
+$$
+
+Con $m = 4$ y $n = 3$, $A$ tiene $mn = 12$ entradas; $A_1$ se guarda con $1 \cdot (4 + 3 + 1) = 8$ números, y $A_2$ con $2 \cdot 8 = 16$, más que $A$. En una matriz de $4 \times 3$ solo $k = 1$ ahorra, y poco: el ahorro está en las matrices grandes, como la foto.
+
+### Cada columna, proyectada {#c1-columnas}
+
+¿Qué hace $A_k$ con cada columna de $A$? La proyecta.
+
+**Teorema.** Para $1 \le k \le \min(m, n)$,
+
+$$
+A_k = U_kU_k^TA.
+$$
+
+*Demostración.* Con $A = U\Sigma V^T$, $U_k^TA = U_k^TU\Sigma V^T$. La entrada $(i, j)$ de $U_k^TU$ es $\mathbf{u}_i \cdot \mathbf{u}_j$, que es 1 si $i = j$ y 0 si no, porque las columnas de $U$ son ortonormales (L17): $U_k^TU$ es $I_k$ seguida de columnas de ceros. Multiplicar por ella deja las $k$ primeras filas de $\Sigma V^T$, y la fila $i$ de $\Sigma V^T$ es $\sigma_i\mathbf{v}_i^T$. Así $U_k^TA = \Sigma_kV_k^T$, y $U_kU_k^TA = U_k\Sigma_kV_k^T$, que es $A_k$. $\blacksquare$
+
+Las columnas de $U_k$ son ortonormales, así que $U_kU_k^T$ es el $QQ^T$ de la L18: la matriz de proyección sobre $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$. Por eso cada columna de $A_k$ es la proyección de esa misma columna de $A$ sobre un mismo subespacio, $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$. Con las filas pasa lo mismo: cada fila de $A_k$ es la proyección de esa fila de $A$ sobre $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, es decir, $A_k = AV_kV_k^T$ ([Ejercicio 7 de la página de ejercicios](l28_exercises_bajo_rango.qmd#ejercicio-7-avanzado), que también saca de aquí el rango y Pitágoras para matrices).
+
+**En el ejemplo, con $k = 1$.** $U_1^TA = \mathbf{u}_1^TA$:
+
+$$
+\mathbf{u}_1^TA = \tfrac{1}{3}(0, 1, 2, 2)\,A = \tfrac{1}{3}(24, 48, 48) = (8, 16, 16) = 24\,\mathbf{v}_1^T,
+$$
+
+y $A_1 = \mathbf{u}_1(\mathbf{u}_1^TA) = \frac{1}{3}(0, 1, 2, 2)^T(8, 16, 16)$ es la matriz de la sección anterior. Su fila 1 es $24\,u_{11}\mathbf{v}_1^T$, con $u_{11} = 0$: es cero. Como $\mathbf{u}_1 = A\mathbf{v}_1/24$, $u_{11}$ es la fila 1 de $A$ por $\mathbf{v}_1$, entre 24:
+
+$$
+(-4, 0, 2) \cdot \tfrac{1}{3}(1, 2, 2) = \tfrac{1}{3}(-4 + 0 + 4) = 0.
+$$
+
+La fila 1 de $A$ es ortogonal a $\mathbf{v}_1$, y su proyección sobre $\operatorname{Gen}\{\mathbf{v}_1\}$ es la fila cero de $A_1$.
+
+## 2. Qué tan cerca
+
+### La norma de Frobenius {#c2-frobenius}
+
+Para decir qué tan cerca queda $A_k$ de $A$ hace falta un tamaño para matrices. El más simple pone las $mn$ entradas de $A$ en una sola lista y toma su longitud (L02): la **norma de Frobenius**,
+
+$$
+\|A\|_F = \sqrt{a_{11}^2 + a_{12}^2 + \cdots + a_{mn}^2}.
+$$
+
+Agrupando las entradas por columnas, $\|A\|_F^2$ es también la suma de las longitudes al cuadrado de las columnas de $A$. Para una matriz, `np.linalg.norm(A)` calcula $\|A\|_F$.
+
+**Teorema.** Si $A$ tiene valores singulares positivos $\sigma_1, \ldots, \sigma_r$,
+
+$$
+\|A\|_F^2 = \sigma_1^2 + \cdots + \sigma_r^2.
+$$
+
+*Demostración.* Sea $Q$ ortogonal de $m \times m$. La columna $j$ de $QA$ es $Q\mathbf{a}_j$, y $\|Q\mathbf{a}_j\| = \|\mathbf{a}_j\|$ (L17); sumando sobre las columnas, $\|QA\|_F = \|A\|_F$. Para $Q$ ortogonal de $n \times n$, transponer no cambia las entradas, así que $\|AQ\|_F = \|Q^TA^T\|_F = \|A^T\|_F = \|A\|_F$, porque $Q^T$ también es ortogonal. Con $A = U\Sigma V^T$ es $\Sigma = U^TAV$, y
+
+$$
+\|\Sigma\|_F = \|U^T(AV)\|_F = \|AV\|_F = \|A\|_F.
+$$
+
+Las únicas entradas no nulas de $\Sigma$ son $\sigma_1, \ldots, \sigma_r$: $\|\Sigma\|_F^2 = \sigma_1^2 + \cdots + \sigma_r^2$. $\blacksquare$
+
+**En el ejemplo.** Los cuadrados de las entradas, sumados fila por fila:
+
+$$
+\begin{aligned}
+16 + 0 + 4 &= 20 \\
+16 + 64 + 4 &= 84 \\
+16 + 100 + 144 &= 260 \\
+36 + 100 + 121 &= 257
+\end{aligned}
+$$
+
+Su suma es $\|A\|_F^2 = 20 + 84 + 260 + 257 = 621$, y con los valores singulares, $24^2 + 6^2 + 3^2 = 576 + 36 + 9 = 621$. Así $\|A\|_F = \sqrt{621}$.
+
+### El error de $A_k$ {#c2-error}
+
+$A - A_k$ es la suma de los términos que quedaron fuera:
+
+$$
+A - A_k = \sigma_{k+1}\mathbf{u}_{k+1}\mathbf{v}_{k+1}^T + \cdots + \sigma_r\mathbf{u}_r\mathbf{v}_r^T.
+$$
+
+Es $U\Sigma'V^T$, con $\Sigma'$ igual a $\Sigma$ salvo por $\sigma_1, \ldots, \sigma_k$, que pasan a ser 0. Poniendo primero las columnas $k + 1, \ldots, r$ de $U$ y de $V$, eso es una descomposición en valores singulares de $A - A_k$: sus valores singulares son $\sigma_{k+1}, \ldots, \sigma_r$ y ceros. Del teorema anterior y de su mayor valor singular salen los dos errores:
+
+$$
+\|A - A_k\|_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}, \qquad \sigma_1(A - A_k) = \sigma_{k+1}.
+$$
+
+El segundo es el **mayor estiramiento** de $A - A_k$, el $\sigma_1(E)$ de la L27: ningún vector unitario $\mathbf{x}$ da $\|A\mathbf{x} - A_k\mathbf{x}\| > \sigma_{k+1}$. Para todo $k \ge r$ no queda ningún término fuera: $\sigma_{k+1}$ se lee como 0 y los dos errores son 0.
+
+Para $A \ne 0$, el **error relativo** compara el error con el tamaño de $A$:
+
+$$
+\frac{\|A - A_k\|_F}{\|A\|_F} = \sqrt{\frac{\sigma_{k+1}^2 + \cdots + \sigma_r^2}{\sigma_1^2 + \cdots + \sigma_r^2}}.
+$$
+
+Dentro de la raíz está la fracción de $\|A\|_F^2$ que $A_k$ deja fuera. El error relativo es la raíz cuadrada de esa fracción, no la fracción. Para elegir $k$ con un error relativo pedido, se toma el menor $k$ cuyo error relativo es a lo más el pedido; los valores singulares bastan para calcularlo.
+
+**En el ejemplo.** $A - A_2$ es el último término, $3\,\mathbf{u}_3\mathbf{v}_3^T$:
+
+$$
+A - A_2 = \frac{3}{9}\begin{pmatrix} -2 \\ -2 \\ 0 \\ 1 \end{pmatrix}\begin{pmatrix} 2 & -2 & 1 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} -4 & 4 & -2 \\ -4 & 4 & -2 \\ 0 & 0 & 0 \\ 2 & -2 & 1 \end{pmatrix}.
+$$
+
+Con $k = 1$ quedan fuera $\sigma_2 = 6$ y $\sigma_3 = 3$:
+
+$$
+\|A - A_1\|_F = \sqrt{6^2 + 3^2} = \sqrt{45} = 3\sqrt{5}, \qquad \sigma_1(A - A_1) = 6.
+$$
+
+Con $k = 2$ queda fuera solo $\sigma_3$: $\|A - A_2\|_F = 3$ y $\sigma_1(A - A_2) = 3$. Los errores relativos son
+
+$$
+\begin{aligned}
+\frac{\|A - A_1\|_F}{\|A\|_F} &= \sqrt{\frac{45}{621}} \approx 0.2692, \\[6pt]
+\frac{\|A - A_2\|_F}{\|A\|_F} &= \sqrt{\frac{9}{621}} \approx 0.1204.
+\end{aligned}
+$$
+
+Para un error relativo de a lo más 0.15, $k = 1$ no basta ($0.2692 > 0.15$) y $k = 2$ sí ($0.1204 \le 0.15$): el menor es $k = 2$.
+
+### El teorema de Eckart-Young {#c2-eckart}
+
+$A_k$ es una matriz de rango a lo más $k$. ¿Hay otra de rango a lo más $k$ más cerca de $A$? No, en ninguna de las dos medidas. Se enuncia sin demostración.
+
+**Teorema de Eckart-Young.** Sea $A$ de $m \times n$ y $1 \le k \le \min(m, n)$. Si $B$ es de $m \times n$ con $\operatorname{rango} B \le k$, entonces
+
+$$
+\|A - B\|_F \ge \|A - A_k\|_F \qquad \text{y} \qquad \sigma_1(A - B) \ge \sigma_{k+1}.
+$$
+
+La mitad de $\sigma_1$ se demuestra en Para leer después; la de $\|\cdot\|_F$ queda enunciada. En $\|\cdot\|_F$, $A_k$ es la única matriz más cercana si $\sigma_k > \sigma_{k+1}$; si $\sigma_k = \sigma_{k+1} > 0$ hay más de una ([Ejercicio 5 de la página de ejercicios](l28_exercises_bajo_rango.qmd#ejercicio-5-avanzado)).
+
+**Lo que dice de los subespacios.** Sea $W$ un subespacio de $\mathbb{R}^m$ de dimensión $k$, con una base ortonormal en las columnas de $Q$. Proyectar cada columna de $A$ sobre $W$ da $QQ^TA$, de rango a lo más $k$, y $\|A - QQ^TA\|_F^2$ es la suma de los cuadrados de las distancias de las columnas de $A$ a $W$. Por la sección 1, con $W = \operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$ esa matriz es $A_k$. El teorema dice entonces que ningún subespacio de dimensión $k$ supera a $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$ en la suma de los cuadrados de las distancias de las columnas. La lección 29 usa este hecho.
+
+::: {.callout-important title="Lo que el teorema no dice"}
+Habla de $A$ tal como está escrita y del total sobre todas sus entradas. No dice nada de una columna sola: otra matriz de rango $k$ puede acercarse más a una columna particular. Y si los ceros de una tabla no son datos sino datos que faltan, $A_k$ se acerca también a esos ceros (sección 4).
+:::
+
+## 3. Una foto
+
+### Una foto en gris {#c3-imagen}
+
+La foto `china.jpg` de scikit-learn, en gris (el promedio de sus tres canales de color), es una matriz $F$ de $427 \times 640$ con entradas de 0 a 255: $mn = 273280$ entradas. Su rango no pasa de 427, así que de sus valores singulares solo $\sigma_1, \ldots, \sigma_{427}$ pueden ser positivos, y son los que da `np.linalg.svd`. El [Paso 2 del laboratorio](l28_lab_bajo_rango.md#paso-2-la-foto-en-gris) calcula su SVD y, para $k = 1, 5, 20, 50$, el error relativo de $F_k$, la fracción de $\|F\|_F^2$ que conserva y los números que guarda, como fracción de $mn$. En esta corrida, la celda imprime:
+
+~~~text
+valores singulares: 427   s1, s2: [83442.2 15393.3]   el menor: 3.0537
+k =  1   error relativo 0.2917   fraccion de ||F||^2 0.9149   numeros 0.4%
+k =  5   error relativo 0.1841   fraccion de ||F||^2 0.9661   numeros 2.0%
+k = 20   error relativo 0.1364   fraccion de ||F||^2 0.9814   numeros 7.8%
+k = 50   error relativo 0.1028   fraccion de ||F||^2 0.9894   numeros 19.5%
+~~~
+
+Los 427 que imprime la celda son positivos, del $\sigma_1 = 83442.2$ al $\sigma_{427} = 3.0537$: $F$ tiene rango 427, el mayor posible, y ningún $F_k$ con $k < 427$ es igual a $F$. Una foto no tiene un rango bajo exacto. Lo que sí tiene es un $\sigma_1$ que se separa de los demás ($\sigma_2 = 15393.3$); después, los valores singulares bajan sin ningún salto brusco de uno al siguiente (@fig-foto, a la derecha). Desde $i \approx 350$ bajan más rápido que en el tramo del medio (de $\sigma_{50}$ a $\sigma_{300}$), de $\sigma_{350} \approx 97.1$ a $\sigma_{400} \approx 8.1$ y $\sigma_{427} = 3.0537$, pero esa caída final no da un $k$ útil: cortar en $k = 350$ guardaría $350 \cdot (427 + 640 + 1) = 373800$ números, más que los 273280 de la foto.
+
+Con $k = 1$, $F_1$ conserva una fracción $0.9149$ de $\|F\|_F^2$, que parece grande, pero su error relativo es $0.2917$, la raíz de lo que queda fuera (sección 2): $\sqrt{1 - 0.9149} \approx 0.2917$. En la @fig-foto, $F_1$ es una sola capa: cada fila es un múltiplo de $\mathbf{v}_1^T$, y no muestra más que franjas. $F_{20}$ se guarda con $20 \cdot (427 + 640 + 1) = 21360$ números de 273280, el 7.8%; $F_{50}$, con el 19.5%.
+
+![La foto en gris $F$ (arriba a la izquierda) y sus SVD truncadas $F_1$, $F_5$, $F_{20}$ y $F_{50}$, cada una con su error relativo. A la derecha, abajo: los valores singulares $\sigma_1, \ldots, \sigma_{427}$ de $F$ en escala logarítmica, en azul, con $\sigma_k$ marcado en naranja para $k = 1, 5, 20, 50$. Foto: danielbuechele (Flickr), licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), incluida en scikit-learn.](assets/l28_foto.svg){#fig-foto width="100%" fig-alt="Seis paneles en dos filas. Los cinco primeros son la foto en gris y sus aproximaciones de rango 1, 5, 20 y 50, con títulos que dan su error relativo: 0.2917, 0.1841, 0.1364 y 0.1028. La de rango 1 solo muestra franjas; las de rango 20 y 50 se parecen cada vez más a la original. El sexto panel es una curva azul que baja de izquierda a derecha en escala logarítmica, de cerca de 80000 a cerca de 3, con cuatro puntos naranjas, cada uno unido por una línea corta a su etiqueta, k = 1, 5, 20 y 50; después del primer punto la curva baja sin saltos, y desde cerca de i = 350 cae más rápido."}
+
+El error relativo baja de $0.2917$ con $k = 1$ a $0.1028$ con $k = 50$, mientras los números que se guardan pasan del 0.4% al 19.5% de $mn$. Pasar de $F_k$ a $F_{k+1}$ quita de $\|F - F_k\|_F^2$ el sumando $\sigma_{k+1}^2$, que no es mayor que el $\sigma_k^2$ que quitó el paso anterior: el cuadrado del error baja cada vez menos.
+
+### Otras matrices de rango 20 {#c3-control}
+
+El teorema de Eckart-Young dice que ninguna matriz de rango a lo más 20 queda más cerca de $F$ que $F_{20}$. Aquí se comprueba con dos, no se demuestra. Cada una proyecta todas las columnas de $F$ sobre un subespacio de dimensión 20; para ese subespacio, la proyección es lo mejor que se puede hacer con cada columna (L18). El primer subespacio lo generan 20 direcciones al azar de $\mathbb{R}^{427}$; el segundo, 20 columnas de la foto tomadas a intervalos iguales. La celda de control del Paso 2 imprime el rango y el error relativo de cada una:
+
+~~~text
+F_20         rango 20   error relativo 0.1364
+al azar      rango 20   error relativo 0.9849
+20 columnas  rango 20   error relativo 0.1738
+~~~
+
+Las dos quedan más lejos de $F$ que $F_{20}$, como dice el teorema. La de las direcciones al azar casi no conserva nada: su error relativo es $0.9849$. Las columnas de la foto están cerca de unas pocas direcciones, las de los primeros $\mathbf{u}_i$, no de 20 tomadas al azar. Las 20 columnas de la propia foto lo hacen mucho mejor ($0.1738$), pero no tan bien como $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_{20}\}$.
+
+## 4. Calificaciones y modelos grandes
+
+### Calificaciones con ceros {#c4-peliculas}
+
+La tabla de MovieLens de la L03 tiene 413 usuarios por 20 películas; un 0 significa "sin calificar". Aquí se llama $R$, la letra de la factorización que aparece al final de esta sección; no es la matriz de correlación de la L22. De sus $8260$ celdas, $4348$ tienen una calificación, el 52.6%, y la calificación media es 4.092. El [Paso 3 del laboratorio](l28_lab_bajo_rango.md#paso-3-las-calificaciones-con-ceros) calcula $R_k$ y la media de sus entradas en las celdas calificadas y en las vacías:
+
+~~~text
+s: [216.46  73.37  63.87] ... 20.58   fraccion, k = 1, 2: [0.6134 0.6838]
+media de las calificadas: 4.092
+k =  1   media de R_k: calificadas 2.581   vacias 1.698
+k =  2   media de R_k: calificadas 2.866   vacias 1.378
+k =  5   media de R_k: calificadas 3.281   vacias 0.916
+k = 10   media de R_k: calificadas 3.663   vacias 0.480
+k = 20   media de R_k: calificadas 4.092   vacias 0.000
+~~~
+
+¿Sirve $R_k$ para recomendar, con lo que da en una celda vacía como predicción? Por el teorema de Eckart-Young, $R_k$ es la matriz de rango $k$ más cercana a la tabla tal como está escrita, con sus ceros. Así que también imita los ceros. En esta tabla, y en los cinco $k$ de la celda, la media de $R_k$ en las celdas vacías baja hacia 0: de $1.698$ con $k = 1$ a $0.480$ con $k = 10$. Con $k = 20$, $R_{20} = R$, porque $R$ tiene rango 20, y las celdas vacías vuelven a ser 0. Mientras tanto, la media en las calificadas queda por debajo de la calificación media, 4.092, hasta $k = 20$. Esto se dice de esta tabla y de estos $k$, no de toda tabla con ceros.
+
+Un 0 no es una calificación. El teorema responde otra pregunta: qué matriz de rango $k$ se acerca más a todas las celdas, incluidas las vacías. La factorización $R \approx PQ^T$ del curso CDAT 4001, de rango $k$ y calculada por descenso de gradiente, ajusta solo las celdas calificadas. Tiene la misma forma, un producto de rango $k$, pero resuelve otro problema: no tiene una fórmula con la SVD, y el teorema de Eckart-Young no se le aplica. Si la SVD de la tabla con ceros sirve para recomendar, y si ayuda llenar antes las celdas vacías con la media de cada película, lo pregunta el [Tu turno 1 del laboratorio](l28_lab_bajo_rango.md#tu-turno).
+
+### Ajustar un modelo grande {#c4-modelos}
+
+Un modelo de lenguaje guarda sus pesos en matrices; tomemos una de $d \times d$. Ajustarlo a una tarea nueva cambia esos pesos. La **adaptación de bajo rango** (LoRA, Hu et al., 2021) deja fija la matriz $W$ y aprende solo un cambio de la forma
+
+$$
+\Delta W = BC, \qquad B \text{ de } d \times r, \quad C \text{ de } r \times d.
+$$
+
+El artículo lo escribe $BA$; aquí $A$ ya tiene otro uso. El cambio $BC$ tiene rango a lo más $r$ y se guarda con $2dr$ números en lugar de $d^2$. Con $d = 4096$ y $r = 8$, un cambio completo tendría $d^2 = 16777216$ números; $B$ y $C$ tienen $2dr = 65536$, el 0.39%.
+
+Lo que se pierde es todo cambio de rango mayor que $r$. Que los cambios útiles estén cerca de tener rango bajo es un hallazgo del artículo, que aquí no se comprueba. Si se conociera el cambio completo, su SVD truncada con $k = r$ sería la matriz de rango a lo más $r$ más cercana a él (Eckart-Young).
+
+## Para leer después {#leer-despues}
+
+**(1) La mitad de $\sigma_1$ del teorema de Eckart-Young.** Sea $B$ de $m \times n$ con rango a lo más $k$. Si $k \ge r$, $\sigma_{k+1} = 0$ y no hay nada que demostrar. Sea $k < r$. Por el teorema de rango y nulidad (L12), $\dim \operatorname{Nul} B = n - \operatorname{rango} B \ge n - k$. Los vectores $\mathbf{v}_1, \ldots, \mathbf{v}_{k+1}$ junto con una base de $\operatorname{Nul} B$ son al menos $(k + 1) + (n - k) = n + 1$ vectores de $\mathbb{R}^n$: son dependientes (L10). Sea $\mathbf{w}_1, \ldots, \mathbf{w}_q$ esa base de $\operatorname{Nul} B$. Una relación de dependencia $a_1\mathbf{v}_1 + \cdots + a_{k+1}\mathbf{v}_{k+1} + b_1\mathbf{w}_1 + \cdots + b_q\mathbf{w}_q = \mathbf{0}$, con algún coeficiente distinto de 0, se reescribe como
+
+$$
+\mathbf{y} = a_1\mathbf{v}_1 + \cdots + a_{k+1}\mathbf{v}_{k+1} = -(b_1\mathbf{w}_1 + \cdots + b_q\mathbf{w}_q).
+$$
+
+Por el lado izquierdo, $\mathbf{y}$ está en $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_{k+1}\}$; por el derecho, en $\operatorname{Nul} B$. Y $\mathbf{y} \ne \mathbf{0}$: si fuera $\mathbf{0}$, los $a_i$ serían todos 0, porque los $\mathbf{v}_i$ son independientes, y los $b_j$ también, porque los $\mathbf{w}_j$ lo son; pero algún coeficiente no es 0. Dividido entre su longitud, $\mathbf{y}$ da un vector unitario
+
+$$
+\mathbf{x} = c_1\mathbf{v}_1 + \cdots + c_{k+1}\mathbf{v}_{k+1}, \qquad c_1^2 + \cdots + c_{k+1}^2 = 1,
+$$
+
+con $B\mathbf{x} = \mathbf{0}$. Entonces $(A - B)\mathbf{x} = A\mathbf{x} = c_1\sigma_1\mathbf{u}_1 + \cdots + c_{k+1}\sigma_{k+1}\mathbf{u}_{k+1}$, y como los $\mathbf{u}_i$ son ortonormales,
+
+$$
+\|(A - B)\mathbf{x}\|^2 = c_1^2\sigma_1^2 + \cdots + c_{k+1}^2\sigma_{k+1}^2 \ge \sigma_{k+1}^2(c_1^2 + \cdots + c_{k+1}^2) = \sigma_{k+1}^2.
+$$
+
+El mayor estiramiento de $A - B$ es al menos el que da en $\mathbf{x}$: $\sigma_1(A - B) \ge \sigma_{k+1}$. $\blacksquare$ La mitad de $\|\cdot\|_F$ queda enunciada.
+
+**(2) En la medida $\sigma_1$, la más cercana no es única.** Si $\sigma_{k+1} > 0$, no lo es ni siquiera con $\sigma_k > \sigma_{k+1}$. Sea $B = A_k + \varepsilon\mathbf{u}_1\mathbf{v}_1^T$ con $0 < \varepsilon \le \sigma_{k+1}$. $B$ tiene rango a lo más $k$, porque es $(\sigma_1 + \varepsilon)\mathbf{u}_1\mathbf{v}_1^T + \sigma_2\mathbf{u}_2\mathbf{v}_2^T + \cdots + \sigma_k\mathbf{u}_k\mathbf{v}_k^T$, y $A - B$ tiene valores singulares $\varepsilon$ y $\sigma_{k+1}, \ldots, \sigma_r$, como en la sección 2 (con $-\mathbf{u}_1$ en lugar de $\mathbf{u}_1$): $\sigma_1(A - B) = \sigma_{k+1}$, lo mismo que $A_k$. Con $k \ge r$, en cambio, solo $A$ está a distancia 0. Un ejemplo con $k = 1$:
+
+$$
+A = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}, \qquad B = \begin{pmatrix} 7/2 & 0 \\ 0 & 0 \end{pmatrix} = A_1 + \tfrac{1}{2}\mathbf{e}_1\mathbf{e}_1^T, \qquad A - B = \begin{pmatrix} -1/2 & 0 \\ 0 & 1 \end{pmatrix}.
+$$
+
+Aquí $\varepsilon = 1/2 \le \sigma_2 = 1$, y $\sigma_1(A - B) = 1 = \sigma_2$. En $\|\cdot\|_F$, en cambio, $B$ pierde: $\|A - B\|_F = \sqrt{1/4 + 1} = \sqrt{5}/2 \approx 1.1180$, más que $\|A - A_1\|_F = 1$.
+
+**(3) El corte de la L27 es un $A_k$.** `pinv` y `lstsq` conservan los términos cuyo valor singular supera su tolerancia; si son $k$, con $k$ el rango numérico, son los términos de $A_k$. Así, `pinv` da $A_k^+ = \mathbf{v}_1\mathbf{u}_1^T/\sigma_1 + \cdots + \mathbf{v}_k\mathbf{u}_k^T/\sigma_k$, la seudoinversa de $A_k$, y `lstsq` da $A_k^+\mathbf{b}$.
+
+## Errores comunes {#errores-comunes}
+
+- **Escribir $\sigma_i\mathbf{v}_i\mathbf{u}_i^T$ en lugar de $\sigma_i\mathbf{u}_i\mathbf{v}_i^T$.** $\mathbf{u}_i$ tiene $m$ entradas y $\mathbf{v}_i$ tiene $n$: el término es $\mathbf{u}_i$ por $\mathbf{v}_i^T$, de $m \times n$, como $A$. En el ejemplo, $\mathbf{v}_1\mathbf{u}_1^T$ sería de $3 \times 4$, no de $4 \times 3$.
+
+- **Tomar $\|A - A_k\|_F$ como $\sigma_{k+1}$.** $\sigma_{k+1}$ es el mayor estiramiento del error; $\|A - A_k\|_F$ toma la raíz de la suma de los cuadrados de los valores singulares que quedan fuera. En el ejemplo, con $k = 1$, $\|A - A_1\|_F = 3\sqrt{5} \approx 6.7082$, no $\sigma_2 = 6$.
+
+- **Leer la fracción de $\|F\|_F^2$ como $1 -$ el error relativo.** El error relativo es la raíz de la fracción que queda fuera. En la foto, con $k = 1$, la fracción conservada es $0.9149$, y el error relativo es $0.2917$, no $1 - 0.9149 = 0.0851$; tampoco la fracción es $1 - 0.2917$.
+
+- **Creer que la SVD truncada siempre ahorra.** $A_k$ se guarda con $k(m + n + 1)$ números, que pueden ser más que $mn$. En el ejemplo, $A$ tiene 12 entradas; $A_1$ se guarda con 8 números, y $A_2$ con 16.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**¿Cuántos términos conservar?** El teorema de Eckart-Young da la mejor matriz para cada $k$, no el $k$. Ese depende de tres cosas. Del error relativo que se acepta: el [Paso 2 del laboratorio](l28_lab_bajo_rango.md#paso-2-la-foto-en-gris) busca el menor $k$ con un error relativo de a lo más el 10% en la foto. Del error propio de los datos: como en la L27, un término cuyo $\sigma_i$ está por debajo del tamaño de ese error puede ser solo el error, y conservarlo no añade nada. Y del costo, $k(m + n + 1)$ números. Una caída clara en los valores singulares sugiere un $k$. Los de la foto no tienen un corte claro después de $\sigma_1$ (@fig-foto): caen rápido en los primeros, sin un salto de uno al siguiente; despacio en el tramo del medio, de $\sigma_{50}$ a $\sigma_{300}$; y más rápido otra vez desde $i \approx 350$, donde un $k$ así guarda más números que la foto misma: $k(427 + 640 + 1) > 273280$ para todo $k \ge 256$.
+
+## Ejercicios
+
+- En el [laboratorio](l28_lab_bajo_rango.md) calculas la SVD truncada de $A$ y sus errores con NumPy (Paso 1), aproximas la foto en gris y buscas el $k$ de un error relativo del 10% (Paso 2) y miras qué les da $R_k$ a las celdas vacías de la tabla de calificaciones (Paso 3). En tu turno te preguntas si se puede recomendar con la SVD de la tabla con ceros (Tu turno 1) y juzgas tres afirmaciones sobre la foto (Tu turno 2).
+- En los [ejercicios resueltos](l28_exercises_bajo_rango.qmd):
+    - *La SVD truncada* (Ejercicios 1 a 5): un término; primero la SVD; solo los valores singulares; un cambio de rango 2; y un empate.
+    - *Demostraciones* (Ejercicios 6 y 7): la norma y la traza; y filas, rango y Pitágoras.
+    - *Juicio* (Ejercicios 8 y 9): siete afirmaciones; y ¿el 90% de la foto?
+    - *Transferencia* (Ejercicio 10): el fondo de un video.
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|----|------|----------|
+| ${A = U\Sigma V^T}$ | la SVD; `s` trae $\sigma_1, \ldots, \sigma_p$, $p = \min(m, n)$ | `np.linalg.svd(A, full_matrices=False)`{style="white-space: nowrap"} |
+| ${A_k = U_k\Sigma_kV_k^T}$ | la SVD truncada; rango $k$ si $\sigma_k > 0$ | `U[:, :k] * s[:k] @ Vt[:k]` |
+| ${k(m+n+1)}$ frente a ${mn}$ | los números que guarda $A_k$; ahorra solo si $k$ es pequeño | |
+| ${A_k = U_kU_k^TA}$ | cada columna de $A$, proyectada sobre $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$ | |
+| ${A_k = AV_kV_k^T}$ | cada fila de $A$, proyectada sobre $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ | |
+| ${\lVert A\rVert_F}$ | la norma de Frobenius | `np.linalg.norm(A)` |
+| ${\lVert A\rVert_F^2 = \sigma_1^2+\cdots+\sigma_r^2}$ | la suma de los cuadrados de los valores singulares | |
+| ${\lVert A-A_k\rVert_F}$ | el error de $A_k$: ${\sqrt{\sigma_{k+1}^2+\cdots+\sigma_r^2}}$ | `np.sqrt(np.sum(s[k:] ** 2))` |
+| ${\sigma_1(A-A_k) = \sigma_{k+1}}$ | el mayor estiramiento del error; 0 si $k \ge r$ | |
+| ${\lVert A-A_k\rVert_F / \lVert A\rVert_F}$ | el error relativo: la raíz de la fracción de $\lVert A\rVert_F^2$ que queda fuera | |
+| ${\lVert A-B\rVert_F \ge \lVert A-A_k\rVert_F}$, ${\sigma_1(A-B) \ge \sigma_{k+1}}$ | Eckart-Young, para todo $B$ de rango a lo más $k$ | |
+| ${\Delta W = BC}$ | LoRA: un cambio de rango a lo más $r$, con $2dr$ números en lugar de $d^2$ | |
+
+## Ideas clave
+
+- La SVD truncada $A_k = \sigma_1\mathbf{u}_1\mathbf{v}_1^T + \cdots + \sigma_k\mathbf{u}_k\mathbf{v}_k^T$ conserva los términos de los $k$ valores singulares mayores; si $\sigma_k > 0$ tiene rango $k$, y se guarda con $k(m + n + 1)$ números en lugar de $mn$, lo que ahorra solo si $k$ es pequeño. Cada columna de $A_k$ es la proyección de esa columna de $A$ sobre $\operatorname{Gen}\{\mathbf{u}_1, \ldots, \mathbf{u}_k\}$.
+- La norma de Frobenius cumple $\|A\|_F^2 = \sigma_1^2 + \cdots + \sigma_r^2$, y el error de $A_k$ se lee de los valores singulares que quedan fuera: $\|A - A_k\|_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}$, y su mayor estiramiento es $\sigma_{k+1}$. Por el teorema de Eckart-Young, ninguna matriz de rango a lo más $k$ está más cerca de $A$ en ninguna de las dos medidas.
+- El error relativo de $A_k$ es la raíz de la fracción de $\|A\|_F^2$ que queda fuera, no esa fracción: conservar el 99% de $\|A\|_F^2$ deja un error relativo del 10%. El teorema habla de la matriz tal como está escrita y del total de sus entradas: si sus ceros son datos que faltan, $A_k$ también los imita; una columna sola puede quedar mejor con otra matriz; y si $\sigma_k = \sigma_{k+1} > 0$ la más cercana no es única.
+
+## Lecturas adicionales
+
+- **Hu, E. J., et al.** (2021), *LoRA: Low-Rank Adaptation of Large Language Models*, [arXiv:2106.09685](https://arxiv.org/abs/2106.09685): la definición de $\Delta W = BA$ y por qué se ajusta así un modelo grande.  
+- **Strang, G.** (2019), *Linear Algebra and Learning from Data*, Wellesley-Cambridge Press: la SVD truncada, la norma de Frobenius y el teorema de Eckart-Young, con más aplicaciones a datos.
+- **Documentación:** NumPy, `numpy.linalg.svd` (el argumento `full_matrices`) y `numpy.linalg.norm`.
+
+Lo que sigue: la lección 29 centra los datos y usa la SVD truncada para encontrar el mejor subespacio de dimensión $k$ para ellos (PCA).
