@@ -1,0 +1,925 @@
+---
+title: "Componentes principales con la SVD: ejercicios"
+unit: "VII"
+lesson: 29
+type: exercises
+tags: [análisis de componentes principales, PCA, SVD, varianza explicada, componentes principales, reconstrucción, estandarizar, demostraciones]
+difficulty: intermediate
+---
+
+# Componentes principales con la SVD: ejercicios
+
+> **Página de conceptos:** [Componentes principales con la SVD: los pingüinos y una síntesis](l29_concept_pca_svd.qmd). Léela primero.
+
+En toda la página, $X$ es una tabla de $n \times p$ con una observación por fila, $\bar{\mathbf{x}}$ es el vector de las medias de sus
+columnas y $X_c = X - \mathbf{1}\bar{\mathbf{x}}^T$ es la tabla centrada, con SVD $X_c = U\Sigma V^T$ y valores singulares del mayor al
+menor; $r$ es el número de valores singulares positivos y $\sigma_i = 0$ para $i > r$. El análisis de componentes principales (PCA)
+de $X$ se lee de esa SVD ([sección 1 de la página de conceptos](l29_concept_pca_svd.qmd#c1-centrar)):
+
+- las direcciones principales son las columnas $\mathbf{v}_i$ de $V$, cada una con su primera componente no nula positiva;
+
+- la varianza explicada por $\mathbf{v}_i$ es $\lambda_i = \dfrac{\sigma_i^2}{n - 1}$, y su proporción de varianza explicada es
+  $\dfrac{\sigma_i^2}{\|X_c\|_F^2}$;
+
+- la componente principal $i$ es $\mathbf{y}_i = X_c\mathbf{v}_i$, la columna $i$ de $Y = X_cV = U\Sigma$;
+
+- con $k$ componentes, la reconstrucción de una observación $\mathbf{x}$ es
+  $\tilde{\mathbf{x}} = \bar{\mathbf{x}} + y_1\mathbf{v}_1 + \cdots + y_k\mathbf{v}_k$, con $y_j = (\mathbf{x} - \bar{\mathbf{x}}) \cdot \mathbf{v}_j$,
+  y $\|\mathbf{x} - \tilde{\mathbf{x}}\|$ es la distancia de $\mathbf{x}$ al subespacio $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$
+  trasladado a la media.
+
+A mano, las $\mathbf{v}_i$ son los vectores propios de $X_c^TX_c$, cuyos valores propios son los $\sigma_i^2$ (lección 26). Intenta cada
+ejercicio antes de abrir la solución.
+
+## PCA a mano
+
+#### Ejercicio 1 (Básico)
+
+La tabla
+
+$$
+X = \begin{pmatrix} 8 & 6 \\ 6 & 8 \\ 4 & 2 \\ 2 & 4 \end{pmatrix}
+$$
+
+tiene cuatro observaciones de dos variables.
+
+**(a)** Calcula la media $\bar{\mathbf{x}}$ y la tabla centrada $X_c$.
+
+**(b)** Calcula $X_c^TX_c$, sus valores propios, las direcciones principales $\mathbf{v}_1$ y $\mathbf{v}_2$ y los valores singulares de $X_c$.
+
+**(c)** Calcula las varianzas explicadas y las proporciones de varianza explicada.
+
+**(d)** Calcula las componentes principales $\mathbf{y}_1$ y $\mathbf{y}_2$. Reconstruye la observación 1 con $k = 1$, da su distancia a la
+recta de $\mathbf{v}_1$ por la media y la suma de las cuatro distancias al cuadrado.
+
+::: {.solucion}
+**Respuesta:** (a) $\bar{\mathbf{x}} = (5, 5)$ y $X_c = \begin{pmatrix} 3 & 1 \\ 1 & 3 \\ -1 & -3 \\ -3 & -1 \end{pmatrix}$. (b)
+$X_c^TX_c = \begin{pmatrix} 20 & 12 \\ 12 & 20 \end{pmatrix}$, con valores propios $32$ y $8$;
+$\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$ y $\mathbf{v}_2 = \frac{1}{\sqrt{2}}(1, -1)$; $\sigma_1 = 4\sqrt{2}$ y $\sigma_2 = 2\sqrt{2}$. (c)
+$\lambda_1 = 32/3$ y $\lambda_2 = 8/3$; las proporciones son $4/5$ y $1/5$, el 80% y el 20%. (d)
+$\mathbf{y}_1 = (2\sqrt{2}, 2\sqrt{2}, -2\sqrt{2}, -2\sqrt{2})$ y $\mathbf{y}_2 = (\sqrt{2}, -\sqrt{2}, \sqrt{2}, -\sqrt{2})$; la
+observación 1 reconstruida es $\tilde{\mathbf{x}}_1 = (7, 7)$, a distancia $\sqrt{2}$ de la recta; la suma de las cuatro distancias al
+cuadrado es $8$.
+
+**(a)** La media suma las cuatro filas y divide entre $n = 4$:
+
+$$
+\begin{aligned}
+(8, 6) + (6, 8) + (4, 2) + (2, 4) &= (20, 20) \\
+\frac{1}{4}(20, 20) &= (5, 5)
+\end{aligned}
+$$
+
+Centrar es restar $\bar{\mathbf{x}}$ de cada fila:
+
+$$
+\begin{aligned}
+X_c &= \begin{pmatrix} 8 & 6 \\ 6 & 8 \\ 4 & 2 \\ 2 & 4 \end{pmatrix} - \begin{pmatrix} 5 & 5 \\ 5 & 5 \\ 5 & 5 \\ 5 & 5 \end{pmatrix} \\
+&= \begin{pmatrix} 3 & 1 \\ 1 & 3 \\ -1 & -3 \\ -3 & -1 \end{pmatrix}
+\end{aligned}
+$$
+
+Cada columna de $X_c$ suma $0$, como debe.
+
+**(b)** Cada entrada de $X_c^TX_c$ es el producto punto de dos columnas de $X_c$:
+
+$$
+\begin{aligned}
+X_c^TX_c &= \begin{pmatrix} 3 & 1 & -1 & -3 \\ 1 & 3 & -3 & -1 \end{pmatrix}\begin{pmatrix} 3 & 1 \\ 1 & 3 \\ -1 & -3 \\ -3 & -1 \end{pmatrix} \\
+&= \begin{pmatrix} 20 & 12 \\ 12 & 20 \end{pmatrix}
+\end{aligned}
+$$
+
+Sus valores propios son las raíces del polinomio característico:
+
+$$
+\begin{aligned}
+(20 - \lambda)^2 - 144 &= 0 \\
+\lambda^2 - 40\lambda + 256 &= 0 \\
+(\lambda - 32)(\lambda - 8) &= 0 \\
+\lambda = 32 \quad &\text{o} \quad \lambda = 8
+\end{aligned}
+$$
+
+Con $\lambda = 32$, la matriz $X_c^TX_c - 32I$ tiene filas $(-12, 12)$ y $(12, -12)$: el vector $(1, 1)$ la anula, y de longitud $1$ es
+$\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$. Con $\lambda = 8$, las filas son $(12, 12)$ dos veces, y
+$\mathbf{v}_2 = \frac{1}{\sqrt{2}}(1, -1)$, con su primera componente positiva. Los valores singulares son las raíces cuadradas de
+los valores propios:
+
+$$
+\begin{aligned}
+\sigma_1 &= \sqrt{32} \\
+&= 4\sqrt{2} \\
+\sigma_2 &= \sqrt{8} \\
+&= 2\sqrt{2}
+\end{aligned}
+$$
+
+**(c)** Cada varianza divide $\sigma_i^2$ entre $n - 1 = 3$, y cada proporción divide $\sigma_i^2$ entre
+$\|X_c\|_F^2 = \sigma_1^2 + \sigma_2^2 = 40$, que es también la suma de los cuadrados de las ocho entradas de $X_c$:
+
+$$
+\begin{aligned}
+\lambda_1 &= \frac{32}{4 - 1} \\[6pt]
+&= \frac{32}{3} \\[6pt]
+\lambda_2 &= \frac{8}{3} \\[6pt]
+\frac{32}{32 + 8} &= \frac{4}{5} \\[6pt]
+\frac{8}{32 + 8} &= \frac{1}{5}
+\end{aligned}
+$$
+
+La primera dirección explica el 80% de la varianza. Dividir entre $n = 4$ daría $8$ y $2$, que no son las varianzas del curso; las
+proporciones, en cambio, saldrían iguales, porque las dos varianzas se dividen entre el mismo número.
+
+**(d)** Cada entrada de $\mathbf{y}_1 = X_c\mathbf{v}_1$ es el producto punto de una fila de $X_c$ con $\mathbf{v}_1$:
+
+$$
+\begin{aligned}
+\mathbf{y}_1 &= \frac{1}{\sqrt{2}}(3 + 1, 1 + 3, -1 - 3, -3 - 1) \\[12pt]
+&= (2\sqrt{2}, 2\sqrt{2}, -2\sqrt{2}, -2\sqrt{2}) \\
+\mathbf{y}_2 &= \frac{1}{\sqrt{2}}(3 - 1, 1 - 3, -1 + 3, -3 + 1) \\[12pt]
+&= (\sqrt{2}, -\sqrt{2}, \sqrt{2}, -\sqrt{2})
+\end{aligned}
+$$
+
+La observación 1 tiene $y_1 = 2\sqrt{2}$. Con $k = 1$ se reconstruye con la media y la primera componente:
+
+$$
+\begin{aligned}
+\tilde{\mathbf{x}}_1 &= (5, 5) + 2\sqrt{2} \cdot \frac{1}{\sqrt{2}}(1, 1) \\[12pt]
+&= (7, 7)
+\end{aligned}
+$$
+
+Lo que queda fuera es $\mathbf{x}_1 - \tilde{\mathbf{x}}_1 = (8, 6) - (7, 7) = (1, -1)$, que es $y_2\mathbf{v}_2$ con $y_2 = \sqrt{2}$, y
+su longitud, $\sqrt{1^2 + (-1)^2} = \sqrt{2}$, es la distancia de la observación 1 a la recta. Con dos variables, la distancia de cada
+observación a la recta es el valor absoluto de su entrada en $\mathbf{y}_2$, y la suma de las cuatro distancias al cuadrado es
+$\|\mathbf{y}_2\|^2 = (\sqrt{2})^2 + (-\sqrt{2})^2 + (\sqrt{2})^2 + (-\sqrt{2})^2 = 8$, que es $\sigma_2^2$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** tomar la SVD de $X$ sin centrar.
+
+$X^TX = \begin{pmatrix} 120 & 112 \\ 112 & 120 \end{pmatrix}$ tiene valores propios $232$ y $8$, y la primera "proporción" sería
+$232/240 = 29/30$, el 96.7%, en lugar del 80%. Los $200$ de más son $4\|\bar{\mathbf{x}}\|^2 = 4 \cdot 50$: miden la distancia de la media al
+origen, no cuánto varían las observaciones. Aquí la dirección sale igual solo porque la media $(5, 5)$ cae en la recta de $\mathbf{v}_1$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** proporción $= \dfrac{\sigma_1}{\sigma_1 + \sigma_2} = \dfrac{4\sqrt{2}}{6\sqrt{2}} = \dfrac{2}{3}$.
+
+La varianza va con el cuadrado de la longitud: la proporción es $\sigma_1^2/(\sigma_1^2 + \sigma_2^2) = 32/40 = 4/5$.
+:::
+
+#### Ejercicio 2 (Intermedio)
+
+El PCA de una tabla de $n = 21$ observaciones de tres variables dio la media $\bar{\mathbf{x}} = (10, 20, 30)$, las direcciones
+
+$$
+\mathbf{v}_1 = \frac{1}{3}(2, 2, 1), \qquad \mathbf{v}_2 = \frac{1}{3}(1, -2, 2), \qquad \mathbf{v}_3 = \frac{1}{3}(2, -1, -2)
+$$
+
+y los valores singulares de $X_c$: $\sigma_1 = 6\sqrt{5}$, $\sigma_2 = 4\sqrt{5}$ y $\sigma_3 = 2\sqrt{5}$.
+
+**(a)** Calcula las varianzas explicadas, las proporciones de varianza explicada y cuántas componentes hacen falta para conservar al
+menos el 90% de la varianza.
+
+**(b)** Para la observación $\mathbf{x} = (13, 23, 27)$, calcula sus componentes $y_1$, $y_2$, $y_3$; su reconstrucción con $k = 2$ y con
+$k = 1$, y su distancia al plano de $\mathbf{v}_1$ y $\mathbf{v}_2$ por la media y a la recta de $\mathbf{v}_1$ por la media.
+
+**(c)** ¿Qué observación tiene componentes $(y_1, y_2, y_3) = (-6, 3, 0)$?
+
+::: {.solucion}
+**Respuesta:** (a) $\lambda_1 = 9$, $\lambda_2 = 4$, $\lambda_3 = 1$; las proporciones son $9/14$, $4/14$ y $1/14$ (64.3%, 28.6% y 7.1%);
+hacen falta $2$ componentes. (b) $(y_1, y_2, y_3) = (3, -3, 3)$; con $k = 2$, $\tilde{\mathbf{x}} = (11, 24, 29)$, a distancia $3$ del plano;
+con $k = 1$, $\tilde{\mathbf{x}} = (12, 22, 31)$, a distancia $3\sqrt{2}$ de la recta. (c) $(7, 14, 30)$.
+
+**(a)** Con $n - 1 = 20$:
+
+$$
+\begin{aligned}
+\lambda_1 &= \frac{(6\sqrt{5})^2}{20} \\[6pt]
+&= 9 \\
+\lambda_2 &= \frac{(4\sqrt{5})^2}{20} \\[6pt]
+&= 4 \\
+\lambda_3 &= \frac{(2\sqrt{5})^2}{20} \\[6pt]
+&= 1
+\end{aligned}
+$$
+
+La varianza total es $9 + 4 + 1 = 14$, y las proporciones son $9/14$, $4/14$ y $1/14$. La acumulada de la primera es $9/14$, el 64.3%,
+que no llega al 90%; la de las dos primeras es $13/14$, el 92.9%, que sí: hacen falta $2$ componentes.
+
+**(b)** Primero se centra, $\mathbf{x} - \bar{\mathbf{x}} = (3, 3, -3)$, y luego se proyecta sobre cada dirección:
+
+$$
+\begin{aligned}
+y_1 &= \frac{1}{3}(2 \cdot 3 + 2 \cdot 3 + 1 \cdot (-3)) \\[6pt]
+&= 3 \\
+y_2 &= \frac{1}{3}(1 \cdot 3 - 2 \cdot 3 + 2 \cdot (-3)) \\[6pt]
+&= -3 \\
+y_3 &= \frac{1}{3}(2 \cdot 3 - 1 \cdot 3 - 2 \cdot (-3)) \\[6pt]
+&= 3
+\end{aligned}
+$$
+
+Con $k = 2$ se suman a la media las dos primeras direcciones, cada una por su componente:
+
+$$
+\begin{aligned}
+(10, 20, 30) + (2, 2, 1) - (1, -2, 2) &= (11, 24, 29)
+\end{aligned}
+$$
+
+Lo que queda fuera es $y_3\mathbf{v}_3$, así que la distancia al plano es $|y_3| = 3$; en efecto,
+$\|(13, 23, 27) - (11, 24, 29)\| = \|(2, -1, -2)\| = 3$. Con $k = 1$:
+
+$$
+\begin{aligned}
+(10, 20, 30) + (2, 2, 1) &= (12, 22, 31)
+\end{aligned}
+$$
+
+Ahora quedan fuera $y_2\mathbf{v}_2$ e $y_3\mathbf{v}_3$, ortogonales entre sí:
+
+$$
+\begin{aligned}
+\sqrt{y_2^2 + y_3^2} &= \sqrt{(-3)^2 + 3^2} \\
+&= 3\sqrt{2}
+\end{aligned}
+$$
+
+**(c)** Se recorre el camino al revés: las componentes dan $\mathbf{x} - \bar{\mathbf{x}}$, y luego se suma la media:
+
+$$
+\begin{aligned}
+(10, 20, 30) - 6 \cdot \frac{1}{3}(2, 2, 1) + 3 \cdot \frac{1}{3}(1, -2, 2) &= (7, 14, 30)
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Incorrecto:** $y_1 = \mathbf{v}_1 \cdot \mathbf{x} = \frac{1}{3}(26 + 46 + 27) = 33$, sin restar la media.
+
+Las componentes miden la observación desde la media: $\mathbf{v}_1 \cdot \mathbf{x} = \mathbf{v}_1 \cdot (\mathbf{x} - \bar{\mathbf{x}}) + \mathbf{v}_1 \cdot \bar{\mathbf{x}} = 3 + 30$.
+El $30$ es de la media, el mismo para todas las observaciones. La componente es $y_1 = \mathbf{v}_1 \cdot (\mathbf{x} - \bar{\mathbf{x}}) = 3$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (c), responder $-6\mathbf{v}_1 + 3\mathbf{v}_2 = (-3, -6, 0)$.
+
+Ese vector es $\mathbf{x} - \bar{\mathbf{x}}$, la observación centrada. Falta devolverle la media: $(-3, -6, 0) + (10, 20, 30) = (7, 14, 30)$.
+:::
+
+#### Ejercicio 3 (Intermedio)
+
+Una tabla de $n = 51$ observaciones de cinco variables se estandarizó de dos maneras. Con `ddof=1`, como la $Z$ de los pingüinos,
+`np.linalg.svd(Z)` dio los valores singulares `s`. Con `StandardScaler`, el PCA de scikit-learn dio `explained_variance_` y
+`explained_variance_ratio_`:
+
+~~~text
+s                          [12.2474  7.0711  5.4772  3.873   2.2361]
+explained_variance_        [3.06  1.02  0.612 0.306 0.102]
+explained_variance_ratio_  [0.6  0.2  0.12 0.06 0.02]
+~~~
+
+**(a)** Calcula, con `s`, las varianzas explicadas, las proporciones, las proporciones acumuladas y cuántas componentes conservan al
+menos el 90% de la varianza.
+
+**(b)** ¿Por qué `explained_variance_` no coincide con las varianzas de (a)? ¿Por qué factor difieren, y cuánto suma cada lista?
+
+**(c)** ¿Difieren las proporciones?
+
+**(d)** El vector `components_[1]` resultó ser `-Vt[1]`. ¿Es el mismo PCA?
+
+::: {.solucion}
+**Respuesta:** (a) Las varianzas son $3$, $1$, $0.6$, $0.3$ y $0.1$; las proporciones, 60.0%, 20.0%, 12.0%, 6.0% y 2.0%; las acumuladas,
+60.0%, 80.0%, 92.0%, 98.0% y 100.0%; conservan el 90% $3$ componentes. (b) `StandardScaler` divide cada columna entre su desviación
+estándar con $n$, no con $n - 1$, así que sus varianzas son las de (a) por $51/50 = 1.02$; las de (a) suman $5$ y las de scikit-learn
+$5.1$. (c) No. (d) Sí: la misma recta; solo $\mathbf{y}_2$ cambia de signo.
+
+**(a)** Cada varianza es $\sigma_i^2/(n - 1)$, con $n - 1 = 50$:
+
+$$
+\begin{aligned}
+\frac{12.2474^2}{50} &\approx 3.0000 \\[6pt]
+\frac{7.0711^2}{50} &\approx 1.0000 \\[6pt]
+\frac{5.4772^2}{50} &\approx 0.6000 \\[6pt]
+\frac{3.873^2}{50} &\approx 0.3000 \\[6pt]
+\frac{2.2361^2}{50} &\approx 0.1000
+\end{aligned}
+$$
+
+Suman $5$, el número de variables: cada variable estandarizada tiene varianza $1$, y la varianza total es la suma de las varianzas
+de las variables ([Ejercicio 5](#ejercicio-5-intermedio), parte (d)). Cada proporción es su varianza entre $5$: 60.0%, 20.0%, 12.0%,
+6.0% y 2.0%. Acumuladas, 60.0%, 80.0%, 92.0%, 98.0% y 100.0%: la primera que llega al 90% es la de $3$ componentes.
+
+**(b)** `StandardScaler` divide cada columna centrada entre su desviación estándar con `ddof=0`, que es la de `ddof=1` por
+$\sqrt{50/51}$. Sus columnas son entonces las de $Z$ por $\sqrt{51/50}$, y cada varianza se multiplica por $51/50 = 1.02$; scikit-learn
+divide entre $n - 1$, como el curso. Así $3 \cdot 1.02 = 3.06$, y lo mismo con las demás. Las de $Z$ suman $5$ y las de scikit-learn,
+$5 \cdot 1.02 = 5.1$.
+
+**(c)** No: las cinco varianzas se multiplican por el mismo factor, y la proporción es un cociente. `explained_variance_ratio_` da
+$0.6$, $0.2$, $0.12$, $0.06$ y $0.02$, las de (a).
+
+**(d)** Sí. $-\mathbf{v}_2$ genera la misma recta que $\mathbf{v}_2$: las varianzas, las proporciones y las reconstrucciones no cambian;
+solo $\mathbf{y}_2$ cambia de signo. scikit-learn elige sus signos con otra regla
+([sección 2 de la página de conceptos](l29_concept_pca_svd.qmd#c2-biblioteca)).
+:::
+
+::: {.error-comun}
+**Incorrecto:** tomar los valores singulares como varianzas: proporción $= 12.2474/(12.2474 + 7.0711 + 5.4772 + 3.873 + 2.2361) \approx 39.6\%$.
+
+Un valor singular es una longitud, $\sigma_i = \|\mathbf{y}_i\|$. La varianza es $\sigma_i^2/(n - 1)$, y la proporción, $\sigma_i^2$ entre la
+suma de los $\sigma_j^2$: el 60.0%. Dividir $\sigma_1^2$ entre $n = 51$ en lugar de $n - 1$ tampoco da $3$.
+:::
+
+#### Ejercicio 4 (Avanzado)
+
+De unos objetos se midieron la longitud, en cm, y la masa, en kg. La matriz de covarianzas de las dos medidas, con la longitud primero, es
+
+$$
+C = \begin{pmatrix} 21 & 12 \\ 12 & 31 \end{pmatrix}.
+$$
+
+**(a)** Calcula los valores propios de $C$, la dirección principal $\mathbf{v}_1$ y las proporciones de varianza explicada.
+
+**(b)** Con la masa en gramos, la covarianza se multiplica por $1000$ y la varianza de la masa por $1000^2$. Calcula $\mathbf{v}_1$ y su
+proporción; puedes usar `np.linalg.eigh`.
+
+**(c)** Estandariza las dos medidas: calcula el coeficiente de correlación $r$, la matriz de correlaciones, su $\mathbf{v}_1$ y sus
+proporciones. ¿Cambiarían si la masa se midiera en gramos?
+
+**(d)** Juzga: "La primera dirección principal muestra que la masa es lo que más varía en estos objetos".
+
+::: {.solucion}
+**Respuesta:** (a) $39$ y $13$; $\mathbf{v}_1 = \frac{1}{\sqrt{13}}(2, 3)$; $3/4$ y $1/4$, el 75% y el 25%. (b)
+$\mathbf{v}_1 \approx (0.00039, 1)$, con una proporción de más del 99.99%. (c) $r \approx 0.4703$; la matriz de correlaciones es
+$\begin{pmatrix} 1 & 0.4703 \\ 0.4703 & 1 \end{pmatrix}$, con $\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$ y proporciones 73.5% y 26.5%;
+con gramos no cambian. (d) No se sostiene: depende de las unidades.
+
+**(a)** El polinomio característico de $C$, con traza $52$ y determinante $21 \cdot 31 - 12^2 = 507$:
+
+$$
+\begin{aligned}
+\lambda^2 - 52\lambda + 507 &= 0 \\
+(\lambda - 39)(\lambda - 13) &= 0 \\
+\lambda = 39 \quad &\text{o} \quad \lambda = 13
+\end{aligned}
+$$
+
+Con $\lambda = 39$, la primera fila de $C - 39I$ es $(-18, 12)$, que anula a $(2, 3)$: $\mathbf{v}_1 = \frac{1}{\sqrt{13}}(2, 3)$. Las
+proporciones son $39/52 = 3/4$ y $13/52 = 1/4$.
+
+**(b)** En gramos,
+
+```python
+Cg = np.array([[21, 12_000], [12_000, 31_000_000]])
+lam, V = np.linalg.eigh(Cg)
+v1 = V[:, 1] * np.sign(V[0, 1])
+print(np.round(v1, 5).tolist(), lam[1] / lam.sum())
+```
+
+~~~text
+[0.00039, 1.0] 0.9999994724249942
+~~~
+
+`eigh` da los valores propios de menor a mayor, así que $\mathbf{v}_1$ es la última columna. La dirección es casi el eje de la masa, y
+explica más del 99.99% de la varianza.
+
+**(c)** El coeficiente de correlación divide la covarianza entre las dos desviaciones estándar:
+
+$$
+\begin{aligned}
+r &= \frac{12}{\sqrt{21 \cdot 31}} \\[12pt]
+&\approx 0.4703
+\end{aligned}
+$$
+
+La matriz de correlaciones $\begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}$ tiene valores propios $1 + r$ y $1 - r$, con vectores propios
+$(1, 1)$ y $(1, -1)$; como $r > 0$, $\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$. Su traza es $2$, y las proporciones son
+$(1 + r)/2 \approx 73.5\%$ y $(1 - r)/2 \approx 26.5\%$. En gramos, la covarianza y la desviación estándar de la masa se multiplican las
+dos por $1000$, y $r = 12000/\sqrt{21 \cdot 31000000}$ es el mismo: nada de (c) cambia.
+
+**(d)** La afirmación no se sostiene. En gramos, $\mathbf{v}_1$ es casi el eje de la masa porque esa unidad hace grandes sus números. En
+cm y kg, la masa tiene la varianza mayor, $31$ contra $21$, pero son kg$^2$ contra cm$^2$, que no se comparan, y $\mathbf{v}_1$ mezcla
+las dos medidas. Estandarizadas, las dos pesan lo mismo y $\mathbf{v}_1$ es la diagonal: lo que más varía es el tamaño, las dos medidas
+juntas. Con unidades distintas se estandariza, y se dice
+([pregunta frecuente de la página de conceptos](l29_concept_pca_svd.qmd#pregunta-frecuente)).
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la masa varía más que la longitud, porque $31 > 21$".
+
+$31$ está en kg$^2$ y $21$ en cm$^2$. Con la masa en gramos, el $31$ pasa a ser $31000000$; con la longitud en milímetros, el $21$ pasa a
+ser $2100$, y entonces la longitud "varía más". El orden de dos varianzas en unidades distintas lo deciden las unidades, no los objetos.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "estandarizar siempre, porque así el resultado no depende de ninguna elección".
+
+Estandarizar es una elección: da a cada variable varianza $1$, el mismo peso. Aquí cambia $\mathbf{v}_1$ de $\frac{1}{\sqrt{13}}(2, 3)$ a
+$\frac{1}{\sqrt{2}}(1, 1)$ y la primera proporción del 75% al 73.5%. Y, con variables en la misma unidad, puede borrar una diferencia real de dispersión: en el
+ejemplo de la [sección 1 de la página de conceptos](l29_concept_pca_svd.qmd#c1-varianza), las varianzas son $7$ y $21/2$, y
+$\mathbf{v}_1 = \frac{1}{5}(3, 4)$ se inclina hacia la segunda variable; estandarizado, $\mathbf{v}_1$ sería la diagonal,
+$\frac{1}{\sqrt{2}}(1, 1)$. Se decide, y se dice.
+:::
+
+## Demostraciones y síntesis
+
+#### Ejercicio 5 (Intermedio)
+
+Sea $X_c = U\Sigma V^T$ la SVD completa ($U$ de $n \times n$, $\Sigma$ de $n \times p$, $V$ de $p \times p$), de modo que
+$\Sigma^T\Sigma = \operatorname{diag}(\sigma_1^2, \ldots, \sigma_p^2)$, y sea $Y = X_cV$. Demuestra:
+
+**(a)** $\mathbf{1}^TX_c = \mathbf{0}^T$; por eso cada componente principal tiene media $0$.
+
+**(b)** $C = V\dfrac{\Sigma^T\Sigma}{n - 1}V^T$ y $C\mathbf{v}_i = \lambda_i\mathbf{v}_i$.
+
+**(c)** $Y^TY = \Sigma^T\Sigma$: las componentes principales no están correlacionadas, y la varianza de $\mathbf{y}_i$ es $\lambda_i$.
+
+**(d)** La varianza total $\operatorname{tr} C$ es $\lambda_1 + \cdots + \lambda_p$ y es igual a $\|X_c\|_F^2/(n - 1)$.
+
+::: {.solucion}
+**Respuesta:** (a) Cada columna de $X_c$ suma $0$ (lección 4), y $\mathbf{1}^T\mathbf{y}_i = \mathbf{1}^TX_c\mathbf{v}_i = 0$. (b)
+$X_c^TX_c = V\Sigma^TU^TU\Sigma V^T = V\Sigma^T\Sigma V^T$; luego se multiplica por $\mathbf{v}_i$. (c) $Y = U\Sigma$; con media $0$, la matriz de
+covarianzas de $Y$ es $Y^TY/(n - 1)$, que es diagonal. (d) La traza es la suma de los valores propios (lección 22) y también la suma de
+los cuadrados de las entradas de $X_c$ entre $n - 1$.
+
+La [sección 1 de la página de conceptos](l29_concept_pca_svd.qmd#c1-varianza) da (a), (b) y (c) en una línea cada una; aquí van
+paso a paso.
+
+**(a)** La fila $\mathbf{1}^TX$ tiene en la entrada $j$ la suma de la columna $j$ de $X$, que es $n\bar{x}_j$; es decir,
+$\mathbf{1}^TX = n\bar{\mathbf{x}}^T$ (definición de la media, lección 4). Además $\mathbf{1}^T\mathbf{1} = n$. Entonces
+
+$$
+\begin{aligned}
+\mathbf{1}^TX_c &= \mathbf{1}^TX - (\mathbf{1}^T\mathbf{1})\bar{\mathbf{x}}^T && \text{distributividad} \\
+&= n\bar{\mathbf{x}}^T - n\bar{\mathbf{x}}^T && \text{las dos igualdades de arriba} \\
+&= \mathbf{0}^T
+\end{aligned}
+$$
+
+La media de $\mathbf{y}_i$ es la suma de sus entradas entre $n$, y $\mathbf{1}^T\mathbf{y}_i = (\mathbf{1}^TX_c)\mathbf{v}_i = \mathbf{0}^T\mathbf{v}_i = 0$.
+
+**(b)** Paso a paso:
+
+1. $X_c^T = (U\Sigma V^T)^T = V\Sigma^TU^T$, porque la transpuesta de un producto es el producto de las transpuestas en el orden
+   inverso.
+2. $X_c^TX_c = V\Sigma^TU^TU\Sigma V^T = V\Sigma^T\Sigma V^T$, porque las columnas de $U$ son ortonormales: $U^TU = I$.
+3. Dividiendo entre $n - 1$, $C = V\frac{\Sigma^T\Sigma}{n - 1}V^T$.
+4. $V^T\mathbf{v}_i = \mathbf{e}_i$, porque las columnas de $V$ son ortonormales: $\mathbf{v}_j \cdot \mathbf{v}_i$ es $1$ si $j = i$ y $0$
+   si no.
+5. La matriz diagonal $\frac{\Sigma^T\Sigma}{n - 1}$ multiplica a $\mathbf{e}_i$ por su entrada $i$, $\frac{\sigma_i^2}{n - 1} = \lambda_i$.
+6. $C\mathbf{v}_i = V(\lambda_i\mathbf{e}_i) = \lambda_i\mathbf{v}_i$, porque $V\mathbf{e}_i$ es la columna $i$ de $V$.
+
+**(c)** Primero $Y = X_cV = U\Sigma V^TV = U\Sigma$, porque $V^TV = I$. Entonces $Y^TY = \Sigma^TU^TU\Sigma = \Sigma^T\Sigma$, otra vez
+porque $U^TU = I$.
+
+Por (a), cada columna de $Y$ tiene media $0$: $Y$ ya está centrada, y su matriz de covarianzas es $Y^TY/(n - 1)$ (la fórmula de $C$, lección
+25). Esa matriz es $\frac{\Sigma^T\Sigma}{n - 1} = \operatorname{diag}(\lambda_1, \ldots, \lambda_p)$: fuera de la diagonal hay ceros, así
+que $\mathbf{y}_i$ e $\mathbf{y}_j$ no están correlacionadas para $i \neq j$, y en la diagonal, la varianza de $\mathbf{y}_i$ es $\lambda_i$.
+
+**(d)** Por (b), $C\mathbf{v}_i = \lambda_i\mathbf{v}_i$ para $i = 1, \ldots, p$, con $\mathbf{v}_1, \ldots, \mathbf{v}_p$ una base
+ortonormal de $\mathbb{R}^p$. $C$ es simétrica, y por el teorema espectral (lección 25) la dimensión de cada espacio propio es la
+multiplicidad de su valor propio, y los espacios propios de valores distintos son ortogonales; así, los $\mathbf{v}_i$ de un mismo
+valor son una base de su espacio propio, cada valor aparece en la lista tantas veces como su multiplicidad, y $C$ tiene $p$ valores
+propios reales, $\lambda_1, \ldots, \lambda_p$, contados con su multiplicidad. La
+regla de la lección 22 dice que, en ese caso, su suma es la traza:
+
+$$
+\operatorname{tr} C = \lambda_1 + \cdots + \lambda_p.
+$$
+
+Por otro lado, la entrada $j$ de la diagonal de $X_c^TX_c$ es el
+producto punto de la columna $j$ de $X_c$ consigo misma, la suma de los cuadrados de esa columna. Sumando las $p$ columnas se suman los
+cuadrados de todas las entradas, que es $\|X_c\|_F^2$ (lección 28). Dividiendo entre $n - 1$,
+$\operatorname{tr} C = \|X_c\|_F^2/(n - 1)$. Juntas, las dos cuentas dan $\lambda_1 + \cdots + \lambda_p = \|X_c\|_F^2/(n - 1)$, y por eso la
+proporción $\sigma_i^2/\|X_c\|_F^2$ es $\lambda_i$ entre la varianza total.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "$\mathbf{a}^T\mathbf{b}/(n - 1)$ es la covarianza de dos columnas $\mathbf{a}$ y $\mathbf{b}$ cualesquiera".
+
+Si las dos tienen media $0$ lo es; en general, no. Con $\mathbf{a} = \mathbf{b} = (1, 1)$, una columna constante, la covarianza es $0$, pero
+$\mathbf{a}^T\mathbf{b}/(2 - 1) = 2$. En (c) la fórmula vale porque (a) ya dio media $0$ a cada componente.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la varianza total es $\lambda_1$, la mayor".
+
+$\lambda_1$ es la parte que explica la primera dirección. La total es la suma de todas: en el [Ejercicio 1](#ejercicio-1-básico),
+$\operatorname{tr} C = 40/3 = 32/3 + 8/3$, y $\lambda_1 = 32/3$ es solo el 80% de ella.
+:::
+
+#### Ejercicio 6 (Intermedio)
+
+Sean
+
+$$
+A = \begin{pmatrix} 7 & 1 \\ -6 & -8 \\ -1 & 7 \end{pmatrix}, \qquad \mathbf{b} = (1, 2, 3).
+$$
+
+**(a)** Calcula $A^TA$, sus valores propios, $\mathbf{v}_1$, $\mathbf{v}_2$, $\sigma_1$, $\sigma_2$ y $\mathbf{u}_i = A\mathbf{v}_i/\sigma_i$.
+
+**(b)** Calcula $\mathbf{x}^+ = V\Sigma_r^{-1}U_r^T\mathbf{b}$ (lección 27) y comprueba las ecuaciones normales. Calcula $A\mathbf{x}^+$ y el
+residuo $\mathbf{r} = \mathbf{b} - A\mathbf{x}^+$.
+
+**(c)** Calcula $A_1$ y $\|A - A_1\|_F$ (lección 28).
+
+**(d)** Las columnas de $A$ suman $0$. Leída como una tabla centrada de tres observaciones, ¿cuáles son sus direcciones principales,
+sus varianzas explicadas y sus proporciones?
+
+**(e)** ¿Por qué $A\mathbf{x}^+$ es el vector $\mathbf{b}$ menos su media?
+
+::: {.solucion}
+**Respuesta:** (a) $A^TA = \begin{pmatrix} 86 & 48 \\ 48 & 114 \end{pmatrix}$, con valores propios $150$ y $50$;
+$\mathbf{v}_1 = \frac{1}{5}(3, 4)$, $\mathbf{v}_2 = \frac{1}{5}(4, -3)$; $\sigma_1 = 5\sqrt{6}$, $\sigma_2 = 5\sqrt{2}$;
+$\mathbf{u}_1 = \frac{1}{5\sqrt{6}}(5, -10, 5)$ y $\mathbf{u}_2 = \frac{1}{5\sqrt{2}}(5, 0, -5)$. (b) $\mathbf{x}^+ = (-4/25, 3/25)$,
+$A\mathbf{x}^+ = (-1, 0, 1)$ y $\mathbf{r} = (2, 2, 2)$. (c) $A_1 = \begin{pmatrix} 3 & 4 \\ -6 & -8 \\ 3 & 4 \end{pmatrix}$ y
+$\|A - A_1\|_F = \sqrt{50}$. (d) Las direcciones son $\mathbf{v}_1$ y $\mathbf{v}_2$, las varianzas $75$ y $25$, y las proporciones el 75% y
+el 25%. (e) $\operatorname{Col} A$ es el plano de los vectores centrados de $\mathbb{R}^3$, y proyectar sobre él es centrar.
+
+**(a)** Las entradas de $A^TA$ son los productos punto de las columnas: $49 + 36 + 1 = 86$, $7 + 48 - 7 = 48$ y $1 + 64 + 49 = 114$. Su
+traza es $200$ y su determinante $86 \cdot 114 - 48^2 = 7500$:
+
+$$
+\begin{aligned}
+\lambda^2 - 200\lambda + 7500 &= 0 \\
+(\lambda - 150)(\lambda - 50) &= 0 \\
+\lambda = 150 \quad &\text{o} \quad \lambda = 50
+\end{aligned}
+$$
+
+La primera fila de $A^TA - 150I$ es $(-64, 48)$, que anula a $(3, 4)$; de ahí $\mathbf{v}_1 = \frac{1}{5}(3, 4)$, y $\mathbf{v}_2 = \frac{1}{5}(4, -3)$
+es ortogonal a él. Los valores singulares son $\sigma_1 = \sqrt{150} = 5\sqrt{6}$ y $\sigma_2 = \sqrt{50} = 5\sqrt{2}$. Los $\mathbf{u}_i$:
+
+$$
+\begin{aligned}
+A\mathbf{v}_1 &= \frac{1}{5}(21 + 4, -18 - 32, -3 + 28) \\[6pt]
+&= (5, -10, 5) \\
+A\mathbf{v}_2 &= \frac{1}{5}(28 - 3, -24 + 24, -4 - 21) \\[6pt]
+&= (5, 0, -5)
+\end{aligned}
+$$
+
+Divididos entre $\sigma_1$ y $\sigma_2$: $\mathbf{u}_1 = \frac{1}{5\sqrt{6}}(5, -10, 5) = \frac{1}{\sqrt{6}}(1, -2, 1)$ y
+$\mathbf{u}_2 = \frac{1}{5\sqrt{2}}(5, 0, -5) = \frac{1}{\sqrt{2}}(1, 0, -1)$.
+
+**(b)** $\mathbf{x}^+ = \frac{\mathbf{u}_1 \cdot \mathbf{b}}{\sigma_1}\mathbf{v}_1 + \frac{\mathbf{u}_2 \cdot \mathbf{b}}{\sigma_2}\mathbf{v}_2$, con
+$\mathbf{u}_1 \cdot \mathbf{b} = \frac{1}{\sqrt{6}}(1 - 4 + 3) = 0$ y $\mathbf{u}_2 \cdot \mathbf{b} = \frac{1}{\sqrt{2}}(1 - 3) = -\sqrt{2}$:
+
+$$
+\begin{aligned}
+\mathbf{x}^+ &= \frac{-\sqrt{2}}{5\sqrt{2}} \cdot \frac{1}{5}(4, -3) \\[12pt]
+&= \left(-\frac{4}{25}, \frac{3}{25}\right)
+\end{aligned}
+$$
+
+Las ecuaciones normales: $A^TA\mathbf{x}^+ = \frac{1}{25}(-344 + 144, -192 + 342) = (-8, 6)$, y
+$A^T\mathbf{b} = (7 - 12 - 3, 1 - 16 + 21) = (-8, 6)$. Coinciden. Además,
+
+$$
+\begin{aligned}
+A\mathbf{x}^+ &= \frac{1}{25}(-28 + 3, 24 - 24, 4 + 21) \\[6pt]
+&= (-1, 0, 1) \\
+\mathbf{b} - A\mathbf{x}^+ &= (1, 2, 3) - (-1, 0, 1) \\
+&= (2, 2, 2)
+\end{aligned}
+$$
+
+**(c)** $A_1 = \sigma_1\mathbf{u}_1\mathbf{v}_1^T$, una columna por una fila:
+
+$$
+\begin{aligned}
+A_1 &= 5\sqrt{6} \cdot \frac{1}{\sqrt{6}}\begin{pmatrix} 1 \\ -2 \\ 1 \end{pmatrix} \cdot \frac{1}{5}\begin{pmatrix} 3 & 4 \end{pmatrix} \\[12pt]
+&= \begin{pmatrix} 3 & 4 \\ -6 & -8 \\ 3 & 4 \end{pmatrix}
+\end{aligned}
+$$
+
+Queda $A - A_1 = \begin{pmatrix} 4 & -3 \\ 0 & 0 \\ -4 & 3 \end{pmatrix}$, cuyos cuadrados suman $16 + 9 + 16 + 9 = 50$:
+$\|A - A_1\|_F = \sqrt{50} = \sigma_2$, como dice la lección 28.
+
+**(d)** Si las columnas suman $0$, la media es $\mathbf{0}$ y $X_c = A$: su SVD ya está en (a). Las direcciones son
+$\mathbf{v}_1 = \frac{1}{5}(3, 4)$ y $\mathbf{v}_2 = \frac{1}{5}(4, -3)$; con $n - 1 = 2$, las varianzas son $150/2 = 75$ y $50/2 = 25$, y
+las proporciones $150/200$ y $50/200$, el 75% y el 25%.
+
+**(e)** $A\mathbf{x}^+$ es la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$ (lección 27). Las dos columnas de $A$ suman $0$, así
+que son ortogonales a $\mathbf{1}$, y son independientes: generan un plano dentro de $\{\mathbf{z} : \mathbf{1} \cdot \mathbf{z} = 0\}$, el
+conjunto de los vectores centrados de $\mathbb{R}^3$. Ese conjunto es también un plano (lección 16: dimensión $3 - 1$), así que los dos
+planos son el mismo. Proyectar $\mathbf{b}$ sobre los vectores centrados es restarle su proyección sobre $\mathbf{1}$, que es la media por
+$\mathbf{1}$ (lección 4): con media $2$, $(1, 2, 3) - (2, 2, 2) = (-1, 0, 1)$. Por eso el residuo es $(2, 2, 2)$, la media repetida.
+Es la lectura de mínimos cuadrados de la
+[sección 3 de la página de conceptos](l29_concept_pca_svd.qmd#c3-sintesis).
+:::
+
+::: {.error-comun}
+**Incorrecto:** usar $\sigma_2^2$ en $\Sigma_r^{-1}$: coeficiente de $\mathbf{v}_2$ $= \dfrac{-\sqrt{2}}{50}$.
+
+$\Sigma_r^{-1}$ divide entre $\sigma_i$, no entre $\sigma_i^2$. El coeficiente es $\dfrac{-\sqrt{2}}{5\sqrt{2}} = -\dfrac{1}{5}$; con
+$-\sqrt{2}/50 \approx -0.0283$, el vector que sale no cumple las ecuaciones normales.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\mathbf{u}_1 = A\mathbf{v}_1 = (5, -10, 5)$.
+
+Ese vector tiene longitud $5\sqrt{6} = \sigma_1$, no $1$: $U$ dejaría de tener columnas ortonormales y $U^T\mathbf{b}$ no daría las
+coordenadas de $\mathbf{b}$. Hay que dividir entre $\sigma_1$.
+:::
+
+#### Ejercicio 7 (Avanzado)
+
+Sea $W_k = \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$. La
+[sección 1 de la página de conceptos](l29_concept_pca_svd.qmd#c1-componentes) demuestra que las distancias al cuadrado de las
+observaciones centradas a $W_k$ suman $\sigma_{k+1}^2 + \cdots + \sigma_r^2$. Demuestra:
+
+**(a)** Las longitudes al cuadrado de las proyecciones de las observaciones centradas sobre $W_k$ suman $\sigma_1^2 + \cdots + \sigma_k^2$;
+las dos sumas juntas dan $\|X_c\|_F^2$, así que, si $X_c \neq 0$, la parte que conservan las $k$ componentes es la proporción acumulada;
+y las distancias son todas $0$ exactamente cuando $k \ge r$.
+
+**(b)** Las filas de $\tilde{X} - \mathbf{1}\bar{\mathbf{x}}^T$, donde la fila $i$ de $\tilde{X}$ es la reconstrucción de la observación
+$i$ con $k$ componentes, son las de $X_cV_kV_k^T = (X_c)_k$.
+
+**(c)** Si cada observación se traslada por el mismo $\mathbf{c}$ (la tabla $X + \mathbf{1}\mathbf{c}^T$), $X_c$ no cambia, ni las
+direcciones, las varianzas o las componentes.
+
+**(d)** Si cada observación se multiplica por una matriz ortogonal $Q$ (la tabla $XQ^T$) y los $\sigma_i$ son distintos, las direcciones
+pasan a ser $Q\mathbf{v}_i$ y los $\sigma_i$ y las componentes se quedan, salvo el signo: cuando $Q\mathbf{v}_i$ tiene su primera
+componente no nula negativa, la regla del curso toma $-Q\mathbf{v}_i$, e $\mathbf{y}_i$ cambia de signo con ella.
+
+::: {.solucion}
+**Respuesta:** (a) La proyección de $\mathbf{x}_c$ es $y_1\mathbf{v}_1 + \cdots + y_k\mathbf{v}_k$, de longitud al cuadrado
+$y_1^2 + \cdots + y_k^2$ (lección 17); sobre todas las observaciones, la columna $\mathbf{y}_j$ tiene longitud al cuadrado $\sigma_j^2$, y
+sale $\sigma_1^2 + \cdots + \sigma_k^2$. Por Pitágoras, proyección y distancia suman $\|\mathbf{x}_c\|^2$, y sobre las filas,
+$\|X_c\|_F^2 = \sigma_1^2 + \cdots + \sigma_r^2$ (lección 28). El resto, $\sigma_{k+1}^2 + \cdots + \sigma_r^2$, es $0$ exactamente cuando
+$k \ge r$, porque $\sigma_i > 0$ para $i \le r$. (b) La fila $i$ de $X_cV_k$ es $(y_{i1}, \ldots, y_{ik})$, y $(X_c)_k = X_cV_kV_k^T$ es el
+[Ejercicio 7 de la lección 28](l28_exercises_bajo_rango.qmd#ejercicio-7-avanzado). (c) La media se mueve por $\mathbf{c}$. (d) $X_cQ^T = U\Sigma(QV)^T$ con $QV$
+ortogonal es una SVD, y $X_cQ^T(QV) = X_cV$; un signo que la regla cambia en $QV$ cambia esa columna de $Y$.
+
+**(a)** Sea $\mathbf{x}_c$ una observación centrada (una fila de $X_c$, como vector) y $y_j = \mathbf{x}_c \cdot \mathbf{v}_j$ su entrada en
+$\mathbf{y}_j$. Como $\mathbf{v}_1, \ldots, \mathbf{v}_k$ es una base ortonormal de $W_k$, la proyección es
+$\operatorname{proj}_{W_k}(\mathbf{x}_c) = y_1\mathbf{v}_1 + \cdots + y_k\mathbf{v}_k$, y su longitud al cuadrado es
+$y_1^2 + \cdots + y_k^2$ (lección 17: en una base ortonormal, la longitud al cuadrado es la suma de los cuadrados de las coordenadas).
+Sumar eso sobre las $n$ observaciones es sumar, para cada $j \le k$, los cuadrados de las entradas de la columna $\mathbf{y}_j$. Por el
+[Ejercicio 5](#ejercicio-5-intermedio), $Y = U\Sigma$, así que $\mathbf{y}_j = \sigma_j\mathbf{u}_j$ y $\|\mathbf{y}_j\|^2 = \sigma_j^2$. La suma
+de las proyecciones al cuadrado es $\sigma_1^2 + \cdots + \sigma_k^2$.
+
+Para cada observación, $\mathbf{x}_c - \operatorname{proj}_{W_k}(\mathbf{x}_c)$ es ortogonal a $W_k$ (lección 18), y Pitágoras da
+$\|\mathbf{x}_c\|^2 = \|\operatorname{proj}_{W_k}(\mathbf{x}_c)\|^2 + d^2$, con $d$ su distancia a $W_k$. Sumando sobre las filas, la
+izquierda es $\|X_c\|_F^2$, y la derecha, $(\sigma_1^2 + \cdots + \sigma_k^2) + (\sigma_{k+1}^2 + \cdots + \sigma_r^2)$, que es
+$\sigma_1^2 + \cdots + \sigma_r^2 = \|X_c\|_F^2$, como da la lección 28. Si $X_c \neq 0$, entonces $\|X_c\|_F^2 > 0$ y se puede dividir:
+la parte que conservan las $k$ componentes es
+
+$$
+\frac{\sigma_1^2 + \cdots + \sigma_k^2}{\|X_c\|_F^2} = \frac{\sigma_1^2}{\|X_c\|_F^2} + \cdots + \frac{\sigma_k^2}{\|X_c\|_F^2},
+$$
+
+la suma de las $k$ primeras proporciones, que es la proporción acumulada. Por último, las distancias son números $\ge 0$: son todas $0$
+exactamente cuando la suma de sus cuadrados, $\sigma_{k+1}^2 + \cdots + \sigma_r^2$, es $0$. Si $k \ge r$ esa suma no tiene términos y
+vale $0$; si $k < r$ contiene $\sigma_r^2 > 0$.
+
+**(b)** La reconstrucción de la observación $i$ es $\bar{\mathbf{x}} + y_{i1}\mathbf{v}_1 + \cdots + y_{ik}\mathbf{v}_k$, así que la fila $i$
+de $\tilde{X} - \mathbf{1}\bar{\mathbf{x}}^T$ es $y_{i1}\mathbf{v}_1^T + \cdots + y_{ik}\mathbf{v}_k^T = (y_{i1}, \ldots, y_{ik})V_k^T$. Como
+$(y_{i1}, \ldots, y_{ik})$ es la fila $i$ de $X_cV_k$, todas las filas juntas dan $\tilde{X} - \mathbf{1}\bar{\mathbf{x}}^T = X_cV_kV_k^T$.
+Falta ver que eso es $(X_c)_k$. Como $V^TV_k$ son las $k$ primeras columnas de $I$, $X_cV_k = U\Sigma V^TV_k$ tiene por columnas
+$\sigma_1\mathbf{u}_1, \ldots, \sigma_k\mathbf{u}_k$, y
+
+$$
+\begin{aligned}
+X_cV_kV_k^T &= \sigma_1\mathbf{u}_1\mathbf{v}_1^T + \cdots + \sigma_k\mathbf{u}_k\mathbf{v}_k^T && \text{columna por fila} \\
+&= (X_c)_k && \text{definición de la SVD truncada}
+\end{aligned}
+$$
+
+Es el [Ejercicio 7 de la lección 28](l28_exercises_bajo_rango.qmd#ejercicio-7-avanzado), aplicado a $X_c$.
+
+**(c)** La nueva media es $\frac{1}{n}\mathbf{1}^T(X + \mathbf{1}\mathbf{c}^T) = \bar{\mathbf{x}}^T + \mathbf{c}^T$, y la nueva tabla centrada es
+
+$$
+\begin{aligned}
+X + \mathbf{1}\mathbf{c}^T - \mathbf{1}(\bar{\mathbf{x}} + \mathbf{c})^T &= X - \mathbf{1}\bar{\mathbf{x}}^T && \text{se cancela } \mathbf{1}\mathbf{c}^T \\
+&= X_c
+\end{aligned}
+$$
+
+Las direcciones, las varianzas y las componentes se calculan de $X_c$ sola, con la misma regla de signos: no cambian. Lo único que se
+mueve es la media, y con ella cada reconstrucción, por $\mathbf{c}$.
+
+**(d)** La nueva media es $\frac{1}{n}\mathbf{1}^TXQ^T = \bar{\mathbf{x}}^TQ^T$, es decir, $Q\bar{\mathbf{x}}$; la observación $\mathbf{x}_i$
+pasa a ser $Q\mathbf{x}_i$, porque su fila $\mathbf{x}_i^T$ pasa a ser $\mathbf{x}_i^TQ^T = (Q\mathbf{x}_i)^T$. La nueva tabla centrada es
+
+$$
+\begin{aligned}
+XQ^T - \mathbf{1}\bar{\mathbf{x}}^TQ^T &= X_cQ^T && \text{factor común} \\
+&= U\Sigma V^TQ^T && \text{SVD de } X_c \\
+&= U\Sigma(QV)^T && (QV)^T = V^TQ^T
+\end{aligned}
+$$
+
+$QV$ es ortogonal, producto de dos ortogonales, así que esa es una SVD de la nueva tabla: los $\sigma_i$ son los mismos, y las columnas
+de $QV$, los $Q\mathbf{v}_i$, son direcciones principales. Con los $\sigma_i$ distintos, cada dirección principal es única salvo el signo,
+y la regla del curso toma $Q\mathbf{v}_i$ o $-Q\mathbf{v}_i$, según el signo de su primera componente no nula. Las componentes:
+
+$$
+\begin{aligned}
+X_cQ^T(QV) &= X_c(Q^TQ)V && \text{asociatividad} \\
+&= X_cV && Q^TQ = I
+\end{aligned}
+$$
+
+Son las mismas $\mathbf{y}_i$; si la regla toma $-Q\mathbf{v}_i$, la componente es $X_cQ^T(-Q\mathbf{v}_i) = -\mathbf{y}_i$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** $\|y_1\mathbf{v}_1 + y_2\mathbf{v}_2\|^2 = y_1^2 + y_2^2 + 2y_1y_2$.
+
+El término cruzado es $2y_1y_2(\mathbf{v}_1 \cdot \mathbf{v}_2)$, y $\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$. Con una base ortonormal,
+$\|y_1\mathbf{v}_1 + y_2\mathbf{v}_2\|^2 = y_1^2 + y_2^2$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (d), "las direcciones pasan a ser $Q^T\mathbf{v}_i$, porque la tabla es $XQ^T$".
+
+La tabla se multiplica por $Q^T$ a la derecha porque sus filas son las observaciones transpuestas: cada observación $\mathbf{x}_i$ pasa a
+ser $Q\mathbf{x}_i$, y las direcciones giran igual, a $Q\mathbf{v}_i$.
+:::
+
+## Juicio
+
+#### Ejercicio 8 (Avanzado)
+
+¿Verdadera o falsa? Da la razón o un contraejemplo.
+
+1. "Cada componente principal es una de las variables originales".
+2. "Si se cambia el signo de $\mathbf{v}_1$, el PCA cambia".
+3. "Las componentes principales tienen media 0 y no están correlacionadas".
+4. "Sin centrar, el primer vector singular derecho de $X$ es una dirección de mayor varianza".
+5. "Multiplicar una variable por 10 no cambia las proporciones de varianza explicada".
+6. "Si $\sigma_1 = \sigma_2 > 0$, la dirección de mayor varianza es única, salvo el signo".
+7. "Con dos variables estandarizadas y $0 < r < 1$, la primera dirección principal es $\frac{1}{\sqrt{2}}(1, 1)$".
+
+::: {.solucion}
+**Respuesta:** (1) Falsa. (2) Falsa. (3) Verdadera. (4) Falsa. (5) Falsa. (6) Falsa. (7) Verdadera.
+
+**(1) Falsa.** $\mathbf{y}_1 = X_c\mathbf{v}_1$ es una combinación de las columnas de $X_c$. En el [Ejercicio 1](#ejercicio-1-básico),
+$\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$, y cada entrada de $\mathbf{y}_1$ es la suma de las dos variables centradas entre $\sqrt{2}$: no es
+ninguna de las dos. Si $\mathbf{v}_i$ fuera un vector $\mathbf{e}_j$, la componente sería la variable $j$ centrada; aquí no lo es.
+
+**(2) Falsa.** $-\mathbf{v}_1$ genera la misma recta. Las varianzas, las proporciones y las reconstrucciones son las mismas; solo
+$\mathbf{y}_1$ cambia de signo. Por eso el curso fija el signo con una regla, y scikit-learn con otra.
+
+**(3) Verdadera.** Es el [Ejercicio 5](#ejercicio-5-intermedio): la media es $0$ por la parte (a), y $Y^TY = \Sigma^T\Sigma$ es diagonal
+por la parte (c).
+
+**(4) Falsa.** La tabla
+
+$$
+X = \begin{pmatrix} 2 & 1 \\ 2 & -1 \end{pmatrix}
+$$
+
+tiene $X^TX = \begin{pmatrix} 8 & 0 \\ 0 & 2 \end{pmatrix}$, y su primer vector singular derecho es $\mathbf{e}_1 = (1, 0)$. Pero la
+primera variable es constante, $(2, 2)$: a lo largo de $\mathbf{e}_1$ la tabla no varía nada. Centrada, $X_c = \begin{pmatrix} 0 & 1 \\ 0 & -1 \end{pmatrix}$,
+y la dirección de mayor varianza es $\mathbf{e}_2 = (0, 1)$, con varianza $2$. Sin centrar, la SVD ve la distancia de la media al origen.
+
+**(5) Falsa.** La tabla
+
+$$
+X = \begin{pmatrix} 1 & 0 \\ -1 & 0 \\ 0 & 1 \\ 0 & -1 \end{pmatrix}
+$$
+
+ya está centrada y tiene $X^TX = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$: proporciones $1/2$ y $1/2$. Con la primera variable por
+$10$, $X_c^TX_c = \begin{pmatrix} 200 & 0 \\ 0 & 2 \end{pmatrix}$, y las proporciones pasan a $200/202 = 100/101$ y $1/101$. La afirmación
+vale después de estandarizar, porque la variable estandarizada no cambia al multiplicarla por $10$.
+
+**(6) Falsa.** En la misma tabla de (5), sin escalar, $\sigma_1 = \sigma_2 = \sqrt{2}$, y $C = \frac{2}{3}I$. Para todo vector unitario
+$\mathbf{u}$, la varianza en la dirección $\mathbf{u}$ es $\mathbf{u}^TC\mathbf{u} = \frac{2}{3}$: todas las direcciones empatan, y
+ninguna es la única de mayor varianza.
+
+**(7) Verdadera.** Estandarizadas, la matriz de covarianzas es la de correlaciones,
+$R = \begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}$, y
+
+$$
+R\begin{pmatrix} 1 \\ 1 \end{pmatrix} = (1 + r)\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad R\begin{pmatrix} 1 \\ -1 \end{pmatrix} = (1 - r)\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+$$
+
+Con $r > 0$, el valor propio mayor es $1 + r$, y su vector unitario con primera componente positiva es $\frac{1}{\sqrt{2}}(1, 1)$
+(lección 22). Con $r < 0$ sería $\frac{1}{\sqrt{2}}(1, -1)$, y con $r = 0$ habría un empate como en (6).
+:::
+
+::: {.error-comun}
+**Incorrecto:** en (5), "verdadera: escalar una variable no cambia nada, como se vio con datos estandarizados".
+
+Con datos estandarizados no cambia porque estandarizar deshace la escala. Sin estandarizar, la variable multiplicada por $10$ tiene
+varianza $100$ veces mayor, y se lleva la varianza explicada, como en el contraejemplo.
+:::
+
+## Transferencia
+
+#### Ejercicio 9 (Avanzado)
+
+Dos estaciones meteorológicas a pocos kilómetros registran la temperatura, en grados Celsius, a las mismas seis horas (estación 1,
+estación 2):
+
+$$
+X = \begin{pmatrix} 23 & 25 \\ 23 & 27 \\ 26 & 28 \\ 28 & 26 \\ 27 & 31 \\ 29 & 31 \end{pmatrix}
+$$
+
+**(a)** Haz el PCA a mano: la media, $X_c^TX_c$, sus valores propios, $\mathbf{v}_1$, $\mathbf{v}_2$ y las proporciones. ¿Conviene estandarizar?
+
+**(b)** Calcula $\mathbf{y}_1$ e $\mathbf{y}_2$. ¿Qué lectura está más lejos de la recta de $\mathbf{v}_1$ por la media, y a qué distancia?
+
+**(c)** Un analista escribe: "La lectura 4 es normal: en cada estación está a menos de una desviación estándar de su media". Calcula sus
+dos valores $z$ (lección 4, con `ddof=1`) y juzga.
+
+**(d)** Juzga: "Con $k = 2$ todas las lecturas quedan a distancia 0 del subespacio: ninguna es anómala".
+
+::: {.solucion}
+**Respuesta:** (a) $\bar{\mathbf{x}} = (26, 28)$, $X_c^TX_c = \begin{pmatrix} 32 & 20 \\ 20 & 32 \end{pmatrix}$, valores propios $52$ y $12$,
+$\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$ y $\mathbf{v}_2 = \frac{1}{\sqrt{2}}(1, -1)$; proporciones 81.25% y 18.75%. No conviene estandarizar:
+las dos están en grados Celsius y con la misma dispersión. (b) $\mathbf{y}_1 = (-3\sqrt{2}, -2\sqrt{2}, 0, 0, 2\sqrt{2}, 3\sqrt{2})$ e
+$\mathbf{y}_2 = (0, -\sqrt{2}, 0, 2\sqrt{2}, -\sqrt{2}, 0)$; la lectura $4$, a distancia $2\sqrt{2}$. (c) $z \approx 0.79$ y $z \approx -0.79$;
+la conclusión es falsa. (d) Falsa.
+
+**(a)** Las columnas suman $156$ y $168$, así que $\bar{\mathbf{x}} = (26, 28)$ y
+
+$$
+X_c = \begin{pmatrix} -3 & -3 \\ -3 & -1 \\ 0 & 0 \\ 2 & -2 \\ 1 & 3 \\ 3 & 3 \end{pmatrix}.
+$$
+
+Los productos punto de sus columnas son $9 + 9 + 0 + 4 + 1 + 9 = 32$, $9 + 1 + 0 + 4 + 9 + 9 = 32$ y $9 + 3 + 0 - 4 + 3 + 9 = 20$. Con la
+misma forma que en el [Ejercicio 1](#ejercicio-1-básico), los valores propios son $32 + 20 = 52$ y $32 - 20 = 12$, con
+$\mathbf{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$ y $\mathbf{v}_2 = \frac{1}{\sqrt{2}}(1, -1)$. Las proporciones son $52/64$ y $12/64$, el 81.25% y
+el 18.75%. Las dos estaciones miden lo mismo en la misma unidad, y sus varianzas son iguales, $32/5$: estandarizar dividiría
+las dos columnas entre el mismo número, y las direcciones y proporciones serían las mismas. No hace falta.
+
+**(b)** Cada entrada de $\mathbf{y}_1$ es la suma de la fila de $X_c$ entre $\sqrt{2}$, y la de $\mathbf{y}_2$, la resta:
+
+$$
+\begin{aligned}
+\mathbf{y}_1 &= \frac{1}{\sqrt{2}}(-6, -4, 0, 0, 4, 6) \\[12pt]
+&= (-3\sqrt{2}, -2\sqrt{2}, 0, 0, 2\sqrt{2}, 3\sqrt{2}) \\
+\mathbf{y}_2 &= \frac{1}{\sqrt{2}}(0, -2, 0, 4, -2, 0) \\[12pt]
+&= (0, -\sqrt{2}, 0, 2\sqrt{2}, -\sqrt{2}, 0)
+\end{aligned}
+$$
+
+Con dos variables, la distancia de cada lectura a la recta de $\mathbf{v}_1$ es $|y_2|$. La mayor es la de la lectura $4$, $2\sqrt{2}$; las
+demás están a $\sqrt{2}$ o a $0$.
+
+**(c)** Cada estación tiene varianza $32/5$, así que su desviación estándar es $\sqrt{32/5}$. La lectura 4 es $(28, 26)$:
+
+$$
+\begin{aligned}
+\frac{28 - 26}{\sqrt{32/5}} &\approx 0.79 \\[12pt]
+\frac{26 - 28}{\sqrt{32/5}} &\approx -0.79
+\end{aligned}
+$$
+
+Cada valor, por separado, es ordinario: los dos están a menos de una desviación estándar. Pero la conclusión es falsa. Las estaciones
+se mueven juntas ($\mathbf{v}_1$ explica el 81.25%), y en la lectura 4 una está por encima de su media y la otra por debajo: es la de mayor
+$|y_2|$, la más lejana a la recta. Aquí lo raro está en la combinación, no en cada estación por separado.
+
+**(d)** Falsa. Con $k = p = 2$, el subespacio es todo el plano: ninguna lectura queda fuera, y la distancia $0$ no dice nada, ni de la
+lectura 4. Lo que la señala es la distancia a un conjunto más pequeño, la recta de $\mathbf{v}_1$ por la media, con $k = 1$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "la lectura 4 no es rara, porque sus dos valores $z$ están por debajo de $1$".
+
+Los valores $z$ miran cada estación por separado. La lectura 4 es rara por la combinación: las estaciones suelen subir y bajar juntas, y
+ahí van en sentidos opuestos. Eso lo mide $|y_2|$, la distancia a la recta de $\mathbf{v}_1$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** buscar anomalías con $k = p$.
+
+Con todas las componentes, la reconstrucción es exacta, $\tilde{\mathbf{x}} = \mathbf{x}$, y todas las distancias son $0$. Para señalar
+observaciones hace falta $k < p$; aquí, con $k = 1$, la lectura 4 queda a $2\sqrt{2}$.
+:::
+
+## Casos especiales y errores comunes
+
+::: {.error-comun}
+**Incorrecto:** "si las observaciones están en una recta, el PCA no sirve".
+
+La tabla $X = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$ tiene media $(2, 4)$, y $X_c^TX_c = \begin{pmatrix} 2 & 4 \\ 4 & 8 \end{pmatrix}$
+tiene valores propios $10$ y $0$. El PCA funciona y lo dice todo: $\mathbf{v}_1 = \frac{1}{\sqrt{5}}(1, 2)$ es la recta, y una componente
+conserva el 100% de la varianza. $\mathbf{v}_2 = \frac{1}{\sqrt{5}}(2, -1)$ sigue siendo una dirección principal, de varianza $0$: a lo
+largo de ella las observaciones no varían.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "con $p$ variables hay $p$ varianzas positivas".
+
+Dos observaciones de tres variables, $X = \begin{pmatrix} 1 & 2 & 3 \\ 3 & 2 & 1 \end{pmatrix}$, tienen media $(2, 2, 2)$ y
+$X_c = \begin{pmatrix} -1 & 0 & 1 \\ 1 & 0 & -1 \end{pmatrix}$, de rango $1$. Los valores propios de $X_c^TX_c$ son $4$, $0$ y $0$: una sola
+varianza positiva. Como $\mathbf{1}^TX_c = \mathbf{0}^T$ ([Ejercicio 5](#ejercicio-5-intermedio)), las $n$ filas de $X_c$ son dependientes,
+y hay a lo más $n - 1$ varianzas positivas, y a lo más $p$.
+:::
+
+::: {.error-comun}
+**Incorrecto:** "dividir entre $n$ en lugar de $n - 1$ cambia las proporciones".
+
+En la tabla de la recta, la primera varianza es $10/(3 - 1) = 5$ con $n - 1$ y $10/3$ con $n$. Cambian las varianzas, todas por el mismo
+factor $(n - 1)/n$; las proporciones, que son cocientes de varianzas, no cambian. El curso divide siempre entre $n - 1$.
+:::

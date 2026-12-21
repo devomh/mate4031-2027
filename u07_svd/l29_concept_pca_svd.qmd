@@ -1,0 +1,365 @@
+---
+title: "Componentes principales con la SVD: los pingüinos y una síntesis"
+unit: "VII"
+lesson: 29
+type: concept
+tags: [análisis de componentes principales, PCA, SVD, varianza explicada, componentes principales, reconstrucción, teorema de Eckart-Young, mínimos cuadrados, scikit-learn, numpy]
+difficulty: intermediate
+duration: "55 mins"
+---
+
+## Objetivos de aprendizaje
+
+Al terminar esta lección podrás:
+
+- **Calcular** a mano un análisis de componentes principales: (a) a partir de una tabla pequeña, la matriz centrada, las direcciones principales, las varianzas $\sigma_i^2/(n - 1)$ y las proporciones de varianza explicada; (b) las componentes de una observación, su reconstrucción con $k$ componentes y su distancia al subespacio de $\mathbf{v}_1, \ldots, \mathbf{v}_k$ trasladado a la media. *(Aplicar)*
+- **Calcular** un análisis de componentes principales con NumPy sobre los pingüinos: (a) a partir de la SVD de las medidas estandarizadas, las direcciones, las varianzas, las proporciones y las componentes; (b) el PCA de scikit-learn de CDAT 4001, reconstruido, con sus salidas emparejadas con las de la SVD. *(Aplicar)*
+- **Demostrar** y relacionar: (a) a partir de $X_c = U\Sigma V^T$, que las direcciones son los vectores propios de $C$, que las varianzas son $\sigma_i^2/(n - 1)$ y que las componentes no están correlacionadas; (b) que la suma de los cuadrados de las distancias a $k$ componentes es $\sigma_{k+1}^2 + \cdots + \sigma_r^2$, que ese es el mejor subespacio, y qué cambian en el PCA una traslación o una rotación de los datos; (c) los valores propios, los mínimos cuadrados, el bajo rango y el PCA, leídos de una sola descomposición. *(Analizar)*
+- **Juzgar** (a) afirmaciones sobre un análisis de componentes principales (el centrado, los signos, los empates, las componentes no correlacionadas, la recta de $\mathbf{v}_1$ frente a la de mínimos cuadrados); (b) si conviene estandarizar; (c) un análisis de componentes principales usado en un contexto nuevo para el curso. *(Evaluar)*
+
+> **Dónde encaja:** La L28 encontró, con la SVD truncada, la mejor aproximación de rango $k$ de una matriz.
+> Esta lección centra una tabla de datos y lee su SVD: hacia dónde varían más los datos, cuánto varían y cuál es el mejor subespacio de dimensión $k$ para los datos centrados.
+
+> **Práctica:** [Lab — Componentes principales con la SVD](l29_lab_pca_svd.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u07_svd/l29_lab_pca_svd.ipynb) ·
+> [Ejercicios resueltos](l29_exercises_pca_svd.qmd)
+
+> **En clase y después.** La clase recorre Por qué importa y las secciones de la 1 a la 3; la
+> sección 1 se trabaja a mano, y la sección 2 se lee en las salidas de tres celdas del laboratorio
+> y en una figura, sin escribir código. Lo marcado **Para leer después** (por qué la mejor recta o
+> el mejor plano pasa por la media, y por qué la SVD de $X_c$ y no los valores propios de $C$) y la pregunta
+> frecuente amplían la lección. Los errores comunes y los ejercicios son para repasar.
+
+## Por qué importa {#por-que-importa}
+
+**Un PCA que ya corriste.** En CDAT 4001 corriste, con scikit-learn, un análisis de componentes principales de las cuatro medidas estandarizadas de los pingüinos: el largo y la profundidad del pico, el largo de la aleta y la masa. Imprimió cuatro proporciones de varianza explicada, 68.8%, 19.3%, 9.1% y 2.7%, y de dónde salían quedó para después. Esos números ya aparecieron en este curso: son los valores propios de la matriz de correlaciones de las cuatro medidas (L22 y L25) divididos entre 4. Hoy: de dónde salen, con la SVD de los datos centrados (sección 1); qué dicen de los pingüinos ellos y las direcciones, y qué hace la biblioteca (sección 2); y las herramientas del curso como una sola descomposición (sección 3).
+
+## 1. Componentes principales con la SVD
+
+### Centrar, y luego la SVD {#c1-centrar}
+
+Una tabla de datos $X$ de $n \times p$ tiene una observación por fila ($n \ge 2$) y una variable por columna: son $n$ puntos de $\mathbb{R}^p$. Se buscan las direcciones de $\mathbb{R}^p$ a lo largo de las cuales las observaciones varían más. La varianza se mide desde la media, así que primero se centra: con $\bar{\mathbf{x}}$, el vector de las medias de las columnas, se resta $\bar{\mathbf{x}}^T$ de cada fila (L04). Luego se toma la SVD de la tabla centrada (L26):
+
+$$
+X_c = X - \mathbf{1}\bar{\mathbf{x}}^T = U\Sigma V^T.
+$$
+
+Las **direcciones principales** (el término de la L25) son los vectores singulares derechos $\mathbf{v}_1, \ldots, \mathbf{v}_p$, las columnas de $V$: unitarios, ortogonales entre sí y en el orden de los valores singulares, del mayor al menor. La L25 demostró que el vector propio de la matriz de covarianzas $C$ con el mayor valor propio es una dirección de mayor varianza, y el apartado siguiente muestra que ese vector es $\mathbf{v}_1$. Todo esto es el **análisis de componentes principales**, o **PCA** por sus siglas en inglés, como SVD. El signo de cada $\mathbf{v}_i$ no está fijado, porque $-\mathbf{v}_i$ sirve igual; el curso toma positiva su primera componente distinta de 0, como en la L22 y la L25.
+
+**El ejemplo.** Cinco observaciones de dos variables y su media:
+
+$$
+T = \begin{pmatrix} 7 & 1 \\ 9 & 2 \\ 9 & 7 \\ 11 & 8 \\ 14 & 7 \end{pmatrix}, \qquad
+\bar{\mathbf{x}} = \left(\frac{7 + 9 + 9 + 11 + 14}{5}, \frac{1 + 2 + 7 + 8 + 7}{5}\right) = (10, 5).
+$$
+
+Al restar la media de cada fila queda la tabla centrada:
+
+$$
+T_c = T - \mathbf{1}\bar{\mathbf{x}}^T = \begin{pmatrix} -3 & -4 \\ -1 & -3 \\ -1 & 2 \\ 1 & 3 \\ 4 & 2 \end{pmatrix}.
+$$
+
+Cada columna de $T_c$ suma 0. La SVD sigue el camino de la L26: los valores propios de $T_c^TT_c$ son los $\sigma_i^2$, y sus vectores propios, los $\mathbf{v}_i$.
+
+$$
+T_c^TT_c = \begin{pmatrix} 9 + 1 + 1 + 1 + 16 & 12 + 3 - 2 + 3 + 8 \\ 12 + 3 - 2 + 3 + 8 & 16 + 9 + 4 + 9 + 4 \end{pmatrix} = \begin{pmatrix} 28 & 24 \\ 24 & 42 \end{pmatrix}.
+$$
+
+Su polinomio característico (L22):
+
+$$
+\begin{aligned}
+\det(T_c^TT_c - \lambda I) &= (28 - \lambda)(42 - \lambda) - 24^2 \\
+&= \lambda^2 - 70\lambda + 600 \\
+&= (\lambda - 60)(\lambda - 10),
+\end{aligned}
+$$
+
+así que $\sigma_1 = \sqrt{60}$ y $\sigma_2 = \sqrt{10}$. Para $\lambda = 60$, la matriz $T_c^TT_c - 60I$ tiene filas $(-32, 24)$ y $(24, -18)$, y un vector $(a, b)$ de su núcleo cumple $-32a + 24b = 0$, es decir, $b = 4a/3$. Unitario y con la primera componente positiva, $\mathbf{v}_1 = (3, 4)/5$. Para $\lambda = 10$, las filas son $(18, 24)$ y $(24, 32)$, $18a + 24b = 0$, y $\mathbf{v}_2 = (4, -3)/5$, ortogonal a $\mathbf{v}_1$: $3 \cdot 4 + 4 \cdot (-3) = 0$.
+
+**¿Y sin centrar?** La SVD de $T$ mide distancias al origen, no a la media. Su primera dirección, con NumPy, es $(0.8804, 0.4743)$, a $28.3^\circ$ del eje $x_1$. La de $\mathbf{v}_1$ está a $53.1^\circ$, y la de la media $(10, 5)$, a $26.6^\circ$: sin centrar, la primera dirección queda cerca de la media y lejos de la dispersión. Su $\sigma_1^2$ es el 97.2% de $\|T\|_F^2$, la suma de los cuadrados de las distancias de las observaciones al origen, y la mayor parte de esa suma se debe a lo lejos que está la nube del origen, no a cuánto se dispersa.
+
+![El ejemplo, sin centrar y centrado.](assets/l29_centrar.svg){#fig-centrar width="100%" fig-alt="Dos paneles. Izquierda: los cinco puntos de T en negro, con x1 de 0 a 15 y x2 de 0 a 10; su media (10, 5) marcada con una x negra; una recta azul por la media con pendiente 4/3, la dirección de v1, que sigue la nube; y una recta roja discontinua por el origen, la primera dirección sin centrar, con pendiente cercana a 0.54, que pasa cerca de la media y cruza la nube en diagonal. Derecha: los cinco puntos de T centrada, la recta azul de v1 por el origen y cinco segmentos grises que unen cada punto con su proyección sobre la recta, perpendiculares a ella; un punto está sobre la recta."}
+
+A la izquierda, la recta roja sale del origen y apunta casi hacia la media: describe dónde está la nube, no hacia dónde se alarga. La recta azul pasa por la media y sigue la nube. A la derecha, la tabla centrada y la recta de $\mathbf{v}_1$ por el origen; los segmentos grises se leen en el apartado de las componentes.
+
+### Varianzas y proporciones {#c1-varianza}
+
+La SVD de $X_c$ da también la matriz de covarianzas de la L25, $C = X_c^TX_c/(n - 1)$, y con ella cuánto varían los datos a lo largo de cada dirección principal. **Teorema.** Si $X_c = U\Sigma V^T$,
+
+$$
+C = \frac{1}{n - 1}X_c^TX_c = V\,\frac{\Sigma^T\Sigma}{n - 1}\,V^T, \qquad\text{así que}\qquad C\mathbf{v}_i = \lambda_i\mathbf{v}_i \quad\text{con}\quad \lambda_i = \frac{\sigma_i^2}{n - 1}
+$$
+
+($\sigma_i = 0$ si $i > \min(n, p)$). Cada $\mathbf{v}_i$ es un vector propio de $C$.
+
+*Demostración.* $X_c^TX_c = (U\Sigma V^T)^T(U\Sigma V^T) = V\Sigma^TU^TU\Sigma V^T = V\Sigma^T\Sigma V^T$, porque $U^TU = I$; al dividir entre $n - 1$ sale la primera igualdad. Como las columnas de $V$ son ortonormales, $V^T\mathbf{v}_i = \mathbf{e}_i$, así que $C\mathbf{v}_i$ es $V$ por $\frac{\Sigma^T\Sigma}{n - 1}\mathbf{e}_i$. Como $\Sigma^T\Sigma$ es diagonal con $\sigma_i^2$ en el lugar $i$, ese vector es $\frac{\sigma_i^2}{n - 1}\mathbf{e}_i$, y $V\mathbf{e}_i = \mathbf{v}_i$: queda $C\mathbf{v}_i = \frac{\sigma_i^2}{n - 1}\mathbf{v}_i$. $\blacksquare$
+
+Por la L25, la varianza de las observaciones a lo largo de un vector unitario $\mathbf{v}$ es $\mathbf{v}^TC\mathbf{v}$. A lo largo de $\mathbf{v}_i$ es $\mathbf{v}_i^TC\mathbf{v}_i = \lambda_i\mathbf{v}_i^T\mathbf{v}_i = \lambda_i$: la **varianza explicada** por $\mathbf{v}_i$.
+
+La **varianza total** es la suma de las varianzas de las $p$ variables, es decir, la suma de la diagonal de $C$, su traza. Por la L22, la traza es la suma de los valores propios; por la L28, la traza de $X_c^TX_c$ es la suma de los cuadrados de las entradas de $X_c$:
+
+$$
+\operatorname{tr} C = \lambda_1 + \cdots + \lambda_p = \frac{\|X_c\|_F^2}{n - 1}.
+$$
+
+Si $X_c \neq 0$, la **proporción de varianza explicada** por $\mathbf{v}_i$ y la **proporción acumulada** de las $k$ primeras direcciones son
+
+$$
+\frac{\lambda_i}{\operatorname{tr} C} = \frac{\sigma_i^2}{\|X_c\|_F^2}, \qquad \frac{\sigma_1^2 + \cdots + \sigma_k^2}{\|X_c\|_F^2}.
+$$
+
+El factor $n - 1$ se cancela: dividir entre $n$ en lugar de $n - 1$ cambia las varianzas, pero no las proporciones. La proporción acumulada es la fracción de $\|X_c\|_F^2$ que conserva $(X_c)_k$, la SVD truncada de la L28.
+
+**En el ejemplo**, con $n - 1 = 4$:
+
+$$
+C = \frac{1}{4}\begin{pmatrix} 28 & 24 \\ 24 & 42 \end{pmatrix} = \begin{pmatrix} 7 & 6 \\ 6 & 21/2 \end{pmatrix}.
+$$
+
+Las variables tienen varianzas 7 y $21/2$, y la varianza total es $\operatorname{tr} C = 7 + 21/2 = 35/2$. A lo largo de $\mathbf{v}_1$ y $\mathbf{v}_2$ las varianzas son $60/4 = 15$ y $10/4 = 5/2$, que suman $15 + 5/2 = 35/2$, lo mismo que $\|T_c\|_F^2/4 = (28 + 42)/4 = 70/4$. Las proporciones son $60/70 = 6/7$, el 85.7%, y $10/70 = 1/7$, el 14.3%.
+
+### Las componentes y lo que queda {#c1-componentes}
+
+Las direcciones dicen hacia dónde varían los datos; las componentes dicen dónde cae cada observación. La **componente principal** $i$ es el vector de $\mathbb{R}^n$ con las coordenadas de las observaciones centradas a lo largo de $\mathbf{v}_i$, una entrada por observación. Todas juntas forman la matriz $Y$:
+
+$$
+\mathbf{y}_i = X_c\mathbf{v}_i, \qquad Y = X_cV = U\Sigma V^TV = U\Sigma, \qquad\text{así que}\qquad \mathbf{y}_i = \sigma_i\mathbf{u}_i.
+$$
+
+Eso es lo que la $U$ de la L26 dice de las observaciones: si $\sigma_i > 0$, $\mathbf{u}_i$ es la componente $i$ dividida entre $\sigma_i$; si $\sigma_i = 0$, $\mathbf{y}_i = \mathbf{0}$.
+
+**Teorema.** Las componentes tienen media 0, no están correlacionadas (covarianza 0) y la varianza de $\mathbf{y}_i$ es $\lambda_i$.
+
+*Demostración.* Las columnas de $X_c$ suman 0: $\mathbf{1}^TX_c = \mathbf{1}^TX - (\mathbf{1}^T\mathbf{1})\bar{\mathbf{x}}^T = n\bar{\mathbf{x}}^T - n\bar{\mathbf{x}}^T = \mathbf{0}^T$. Entonces $\mathbf{1}^T\mathbf{y}_i = \mathbf{1}^TX_c\mathbf{v}_i = 0$: media 0. Con medias 0, la covarianza de $\mathbf{y}_i$ y $\mathbf{y}_j$ es $\mathbf{y}_i^T\mathbf{y}_j/(n - 1)$, la entrada $(i, j)$ de $Y^TY/(n - 1)$. Por el teorema anterior, $X_c^TX_c = V\Sigma^T\Sigma V^T$, así que $Y^TY = V^TX_c^TX_cV$ es $V^TV$ por $\Sigma^T\Sigma$ por $V^TV$, y como $V^TV = I$, $Y^TY = \Sigma^T\Sigma$, una matriz diagonal: la covarianza es 0 si $i \neq j$, y la varianza de $\mathbf{y}_i$ es $\sigma_i^2/(n - 1) = \lambda_i$. $\blacksquare$
+
+Cambiar $\mathbf{v}_i$ por $-\mathbf{v}_i$ cambia $\mathbf{y}_i$ por $-\mathbf{y}_i$ y nada más: las demás componentes, las varianzas y las proporciones quedan iguales.
+
+**En el ejemplo**, la primera entrada de $\mathbf{y}_1 = T_c\mathbf{v}_1$ es $\big((-3)(3) + (-4)(4)\big)/5 = -25/5 = -5$, y así fila por fila:
+
+$$
+\mathbf{y}_1 = (-5, -3, 1, 3, 4), \qquad \mathbf{y}_2 = T_c\mathbf{v}_2 = (0, 1, -2, -1, 2).
+$$
+
+Cada una suma 0; $\mathbf{y}_1^T\mathbf{y}_2 = 0 - 3 - 2 - 3 + 8 = 0$; $\|\mathbf{y}_1\|^2 = 25 + 9 + 1 + 9 + 16 = 60 = \sigma_1^2$ y $\|\mathbf{y}_2\|^2 = 0 + 1 + 4 + 1 + 4 = 10 = \sigma_2^2$. Sus varianzas son $60/4 = 15$ y $10/4 = 5/2$, las de arriba.
+
+**Con $k$ componentes.** Las $k$ primeras componentes forman $Y_k = X_cV_k = U_k\Sigma_k$, las $k$ primeras columnas de $Y$, con $V_k$, $U_k$ y $\Sigma_k$ como en la SVD truncada de la L28. Una observación $\mathbf{x}$ (una fila de $X$, escrita como vector) tiene por componentes $y_1, \ldots, y_p$, su fila de $Y$: $y_i = (\mathbf{x} - \bar{\mathbf{x}}) \cdot \mathbf{v}_i$. Como $\mathbf{v}_1, \ldots, \mathbf{v}_p$ es una base ortonormal de $\mathbb{R}^p$, $\mathbf{x} - \bar{\mathbf{x}} = y_1\mathbf{v}_1 + \cdots + y_p\mathbf{v}_p$ (L17). Quedarse con las $k$ primeras da la **reconstrucción**
+
+$$
+\tilde{\mathbf{x}} = \bar{\mathbf{x}} + y_1\mathbf{v}_1 + \cdots + y_k\mathbf{v}_k,
+$$
+
+el punto más cercano a $\mathbf{x}$ del conjunto $\bar{\mathbf{x}} + \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, ese subespacio trasladado a la media (no es un subespacio si no pasa por el origen, L09): $y_1\mathbf{v}_1 + \cdots + y_k\mathbf{v}_k$ es la proyección de $\mathbf{x} - \bar{\mathbf{x}}$ sobre $\operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ (L18). Lo que queda, $\mathbf{x} - \tilde{\mathbf{x}} = y_{k+1}\mathbf{v}_{k+1} + \cdots + y_p\mathbf{v}_p$, tiene norma al cuadrado $y_{k+1}^2 + \cdots + y_p^2$ (L17): la distancia de $\mathbf{x}$ al subespacio trasladado es la raíz de esa suma.
+
+**Teorema.** La suma, sobre las $n$ observaciones, de los cuadrados de sus distancias a $\bar{\mathbf{x}} + \operatorname{Gen}\{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$ es $\sigma_{k+1}^2 + \cdots + \sigma_r^2$, con $r$ el rango de $X_c$ (0 si $k \ge r$).
+
+*Demostración.* Cada observación aporta $y_{k+1}^2 + \cdots + y_p^2$, los cuadrados de su fila de $Y$ desde la columna $k + 1$. Sumar esos cuadrados fila por fila es sumarlos columna por columna, y la columna $i$ aporta $\mathbf{y}_i^T\mathbf{y}_i = \sigma_i^2$, la entrada $i$ de la diagonal de $Y^TY = \Sigma^T\Sigma$. La suma es $\sigma_{k+1}^2 + \cdots + \sigma_p^2$, y $\sigma_i = 0$ para $i > r$. $\blacksquare$
+
+Para las observaciones centradas, ningún otro subespacio lo hace mejor. Las filas de $\tilde{X} - \mathbf{1}\bar{\mathbf{x}}^T$, la reconstrucción de toda la tabla menos la media, son $y_1\mathbf{v}_1^T + \cdots + y_k\mathbf{v}_k^T$: la matriz es $Y_kV_k^T = U_k\Sigma_kV_k^T = (X_c)_k$, la SVD truncada de la L28. Si $W$ es cualquier subespacio de dimensión $k$ de $\mathbb{R}^p$ y $P$ es la matriz de proyección sobre él (L18), proyectar cada fila centrada sobre $W$ da la matriz $X_cP$, de rango a lo más $k$, y la suma de los cuadrados de las distancias es $\|X_c - X_cP\|_F^2$. Por el teorema de Eckart-Young (L28), $\|X_c - X_cP\|_F^2 \ge \|X_c - (X_c)_k\|_F^2 = \sigma_{k+1}^2 + \cdots + \sigma_r^2$: ningún subespacio de dimensión $k$ deja una suma menor para las observaciones centradas. Por qué se traslada el subespacio a la media, y no a otro punto, está en [Para leer después](#leer-despues).
+
+**En el ejemplo**, con $k = 1$ el subespacio trasladado es la recta por $(10, 5)$ en la dirección $\mathbf{v}_1$. La observación 1, $(7, 1)$, tiene $y_2 = 0$: está sobre la recta. La observación 3, $(9, 7)$, tiene $y_1 = 1$ y $y_2 = -2$:
+
+$$
+\begin{aligned}
+\tilde{\mathbf{x}}_3 &= (10, 5) + 1 \cdot \frac{(3, 4)}{5} \\[4pt]
+&= \left(\frac{53}{5}, \frac{29}{5}\right), \\[4pt]
+\mathbf{x}_3 - \tilde{\mathbf{x}}_3 &= \left(-\frac{8}{5}, \frac{6}{5}\right), \\[4pt]
+\left\|\mathbf{x}_3 - \tilde{\mathbf{x}}_3\right\| &= \frac{\sqrt{64 + 36}}{5} \\[4pt]
+&= 2 = |y_2|.
+\end{aligned}
+$$
+
+Los cuadrados de las distancias de las cinco observaciones son los $y_2^2$, $(0, 1, 4, 1, 4)$, y suman $10 = \sigma_2^2$. Son los segmentos grises de la @fig-centrar, a la derecha: cada uno mide $|y_2|$, y ninguna otra recta por el origen deja una suma de cuadrados menor que 10.
+
+## 2. Los pingüinos
+
+### Los pingüinos, con la SVD {#c2-pinguinos}
+
+La tabla $Z$ de la L17, las cuatro medidas estandarizadas de los 342 pingüinos que las tienen todas, ya está centrada: cada columna tiene media 0. Su SVD, con los signos del curso, en la celda del [Paso 2 del laboratorio](l29_lab_pca_svd.md#paso-2-los-pingüinos), da en esta corrida:
+
+~~~text
+s: [30.6436 16.2305 11.16    6.0824]
+varianzas: [2.7538 0.7725 0.3652 0.1085]   suman: 4.0
+proporciones: [0.6884 0.1931 0.0913 0.0271]
+acumuladas:  [0.6884 0.8816 0.9729 1.    ]
+                      v1     v2
+bill_length_mm     0.455  0.597
+bill_depth_mm     -0.400  0.798
+flipper_length_mm  0.576  0.002
+body_mass_g        0.548  0.084
+~~~
+
+Las varianzas $\lambda_i = \sigma_i^2/341$ son los valores propios de la matriz de correlaciones de la L22 y la L25, y suman 4: cada variable estandarizada tiene varianza 1. Las proporciones son las de CDAT 4001: 68.8%, 19.3%, 9.1% y 2.7%. La dirección $\mathbf{v}_1$ pesa positivo el largo del pico, la aleta y la masa, y negativo la profundidad del pico: opone el tamaño a la profundidad del pico. La dirección $\mathbf{v}_2$ es casi solo el pico: 0.597 y 0.798 para su largo y su profundidad, 0.002 y 0.084 para la aleta y la masa.
+
+¿Por qué estandarizar? Las medidas vienen en milímetros y en gramos, y sin estandarizar los gramos, con números mucho mayores, se llevarían casi toda la varianza, como mostró la L22.
+
+### El mejor plano {#c2-plano}
+
+Las componentes $Y = ZV$, en la celda siguiente del mismo paso:
+
+~~~text
+varianzas de las componentes: [2.7538 0.7725 0.3652 0.1085]
+covarianza de y1 y y2: 0.0
+plano de v1, v2: 88.2 %   plano de g1, g2 (L18): 86.8 %
+             y1    y2
+species
+Adelie    -1.46 -0.13
+Chinstrap -0.38  1.00
+Gentoo     2.00 -0.39
+~~~
+
+Las varianzas de las componentes son las $\lambda_i$, y la covarianza de $\mathbf{y}_1$ y $\mathbf{y}_2$ es 0, como lo demostró la sección 1. El plano de $\mathbf{v}_1$ y $\mathbf{v}_2$ conserva el 88.2% de la varianza total; el plano de $\mathbf{g}_1$ y $\mathbf{g}_2$ que la L18 eligió a mano, el 86.8%. La L18 no dijo que su plano fuera el mejor. Este sí lo es, por el apartado [Las componentes y lo que queda](#c1-componentes): ningún plano deja una suma menor de cuadrados de distancias, y lo que un plano conserva y lo que deja fuera suman $\|Z\|_F^2$ (Pitágoras), así que ningún plano conserva más.
+
+Las últimas filas son las medias de $(y_1, y_2)$ por especie. El PCA no vio la especie, y aun así Gentoo se aparta a lo largo de $\mathbf{y}_1$, con media 2.00 frente a $-1.46$ y $-0.38$, y Chinstrap a lo largo de $\mathbf{y}_2$, con media 1.00 frente a $-0.13$ y $-0.39$.
+
+![Los 342 pingüinos en el plano de las dos primeras componentes.](assets/l29_plano.svg){#fig-plano width="100%" fig-alt="Nube de 342 puntos con y1 en el eje horizontal, rotulado 68.8% de la varianza, y y2 en el vertical, rotulado 19.3% de la varianza. Los Adelie, en azul, a la izquierda y abajo; los Chinstrap, en naranja, en el centro y arriba; los Gentoo, en verde, a la derecha, casi separados de los otros dos. Una x negra marca la media de cada especie."}
+
+Los Gentoo quedan a la derecha, casi sin mezclarse con las otras dos especies: son los más pesados, los de aleta más larga y los de pico menos profundo, lo que $\mathbf{v}_1$ mide. Adelie y Chinstrap se mezclan a lo largo de $y_1$. En $y_2$, la dirección del pico, los Chinstrap quedan más arriba en promedio, y tienen el pico más largo de las tres especies.
+
+### El PCA de scikit-learn {#c2-biblioteca}
+
+El [Paso 3 del laboratorio](l29_lab_pca_svd.md#paso-3-el-pca-de-cdat-4001-reconstruido) reconstruye el PCA de CDAT 4001 con `PCA` de scikit-learn sobre la misma $Z$:
+
+~~~text
+explained_variance_ratio_: [0.6884 0.1931 0.0913 0.0271]
+explained_variance_:       [2.7538 0.7725 0.3652 0.1085]
+components_ (una direccion por fila):
+[[ 0.455 -0.4    0.576  0.548]
+ [ 0.597  0.798  0.002  0.084]
+ [ 0.644 -0.418 -0.232 -0.597]
+ [-0.146  0.168  0.784 -0.58 ]]
+transform igual a Yz: False   salvo signos: True
+~~~
+
+`PCA().fit(Z)` centra por su cuenta ($Z$ ya lo estaba) y da las mismas proporciones, en `explained_variance_ratio_`, y las mismas varianzas $\sigma_i^2/(n - 1)$, en `explained_variance_`. `components_` guarda las direcciones como filas: es $V^T$. Ojo con la palabra: lo que scikit-learn llama *components* son las direcciones $\mathbf{v}_i$; las componentes del curso son las $\mathbf{y}_i$. Las dos primeras filas son las direcciones de la tabla del Paso 2. Una fila puede venir con el signo contrario al del curso, y es la misma recta. Por eso `transform(Z)` da $Y$ salvo signos: la comparación directa da `False`, y la de los valores absolutos, `True`.
+
+En CDAT 4001 la tabla salió de `StandardScaler`, que divide entre la desviación estándar calculada con $n$, no con $n - 1$. Cada columna queda multiplicada por $\sqrt{n/(n - 1)}$, las varianzas que da `PCA` salen multiplicadas por $n/(n - 1)$ y las proporciones no cambian; el Paso 3 del laboratorio lo comprueba.
+
+## 3. Síntesis: mínimos cuadrados, valores propios y SVD
+
+### Una descomposición, varias preguntas {#c3-sintesis}
+
+Las Unidades V a VII le hicieron varias preguntas a una matriz $A$ de $m \times n$. Una sola descomposición, $A = U\Sigma V^T$, las responde todas:
+
+| Pregunta | Respuesta con ${A = U\Sigma V^T}$ | Dónde |
+|----|------|----|
+| valores propios de $A^TA$ | ${A^TA = V\Sigma^T\Sigma V^T}$: valores propios $\sigma_i^2$, vectores propios $\mathbf{v}_i$ | L26 |
+| mínimos cuadrados | ${\mathbf{x}^+ = V\Sigma^+U^T\mathbf{b}}$, la solución más corta; ${A\mathbf{x}^+ = U_rU_r^T\mathbf{b}}$, la proyección de $\mathbf{b}$ sobre $\operatorname{Col} A$ | L18, L20, L27 |
+| bajo rango | $A_k$, la mejor aproximación de rango $k$ | L28 |
+| condicionamiento | ${\kappa(A) = \sigma_1/\sigma_n}$ si las columnas son independientes, sin formar $A^TA$ | L21, L26 |
+| PCA | con $A = X_c$: las direcciones $\mathbf{v}_i$, las varianzas $\sigma_i^2/(n - 1)$, las componentes $U\Sigma$ | hoy |
+
+Los mínimos cuadrados buscan el punto de $\operatorname{Col} A$ más cercano a $\mathbf{b}$; el PCA busca las direcciones de mayor varianza, los vectores propios de la matriz simétrica $X_c^TX_c$. Las dos bases ortonormales de la SVD, la de las columnas de $U$ y la de las columnas de $V$, responden a las dos preguntas. La SVD no es la descomposición en valores y vectores propios de la propia $A$: lo es solo si $A$ es simétrica con valores propios $\ge 0$ (L26).
+
+**En el ejemplo**, los valores propios de $T_c^TT_c = \begin{pmatrix} 28 & 24 \\ 24 & 42 \end{pmatrix}$ fueron 60 y 10, los cuadrados de $\sigma_1 = \sqrt{60}$ y $\sigma_2 = \sqrt{10}$. Sus mínimos cuadrados, en el apartado siguiente.
+
+### La recta de $\mathbf{v}_1$ no es la de regresión {#c3-recta}
+
+Una nube, dos rectas por la media. La recta de mínimos cuadrados de $x_2$ sobre $x_1$ (L20) minimiza la suma de los cuadrados de las distancias **verticales**: predice $x_2$ a partir de $x_1$. La recta de $\mathbf{v}_1$ minimiza la suma de los cuadrados de las distancias **perpendiculares** (el apartado [Las componentes y lo que queda](#c1-componentes), con $k = 1$), y trata igual a las dos variables. Son dos preguntas distintas y, en general, dos rectas distintas, cada una la mejor en su propia medida. La recta de mínimos cuadrados de $x_1$ sobre $x_2$ es una tercera.
+
+**En el ejemplo**, centrado, las columnas de $T_c$ son $\mathbf{x}_{c1} = (-3, -1, -1, 1, 4)$ y $\mathbf{x}_{c2} = (-4, -3, 2, 3, 2)$. La matriz de una columna $\mathbf{x}_{c1}$ tiene $\sigma = \sqrt{28}$ y seudoinversa $\mathbf{x}_{c1}^+ = \mathbf{x}_{c1}^T/28$ (L27), así que la pendiente de mínimos cuadrados es
+
+$$
+\mathbf{x}_{c1}^+\mathbf{x}_{c2} = \frac{\mathbf{x}_{c1}^T\mathbf{x}_{c2}}{28} = \frac{24}{28} = \frac{6}{7}.
+$$
+
+La recta de $\mathbf{v}_1 = (3, 4)/5$ tiene pendiente $4/3$; la de mínimos cuadrados de $x_1$ sobre $x_2$, $x_1 = (24/42)\,x_2$, tiene en el mismo plano pendiente $42/24 = 7/4$. Las distancias verticales a la recta de mínimos cuadrados son los residuos $\mathbf{x}_{c2} - \frac{6}{7}\mathbf{x}_{c1} = \frac{1}{7}(-10, -15, 20, 15, -10)$, y las verticales a la recta de $\mathbf{v}_1$, $\mathbf{x}_{c2} - \frac{4}{3}\mathbf{x}_{c1} = \frac{1}{3}(0, -5, 10, 5, -10)$:
+
+$$
+\begin{aligned}
+\frac{100 + 225 + 400 + 225 + 100}{49} &= \frac{150}{7}, \\[6pt]
+\frac{0 + 25 + 100 + 25 + 100}{9} &= \frac{250}{9}.
+\end{aligned}
+$$
+
+Las distancias perpendiculares a la recta de $\mathbf{v}_1$ son los $|y_2|$, y sus cuadrados suman $10$. La recta de mínimos cuadrados tiene dirección $(7, 6)/\sqrt{85}$, y un vector unitario normal a ella es $\mathbf{n} = (-6, 7)/\sqrt{85}$ (L16). Si $\mathbf{x} - \bar{\mathbf{x}} = (\Delta x_1, \Delta x_2)$ es una fila de $T_c$, su distancia perpendicular a la recta es $|\mathbf{n} \cdot (\mathbf{x} - \bar{\mathbf{x}})| = \frac{7}{\sqrt{85}}\,\big|\Delta x_2 - \tfrac{6}{7}\Delta x_1\big|$: cada distancia perpendicular a ella es la vertical por $7/\sqrt{85}$, así que la suma de sus cuadrados es $\frac{150}{7} \cdot \frac{49}{85} = \frac{210}{17}$:
+
+| Recta | Verticales | Perpendiculares |
+|----|----|----|
+| mínimos cuadrados, pendiente $6/7$ | $150/7$ | $210/17$ |
+| de $\mathbf{v}_1$, pendiente $4/3$ | $250/9$ | $10$ |
+
+Gana cada una en su medida. En las verticales, $150/7 < 250/9$ porque $150 \cdot 9 = 1350 < 1750 = 250 \cdot 7$, y $10 < 210/17$ porque $170 < 210$.
+
+![Las dos rectas del ejemplo, cada una con sus distancias.](assets/l29_rectas.svg){#fig-rectas width="100%" fig-alt="Dos paneles con los cinco puntos de T centrada, ejes de -5 a 5. Izquierda, titulada mínimos cuadrados, verticales, 150/7: una recta roja por el origen con pendiente 6/7 y un segmento gris vertical de cada punto a la recta. Derecha, titulada recta de v1, perpendiculares, 10: una recta azul por el origen con pendiente 4/3 y un segmento gris perpendicular de cada punto a la recta."}
+
+La recta roja es menos empinada que la azul: al predecir $x_2$ a partir de $x_1$, la pendiente de mínimos cuadrados queda por debajo de la de $\mathbf{v}_1$ en este ejemplo. Los segmentos grises de la izquierda son verticales, y los de la derecha, perpendiculares a la recta.
+
+Con dos variables estandarizadas y correlación $0 < r < 1$, $C = \begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}$. La pendiente de mínimos cuadrados es $r$, la covarianza dividida entre la varianza de $x_1$, que es 1. La recta de $\mathbf{v}_1$ es la diagonal: $C$ tiene valores propios $1 + r > 1 - r$, y $\mathbf{v}_1 = (1, 1)/\sqrt{2}$, el primer vector de la base $\mathcal{U}$ de la L14, de pendiente 1, sea cual sea $r$. El [Tu turno 2 del laboratorio](l29_lab_pca_svd.md#tu-turno) compara las dos rectas con la aleta y la masa de los pingüinos.
+
+## Para leer después {#leer-despues}
+
+**Por qué la recta o el plano pasa por la media.** Sean $\mathbf{x}_1, \ldots, \mathbf{x}_n$ las observaciones. Para cualquier punto $\mathbf{c}$ de $\mathbb{R}^p$,
+
+$$
+\|\mathbf{x}_1 - \mathbf{c}\|^2 + \cdots + \|\mathbf{x}_n - \mathbf{c}\|^2 = \|\mathbf{x}_1 - \bar{\mathbf{x}}\|^2 + \cdots + \|\mathbf{x}_n - \bar{\mathbf{x}}\|^2 + n\|\bar{\mathbf{x}} - \mathbf{c}\|^2.
+$$
+
+Para verlo, se escribe $\mathbf{x}_j - \mathbf{c} = (\mathbf{x}_j - \bar{\mathbf{x}}) + (\bar{\mathbf{x}} - \mathbf{c})$ y se desarrolla: $\|\mathbf{x}_j - \mathbf{c}\|^2 = \|\mathbf{x}_j - \bar{\mathbf{x}}\|^2 + 2(\mathbf{x}_j - \bar{\mathbf{x}}) \cdot (\bar{\mathbf{x}} - \mathbf{c}) + \|\bar{\mathbf{x}} - \mathbf{c}\|^2$. Al sumar sobre $j$, los términos cruzados dan $2\big((\mathbf{x}_1 - \bar{\mathbf{x}}) + \cdots + (\mathbf{x}_n - \bar{\mathbf{x}})\big) \cdot (\bar{\mathbf{x}} - \mathbf{c}) = 0$, porque las filas centradas suman $\mathbf{0}$.
+
+Ahora sea $W$ un subespacio de $\mathbb{R}^p$, $P$ su matriz de proyección (L18) y $\mathbf{c} + W$, $W$ trasladado a $\mathbf{c}$. La distancia de $\mathbf{x}_j$ a $\mathbf{c} + W$ es la de $\mathbf{x}_j - \mathbf{c}$ a $W$, es decir, $\|(I - P)(\mathbf{x}_j - \mathbf{c})\|$ (L18). La identidad, aplicada a los puntos $(I - P)\mathbf{x}_j$, cuya media es $(I - P)\bar{\mathbf{x}}$, y al punto $(I - P)\mathbf{c}$, da
+
+$$
+\begin{aligned}
+&\|(I - P)(\mathbf{x}_1 - \mathbf{c})\|^2 + \cdots + \|(I - P)(\mathbf{x}_n - \mathbf{c})\|^2 \\
+&\quad = \|(I - P)(\mathbf{x}_1 - \bar{\mathbf{x}})\|^2 + \cdots + \|(I - P)(\mathbf{x}_n - \bar{\mathbf{x}})\|^2 \\
+&\qquad + n\|(I - P)(\bar{\mathbf{x}} - \mathbf{c})\|^2.
+\end{aligned}
+$$
+
+El último término es 0 cuando $\bar{\mathbf{x}}$ está en $\mathbf{c} + W$, y no es negativo: entre los trasladados $\mathbf{c} + W$ de $W$, el que pasa por $\bar{\mathbf{x}}$ es el más cercano a las observaciones. Por eso se centra y luego se toma la SVD: el mejor subespacio trasladado pasa por la media, y entre los que pasan por ella, el de $\mathbf{v}_1, \ldots, \mathbf{v}_k$ es el mejor para las observaciones centradas (sección 1).
+
+**Por qué la SVD de $X_c$ y no los valores propios de $C$.** También se podría formar $C$ y calcular sus vectores propios con `np.linalg.eigh`. Pero formar $C = X_c^TX_c/(n - 1)$ eleva al cuadrado el número de condición (L21, L26): si las columnas de $X_c$ son independientes, los valores propios de $C$ son los $\sigma_i^2/(n - 1)$, y $\kappa(C) = \sigma_1^2/\sigma_p^2 = \kappa(X_c)^2$. Para los pingüinos no importa: $\kappa(Z) = 5.0381$ y $\kappa(C) = 25.3821$. Con columnas casi dependientes, como las de la cúbica de Ames de la L26, sí importa.
+
+## Errores comunes {#errores-comunes}
+
+1. **Tomar la SVD de $X$ sin centrar.** En el ejemplo, la primera dirección sale $(0.8804, 0.4743)$, a $28.3^\circ$ del eje $x_1$: cerca de la media ($26.6^\circ$) y lejos de $\mathbf{v}_1$ ($53.1^\circ$). *Corrección:* centrar primero, $X_c = X - \mathbf{1}\bar{\mathbf{x}}^T$, y tomar la SVD de $X_c$.
+
+2. **Calcular la proporción con $\sigma_i$ en lugar de $\sigma_i^2$.** En el ejemplo, $\sqrt{60}/(\sqrt{60} + \sqrt{10})$ da el 71.0%; la proporción es $60/70 = 6/7$, el 85.7%. *Corrección:* la varianza a lo largo de $\mathbf{v}_i$ es $\sigma_i^2/(n - 1)$, así que la proporción es $\sigma_i^2/\|X_c\|_F^2$.
+
+3. **Leer un signo como un significado.** $-\mathbf{v}_1$ es la misma dirección, y cambiarla solo cambia el signo de $\mathbf{y}_1$. *Corrección:* dice algo si dos pesos de $\mathbf{v}_1$ tienen el mismo signo o signos contrarios (en los pingüinos, la profundidad del pico frente a las otras tres medidas), no el signo de cada uno.
+
+4. **Leer `components_` de scikit-learn como las componentes del curso.** Son las direcciones, las filas de $V^T$. *Corrección:* las componentes $\mathbf{y}_i$ las da `transform`, salvo signos.
+
+## Pregunta frecuente {#pregunta-frecuente}
+
+**¿Estandarizar o no?** Si las variables tienen las mismas unidades y dispersiones comparables, no hace falta: las dos estaciones del [Ejercicio 9 de la página de ejercicios](l29_exercises_pca_svd.qmd#ejercicio-9-avanzado) miden la temperatura en grados Celsius. Y estandarizar escondería una diferencia real de dispersión: en el ejemplo de la sección 1, $x_2$ varía más que $x_1$ (varianzas $21/2$ y 7) y $\mathbf{v}_1 = (3, 4)/5$ se inclina hacia $x_2$; con los datos estandarizados, $\mathbf{v}_1$ sería la diagonal, $(1, 1)/\sqrt{2}$. Con unidades distintas se estandariza, o ganan los números más grandes (L22: los gramos); el PCA es entonces el de la matriz de correlaciones, y cada variable pesa lo mismo, lo que también es una elección. ¿Y cuántas componentes? Tantas como pida la proporción acumulada que uno acepte; el "codo" de CDAT 4001 es otra regla, no un teorema. El [Ejercicio 4 de la página de ejercicios](l29_exercises_pca_svd.qmd#ejercicio-4-avanzado) decide si estandarizar con un ejemplo de unidades distintas.
+
+## Ejercicios
+
+- En el [laboratorio](l29_lab_pca_svd.md) calculas con NumPy el PCA del ejemplo y centras una observación nueva con la media de la tabla (Paso 1), el de los pingüinos, con las componentes que hacen falta para el 90% y el pingüino más lejano del plano (Paso 2), y reconstruyes el PCA de CDAT 4001 con scikit-learn (Paso 3). En tu turno te preguntas si hace falta centrar (Tu turno 1) y si la recta de $\mathbf{v}_1$ es la de regresión (Tu turno 2).
+- En los [ejercicios resueltos](l29_exercises_pca_svd.qmd):
+    - *PCA a mano* (Ejercicios 1 a 4): cuatro observaciones; tres variables, con las direcciones dadas; leer una salida; y ¿estandarizar?
+    - *Demostraciones y síntesis* (Ejercicios 5 a 7): las componentes no están correlacionadas; una matriz, cuatro lecturas; y el mejor subespacio.
+    - *Juicio* (Ejercicio 8): siete afirmaciones.
+    - *Transferencia* (Ejercicio 9): dos estaciones.
+    - *Casos especiales y errores comunes*, al final de la página.
+
+## Resumen
+
+| Notación | Qué significa | NumPy |
+|------|---------------|---------|
+| ${X_c = X-\mathbf{1}\bar{\mathbf{x}}^T = U\Sigma V^T}$ | los datos centrados y su SVD; las direcciones principales $\mathbf{v}_i$ son las columnas de $V$ | `np.linalg.svd(Tc, full_matrices=False)` |
+| ${C = V\frac{\Sigma^T\Sigma}{n-1}V^T}$ | la matriz de covarianzas; cada $\mathbf{v}_i$ es vector propio de $C$ | |
+| ${\lambda_i = \sigma_i^2/(n-1)}$ | la varianza explicada: la varianza a lo largo de $\mathbf{v}_i$ | `s ** 2 / (n - 1)` |
+| ${\sigma_i^2/\lVert X_c\rVert_F^2}$ | la proporción de varianza explicada; no cambia si se divide entre $n$ | |
+| ${\mathbf{y}_i = X_c\mathbf{v}_i}$, ${Y = X_cV = U\Sigma}$ | las componentes principales: media 0, sin correlación, varianzas $\lambda_i$ | `Tc @ Vt.T` |
+| ${\tilde{\mathbf{x}} = \bar{\mathbf{x}}+y_1\mathbf{v}_1+\cdots+y_k\mathbf{v}_k}$ | la reconstrucción con $k$ componentes: el punto más cercano del subespacio trasladado a la media | |
+| ${\sigma_{k+1}^2+\cdots+\sigma_r^2}$ | la suma de los cuadrados de las distancias a ese subespacio trasladado, la menor posible | |
+| ${V^T}$ | en scikit-learn, `components_`: las direcciones, no las componentes | `PCA().fit(Z)` |
+| ${A = U\Sigma V^T}$ | una descomposición: valores propios, mínimos cuadrados, bajo rango, condicionamiento y PCA | |
+| recta de $\mathbf{v}_1$ | minimiza las distancias perpendiculares; la de mínimos cuadrados, las verticales | |
+
+## Ideas clave
+
+- El PCA centra los datos y toma la SVD $X_c = U\Sigma V^T$: las direcciones principales son los $\mathbf{v}_i$, vectores propios de la matriz de covarianzas $C$; la varianza a lo largo de $\mathbf{v}_i$ es $\lambda_i = \sigma_i^2/(n - 1)$, y su proporción de la varianza total es $\sigma_i^2/\|X_c\|_F^2$.
+- Las componentes principales $Y = X_cV = U\Sigma$ son las coordenadas de las observaciones centradas a lo largo de los $\mathbf{v}_i$: tienen media 0, no están correlacionadas y sus varianzas son los $\lambda_i$. Con $k$ componentes cada observación se reconstruye como $\bar{\mathbf{x}} + y_1\mathbf{v}_1 + \cdots + y_k\mathbf{v}_k$; la suma de los cuadrados de las distancias que quedan es $\sigma_{k+1}^2 + \cdots + \sigma_r^2$, la menor posible para un subespacio de dimensión $k$.
+- Antes de leer un PCA: sin centrar, la SVD mide distancias al origen, y su primera dirección puede seguir a la media y no a la dispersión; con unidades distintas, se estandariza; el signo de cada $\mathbf{v}_i$ es arbitrario; y la recta de $\mathbf{v}_1$ minimiza las distancias perpendiculares, no las verticales: en general no es la recta de mínimos cuadrados.
+
+## Lecturas adicionales
+
+- **Strang, G.** (2019), *Linear Algebra and Learning from Data*, Wellesley-Cambridge Press: la SVD, el PCA y las aproximaciones de bajo rango, con aplicaciones a datos.
+- **Deisenroth, M. P., Faisal, A. A. y Ong, C. S.** (2020), *Mathematics for Machine Learning*, Cambridge University Press, capítulo 10 ([mml-book.github.io](https://mml-book.github.io/)): el PCA como el subespacio de mayor varianza y como el de menor error de reconstrucción.
+- **Documentación:** scikit-learn, [`sklearn.decomposition.PCA`](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html): `components_`, `explained_variance_` y `explained_variance_ratio_`.
+
+Esta es la última lección del curso. Los cursos que siguen en el programa usan el PCA y los mínimos cuadrados.
